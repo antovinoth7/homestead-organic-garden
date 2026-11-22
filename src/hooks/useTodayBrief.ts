@@ -42,6 +42,7 @@ import { useWeatherLocations, WeatherPlot } from '@/hooks/useWeatherLocations';
 import { advanceDay, advanceStaleCheck } from '@/utils/briefClock';
 import { getErrorMessage } from '@/utils/errorLogging';
 import { locationKey } from '@/utils/locationHelpers';
+import { isNetworkAvailable } from '@/utils/networkState';
 import { buildNeedsActionItems } from '@/utils/needsActionItems';
 import { filterPotAndGround, getPlantHealthSummary } from '@/utils/plantHealth';
 import { getPlantCareProfile } from '@/utils/plantCareDefaults';
@@ -70,6 +71,19 @@ export interface UseTodayBriefResult {
    */
   hydrated: boolean;
   error: string | null;
+  /**
+   * When the last load threw (epoch ms), silent or not — the brief on screen is
+   * then older than it looks. `null` once a load succeeds. A time rather than a
+   * flag so the notice can date the data against it without reading the clock
+   * during render.
+   */
+  refreshFailedAt: number | null;
+  /**
+   * When the sources were last read with the network up (epoch ms), or `null`
+   * when they have not been this session. A load that succeeds offline is
+   * served from the local store and does not move it.
+   */
+  lastSyncedAt: number | null;
   /**
    * Re-read the sources. `fresh` (pull-to-refresh) drops the in-memory copies
    * first so the reads go to Firestore instead of returning what was fetched
@@ -145,6 +159,11 @@ export function useTodayBrief(): UseTodayBriefResult {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [hydrated, setHydrated] = useState(false);
+  const [refreshFailedAt, setRefreshFailedAt] = useState<number | null>(null);
+  const [lastSyncedAt, setLastSyncedAt] = useState<number | null>(null);
+  // `sources` came from a real read — the caches or a load — rather than being
+  // the zeroed placeholder. Only then can an empty brief mean an empty farm.
+  const [hasRealData, setHasRealData] = useState(false);
   const isMountedRef = useRef(true);
 
   // The day everything dated is derived from, and when weather staleness was
@@ -170,9 +189,16 @@ export function useTodayBrief(): UseTodayBriefResult {
       if (!isMountedRef.current) return;
       setSources((prev) => shareSources(prev, next));
       setError(null);
+      setRefreshFailedAt(null);
+      setHasRealData(true);
+      // The Care Plan's rule: only a read made online is a sync. Offline, the
+      // services answer from the local store and this succeeds without one.
+      if (isNetworkAvailable()) setLastSyncedAt(Date.now());
     } catch (err: unknown) {
       if (!isMountedRef.current) return;
       if (!options?.silent) setError(getErrorMessage(err));
+      // Silent reloads too: those are the ones that used to fail unseen.
+      setRefreshFailedAt(Date.now());
     } finally {
       if (isMountedRef.current) {
         if (!options?.silent) setLoading(false);
@@ -191,6 +217,7 @@ export function useTodayBrief(): UseTodayBriefResult {
       setSources((prev) => shareSources(prev, stored));
       setLoading(false);
       setHydrated(true);
+      setHasRealData(true);
       return true;
     } catch {
       return false;
@@ -508,7 +535,12 @@ export function useTodayBrief(): UseTodayBriefResult {
     () => ({
       dateLabel: formatDateLabel(today),
       remainingTasks: countRemaining(totals),
+      completedTasks: totals.completed,
       needActionCount: needsAction.length,
+      // Not on the placeholder: a first load that failed with nothing cached
+      // would otherwise tell a grower with a full farm that it is empty.
+      isEmptyFarm:
+        hasRealData && plotBriefs.every((plot) => plot.cropCount === 0 && plot.bedCount === 0),
       plots: plotBriefs,
       needsAction,
       season,
@@ -528,6 +560,7 @@ export function useTodayBrief(): UseTodayBriefResult {
     [
       today,
       totals,
+      hasRealData,
       needsAction,
       plotBriefs,
       season,
@@ -589,5 +622,15 @@ export function useTodayBrief(): UseTodayBriefResult {
     [fallbackWeatherPlot, grouping.groups, refreshWeather, weatherPlotByKey, weatherPlots]
   );
 
-  return { brief, loading, hydrated, error, reload, refreshWeatherFor, jobsByDateFor };
+  return {
+    brief,
+    loading,
+    hydrated,
+    error,
+    refreshFailedAt,
+    lastSyncedAt,
+    reload,
+    refreshWeatherFor,
+    jobsByDateFor,
+  };
 }

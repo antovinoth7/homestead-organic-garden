@@ -699,7 +699,14 @@ export interface TodayBrief {
   dateLabel: string;
   /** Work still owed today: due plus overdue, completions removed. */
   remainingTasks: number;
+  /** Tasks logged as done today — what tells a finished day from an empty one. */
+  completedTasks: number;
   needActionCount: number;
+  /**
+   * No pot or ground plants and no beds on any plot. The plot cards would be a
+   * column of zeroes, so the screen offers a way to start instead.
+   */
+  isEmptyFarm: boolean;
   plots: PlotBrief[];
   needsAction: NeedsActionItem[];
   season: SeasonProgress;

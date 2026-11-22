@@ -82,6 +82,12 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       lineHeight: 28,
       ...font(theme, 'bodyBold', '700'),
     },
+    // "All done" and "Nothing due" stand where a figure does. Words at the
+    // figure's size would not fit half the panel beside the need-action count;
+    // the line height is kept so the label under it does not move.
+    heroStatValueWord: {
+      fontSize: 18,
+    },
     heroStatValueAlert: {
       color: theme.heroTextAlert,
     },
@@ -149,12 +155,5 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     loadingTiles: {
       paddingHorizontal: 16,
       marginTop: 10,
-    },
-    errorText: {
-      fontSize: 13,
-      color: theme.errorDark,
-      paddingHorizontal: 20,
-      paddingTop: 12,
-      ...font(theme, 'body'),
     },
   });

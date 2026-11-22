@@ -44,6 +44,10 @@ import { useTabBarScroll, TAB_BAR_HEIGHT } from '@/components/FloatingTabBar';
 import { TodayHeader } from '@/components/today/TodayHeader';
 import { PlotHealthFilter } from '@/components/today/PlotCard';
 import { PlotCarousel } from '@/components/today/PlotCarousel';
+import { FirstPlantCard } from '@/components/today/FirstPlantCard';
+import { RefreshNotice } from '@/components/today/RefreshNotice';
+import { useOfflineStatus } from '@/hooks/useOfflineStatus';
+import { refreshNoticeDetail } from '@/utils/refreshNoticeDetail';
 import { NeedsActionRow } from '@/components/today/NeedsActionRow';
 import { SeasonBlock } from '@/components/today/SeasonBlock';
 import { ForecastOverlay } from '@/components/today/ForecastOverlay';
@@ -67,8 +71,25 @@ export default function TodayScreen(): React.JSX.Element {
   const listRef = useRef<FlatList<NeedsActionItem>>(null);
   const { onScroll: onTabBarScroll, resetTabBar } = useTabBarScroll();
 
-  const { brief, loading, hydrated, error, reload, refreshWeatherFor, jobsByDateFor } =
-    useTodayBrief();
+  const {
+    brief,
+    loading,
+    hydrated,
+    refreshFailedAt,
+    lastSyncedAt,
+    reload,
+    refreshWeatherFor,
+    jobsByDateFor,
+  } = useTodayBrief();
+  const { isOnline } = useOfflineStatus();
+
+  // Offline is the global banner's to say; this is a failure the phone did not
+  // see coming — a timeout on a weak signal, or a server error. Dated against
+  // the moment it failed, so render never reads the clock.
+  const refreshNotice =
+    refreshFailedAt !== null && isOnline
+      ? refreshNoticeDetail(lastSyncedAt, refreshFailedAt)
+      : null;
   const [forecastPlotId, setForecastPlotId] = useState<string | null>(null);
 
   const openPlot = useMemo<PlotBrief | null>(
@@ -212,6 +233,14 @@ export default function TodayScreen(): React.JSX.Element {
     [navigation]
   );
 
+  // The empty farm's way in. `initial: false` puts the plant list under the form:
+  // without it the form would be the Plants stack's only screen, and Back would
+  // have no list to return to.
+  const goToAddPlant = useCallback(
+    () => navigation.navigate('Plants', { screen: 'PlantForm', initial: false }),
+    [navigation]
+  );
+
   // A season suggestion is a crop the farm does not have yet, so it has no
   // plant record to open — the catalog entry is where its spacing, depth and
   // days to harvest are, which is what the tile's figures are quoting from.
@@ -269,26 +298,35 @@ export default function TodayScreen(): React.JSX.Element {
         <TodayHeader
           dateLabel={brief.dateLabel}
           taskCount={brief.remainingTasks}
+          completedCount={brief.completedTasks}
           needActionCount={brief.needActionCount}
           topInset={insets.top}
           onPressTasks={goToCarePlan}
           onPressNeedAction={goToNeedsAction}
         />
 
-        {error !== null && <Text style={styles.errorText}>{error}</Text>}
+        {refreshNotice !== null && (
+          <RefreshNotice detail={refreshNotice} onRetry={handleRefresh} />
+        )}
 
-        {/* The card rides up onto the green. Suppressed while an error is
-            showing, so the card cannot pull up over the message. */}
-        <View style={error === null ? styles.plotsLift : null}>
-          <PlotCarousel
-            plots={brief.plots}
-            onPressPlot={handlePressPlot}
-            onPressOverdue={handlePressOverdue}
-            onPressWeather={handlePressWeather}
-            onPressHealth={handlePressHealth}
-            onPressBedStatus={handlePressBedStatus}
-            onPressBeds={goToBeds}
-          />
+        {/* The card rides up onto the green. Suppressed while the notice is
+            showing, so the card cannot pull up over it. */}
+        <View style={refreshNotice === null ? styles.plotsLift : null}>
+          {/* Nothing planted and no beds: the cards would be a column of
+              noughts, so the way to start stands in their place. */}
+          {brief.isEmptyFarm ? (
+            <FirstPlantCard onPressAddPlant={goToAddPlant} onPressAddBed={goToBeds} />
+          ) : (
+            <PlotCarousel
+              plots={brief.plots}
+              onPressPlot={handlePressPlot}
+              onPressOverdue={handlePressOverdue}
+              onPressWeather={handlePressWeather}
+              onPressHealth={handlePressHealth}
+              onPressBedStatus={handlePressBedStatus}
+              onPressBeds={goToBeds}
+            />
+          )}
         </View>
 
         {/* Withheld on an all-clear day: no heading, no empty row. */}
@@ -303,7 +341,8 @@ export default function TodayScreen(): React.JSX.Element {
     [
       brief,
       insets.top,
-      error,
+      refreshNotice,
+      handleRefresh,
       styles,
       goToCarePlan,
       goToNeedsAction,
@@ -314,6 +353,7 @@ export default function TodayScreen(): React.JSX.Element {
       handlePressHealth,
       handlePressBedStatus,
       goToBeds,
+      goToAddPlant,
     ]
   );
 
@@ -357,6 +397,7 @@ export default function TodayScreen(): React.JSX.Element {
         <TodayHeader
           dateLabel={brief.dateLabel}
           taskCount={0}
+          completedCount={0}
           needActionCount={0}
           topInset={insets.top}
           onPressTasks={goToCarePlan}

@@ -94,10 +94,8 @@ export const PlotCarousel = React.memo(function PlotCarousel({
 
   // The dots are colour only, so the reader is told the same thing in words.
   const overduePlots = plots.filter((plot) => plot.overdueCount > 0).length;
-  const overdueNote =
-    overduePlots === 0
-      ? ''
-      : ` ${overduePlots} ${overduePlots === 1 ? 'plot has' : 'plots have'} overdue work.`;
+  const overdueSubject = overduePlots === 1 ? 'plot has' : 'plots have';
+  const overdueNote = overduePlots === 0 ? '' : ` ${overduePlots} ${overdueSubject} overdue work.`;
 
   return (
     <View>
