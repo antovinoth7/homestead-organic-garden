@@ -15,6 +15,12 @@
 > - **Animations**: undo bars are native-driven.
 > - **Refocus**: the bed list, bed options, Today, bed detail, archived plants and input recipes refocus silently and keep unchanged data.
 > Lint baseline 51 → 47 (removed effects); tests 182 / 2329.
+> **2026-12-02 — Performance pass 2 (no product scope, no schema changes).** An analysis of what the November pass left uncovered; four fixes:
+> - **Intl in hot loops**: `farmDateKey` cached strings only, so every "today" read with a fresh `Date` (`calendarDaysOverdue`, `isFutureTask`) ran `Intl.formatToParts` — per task in the Care Plan's priority map, its due-status facets and inside the Catch up sort comparator. The key is now arithmetic (IST is a fixed +05:30; Intl kept for pre-1946 instants), and `formatFarmDate` and the journal card timestamp use cached formatters (`utils/dateFormat`) instead of `toLocale*String`, which builds a formatter per call.
+> - **Detail screens**: `getPlant`/`getBed` took three 10 s attempts before their stored fallback (~33 s of skeleton on a stalled link); they now use `CACHED_READ_OPTIONS`, and Plant/Bed detail paint from the in-memory list (`peekCachedPlant`/`peekCachedBed`). Plant detail and the journal list no longer load twice on open.
+> - **Today**: a cold start read every brief source three times and every focus rebuilt all plot cards twice; `useWeatherByPlot.refresh` is identity-stable, an unchanged weather refresh changes no state, and cached forecasts keep their identity. A fresh persisted forecast now paints on cold start.
+> - **Care Plan**: an unchanged reload re-ran the whole derivation chain; `useCalendarData` and `getTaskTemplates` now keep unchanged objects.
+> Lint baseline 47 → 45 (removed mount loads); tests 201 / 2547. Follow-ups (per-key AsyncStorage queue, collection growth) are in `docs/BEST_PRACTICES.md` P-10–P-12.
 > Older "Previous:" reconciliation notes: `docs/archive/ROADMAP_ARCHIVE.md`.
 > Status: Phase 0 / A / A2 / B / B2 / B3 / B4 / C / D / E / F shipped (Phase B with deliberate deferrals); Phase G–H planned
 > Scope: Solo developer, iterative build, Firebase free-tier
@@ -514,7 +520,7 @@ these block anything; they are recorded so they are not rediscovered as surprise
   baseline without the dirty check recomputing and leave the discard prompt
   reading a stale value. It is state now.
 
-- **Remaining: 47 `react-hooks/set-state-in-effect` warnings** (51 until the 2026-11-05 performance pass removed PlantsScreen's paging reset and mount/refresh loaders and Settings' duplicate mount load; 54 until the Care Plan v7 redesign removed the segment auto-select effect; 53 until the 2026-10-09 stale-code pass deleted the never-rendered `useWeather` and `DraggablePlantRow`), still demoted on
+- **Remaining: 45 `react-hooks/set-state-in-effect` warnings** (47 until the 2026-12-02 performance pass folded `usePlantDetail`'s and `JournalScreen`'s mount loads into their focus loads; 51 until the 2026-11-05 performance pass removed PlantsScreen's paging reset and mount/refresh loaders and Settings' duplicate mount load; 54 until the Care Plan v7 redesign removed the segment auto-select effect; 53 until the 2026-10-09 stale-code pass deleted the never-rendered `useWeather` and `DraggablePlantRow`), still demoted on
   purpose. The 11 genuine findings are fixed — state that was a pure function of
   other state, written back by an effect, costing a second render per change
   (`usePlantFormState`'s `location` and `coconutAgeInfo`, `PlantCard`'s
@@ -522,7 +528,7 @@ these block anything; they are recorded so they are not rediscovered as surprise
   mount reset, and five effects that allocated a fresh empty collection instead
   of bailing).
 
-  The 47 that remain are benign and fall into two shapes:
+  The 45 that remain are benign and fall into two shapes:
   - **Prop-to-state sync on open** (~14) — `useEffect(() => { if (visible) setX(prop) }, [visible, prop])`
     in sheets and modals. Clearing these means restructuring each sheet around a
     `key`-prop remount, which is its own piece of work and carries real UI risk.
@@ -535,7 +541,7 @@ these block anything; they are recorded so they are not rediscovered as surprise
 
 - `docs/ENTERPRISE_AUDIT.md` recommends running lint with `--max-warnings=0`.
   Now partly satisfied — the five promoted rules already fail the build. A
-  blanket `--max-warnings=0` still waits on the 47 above.
+  blanket `--max-warnings=0` still waits on the 45 above.
 
 - **Untested paths touched by this triage.** `usePlantFormState`, `PlantCard`,
   `CalendarScreen`, `usePlantPhotos`, `useCrossBedStatus`, `useWeatherByPlot` and

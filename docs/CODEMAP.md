@@ -1,19 +1,19 @@
 # Codemap
 
 > **Generated file — do not edit.** Regenerate with `npm run codemap`.
-> Snapshot: 2026-11-08 — src/: 770 files, 139,945 lines.
+> Snapshot: 2026-12-02 — src/: 791 files, 143,789 lines.
 >
 > Files marked ⚠️ exceed 800 lines: search inside them (Grep) instead of reading them whole.
 
 ## Large files (search, don't read whole)
 
-- src/screens/CalendarScreen.tsx (2561)
+- src/screens/CalendarScreen.tsx (2578)
 - src/utils/plantHelpers.ts (1853)
 - src/styles/bedCreationWizardStyles.ts (1659)
-- src/services/tasks.ts (1542)
+- src/services/tasks.ts (1513)
 - src/hooks/usePlantFormState.ts (1200)
-- src/services/plants.ts (1177)
-- src/types/database.types.ts (1161)
+- src/services/plants.ts (1189)
+- src/types/database.types.ts (1168)
 - src/screens/JournalFormScreen.tsx (1092)
 - src/screens/CatalogPlantDetailScreen.tsx (1064)
 - src/hooks/useBedCreationWizard.ts (937)
@@ -24,9 +24,9 @@
 
 ## src/
 
-### src/__tests__/components/ — 26 files, 5,139 lines
+### src/__tests__/components/ — 28 files, 5,411 lines
 
-- SeasonBlock.test.tsx (532)
+- SeasonBlock.test.tsx (594)
 - PlotCard.test.tsx (351)
 - VoiceDictation.test.tsx (339)
 - CarePlanBand.test.tsx (292)
@@ -41,15 +41,17 @@
 - PlantFilterSheet.test.tsx (184)
 - ReferenceBrowseHeader.test.tsx (181)
 - Skeleton.test.tsx (164)
+- PlotCarousel.test.tsx (147)
 - HeaderIconButton.test.tsx (144)
 - CatalogBrowseRow.test.tsx (141)
 - PlantInfoSection.test.tsx (137)
-- PlotCarousel.test.tsx (129)
 - HeaderSearchField.test.tsx (127)
 - CatalogRows.test.tsx (124)
 - ReferenceThumb.test.tsx (112)
 - JournalMoreDetails.test.tsx (108)
 - bedRotationSummary.test.ts (98)
+- RefreshNotice.test.tsx (97)
+- FirstPlantCard.test.tsx (95)
 - GardenIcon.test.tsx (91)
 - bedSuccessionTimeline.harvest.test.ts (60)
 
@@ -84,15 +86,19 @@
 - bed.fixtures.ts (23)
 - journal.fixtures.ts (16)
 
-### src/__tests__/hooks/ — 9 files, 1,540 lines
+### src/__tests__/hooks/ — 13 files, 2,272 lines
 
 - usePlantCatalogManager.test.tsx (315)
+- usePlantDetail.test.tsx (229)
 - useCatalogEntryForm.varieties.test.tsx (219)
+- useCalendarData.test.tsx (199)
 - journalFormValidation.test.ts (196)
 - useCatalogEntryForm.save.test.tsx (184)
 - usePlantList.test.tsx (179)
 - useVoiceLocale.test.ts (177)
+- useWeatherByPlot.test.tsx (166)
 - useCatalogEntryForm.delete.test.tsx (150)
+- useWeatherLocations.test.tsx (138)
 - blockReasonForStep.test.ts (77)
 - plantFormValidation.test.ts (43)
 
@@ -132,18 +138,20 @@
 - noFunctionalEmoji.test.ts (54)
 - agronomyEvidenceDocs.test.ts (44)
 
-### src/__tests__/services/ — 16 files, 2,680 lines
+### src/__tests__/services/ — 18 files, 3,666 lines
 
-- alerts.test.ts (497)
+- alerts.test.ts (674)
+- weatherResponse.test.ts (393)
+- plantProfilesNormalize.test.ts (321)
 - manualTaskScheduling.test.ts (317)
+- careTaskSync.test.ts (284)
 - offlineSync.test.ts (264)
-- weatherResponse.test.ts (206)
 - plantCatalog.localSuitability.test.ts (188)
 - plantProfilesTombstone.test.ts (166)
 - taskSkip.test.ts (154)
+- careTaskScheduling.test.ts (152)
 - plantProfilesCareBridge.test.ts (146)
 - beds.test.ts (141)
-- careTaskScheduling.test.ts (135)
 - weather.test.ts (109)
 - harvestTaskSelection.test.ts (86)
 - plantProfilesGroup.test.ts (85)
@@ -160,7 +168,7 @@
 - themes.test.ts (166)
 - ThemeProvider.test.tsx (120)
 
-### src/__tests__/utils/ — 94 files, 14,291 lines
+### src/__tests__/utils/ — 99 files, 14,736 lines
 
 - journalEntryOptions.test.ts (726)
 - careTaskFilters.test.ts (568)
@@ -189,6 +197,7 @@
 - bedStatus.test.ts (181)
 - sowNowChips.test.ts (168)
 - needsActionItems.test.ts (156)
+- firestoreTimeout.test.ts (155)
 - seasonHelpers.test.ts (155)
 - plantHistory.test.ts (153)
 - offlineQueueLogic.test.ts (149)
@@ -212,13 +221,15 @@
 - plantPhotos.test.ts (124)
 - safeStorage.test.ts (123)
 - journalStats.test.ts (121)
+- farmDate.test.ts (120)
 - plantAliases.test.ts (118)
 - rotationRules.rowLevel.test.ts (118)
+- errorLogging.test.ts (113)
 - riskHelpers.test.ts (110)
 - catalogCounts.test.ts (109)
 - scrollSpy.test.ts (109)
 - bedEditReconcile.test.ts (104)
-- firestoreTimeout.test.ts (98)
+- dateFormat.test.ts (102)
 - plantClassification.test.ts (98)
 - taskWeatherAdvisory.test.ts (91)
 - carePlanDisplay.test.ts (90)
@@ -228,7 +239,6 @@
 - plantHealth.test.ts (75)
 - backupManifest.test.ts (74)
 - plantEntryMapper.test.ts (72)
-- farmDate.test.ts (69)
 - taskBed.test.ts (69)
 - locationHelpers.test.ts (68)
 - imageCompression.test.ts (67)
@@ -243,6 +253,7 @@
 - journalSections.test.ts (56)
 - dateHelpers.test.ts (55)
 - plotBedCounts.test.ts (55)
+- heroTaskFigure.test.ts (52)
 - voiceInput.test.ts (50)
 - recurringTaskStatus.test.ts (48)
 - plantCompanions.test.ts (47)
@@ -250,8 +261,10 @@
 - locations.test.ts (42)
 - dragRowMath.test.ts (41)
 - referencePlantCoverage.test.ts (41)
+- briefClock.test.ts (40)
 - landCents.test.ts (38)
 - dataRegistrySnapshot.test.ts (33)
+- refreshNoticeDetail.test.ts (30)
 - seasonLabel.test.ts (26)
 - plantCategories.test.ts (24)
 - plantCapacity.test.ts (21)
@@ -451,14 +464,16 @@
 - SkeletonBlock.tsx (34)
 - index.ts (12)
 
-### src/components/today/ — 6 files, 1,542 lines
+### src/components/today/ — 8 files, 1,722 lines
 
 - PlotCard.tsx (453)
-- SeasonBlock.tsx (404)
+- SeasonBlock.tsx (441)
 - ForecastOverlay.tsx (392)
-- PlotCarousel.tsx (136)
-- TodayHeader.tsx (84)
+- PlotCarousel.tsx (148)
+- TodayHeader.tsx (97)
 - NeedsActionRow.tsx (73)
+- FirstPlantCard.tsx (66)
+- RefreshNotice.tsx (52)
 
 ### src/config/ — 7 files, 1,016 lines
 
@@ -551,14 +566,14 @@
 - types.ts (33)
 - activeZone.ts (26)
 
-### src/hooks/ — 40 files, 7,977 lines
+### src/hooks/ — 40 files, 8,186 lines
 
 - usePlantFormState.ts (1200) ⚠️ large — Grep/search inside, do not read whole
 - useBedCreationWizard.ts (937) ⚠️ large — Grep/search inside, do not read whole
 - useCatalogEntryForm.ts (736)
-- useCalendarData.ts (605)
+- useTodayBrief.ts (637)
+- useCalendarData.ts (623)
 - useLocationManager.ts (567)
-- useTodayBrief.ts (560)
 - usePlantCatalogManager.ts (356)
 - useVoiceInput.ts (221)
 - usePinchZoom.ts (192)
@@ -566,22 +581,22 @@
 - useReferenceBrowse.ts (177)
 - useOrganicInputBrowse.ts (171)
 - useVoiceLocale.ts (149)
+- usePlantDetail.ts (148)
 - usePendingCompletions.ts (140)
 - useCatalogSearch.ts (125)
-- usePlantDetail.ts (110)
+- useWeatherByPlot.ts (113)
 - useSectionScrollSpy.ts (110)
 - usePlantList.ts (101)
+- useBedData.ts (96)
 - useFarmCapacity.ts (96)
-- useBedData.ts (95)
 - journalFormValidation.ts (94)
-- useWeatherByPlot.ts (87)
+- useWeatherLocations.ts (91)
+- useBedDetail.ts (89)
 - usePlantHistory.ts (86)
 - usePlantPhotos.ts (80)
 - useOnboardingStatus.ts (68)
-- useWeatherLocations.ts (67)
 - bedWizardValidation.ts (65)
 - useSkeletonPulse.ts (65)
-- useBedDetail.ts (64)
 - useCrossBedStatus.ts (58)
 - useBedOptions.ts (57)
 - useLandCents.ts (53)
@@ -644,21 +659,21 @@
 
 - AppNavigator.tsx (204)
 
-### src/screens/ — 28 files, 11,978 lines
+### src/screens/ — 28 files, 12,088 lines
 
-- CalendarScreen.tsx (2561) ⚠️ large — Grep/search inside, do not read whole
+- CalendarScreen.tsx (2578) ⚠️ large — Grep/search inside, do not read whole
 - JournalFormScreen.tsx (1092) ⚠️ large — Grep/search inside, do not read whole
 - CatalogPlantDetailScreen.tsx (1064) ⚠️ large — Grep/search inside, do not read whole
 - PlantsScreen.tsx (755)
-- JournalScreen.tsx (728)
+- JournalScreen.tsx (721)
 - SettingsScreen.tsx (578)
 - MyFarmScreen.tsx (538)
 - BedListScreen.tsx (536)
 - ManagePlantCatalogScreen.tsx (511)
+- TodayScreen.tsx (473)
 - ArchivedPlantsScreen.tsx (395)
 - PlantDetailScreen.tsx (379)
 - BedDetailScreen.tsx (376)
-- TodayScreen.tsx (373)
 - BedCreationWizardScreen.tsx (367)
 - OnboardingScreen.tsx (317)
 - OrganicInputDetailScreen.tsx (240)
@@ -684,28 +699,28 @@
 - BedConfirmStep.tsx (226)
 - BedTypeStep.tsx (154)
 
-### src/services/ — 18 files, 7,217 lines
+### src/services/ — 18 files, 7,544 lines
 
-- tasks.ts (1542) ⚠️ large — Grep/search inside, do not read whole
-- plants.ts (1177) ⚠️ large — Grep/search inside, do not read whole
-- plantProfiles.ts (702)
+- tasks.ts (1513) ⚠️ large — Grep/search inside, do not read whole
+- plants.ts (1189) ⚠️ large — Grep/search inside, do not read whole
+- plantProfiles.ts (692)
 - backup.ts (617)
-- journal.ts (605)
-- weather.ts (381)
-- alertsLogic.ts (344)
-- taskSchedulingLogic.ts (316)
+- journal.ts (607)
+- taskSchedulingLogic.ts (518)
+- weather.ts (439)
+- alertsLogic.ts (430)
 - farmCapacity.ts (239)
-- beds.ts (224)
+- beds.ts (232)
 - locations.ts (212)
-- BedTaskResolver.ts (182)
+- BedTaskResolver.ts (181)
 - plantCatalog.ts (179)
 - offlineSync.ts (168)
 - todayBrief.ts (137)
-- bedLogic.ts (116)
+- bedLogic.ts (115)
 - weatherLogic.ts (65)
 - alerts.ts (11)
 
-### src/styles/ — 97 files, 18,129 lines
+### src/styles/ — 99 files, 18,302 lines
 
 - bedCreationWizardStyles.ts (1659) ⚠️ large — Grep/search inside, do not read whole
 - plantFormStyles.ts (853) ⚠️ large — Grep/search inside, do not read whole
@@ -717,10 +732,10 @@
 - plotEditStyles.ts (441)
 - plantDetailStyles.ts (440)
 - plotCardStyles.ts (390)
+- seasonBlockStyles.ts (365)
 - carePlanBandStyles.ts (361)
 - organicInputDetailStyles.ts (344)
 - forecastOverlayStyles.ts (337)
-- seasonBlockStyles.ts (324)
 - journalStyles.ts (317)
 - journalSheetStyles.ts (301)
 - plantsStyles.ts (291)
@@ -743,7 +758,7 @@
 - taskDetailSheetStyles.ts (181)
 - referenceBrowseStyles.ts (178)
 - collapsibleSectionStyles.ts (167)
-- todayScreenStyles.ts (161)
+- todayScreenStyles.ts (160)
 - optionPickerSheetStyles.ts (152)
 - bedRotationStyles.ts (149)
 - voiceDictationStyles.ts (139)
@@ -773,19 +788,21 @@
 - plantSectionHeaderStyles.ts (76)
 - pickerFieldStyles.ts (75)
 - catalogMetrics.ts (72)
+- plotCarouselStyles.ts (72)
 - expandableBlockStyles.ts (71)
 - imageZoomModalStyles.ts (71)
 - journalStatTilesStyles.ts (70)
+- firstPlantCardStyles.ts (68)
 - floatingLabelInputStyles.ts (68)
 - needsActionListStyles.ts (68)
 - plantHistoryTabStyles.ts (67)
 - themedDropdownStyles.ts (67)
 - catalogSheetStyles.ts (65)
-- plotCarouselStyles.ts (65)
 - carePlanSectionStyles.ts (64)
 - hiddenPlantsStyles.ts (64)
 - authStyles.ts (61)
 - fieldHelpStyles.ts (59)
+- refreshNoticeStyles.ts (58)
 - catalogDangerStyles.ts (56)
 - photoSourceModalStyles.ts (50)
 - undoToastStyles.ts (48)
@@ -814,18 +831,18 @@
 - styleTokens.ts (104)
 - styleCache.ts (23)
 
-### src/types/ — 5 files, 1,590 lines
+### src/types/ — 5 files, 1,603 lines
 
-- database.types.ts (1161) ⚠️ large — Grep/search inside, do not read whole
-- navigation.types.ts (274)
+- database.types.ts (1168) ⚠️ large — Grep/search inside, do not read whole
+- navigation.types.ts (280)
 - visual.types.ts (86)
 - offline.types.ts (49)
 - react-native-extensions.d.ts (20)
 
-### src/utils/ — 95 files, 15,120 lines
+### src/utils/ — 99 files, 15,517 lines
 
 - plantHelpers.ts (1853) ⚠️ large — Grep/search inside, do not read whole
-- journalEntryOptions.ts (749)
+- journalEntryOptions.ts (756)
 - rowLayoutEngine.ts (620)
 - carePlanSections.ts (519)
 - plantAliases.ts (449)
@@ -835,35 +852,35 @@
 - careTaskFilters.ts (341)
 - harvestStats.ts (328)
 - referenceFilters.ts (292)
-- safeStorage.ts (281)
+- safeStorage.ts (282)
 - catalogSearch.ts (276)
 - plantFilters.ts (274)
 - plotBriefLine.ts (269)
 - catalogListItems.ts (262)
+- firestoreTimeout.ts (245)
 - plotGrouping.ts (228)
 - weatherWords.ts (219)
 - organicInputFilters.ts (210)
-- firestoreTimeout.ts (207)
 - taskTimeWindow.ts (194)
 - journalListHelpers.ts (188)
+- errorTracker.ts (187)
 - catalogSummaries.ts (183)
 - quickStartPlanner.ts (180)
-- plantWatering.ts (171)
-- errorTracker.ts (165)
-- logger.ts (161)
+- farmDate.ts (179)
+- plantWatering.ts (176)
+- logger.ts (163)
 - plotRainMove.ts (160)
 - taskSummary.ts (157)
 - bedStatus.ts (156)
+- errorLogging.ts (153)
 - catalogValidation.ts (150)
-- offlineQueueLogic.ts (143)
 - carePlanDisplay.ts (142)
-- farmDate.ts (139)
-- structuralShare.ts (128)
+- offlineQueueLogic.ts (141)
+- structuralShare.ts (136)
 - upcomingJobs.ts (128)
 - pendingCompletionQueue.ts (127)
 - plantProfileMutations.ts (127)
 - plantingNow.ts (119)
-- errorLogging.ts (115)
 - riskHelpers.ts (110)
 - filterAndSortBeds.ts (109)
 - wateringForecast.ts (109)
@@ -871,11 +888,12 @@
 - plantNameGenerator.ts (107)
 - sowNowChips.ts (107)
 - referencePlantCoverage.ts (106)
+- dateFormat.ts (105)
 - backupManifest.ts (103)
 - plantPhotos.ts (101)
 - plantHistory.ts (99)
+- networkState.ts (98)
 - taskConstants.ts (98)
-- networkState.ts (93)
 - seasonProgress.ts (90)
 - plantEntryMapper.ts (86)
 - dateHelpers.ts (83)
@@ -893,6 +911,7 @@
 - taskWeatherAdvisory.ts (65)
 - plantTypeFromName.ts (60)
 - catalogFieldHelp.ts (55)
+- heroTaskFigure.ts (54)
 - journalSections.ts (54)
 - cropFamilyFromName.ts (53)
 - bedEditReconcile.ts (52)
@@ -907,7 +926,9 @@
 - textSanitizer.ts (45)
 - appLifecycle.ts (44)
 - voiceInput.ts (44)
+- refreshNoticeDetail.ts (38)
 - weatherTone.ts (38)
+- briefClock.ts (36)
 - preMonsoonTasks.ts (36)
 - plotBedCounts.ts (34)
 - taskBed.ts (34)
@@ -952,17 +973,17 @@
 - archive/ROADMAP_ARCHIVE.md (1861)
 - BED_MANAGEMENT_TAMIL_NADU_AUDIT.md (532)
 - BED_TAB_ROADMAP_ALIGNMENT.md (76)
-- BEST_PRACTICES.md (71)
-- CODEMAP.md (957)
+- BEST_PRACTICES.md (74)
+- CODEMAP.md (969)
 - COMPONENTS.md (115)
-- CONVENTIONS.md (277)
+- CONVENTIONS.md (302)
 - DOMAIN_LOGIC.md (283)
 - ENTERPRISE_AUDIT.md (444)
 - IMAGE_STORAGE.md (55)
-- IMPLEMENTATION_ROADMAP.md (750)
+- IMPLEMENTATION_ROADMAP.md (756)
 - REFERENCE_IMAGES.md (81)
 - SCHEMA_MIGRATIONS.md (63)
-- SERVICES.md (237)
+- SERVICES.md (238)
 - tamil-nadu-reference-audit.md (790)
 - TESTING.md (83)
 - TODAY_SCREEN_RECOMMENDATION.md (629)
