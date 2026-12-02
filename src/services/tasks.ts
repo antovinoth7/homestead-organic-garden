@@ -35,6 +35,7 @@ import {
   CACHE_KEYS,
 } from '@/lib/dataCache';
 import { TASK_LABELS, EARLY_COMPLETION_BLOCK_REASON } from '@/utils/taskConstants';
+import { reuseUnchanged } from '@/utils/structuralShare';
 import { getEffectiveGrowthStage, isPlantArchived } from '@/utils/plantHelpers';
 import { getPlantCareProfile } from '@/utils/plantCareDefaults';
 import {
@@ -86,7 +87,19 @@ export interface MarkTaskDoneOptions {
 }
 
 /**
- * Get all task templates with offline-first approach
+ * The last list `getTaskTemplates` fetched. Unlike the dataCache entry it
+ * survives `invalidate()`, so the refetch that follows a mutation can still
+ * reuse the templates the mutation did not touch.
+ */
+let lastTaskTemplates: TaskTemplate[] | null = null;
+
+/**
+ * Get all task templates with offline-first approach.
+ *
+ * Like `getAllPlants`, a refetch hands back the previous object for every
+ * template that did not change, and the previous array when none did — so
+ * memoized Care Plan cards, and the derivations keyed off them, skip a refetch
+ * that found nothing new.
  */
 export const getTaskTemplates = async (): Promise<TaskTemplate[]> => {
   const user = auth.currentUser;
@@ -108,12 +121,19 @@ export const getTaskTemplates = async (): Promise<TaskTemplate[]> => {
     const tasks = await dedup(CACHE_KEYS.TASK_TEMPLATES, async () => {
       const snapshot = await withTimeoutAndRetry(() => getDocs(q), CACHED_READ_OPTIONS);
 
-      return snapshot.docs.map((doc) => ({
+      const fetched = snapshot.docs.map((doc) => ({
         id: doc.id,
         ...doc.data(),
         created_at: convertTimestamp(doc.data().created_at),
         next_due_at: convertTimestamp(doc.data().next_due_at),
       })) as TaskTemplate[];
+
+      const shared = reuseUnchanged(
+        peekCached<TaskTemplate[]>(CACHE_KEYS.TASK_TEMPLATES) ?? lastTaskTemplates,
+        fetched
+      );
+      lastTaskTemplates = shared;
+      return shared;
     });
 
     // Cache locally

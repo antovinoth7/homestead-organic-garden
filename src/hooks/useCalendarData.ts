@@ -19,6 +19,7 @@ import { logger } from '../utils/logger';
 import { addDaysToDateKey, calendarDateKey, farmDateKey, farmToday } from '@/utils/farmDate';
 import { getErrorMessage } from '@/utils/errorLogging';
 import { groupByPlot, type PlotResolution } from '@/utils/plotGrouping';
+import { reuseUnchanged } from '@/utils/structuralShare';
 import {
   countCareFacets,
   filterCareTasks,
@@ -32,6 +33,13 @@ import {
 
 // Re-exported so the Care Plan keeps importing it from the hook it renders from.
 export type { HarvestReadyItem };
+
+/** Same members, so an unchanged orphan set keeps its identity. */
+function sameMembers(a: ReadonlySet<string>, b: ReadonlySet<string>): boolean {
+  if (a.size !== b.size) return false;
+  for (const id of a) if (!b.has(id)) return false;
+  return true;
+}
 
 export interface UseCalendarDataReturn {
   tasks: TaskTemplate[];
@@ -128,7 +136,17 @@ export function useCalendarData({
     };
   }, []);
 
-  /** Push one consistent snapshot of the sources into state. */
+  /**
+   * Push one consistent snapshot of the sources into state.
+   *
+   * Every load hands over new arrays even when nothing changed — the task list
+   * is re-filtered here, and the cache paint and the network read build their
+   * own objects — and these head the whole derivation chain below: the plot
+   * join, per-task priority, the six-pass facet counts, both date maps,
+   * harvests, every section list. Keeping the previous objects (and arrays)
+   * for unchanged data makes an unchanged load, including the revalidate
+   * after a cache paint, a no-op instead of a full re-derivation.
+   */
   const applySources = React.useCallback(
     (sources: {
       templates: TaskTemplate[];
@@ -142,11 +160,11 @@ export function useCalendarData({
         (task) => task.enabled && (!task.plant_id || plantIds.has(task.plant_id))
       );
 
-      setTasks(filteredTasks);
-      setAllTemplates(sources.templates);
-      setPlants(sources.plants);
-      setTodayLogs(sources.todayLogs);
-      setHarvestEntries(sources.harvests);
+      setTasks((prev) => reuseUnchanged(prev, filteredTasks));
+      setAllTemplates((prev) => reuseUnchanged(prev, sources.templates));
+      setPlants((prev) => reuseUnchanged(prev, sources.plants));
+      setTodayLogs((prev) => reuseUnchanged(prev, sources.todayLogs));
+      setHarvestEntries((prev) => reuseUnchanged(prev, sources.harvests));
 
       // Bed-level tasks whose bed is missing from `getBeds()` are hidden, never
       // deleted. Absence from a read is not evidence the bed was deleted: a
@@ -156,10 +174,10 @@ export function useCalendarData({
       // cascade in `beds.ts`, which knows a bed was actually removed.
       if (sources.beds) {
         const liveBedIds = new Set(sources.beds.map((bed) => bed.id));
-        const orphanBedTasks = filteredTasks.filter((task) =>
-          isBedLevelOrphanTask(task, liveBedIds)
+        const orphanIds = new Set(
+          filteredTasks.filter((task) => isBedLevelOrphanTask(task, liveBedIds)).map((t) => t.id)
         );
-        setOrphanBedTaskIds(new Set(orphanBedTasks.map((task) => task.id)));
+        setOrphanBedTaskIds((prev) => (sameMembers(prev, orphanIds) ? prev : orphanIds));
       }
     },
     []
