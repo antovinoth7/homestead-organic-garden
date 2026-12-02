@@ -28,7 +28,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../theme';
 import { createStyles } from '../styles/journalStyles';
-import { useNavigation, useRoute } from '@react-navigation/native';
+import { useFocusEffect, useNavigation, useRoute } from '@react-navigation/native';
 import { JournalScreenNavigationProp, JournalScreenRouteProp } from '../types/navigation.types';
 import { getErrorMessage } from '../utils/errorLogging';
 import { sanitizeAlphaNumericSpaces } from '../utils/textSanitizer';
@@ -160,26 +160,19 @@ export default function JournalScreen(): React.JSX.Element {
     void loadData();
   }, [loadData]);
 
-  useEffect(() => {
-    let isMounted = true;
-
-    // Load data on mount
-    loadData();
-
-    const unsubscribe = navigation.addListener('focus', () => {
-      if (isMounted) {
-        // Reset scroll and refresh data so imported image URIs render immediately.
-        listRef.current?.scrollToOffset({ offset: 0, animated: false });
-        resetTabBar();
-        void loadData({ silent: true });
-      }
-    });
-
-    return () => {
-      isMounted = false;
-      unsubscribe();
-    };
-  }, [navigation, resetTabBar, loadData]);
+  // One load per focus: the first, on open, shows the spinner; later ones
+  // revalidate silently. A mount load plus a focus listener used to run both
+  // on open, because React Navigation emits `focus` on the first render too.
+  const hasLoadedRef = useRef(false);
+  useFocusEffect(
+    useCallback(() => {
+      // Reset scroll and refresh data so imported image URIs render immediately.
+      listRef.current?.scrollToOffset({ offset: 0, animated: false });
+      resetTabBar();
+      void loadData({ silent: hasLoadedRef.current });
+      hasLoadedRef.current = true;
+    }, [resetTabBar, loadData])
+  );
 
   // Listen for refresh param from child screens (after add/edit/delete)
   useEffect(() => {

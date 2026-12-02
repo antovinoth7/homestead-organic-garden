@@ -12,11 +12,7 @@ import {
 } from 'firebase/firestore';
 import { getData, setData, KEYS } from '@/lib/storage';
 import { writeOrQueue } from '@/lib/offlineWrite';
-import {
-  withTimeoutAndRetry,
-  FIRESTORE_READ_TIMEOUT_MS,
-  CACHED_READ_OPTIONS,
-} from '@/utils/firestoreTimeout';
+import { withTimeoutAndRetry, CACHED_READ_OPTIONS } from '@/utils/firestoreTimeout';
 import { logError } from '@/utils/errorLogging';
 import { logger } from '@/utils/logger';
 import { getCached, peekCached, invalidate, dedup, CACHE_KEYS } from '@/lib/dataCache';
@@ -78,15 +74,27 @@ export async function getStoredBeds(): Promise<Bed[]> {
   return getData<Bed>(KEYS.BEDS);
 }
 
+/**
+ * One bed as the in-memory list holds it, whatever its age, or null.
+ * Synchronous and network-free: an instant first paint for the bed detail
+ * before `getBed` revalidates.
+ */
+export function peekCachedBed(id: string): Bed | null {
+  return peekCached<Bed[]>(CACHE_KEYS.BEDS)?.find((bed) => bed.id === id) ?? null;
+}
+
 export async function getBed(id: string): Promise<Bed | null> {
   const user = auth.currentUser;
   if (!user) throw new Error('Not authenticated');
   await refreshAuthToken();
 
   try {
-    const snap = await withTimeoutAndRetry(() => getDoc(doc(db, BEDS_COLLECTION, id)), {
-      timeoutMs: FIRESTORE_READ_TIMEOUT_MS,
-    });
+    // The cached-read policy, like the list reads: a stalled link reaches the
+    // stored copy below after one read timeout, not three plus backoff.
+    const snap = await withTimeoutAndRetry(
+      () => getDoc(doc(db, BEDS_COLLECTION, id)),
+      CACHED_READ_OPTIONS
+    );
     if (!snap.exists()) return null;
     return normalizeBed(snap.id, snap.data() as Record<string, unknown>);
   } catch (error) {

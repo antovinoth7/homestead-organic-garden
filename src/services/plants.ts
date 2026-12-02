@@ -316,6 +316,17 @@ export const getAllPlants = async (pageSize: number = FETCH_ALL_PAGE_SIZE): Prom
   });
 };
 
+/**
+ * One plant as the in-memory list holds it, whatever its age, or null.
+ * Synchronous and network-free: an instant first paint for the plant detail,
+ * whose list holds this very object with its photo already resolved, before
+ * `getPlant` revalidates. Falls back to the last `getAllPlants` result, which
+ * outlives `invalidate()`. Active plants only — an archived or deleted plant
+ * opened from elsewhere gets null and waits for `getPlant`.
+ */
+export const peekCachedPlant = (id: string): Plant | null =>
+  (peekCached<Plant[]>(CACHE_KEYS.ALL_PLANTS) ?? lastAllPlants)?.find((p) => p.id === id) ?? null;
+
 export const getPlant = async (id: string): Promise<Plant | null> => {
   const user = auth.currentUser;
   if (!user) throw new Error('Not authenticated');
@@ -325,9 +336,10 @@ export const getPlant = async (id: string): Promise<Plant | null> => {
   const docRef = doc(db, PLANTS_COLLECTION, id);
 
   try {
-    const docSnap = await withTimeoutAndRetry(() => getDoc(docRef), {
-      timeoutMs: FIRESTORE_READ_TIMEOUT_MS,
-    });
+    // The cached-read policy, like the list reads: a stalled link reaches the
+    // local copy below after one read timeout, not three plus backoff (~33 s
+    // of skeleton on the plant detail).
+    const docSnap = await withTimeoutAndRetry(() => getDoc(docRef), CACHED_READ_OPTIONS);
 
     if (!docSnap.exists()) return null;
 
