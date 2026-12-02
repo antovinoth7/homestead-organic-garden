@@ -62,6 +62,8 @@ import {
 /** First-launch placeholder: one plot card's worth of block. */
 const TODAY_SKELETON_CARDS: readonly SkeletonCardSize[] = ['tall'];
 
+const needsActionKey = (item: NeedsActionItem): string => item.alert.id;
+
 export default function TodayScreen(): React.JSX.Element {
   const navigation = useNavigation<TodayScreenNavigationProp>();
   const route = useRoute<TodayScreenRouteProp>();
@@ -108,10 +110,16 @@ export default function TodayScreen(): React.JSX.Element {
   // The scroll position is deliberately left alone here. Working down the
   // needs-action list means opening a row and coming back, and returning to the
   // top each time made the grower find their place again for every item.
+  //
+  // The first focus is the mount, which `useTodayBrief` already loads for — so
+  // only later focuses revalidate. Reloading here too ran a second full read of
+  // every source on each cold start.
+  const hasFocusedRef = useRef(false);
   useFocusEffect(
     useCallback(() => {
       resetTabBar();
-      void reload({ silent: true });
+      if (hasFocusedRef.current) void reload({ silent: true });
+      hasFocusedRef.current = true;
       // Leaving the tab with the overlay open would strand the user on a
       // forecast when they came back.
       return () => setForecastPlotId(null);
@@ -388,6 +396,23 @@ export default function TodayScreen(): React.JSX.Element {
 
   const separator = useCallback(() => <View style={styles.divider} />, [styles]);
 
+  // Stable props, so a re-render of this screen (a sync time, an alert count)
+  // does not re-render the list itself. FlatList is a PureComponent.
+  const listContentStyle = useMemo(
+    () => ({ paddingBottom: TAB_BAR_HEIGHT + Math.max(insets.bottom, 48) + 16 }),
+    [insets.bottom]
+  );
+  const refreshControl = useMemo(
+    () => (
+      <RefreshControl
+        refreshing={loading}
+        onRefresh={handleRefresh}
+        progressViewOffset={insets.top}
+      />
+    ),
+    [loading, handleRefresh, insets.top]
+  );
+
   // True first-ever launch: nothing cached, so there is genuinely nothing to paint.
   // Asked of the hook rather than of the brief — with no plots configured the
   // brief always carries its one fallback card, so it never looks empty.
@@ -418,23 +443,15 @@ export default function TodayScreen(): React.JSX.Element {
         ref={listRef}
         style={styles.list}
         data={brief.needsAction}
-        keyExtractor={(item) => item.alert.id}
+        keyExtractor={needsActionKey}
         renderItem={renderItem}
         ListHeaderComponent={listHeader}
         ListFooterComponent={listFooter}
         ItemSeparatorComponent={separator}
-        contentContainerStyle={{
-          paddingBottom: TAB_BAR_HEIGHT + Math.max(insets.bottom, 48) + 16,
-        }}
+        contentContainerStyle={listContentStyle}
         onScroll={onTabBarScroll}
         scrollEventThrottle={16}
-        refreshControl={
-          <RefreshControl
-            refreshing={loading}
-            onRefresh={handleRefresh}
-            progressViewOffset={insets.top}
-          />
-        }
+        refreshControl={refreshControl}
       />
 
       {openPlot !== null && (

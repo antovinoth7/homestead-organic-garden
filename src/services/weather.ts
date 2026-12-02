@@ -240,9 +240,39 @@ function normalizeCachedDay(item: unknown): DailyWeather | null {
   };
 }
 
+/**
+ * The normalized view of each cached object, so reading a cached forecast twice
+ * hands back the same instance. Normalizing builds a new object every time, and
+ * the Today brief keys its plot cards off forecast identity: before this, every
+ * focus re-read the same fresh forecast as a new object and rebuilt, and
+ * re-rendered, every plot card. Each result also maps to itself, so a
+ * normalized forecast stored back in the cache (as `dedup` does with whatever
+ * the fetch returned) keeps its identity too. A `WeakMap`, so a forecast the
+ * cache has dropped is not kept alive here.
+ */
+const normalizedForecasts = new WeakMap<object, WeatherForecast | null>();
+
 /** Validate and upgrade cached data written by older app versions. */
 export function normalizeCachedForecast(value: unknown): WeatherForecast | null {
   if (!value || typeof value !== 'object') return null;
+  const known = normalizedForecasts.get(value);
+  if (known !== undefined) return known;
+
+  const normalized = normalizeForecastObject(value);
+  normalizedForecasts.set(value, normalized);
+  if (normalized) normalizedForecasts.set(normalized, normalized);
+  return normalized;
+}
+
+/** True when the forecast was fetched within `WEATHER_FRESH_MS` of `now`. */
+export function isForecastFresh(
+  forecast: WeatherForecast | null,
+  now: number = Date.now()
+): forecast is WeatherForecast {
+  return forecast !== null && now - new Date(forecast.fetched_at).getTime() < WEATHER_FRESH_MS;
+}
+
+function normalizeForecastObject(value: object): WeatherForecast | null {
   const raw = value as RawCachedForecast;
   if (!isValidCachedHeader(raw)) return null;
 
@@ -342,12 +372,17 @@ export async function getWeatherForecast(
   primaryCoords = { lat, lng };
   const key = cacheKey(lat, lng);
   const cached = normalizeCachedForecast(peekCached<unknown>(key));
-  if (
-    !options.force &&
-    cached &&
-    Date.now() - new Date(cached.fetched_at).getTime() < WEATHER_FRESH_MS
-  ) {
+  if (!options.force && isForecastFresh(cached)) {
     return cached;
+  }
+
+  // A cold start has nothing in memory, but the forecast persisted by the last
+  // fetch is often still fresh. Serve it rather than leave the weather pill
+  // blank until Open-Meteo answers, and spend a request on every launch. Not
+  // inside `dedup`: a forced call joining it must still reach the network.
+  if (!options.force && !cached) {
+    const stored = await readStoredForecast(key);
+    if (isForecastFresh(stored)) return remember(key, stored);
   }
 
   // Housekeeping, once per session and off the fetch path.
@@ -371,21 +406,33 @@ export async function getWeatherForecast(
         },
         { timeoutMs: WEATHER_TIMEOUT_MS }
       );
-      const forecast = parseOpenMeteoForecast(json);
-      setCached(key, forecast);
+      const forecast = remember(key, parseOpenMeteoForecast(json));
       await safeSetItem(`${KEYS.WEATHER}:${key}`, JSON.stringify(forecast));
       return forecast;
     } catch (error) {
       logger.warn('getWeatherForecast: fetch failed, using cache', error as Error);
-      const stored = await safeGetItem(`${KEYS.WEATHER}:${key}`);
-      if (!stored) return cached;
-      try {
-        const fallback = normalizeCachedForecast(JSON.parse(stored));
-        if (fallback) setCached(key, fallback);
-        return fallback ?? cached;
-      } catch {
-        return cached;
-      }
+      const fallback = await readStoredForecast(key);
+      return fallback ? remember(key, fallback) : cached;
     }
   });
+}
+
+/** The persisted forecast for a cache key, normalized, or null if absent or unreadable. */
+async function readStoredForecast(key: string): Promise<WeatherForecast | null> {
+  const stored = await safeGetItem(`${KEYS.WEATHER}:${key}`);
+  if (!stored) return null;
+  try {
+    return normalizeCachedForecast(JSON.parse(stored));
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Cache a forecast and return the instance every later read of the key sees,
+ * so the caller's copy and the cache's never differ in identity.
+ */
+function remember(key: string, forecast: WeatherForecast): WeatherForecast {
+  setCached(key, forecast);
+  return normalizeCachedForecast(forecast) ?? forecast;
 }

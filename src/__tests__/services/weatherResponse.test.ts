@@ -9,12 +9,13 @@ jest.mock('@/utils/safeStorage', () => ({
 }));
 
 import {
+  getCachedForecast,
   getWeatherForecast,
   normalizeCachedForecast,
   parseOpenMeteoForecast,
   pruneLegacyWeatherStorage,
 } from '@/services/weather';
-import { safeGetAllKeys, safeMultiRemove } from '@/utils/safeStorage';
+import { safeGetAllKeys, safeGetItem, safeMultiRemove } from '@/utils/safeStorage';
 import { invalidateAll } from '@/lib/dataCache';
 
 const validResponse = () => ({
@@ -295,6 +296,77 @@ describe('getWeatherForecast cache policy', () => {
     const fetchMock = mockFetch();
     await expect(getWeatherForecast(91, 77)).rejects.toThrow(RangeError);
     expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  /** A forecast as the last successful fetch persisted it, `ageMs` ago. */
+  const persisted = (ageMs: number) =>
+    JSON.stringify({
+      ...parseOpenMeteoForecast(validResponse()),
+      fetched_at: new Date(Date.now() - ageMs).toISOString(),
+    });
+
+  // A cold start has nothing in memory; the persisted copy used to be read only
+  // after a failed fetch, so every launch waited on Open-Meteo.
+  it('serves a fresh persisted forecast on a cold start without fetching', async () => {
+    const fetchMock = mockFetch();
+    (safeGetItem as jest.Mock).mockResolvedValueOnce(persisted(60 * 60 * 1000));
+
+    const forecast = await getWeatherForecast(8.5234, 77.1678);
+
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(forecast?.daily.map((d) => d.date)).toEqual(['2026-08-09', '2026-08-10']);
+    // Now in memory: the next read neither fetches nor touches storage again.
+    await getWeatherForecast(8.5234, 77.1678);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('fetches when the persisted forecast is stale', async () => {
+    const fetchMock = mockFetch();
+    (safeGetItem as jest.Mock).mockResolvedValueOnce(persisted(4 * 60 * 60 * 1000));
+
+    await getWeatherForecast(8.6234, 77.2678);
+
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('still reaches the network on a forced refresh with a fresh persisted copy', async () => {
+    const fetchMock = mockFetch();
+    (safeGetItem as jest.Mock).mockResolvedValue(persisted(60 * 1000));
+    try {
+      await getWeatherForecast(8.7234, 77.3678, { force: true });
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+    } finally {
+      (safeGetItem as jest.Mock).mockResolvedValue(null);
+    }
+  });
+
+  // The Today brief keys its plot cards off forecast identity, so re-reading an
+  // unchanged forecast must not hand back a new object.
+  it('hands back one instance for a cached forecast, however often it is read', async () => {
+    mockFetch();
+    const fetched = await getWeatherForecast(8.8234, 77.4678);
+    const again = await getWeatherForecast(8.8234, 77.4678);
+
+    expect(again).toBe(fetched);
+    expect(getCachedForecast(8.8234, 77.4678)).toBe(fetched);
+  });
+});
+
+describe('normalizeCachedForecast identity', () => {
+  it('returns the same instance for the same cached object, and is stable on its result', () => {
+    const raw = parseOpenMeteoForecast(validResponse());
+    const first = normalizeCachedForecast(raw);
+
+    expect(normalizeCachedForecast(raw)).toBe(first);
+    expect(normalizeCachedForecast(first)).toBe(first);
+  });
+
+  it('still builds a fresh result for a different object with equal content', () => {
+    const a = normalizeCachedForecast(parseOpenMeteoForecast(validResponse()));
+    const b = normalizeCachedForecast(parseOpenMeteoForecast(validResponse()));
+
+    expect(b).not.toBe(a);
+    expect(b).toEqual(a);
   });
 });
 
