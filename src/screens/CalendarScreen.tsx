@@ -1443,7 +1443,15 @@ export default function CalendarScreen(): React.JSX.Element {
   // Catch up leads with what matters most: priority first, then the oldest.
   // Stable, so equal tasks keep the farmer's chosen sort.
   const catchUp = useMemo(() => {
-    const daysLate = (task: TaskTemplate): number => calendarDaysOverdue(task) ?? 0;
+    // Read once per task, against one clock reading: the sort below calls its
+    // comparator O(n log n) times, and overdue tasks mostly tie on priority
+    // (anything over two days late is critical), so the tiebreak runs on
+    // nearly every comparison.
+    const now = new Date();
+    const lateById = new Map(
+      openOverdue.map((task) => [task.id, calendarDaysOverdue(task, now) ?? 0])
+    );
+    const daysLate = (task: TaskTemplate): number => lateById.get(task.id) ?? 0;
     const tasksByUrgency = [...openOverdue].sort(
       (a, b) =>
         PRIORITY_RANK[getTaskPriority(a)] - PRIORITY_RANK[getTaskPriority(b)] ||
