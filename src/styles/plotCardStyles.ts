@@ -33,8 +33,8 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       marginHorizontal: CARD_GUTTER,
       marginTop: 12,
       backgroundColor: theme.card,
-      borderRadius: radius(theme, 'card', 20),
-      borderWidth: border(theme, 'card', StyleSheet.hairlineWidth),
+      borderRadius: radius(theme, 'card'),
+      borderWidth: border(theme, 'card'),
       borderColor: theme.borderLight,
       padding: 15,
       ...shadow(theme, 'card'),
@@ -43,8 +43,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     // ─── Header ──────────────────────────────────────────────────────────────
     eyebrow: {
       color: theme.textTertiary,
-      textTransform: 'uppercase',
-      ...eyebrow(theme, { fontSize: 10.5, letterSpacing: 1.1, fontWeight: '600' }),
+      ...eyebrow(theme),
     },
     titleRow: {
       flexDirection: 'row',
@@ -62,7 +61,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       fontSize: 17,
       letterSpacing: -0.2,
       color: theme.text,
-      ...font(theme, 'bodyBold', '700'),
+      ...font(theme, 'bodyBold'),
     },
 
     // ─── Forecast pill ───────────────────────────────────────────────────────
@@ -78,12 +77,12 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       gap: 5,
       height: 26,
       paddingHorizontal: 9,
-      borderRadius: radius(theme, 'chip', 999),
+      borderRadius: radius(theme, 'chip'),
       borderWidth: StyleSheet.hairlineWidth,
     },
     weatherPillText: {
       fontSize: 11.5,
-      ...font(theme, 'bodyMedium', '500'),
+      ...font(theme, 'bodyMedium'),
     },
 
     // One pair per `WeatherTone`. Cloud, fog and a missing forecast take
@@ -173,11 +172,11 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     },
     pill: {
       overflow: 'hidden',
-      borderRadius: radius(theme, 'chip', 999),
+      borderRadius: radius(theme, 'chip'),
       paddingHorizontal: 10,
       paddingVertical: 5,
       fontSize: 11.5,
-      ...font(theme, 'bodyBold', '700'),
+      ...font(theme, 'bodyBold'),
     },
     pillDue: {
       backgroundColor: theme.successLight,
@@ -199,7 +198,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     chevron: {
       fontSize: 16,
       color: theme.textTertiary,
-      ...font(theme, 'bodyMedium', '500'),
+      ...font(theme, 'bodyMedium'),
     },
 
     // ─── Context lines ───────────────────────────────────────────────────────
@@ -233,7 +232,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     // background, so it drops to the tertiary ramp.
     lineStrong: {
       color: theme.text,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
     lineMuted: {
       color: theme.textTertiary,
@@ -247,13 +246,13 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     // work mix have nothing in common but this row.
     rungTag: {
       overflow: 'hidden',
-      borderRadius: radius(theme, 'chip', 6),
+      borderRadius: radius(theme, 'chip'),
       paddingHorizontal: 7,
       paddingVertical: 3,
       fontSize: 9.5,
       letterSpacing: 0.9,
       textTransform: 'uppercase',
-      ...font(theme, 'bodyBold', '700'),
+      ...font(theme, 'bodyBold'),
     },
     rungTagOverdue: {
       backgroundColor: theme.errorLight,
@@ -292,7 +291,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       gap: 6,
     },
     tileTotal: {
-      ...monoMeta(theme, '500'),
+      ...monoMeta(theme),
       fontSize: 22,
       lineHeight: 24,
       color: theme.text,
@@ -302,7 +301,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     tileUnit: {
       fontSize: 12,
       color: theme.textTertiary,
-      ...font(theme, 'bodyMedium', '500'),
+      ...font(theme, 'bodyMedium'),
     },
 
     // ─── Status rows ─────────────────────────────────────────────────────────
@@ -356,16 +355,16 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     statusValue: {
       fontSize: 12.5,
       color: theme.textSecondary,
-      ...font(theme, 'bodyMedium', '500'),
+      ...font(theme, 'bodyMedium'),
     },
     statusLabel: {
       fontSize: 12.5,
       color: theme.textSecondary,
-      ...font(theme, 'bodyMedium', '500'),
+      ...font(theme, 'bodyMedium'),
     },
     statusMuted: {
       color: theme.textTertiary,
-      ...font(theme, 'body', '400'),
+      ...font(theme, 'body'),
     },
 
     // ─── Empty beds ──────────────────────────────────────────────────────────
@@ -378,12 +377,12 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       fontSize: 12.5,
       lineHeight: 18,
       color: theme.textTertiary,
-      ...font(theme, 'bodyMedium', '500'),
+      ...font(theme, 'bodyMedium'),
     },
     emptyBedsLink: {
       fontSize: 12.5,
       color: theme.primary,
       marginTop: 9,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
   });

@@ -32,7 +32,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     emptyTitle: {
       fontSize: 16,
       color: theme.text,
-      ...font(theme, 'title', '700'),
+      ...font(theme, 'title'),
     },
     emptyText: {
       fontSize: 14,

@@ -57,7 +57,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     stageLabel: {
       fontSize: 14,
       color: theme.text,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
     stageLabelRow: {
       flexDirection: 'row',
@@ -66,7 +66,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     },
     stageLabelCurrent: {
       color: theme.primary,
-      ...font(theme, 'bodyBold', '700'),
+      ...font(theme, 'bodyBold'),
     },
     stageLabelFuture: {
       color: theme.textTertiary,

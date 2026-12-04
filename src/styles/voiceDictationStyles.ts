@@ -51,11 +51,11 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     voiceLocaleText: {
       fontSize: 12,
       color: theme.textSecondary,
-      ...font(theme, 'bodyMedium', '500'),
+      ...font(theme, 'bodyMedium'),
     },
     voiceLocaleTextActive: {
       color: theme.primary,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
     voicePreview: {
       fontSize: 14,
@@ -72,8 +72,8 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       flexDirection: 'row',
       alignItems: 'center',
       height: 28,
-      borderRadius: radius(theme, 'chip', 14),
-      borderWidth: border(theme, 'chip', 1),
+      borderRadius: radius(theme, 'chip'),
+      borderWidth: border(theme, 'chip'),
       borderColor: theme.border,
       backgroundColor: theme.background,
       overflow: 'hidden',
@@ -112,7 +112,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       lineHeight: 18,
       letterSpacing: 0.3,
       color: theme.textSecondary,
-      ...font(theme, 'bodyBold', '700'),
+      ...font(theme, 'bodyBold'),
     },
     // Tamil needs more optical size than Latin to stay legible at this scale.
     // The line box stays 18 so swapping scripts never resizes the pill.
@@ -120,7 +120,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       fontSize: 14,
       lineHeight: 18,
       letterSpacing: 0,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
     compactLocaleTextMuted: {
       color: theme.textTertiary,

@@ -23,9 +23,9 @@ export const createStyles = (theme: Theme) =>
       width: '100%',
       maxWidth: 400,
       backgroundColor: theme.backgroundSecondary,
-      borderRadius: radius(theme, 'card', 16),
+      borderRadius: radius(theme, 'card'),
       padding: 20,
-      borderWidth: border(theme, 'card', 1),
+      borderWidth: border(theme, 'card'),
       borderColor: theme.border,
       ...shadow(theme, 'card'),
     },
@@ -38,12 +38,12 @@ export const createStyles = (theme: Theme) =>
     modalTitle: {
       fontSize: 18,
       color: theme.text,
-      ...font(theme, 'title', '700'),
+      ...font(theme, 'title'),
     },
     closeButton: {
       width: 32,
       height: 32,
-      borderRadius: radius(theme, 'iconButton', 16),
+      borderRadius: radius(theme, 'iconButton'),
       backgroundColor: theme.background,
       borderWidth: 1,
       borderColor: theme.border,
@@ -65,7 +65,7 @@ export const createStyles = (theme: Theme) =>
       flex: 1,
       alignItems: 'center',
       paddingVertical: 12,
-      borderRadius: radius(theme, 'button', 10),
+      borderRadius: radius(theme, 'button'),
     },
     modalButtonSecondary: {
       backgroundColor: theme.background,
@@ -78,11 +78,11 @@ export const createStyles = (theme: Theme) =>
     modalButtonTextSecondary: {
       fontSize: 14,
       color: theme.textSecondary,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
     modalButtonTextPrimary: {
       fontSize: 14,
       color: theme.textInverse,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
   });

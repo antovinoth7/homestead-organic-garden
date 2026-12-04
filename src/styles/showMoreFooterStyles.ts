@@ -32,7 +32,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     buttonText: {
       fontSize: 13,
       color: theme.primary,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
     buttonTextSecondary: {
       color: theme.textSecondary,

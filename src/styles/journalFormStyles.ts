@@ -63,7 +63,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     backButton: {
       width: 44,
       height: 44,
-      borderRadius: radius(theme, 'iconButton', 22),
+      borderRadius: radius(theme, 'iconButton'),
       alignItems: 'center',
       justifyContent: 'center',
       backgroundColor: theme.card,
@@ -74,7 +74,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       flex: 1,
       fontSize: 20,
       color: theme.text,
-      ...font(theme, 'title', '700'),
+      ...font(theme, 'title'),
     },
     content: {
       flex: 1,
@@ -112,7 +112,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     typeTileText: {
       fontSize: 12,
       color: theme.textSecondary,
-      ...font(theme, 'bodyBold', '700'),
+      ...font(theme, 'bodyBold'),
     },
     typeTileTextActive: {
       color: theme.textInverse,
@@ -143,7 +143,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     linkRowLabel: {
       fontSize: 16,
       color: theme.textSecondary,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
     linkRowValueWrap: {
       flex: 1,
@@ -153,7 +153,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     linkRowValue: {
       fontSize: 16,
       color: theme.text,
-      ...font(theme, 'bodyBold', '700'),
+      ...font(theme, 'bodyBold'),
     },
     linkRowValueEmpty: {
       color: theme.textTertiary,
@@ -161,7 +161,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     linkRowDetail: {
       fontSize: 12.5,
       color: theme.textTertiary,
-      ...font(theme, 'bodyMedium', '500'),
+      ...font(theme, 'bodyMedium'),
     },
 
     // ─── Section cards (harvest / pest-disease / milestone / after saving) ───
@@ -184,7 +184,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     label: {
       fontSize: 14,
       color: theme.textSecondary,
-      ...font(theme, 'bodyBold', '700'),
+      ...font(theme, 'bodyBold'),
     },
     fieldLabelRow: {
       flexDirection: 'row',
@@ -219,7 +219,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     segmentText: {
       fontSize: 15,
       color: theme.textTertiary,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
     segmentTextActive: {
       color: theme.text,
@@ -249,11 +249,11 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     optionTileText: {
       fontSize: 13.5,
       color: theme.textSecondary,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
     optionTileTextActive: {
       color: theme.primary,
-      ...font(theme, 'bodyBold', '700'),
+      ...font(theme, 'bodyBold'),
     },
 
     // ─── Harvest ─────────────────────────────────────────────────────────────
@@ -267,7 +267,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       flexShrink: 1,
       fontSize: 13,
       color: theme.textTertiary,
-      ...font(theme, 'bodyMedium', '500'),
+      ...font(theme, 'bodyMedium'),
     },
     stepperRow: {
       flexDirection: 'row',
@@ -277,7 +277,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     stepButton: {
       width: 58,
       height: 58,
-      borderRadius: radius(theme, 'iconButton', 14),
+      borderRadius: radius(theme, 'iconButton'),
       alignItems: 'center',
       justifyContent: 'center',
       backgroundColor: theme.background,
@@ -300,7 +300,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       fontSize: 30,
       color: theme.inputText,
       padding: 0,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
 
     // ─── Milestone ───────────────────────────────────────────────────────────
@@ -368,7 +368,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     },
     addPhotoButton: {
       height: 52,
-      borderRadius: radius(theme, 'button', 14),
+      borderRadius: radius(theme, 'button'),
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'center',
@@ -381,7 +381,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     addPhotoText: {
       fontSize: 15,
       color: theme.primary,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
     photoGrid: {
       flexDirection: 'row',
@@ -404,7 +404,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       right: -6,
       width: 24,
       height: 24,
-      borderRadius: radius(theme, 'iconButton', 12),
+      borderRadius: radius(theme, 'iconButton'),
       alignItems: 'center',
       justifyContent: 'center',
       backgroundColor: theme.text,
@@ -419,7 +419,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     tagChip: {
       minHeight: 42,
       paddingHorizontal: 14,
-      borderRadius: radius(theme, 'chip', 21),
+      borderRadius: radius(theme, 'chip'),
       justifyContent: 'center',
       ...pickable(theme),
     },
@@ -428,7 +428,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       fontSize: 14.5,
       color: theme.text,
       textTransform: 'capitalize',
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
     tagChipTextActive: {
       color: theme.primary,
@@ -444,7 +444,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     },
     saveButton: {
       height: 58,
-      borderRadius: radius(theme, 'button', 16),
+      borderRadius: radius(theme, 'button'),
       alignItems: 'center',
       justifyContent: 'center',
       backgroundColor: theme.primary,
@@ -456,7 +456,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     saveText: {
       fontSize: 17,
       color: theme.textInverse,
-      ...font(theme, 'bodyBold', '700'),
+      ...font(theme, 'bodyBold'),
     },
 
     // ─── Pest / disease suggestions ──────────────────────────────────────────
@@ -464,7 +464,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       fontSize: 13,
       color: theme.textTertiary,
       marginTop: -6,
-      ...font(theme, 'bodyMedium', '500'),
+      ...font(theme, 'bodyMedium'),
     },
     // Bleeds past the section card's 16pt padding so tiles scroll off the
     // card edge instead of being clipped inside it; the content padding puts
@@ -536,14 +536,14 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       alignItems: 'center',
       gap: 5,
       paddingHorizontal: 13,
-      borderRadius: radius(theme, 'chip', 20),
+      borderRadius: radius(theme, 'chip'),
       ...pickable(theme),
     },
     affectedPartChipActive: picked(theme),
     affectedPartChipText: {
       fontSize: 14,
       color: theme.text,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
     affectedPartChipTextActive: {
       color: theme.primary,
@@ -585,7 +585,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       fontSize: 12,
       color: theme.textTertiary,
       marginRight: 4,
-      ...font(theme, 'bodyMedium', '500'),
+      ...font(theme, 'bodyMedium'),
     },
     effortDot: {
       width: 9,
@@ -603,9 +603,8 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       gap: 6,
     },
     treatmentGroupLabel: {
-      textTransform: 'uppercase',
       color: theme.textTertiary,
-      ...eyebrow(theme, { fontSize: 12, letterSpacing: 0.8, fontWeight: '700' }),
+      ...eyebrow(theme),
     },
     treatmentGroupChips: {
       flexDirection: 'row',
@@ -619,7 +618,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       alignItems: 'center',
       gap: 8,
       paddingHorizontal: 13,
-      borderRadius: radius(theme, 'chip', 21),
+      borderRadius: radius(theme, 'chip'),
       ...pickable(theme),
     },
     treatmentChipActive: picked(theme),
@@ -631,7 +630,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     treatmentChipText: {
       fontSize: 14,
       color: theme.text,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
     treatmentChipTextActive: {
       color: theme.primary,
@@ -648,7 +647,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       flex: 1,
       fontSize: 15,
       color: theme.text,
-      ...font(theme, 'bodyMedium', '500'),
+      ...font(theme, 'bodyMedium'),
     },
     followUpDetail: {
       marginLeft: 32,
@@ -675,14 +674,14 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     moreToggleText: {
       fontSize: 15,
       color: theme.primary,
-      ...font(theme, 'bodyBold', '700'),
+      ...font(theme, 'bodyBold'),
     },
     moreSummary: {
       flex: 1,
       fontSize: 13,
       color: theme.textTertiary,
       marginLeft: 4,
-      ...font(theme, 'bodyMedium', '500'),
+      ...font(theme, 'bodyMedium'),
     },
     moreBody: {
       marginTop: 6,

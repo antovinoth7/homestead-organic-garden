@@ -33,9 +33,9 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     // No flex and no auto-fit: in this column a flexed, auto-fitting title
     // shrinks to its squeezed height, and Android ignores `minimumFontScale`.
     headerTitle: {
-      fontSize: typeSize(theme, 'title', 22),
+      fontSize: typeSize(theme, 'title'),
       color: theme.text,
-      ...font(theme, 'title', '700'),
+      ...font(theme, 'title'),
     },
     dateLine: {
       flexDirection: 'row',
@@ -60,20 +60,20 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       fontSize: 14,
       color: theme.primary,
       flexShrink: 1,
-      ...font(theme, 'bodyBold', '700'),
+      ...font(theme, 'bodyBold'),
     },
     dateLabelPicked: { color: theme.warningDark },
     todayPill: {
       height: 40,
       justifyContent: 'center',
       paddingHorizontal: 14,
-      borderRadius: radius(theme, 'chip', 20),
+      borderRadius: radius(theme, 'chip'),
       backgroundColor: theme.warningLight,
     },
     todayPillText: {
       fontSize: 13,
       color: theme.warningDark,
-      ...font(theme, 'bodyBold', '700'),
+      ...font(theme, 'bodyBold'),
     },
 
     // ── Progress card ──────────────────────────────────────────────────────
@@ -96,10 +96,10 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       flexShrink: 1,
       fontSize: 18,
       color: theme.heroText,
-      ...font(theme, 'title', '700'),
+      ...font(theme, 'title'),
     },
     progressDoneOf: {
-      ...mono(theme, '600'),
+      ...mono(theme),
       fontSize: 11,
       color: theme.heroTextMuted,
     },
@@ -117,7 +117,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     progressSubtitle: {
       fontSize: 12,
       color: theme.heroTextMuted,
-      ...font(theme, 'bodyMedium', '500'),
+      ...font(theme, 'bodyMedium'),
     },
 
     // ── First-load skeleton ────────────────────────────────────────────────
@@ -200,37 +200,37 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     title: {
       fontSize: 15,
       color: theme.text,
-      ...font(theme, 'title', '700'),
+      ...font(theme, 'title'),
     },
     titleOverdue: { color: theme.error },
     titleDone: { color: theme.successDark },
     nowChip: {
       paddingHorizontal: 7,
       paddingVertical: 2,
-      borderRadius: radius(theme, 'chip', 999),
+      borderRadius: radius(theme, 'chip'),
       backgroundColor: theme.primary,
     },
     nowChipText: {
       fontSize: 10,
       letterSpacing: 0.4,
       color: theme.textInverse,
-      ...font(theme, 'bodyBold', '700'),
+      ...font(theme, 'bodyBold'),
     },
     spacer: { flex: 1 },
     addPill: {
       minHeight: 32,
       justifyContent: 'center',
       paddingHorizontal: 10,
-      borderRadius: radius(theme, 'chip', 16),
+      borderRadius: radius(theme, 'chip'),
       backgroundColor: theme.card,
     },
     addPillText: {
       fontSize: 12,
       color: theme.primary,
-      ...font(theme, 'bodyBold', '700'),
+      ...font(theme, 'bodyBold'),
     },
     count: {
-      ...mono(theme, '700'),
+      ...mono(theme),
       fontSize: 12,
       color: theme.textSecondary,
     },
@@ -254,7 +254,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     moreRowText: {
       fontSize: 13,
       color: theme.error,
-      ...font(theme, 'bodyBold', '700'),
+      ...font(theme, 'bodyBold'),
     },
 
     // ── Harvest round ──────────────────────────────────────────────────────
@@ -264,8 +264,8 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       backgroundColor: theme.successLight,
     },
     roundFirst: {
-      borderTopLeftRadius: radius(theme, 'sheet', 14),
-      borderTopRightRadius: radius(theme, 'sheet', 14),
+      borderTopLeftRadius: radius(theme, 'sheet'),
+      borderTopRightRadius: radius(theme, 'sheet'),
     },
     roundLast: {
       marginBottom: 8,
@@ -291,12 +291,12 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     roundTitle: {
       fontSize: 15,
       color: theme.successDark,
-      ...font(theme, 'title', '700'),
+      ...font(theme, 'title'),
     },
     roundSubtitle: {
       fontSize: 12,
       color: theme.textSecondary,
-      ...font(theme, 'bodyMedium', '500'),
+      ...font(theme, 'bodyMedium'),
     },
     roundItem: {
       flexDirection: 'row',
@@ -313,31 +313,31 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     roundItemName: {
       fontSize: 14,
       color: theme.text,
-      ...font(theme, 'bodyBold', '700'),
+      ...font(theme, 'bodyBold'),
     },
     roundItemStatus: {
       fontSize: 12,
       color: theme.successDark,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
     roundItemStatusLate: { color: theme.warningDark },
     roundItemStatusSoon: { color: theme.textSecondary },
     roundItemSource: {
       color: theme.textTertiary,
-      ...font(theme, 'body', '400'),
+      ...font(theme, 'body'),
     },
     roundLog: {
       minHeight: 40,
       justifyContent: 'center',
       paddingHorizontal: 14,
-      borderRadius: radius(theme, 'card', 20),
+      borderRadius: radius(theme, 'card'),
       backgroundColor: theme.card,
       ...shadow(theme, 'card'),
     },
     roundLogText: {
       fontSize: 13,
       color: theme.successDark,
-      ...font(theme, 'bodyBold', '700'),
+      ...font(theme, 'bodyBold'),
     },
     soonToggle: {
       flexDirection: 'row',
@@ -350,7 +350,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       flex: 1,
       fontSize: 13,
       color: theme.text,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
     soonToggleMeta: {
       fontSize: 12,

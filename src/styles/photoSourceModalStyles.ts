@@ -8,9 +8,9 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       paddingHorizontal: 12,
     },
     optionGroup: {
-      borderRadius: radius(theme, 'card', 14),
+      borderRadius: radius(theme, 'card'),
       backgroundColor: theme.backgroundSecondary,
-      borderWidth: border(theme, 'card', 1),
+      borderWidth: border(theme, 'card'),
       borderColor: theme.border,
       overflow: 'hidden',
       ...shadow(theme, 'card'),
@@ -29,12 +29,12 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     optionText: {
       fontSize: 16,
       color: theme.text,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
     cancelButton: {
       marginTop: 10,
       paddingVertical: 16,
-      borderRadius: radius(theme, 'button', 14),
+      borderRadius: radius(theme, 'button'),
       backgroundColor: theme.backgroundSecondary,
       borderWidth: 1,
       borderColor: theme.border,
@@ -44,6 +44,6 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     cancelText: {
       fontSize: 16,
       color: theme.primary,
-      ...font(theme, 'bodyBold', '700'),
+      ...font(theme, 'bodyBold'),
     },
   });

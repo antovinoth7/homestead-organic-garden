@@ -111,6 +111,11 @@ version heading with the release date.
   Garden-only code paths (docked tab bar, flat More header, system-font
   fallbacks) are gone. `lightTheme` / `darkTheme` in `src/theme/colors.ts` now
   hold the Meadow values. A stored `@garden_theme_palette` choice is ignored.
+  The style-token helpers no longer take the Garden fallback argument
+  (`radius(theme, 'card')`, `font(theme, 'bodyStrong')`, `eyebrow(theme)`),
+  `labelCase()` / `MONO_FONT` / `MONO_META` are gone, and the legacy
+  `shadow*` / uppercase props that the theme tokens overrode were deleted
+  from the style factories.
 
 ### Planned (Phase 1)
 

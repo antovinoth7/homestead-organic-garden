@@ -13,16 +13,11 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     },
     card: {
       backgroundColor: theme.backgroundSecondary,
-      borderRadius: radius(theme, 'dialog', 20),
+      borderRadius: radius(theme, 'dialog'),
       padding: 28,
       alignItems: 'center' as const,
       width: '100%',
       maxWidth: 340,
-      shadowColor: theme.shadow,
-      shadowOffset: { width: 0, height: 8 },
-      shadowOpacity: 0.15,
-      shadowRadius: 24,
-      elevation: 8,
       ...shadow(theme, 'dialog'),
     },
     iconWrap: {
@@ -39,7 +34,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       color: theme.text,
       textAlign: 'center' as const,
       marginBottom: 8,
-      ...font(theme, 'title', '700'),
+      ...font(theme, 'title'),
     },
     message: {
       fontSize: 14,
@@ -56,7 +51,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       backgroundColor: theme.warningLight,
       borderWidth: 1,
       borderColor: theme.warningBorder,
-      borderRadius: radius(theme, 'chip', 10),
+      borderRadius: radius(theme, 'chip'),
       paddingHorizontal: 14,
       paddingVertical: 8,
       marginBottom: 24,
@@ -64,7 +59,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     overflowBadgeText: {
       fontSize: 13,
       color: theme.warningDark,
-      ...font(theme, 'bodyBold', '700'),
+      ...font(theme, 'bodyBold'),
     },
     overflowLabel: {
       fontSize: 12,
@@ -78,12 +73,12 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       justifyContent: 'center' as const,
       gap: 8,
       paddingVertical: 14,
-      borderRadius: radius(theme, 'button', 14),
+      borderRadius: radius(theme, 'button'),
       backgroundColor: theme.warning,
     },
     buttonText: {
       fontSize: 15,
       color: theme.textInverse,
-      ...font(theme, 'bodyBold', '700'),
+      ...font(theme, 'bodyBold'),
     },
   });

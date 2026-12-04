@@ -13,16 +13,11 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     },
     card: {
       backgroundColor: theme.backgroundSecondary,
-      borderRadius: radius(theme, 'dialog', 20),
+      borderRadius: radius(theme, 'dialog'),
       padding: 28,
       alignItems: 'center' as const,
       width: '100%',
       maxWidth: 340,
-      shadowColor: theme.shadow,
-      shadowOffset: { width: 0, height: 8 },
-      shadowOpacity: 0.15,
-      shadowRadius: 24,
-      elevation: 8,
       ...shadow(theme, 'dialog'),
     },
     iconWrap: {
@@ -39,7 +34,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       color: theme.text,
       textAlign: 'center' as const,
       marginBottom: 8,
-      ...font(theme, 'title', '700'),
+      ...font(theme, 'title'),
     },
     message: {
       fontSize: 14,
@@ -61,7 +56,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       justifyContent: 'center' as const,
       gap: 8,
       paddingVertical: 14,
-      borderRadius: radius(theme, 'button', 14),
+      borderRadius: radius(theme, 'button'),
     },
     cancelButton: {
       backgroundColor: theme.background,
@@ -72,7 +67,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       fontSize: 15,
       color: theme.text,
       flexShrink: 1,
-      ...font(theme, 'bodyBold', '700'),
+      ...font(theme, 'bodyBold'),
     },
     deleteButton: {
       backgroundColor: theme.error,
@@ -84,6 +79,6 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       fontSize: 15,
       color: theme.textInverse,
       flexShrink: 1,
-      ...font(theme, 'bodyBold', '700'),
+      ...font(theme, 'bodyBold'),
     },
   });

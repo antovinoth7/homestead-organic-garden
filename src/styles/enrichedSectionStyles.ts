@@ -13,9 +13,9 @@ export const createEnrichedSectionStyles = (theme: Theme): ReturnType<typeof Sty
     statGridItem: {
       width: '48%' as unknown as number,
       backgroundColor: theme.backgroundSecondary,
-      borderRadius: radius(theme, 'card', 12),
+      borderRadius: radius(theme, 'card'),
       padding: 12,
-      borderWidth: border(theme, 'card', 1),
+      borderWidth: border(theme, 'card'),
       borderColor: theme.borderLight,
       ...shadow(theme, 'card'),
     },
@@ -33,12 +33,12 @@ export const createEnrichedSectionStyles = (theme: Theme): ReturnType<typeof Sty
       fontSize: 12,
       lineHeight: 16,
       color: theme.textTertiary,
-      ...font(theme, 'bodyMedium', '500'),
+      ...font(theme, 'bodyMedium'),
     },
     statValue: {
       fontSize: 16,
       color: theme.text,
-      ...font(theme, 'bodyBold', '700'),
+      ...font(theme, 'bodyBold'),
     },
 
     // ─── Chip Sections (shared by Relationships, Nutrition, CareGuidance) ──────
@@ -56,14 +56,14 @@ export const createEnrichedSectionStyles = (theme: Theme): ReturnType<typeof Sty
       backgroundColor: theme.successLight,
       paddingHorizontal: 10,
       paddingVertical: 6,
-      borderRadius: radius(theme, 'chip', 16),
+      borderRadius: radius(theme, 'chip'),
       borderWidth: 1,
       borderColor: theme.successBorder,
     },
     companionChipText: {
       fontSize: 13,
       color: theme.successDark,
-      ...font(theme, 'bodyMedium', '500'),
+      ...font(theme, 'bodyMedium'),
     },
     incompatibleChip: {
       flexDirection: 'row',
@@ -72,14 +72,14 @@ export const createEnrichedSectionStyles = (theme: Theme): ReturnType<typeof Sty
       backgroundColor: theme.errorLight,
       paddingHorizontal: 10,
       paddingVertical: 6,
-      borderRadius: radius(theme, 'chip', 16),
+      borderRadius: radius(theme, 'chip'),
       borderWidth: 1,
       borderColor: theme.errorBorder,
     },
     incompatibleChipText: {
       fontSize: 13,
       color: theme.errorDark,
-      ...font(theme, 'bodyMedium', '500'),
+      ...font(theme, 'bodyMedium'),
     },
 
     // ─── Pest / Disease Chips (tappable) ───────────────────────────────────────
@@ -90,14 +90,14 @@ export const createEnrichedSectionStyles = (theme: Theme): ReturnType<typeof Sty
       backgroundColor: theme.warningLight,
       paddingHorizontal: 10,
       paddingVertical: 6,
-      borderRadius: radius(theme, 'chip', 16),
+      borderRadius: radius(theme, 'chip'),
       borderWidth: 1,
       borderColor: theme.warningBorder,
     },
     pestChipText: {
       fontSize: 13,
       color: theme.warningDark,
-      ...font(theme, 'bodyMedium', '500'),
+      ...font(theme, 'bodyMedium'),
     },
     diseaseChip: {
       flexDirection: 'row',
@@ -106,14 +106,14 @@ export const createEnrichedSectionStyles = (theme: Theme): ReturnType<typeof Sty
       backgroundColor: theme.cautionLight,
       paddingHorizontal: 10,
       paddingVertical: 6,
-      borderRadius: radius(theme, 'chip', 16),
+      borderRadius: radius(theme, 'chip'),
       borderWidth: 1,
       borderColor: theme.cautionBorder,
     },
     diseaseChipText: {
       fontSize: 13,
       color: theme.cautionDark,
-      ...font(theme, 'bodyMedium', '500'),
+      ...font(theme, 'bodyMedium'),
     },
 
     // ─── Safety Banner ─────────────────────────────────────────────────────────
@@ -143,7 +143,7 @@ export const createEnrichedSectionStyles = (theme: Theme): ReturnType<typeof Sty
       fontSize: 15,
       color: theme.errorDark,
       marginBottom: 2,
-      ...font(theme, 'title', '700'),
+      ...font(theme, 'title'),
     },
     safetyText: {
       fontSize: 13,
@@ -199,7 +199,7 @@ export const createEnrichedSectionStyles = (theme: Theme): ReturnType<typeof Sty
       fontSize: 14,
       color: theme.text,
       lineHeight: 20,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
     techniqueTiming: {
       fontSize: 12,
@@ -243,7 +243,7 @@ export const createEnrichedSectionStyles = (theme: Theme): ReturnType<typeof Sty
     bedLinkText: {
       fontSize: 15,
       color: theme.primary,
-      ...font(theme, 'bodyBold', '700'),
+      ...font(theme, 'bodyBold'),
     },
     bedDims: {
       fontSize: 12,
@@ -265,6 +265,6 @@ export const createEnrichedSectionStyles = (theme: Theme): ReturnType<typeof Sty
     bedInfoValue: {
       fontSize: 12,
       color: theme.text,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
   });

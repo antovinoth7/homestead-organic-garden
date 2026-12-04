@@ -18,7 +18,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     iconBtn: {
       width: 44,
       height: 44,
-      borderRadius: radius(theme, 'iconButton', 22),
+      borderRadius: radius(theme, 'iconButton'),
       backgroundColor: theme.primary,
       alignItems: 'center',
       justifyContent: 'center',
@@ -39,7 +39,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       right: -3,
       minWidth: 18,
       height: 18,
-      borderRadius: radius(theme, 'chip', 9),
+      borderRadius: radius(theme, 'chip'),
       borderWidth: 2,
       borderColor: theme.tabBarBackground,
       backgroundColor: theme.accent,
@@ -51,7 +51,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       fontSize: 10,
       color: theme.textInverse,
       lineHeight: 13,
-      ...font(theme, 'bodyBold', '700'),
+      ...font(theme, 'bodyBold'),
     },
     /**
      * Dot saying the magnifier hides a query that is still in force — the bar
@@ -82,7 +82,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     searchBackBtn: {
       width: 44,
       height: 44,
-      borderRadius: radius(theme, 'iconButton', 22),
+      borderRadius: radius(theme, 'iconButton'),
       backgroundColor: theme.primary,
       alignItems: 'center',
       justifyContent: 'center',

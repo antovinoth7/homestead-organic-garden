@@ -98,7 +98,7 @@ export function MyComponent({ value, onPress }: Props) {
 - Use React Native `StyleSheet` exclusively. No inline style objects in JSX.
 - Every component has a colocated `*Styles.ts` file that exports `createStyles(theme: Theme)`.
 - Spacing values: multiples of 4 or 8 (`4, 8, 12, 16, 20, 24`).
-- Border radius, border widths, shadows and type faces go through the theme tokens in `@/theme/styleTokens` (`radius`, `border`, `shadow`, `font`, `typeSize`, `eyebrow`, `labelCase`) — see `docs/COMPONENTS.md` → Theme.
+- Border radius, border widths, shadows and type faces go through the theme tokens in `@/theme/styleTokens` (`radius(theme, 'card')`, `border`, `shadow`, `font`, `typeSize`, `eyebrow`) — no fallback argument; see `docs/COMPONENTS.md` → Theme.
 - Typography: explicit font sizes (`12, 14, 16, 18, 20, 24`); faces via `font(theme, role, fallbackWeight)`, never a bare `fontFamily` string.
 - Never use platform-specific style hacks unless required; prefer cross-platform abstractions.
 

@@ -42,7 +42,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       flexDirection: 'row',
       alignItems: 'center',
       backgroundColor: theme.backgroundSecondary,
-      borderRadius: radius(theme, 'card', 12),
+      borderRadius: radius(theme, 'card'),
       padding: 10,
       paddingLeft: 14,
       marginBottom: 8,
@@ -57,7 +57,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       paddingHorizontal: 16,
       paddingTop: 14,
     },
-    card: { borderRadius: radius(theme, 'card', 12) },
+    card: { borderRadius: radius(theme, 'card') },
     cardShort: { height: 64 },
     cardMedium: { height: 120 },
     cardTall: { height: 180 },
@@ -77,8 +77,8 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       marginTop: 4,
       marginBottom: 8,
     },
-    chip: { height: 26, width: 76, borderRadius: radius(theme, 'chip', 13) },
-    section: { height: 110, borderRadius: radius(theme, 'card', 12), marginTop: 6 },
+    chip: { height: 26, width: 76, borderRadius: radius(theme, 'chip') },
+    section: { height: 110, borderRadius: radius(theme, 'card'), marginTop: 6 },
 
     // ── SkeletonForm: label + field pairs ─────────────────────────────────
     form: {
@@ -87,7 +87,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       gap: 8,
     },
     fieldLabel: { height: 12, width: '32%', borderRadius: 6, marginTop: 10 },
-    field: { height: 48, borderRadius: radius(theme, 'input', 10) },
+    field: { height: 48, borderRadius: radius(theme, 'input') },
 
     // ── SkeletonGrid: square photo tiles, three across ────────────────────
     grid: {
@@ -109,6 +109,6 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       gap: 10,
     },
     // 84 = the Journal stat tile's minHeight.
-    tile: { flex: 1, height: 84, borderRadius: radius(theme, 'tile', 12) },
+    tile: { flex: 1, height: 84, borderRadius: radius(theme, 'tile') },
     tileTall: { height: 132 },
   });

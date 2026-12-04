@@ -6,8 +6,8 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
   StyleSheet.create({
     sheet: {
       backgroundColor: theme.background,
-      borderTopLeftRadius: radius(theme, 'sheet', 20),
-      borderTopRightRadius: radius(theme, 'sheet', 20),
+      borderTopLeftRadius: radius(theme, 'sheet'),
+      borderTopRightRadius: radius(theme, 'sheet'),
       // maxHeight is computed at runtime (window height minus the top inset).
     },
     title: {
@@ -15,7 +15,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       color: theme.text,
       textAlign: 'center' as const,
       paddingVertical: 10,
-      ...font(theme, 'title', '700'),
+      ...font(theme, 'title'),
     },
     subtitle: {
       fontSize: 12,
@@ -43,7 +43,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     tabText: {
       fontSize: 13,
       color: theme.textSecondary,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
     tabTextActive: {
       color: theme.primary,
@@ -57,7 +57,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       color: theme.textTertiary,
       letterSpacing: 0.8,
       marginBottom: 8,
-      ...font(theme, 'bodyBold', '700'),
+      ...font(theme, 'bodyBold'),
     },
     varietyGrid: {
       flexDirection: 'row' as const,
@@ -67,9 +67,9 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     varietyChip: {
       paddingHorizontal: 12,
       paddingVertical: 8,
-      borderRadius: radius(theme, 'chip', 16),
+      borderRadius: radius(theme, 'chip'),
       backgroundColor: theme.backgroundSecondary,
-      borderWidth: border(theme, 'chip', 1.5),
+      borderWidth: border(theme, 'chip'),
       borderColor: theme.border,
     },
     varietyChipActive: {
@@ -79,11 +79,11 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     varietyChipText: {
       fontSize: 13,
       color: theme.text,
-      ...font(theme, 'bodyMedium', '500'),
+      ...font(theme, 'bodyMedium'),
     },
     varietyChipTextActive: {
       color: theme.primary,
-      ...font(theme, 'bodyBold', '700'),
+      ...font(theme, 'bodyBold'),
     },
     plantRow: {
       flexDirection: 'row' as const,
@@ -91,9 +91,9 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       paddingHorizontal: 12,
       paddingVertical: 12,
       marginBottom: 8,
-      borderRadius: radius(theme, 'card', 10),
+      borderRadius: radius(theme, 'card'),
       backgroundColor: theme.backgroundSecondary,
-      borderWidth: border(theme, 'card', 1.5),
+      borderWidth: border(theme, 'card'),
       borderColor: theme.border,
       gap: 10,
       ...shadow(theme, 'card'),
@@ -106,7 +106,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     plantName: {
       fontSize: 14,
       color: theme.text,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
     plantSub: {
       fontSize: 12,
@@ -138,7 +138,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     secondaryBtn: {
       flex: 1,
       paddingVertical: 12,
-      borderRadius: radius(theme, 'button', 10),
+      borderRadius: radius(theme, 'button'),
       borderWidth: 1.5,
       borderColor: theme.border,
       alignItems: 'center' as const,
@@ -147,12 +147,12 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     secondaryBtnText: {
       fontSize: 14,
       color: theme.text,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
     primaryBtn: {
       flex: 1,
       paddingVertical: 12,
-      borderRadius: radius(theme, 'button', 10),
+      borderRadius: radius(theme, 'button'),
       alignItems: 'center' as const,
       backgroundColor: theme.primary,
       ...shadow(theme, 'button'),
@@ -163,7 +163,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     primaryBtnText: {
       fontSize: 14,
       color: theme.textInverse,
-      ...font(theme, 'bodyBold', '700'),
+      ...font(theme, 'bodyBold'),
     },
     revertBtn: {
       marginTop: 12,
@@ -177,6 +177,6 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     revertBtnText: {
       fontSize: 13,
       color: theme.warning,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
   });

@@ -8,8 +8,8 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     // form screens share one card language.
     card: {
       backgroundColor: theme.card,
-      borderRadius: radius(theme, 'card', 12),
-      borderWidth: border(theme, 'card', 1),
+      borderRadius: radius(theme, 'card'),
+      borderWidth: border(theme, 'card'),
       borderColor: theme.borderLight,
       padding: 14,
       marginBottom: 14,
@@ -33,6 +33,6 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       flex: 1,
       fontSize: 14,
       color: theme.text,
-      ...font(theme, 'bodyBold', '700'),
+      ...font(theme, 'bodyBold'),
     },
   });

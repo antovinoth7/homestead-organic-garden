@@ -27,9 +27,9 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     // Row card
     card: {
       backgroundColor: theme.card,
-      borderWidth: border(theme, 'card', 1),
+      borderWidth: border(theme, 'card'),
       borderColor: theme.borderLight,
-      borderRadius: radius(theme, 'card', 14),
+      borderRadius: radius(theme, 'card'),
       paddingVertical: 12,
       paddingHorizontal: 13,
       flexDirection: 'row',
@@ -62,7 +62,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       fontSize: 14.5,
       color: theme.text,
       flexShrink: 1,
-      ...font(theme, 'bodyBold', '700'),
+      ...font(theme, 'bodyBold'),
     },
     cardTamil: {
       fontSize: 11,
@@ -87,12 +87,12 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     riskBadge: {
       paddingHorizontal: 8,
       paddingVertical: 3,
-      borderRadius: radius(theme, 'chip', 7),
+      borderRadius: radius(theme, 'chip'),
     },
     riskBadgeText: {
       fontSize: 10.5,
       letterSpacing: 0.5,
-      ...font(theme, 'bodyBold', '700'),
+      ...font(theme, 'bodyBold'),
     },
     cardPlantsLabel: {
       fontSize: 10.5,
@@ -126,6 +126,6 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     emptyActionText: {
       fontSize: 13,
       color: theme.textInverse,
-      ...font(theme, 'bodyBold', '700'),
+      ...font(theme, 'bodyBold'),
     },
   });

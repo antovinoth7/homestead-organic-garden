@@ -56,7 +56,7 @@ export const createStyles = (theme: Theme, fontScale = 1): ReturnType<typeof Sty
     backButton: {
       width: 44,
       height: 44,
-      borderRadius: radius(theme, 'iconButton', 22),
+      borderRadius: radius(theme, 'iconButton'),
       backgroundColor: theme.primary,
       alignItems: 'center',
       justifyContent: 'center',
@@ -78,9 +78,9 @@ export const createStyles = (theme: Theme, fontScale = 1): ReturnType<typeof Sty
       paddingHorizontal: 14,
       paddingVertical: 10,
       marginBottom: 12,
-      borderRadius: radius(theme, 'card', 12),
+      borderRadius: radius(theme, 'card'),
       backgroundColor: theme.backgroundSecondary,
-      borderWidth: border(theme, 'card', 1),
+      borderWidth: border(theme, 'card'),
       borderColor: theme.border,
       ...shadow(theme, 'card'),
     },
@@ -92,14 +92,14 @@ export const createStyles = (theme: Theme, fontScale = 1): ReturnType<typeof Sty
     },
     errorBannerAction: {
       color: theme.primary,
-      ...font(theme, 'bodyBold', '700'),
+      ...font(theme, 'bodyBold'),
     },
     /** The chevron that collapses search, mirroring `plantsStyles`. */
     /** Expanded search row — takes the place of the title in the header bar. */
     title: {
       fontSize: 20,
       color: theme.text,
-      ...font(theme, 'title', '700'),
+      ...font(theme, 'title'),
     },
 
     // ---- Search bar -------------------------------------------------------
@@ -157,7 +157,7 @@ export const createStyles = (theme: Theme, fontScale = 1): ReturnType<typeof Sty
       // The English name takes the ellipsis; the Tamil name is often the one a
       // grower here recognises, so it keeps its width.
       flexShrink: 1,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
     plantTamil: {
       fontSize: 13.5,
@@ -229,7 +229,7 @@ export const createStyles = (theme: Theme, fontScale = 1): ReturnType<typeof Sty
       color: theme.primary,
       flexShrink: 1,
       paddingRight: 8,
-      ...font(theme, 'bodyBold', '700'),
+      ...font(theme, 'bodyBold'),
     },
     catalogSectionCount: {
       ...mono(theme),
@@ -243,19 +243,19 @@ export const createStyles = (theme: Theme, fontScale = 1): ReturnType<typeof Sty
      */
     plantHabit: {
       color: theme.primary,
-      ...font(theme, 'bodyBold', '700'),
+      ...font(theme, 'bodyBold'),
     },
     plantCountChip: {
       paddingHorizontal: 8,
       paddingVertical: 2,
-      borderRadius: radius(theme, 'chip', 10),
+      borderRadius: radius(theme, 'chip'),
       backgroundColor: theme.primaryLight,
       marginRight: 4,
     },
     plantCountChipText: {
       fontSize: 11,
       color: theme.primary,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
     rowDivider: {
       // Absolute so the hairline paints on the card's bottom edge without adding
@@ -283,7 +283,7 @@ export const createStyles = (theme: Theme, fontScale = 1): ReturnType<typeof Sty
       color: theme.text,
       marginTop: 12,
       textAlign: 'center',
-      ...font(theme, 'title', '600'),
+      ...font(theme, 'title'),
     },
     emptyText: {
       fontSize: 13,
@@ -302,7 +302,7 @@ export const createStyles = (theme: Theme, fontScale = 1): ReturnType<typeof Sty
     emptyActionText: {
       fontSize: 13,
       color: theme.textInverse,
-      ...font(theme, 'bodyBold', '700'),
+      ...font(theme, 'bodyBold'),
     },
 
     // ---- Search results ---------------------------------------------------
@@ -314,9 +314,8 @@ export const createStyles = (theme: Theme, fontScale = 1): ReturnType<typeof Sty
       marginBottom: 8,
     },
     sectionLabel: {
-      textTransform: 'uppercase',
       color: theme.textSecondary,
-      ...eyebrow(theme, { fontSize: 12, letterSpacing: 0.6, fontWeight: '700' }),
+      ...eyebrow(theme),
     },
     sectionLabelCount: {
       ...mono(theme),
@@ -332,7 +331,7 @@ export const createStyles = (theme: Theme, fontScale = 1): ReturnType<typeof Sty
     resultHighlight: {
       backgroundColor: theme.accentLight,
       color: theme.warningDark,
-      ...font(theme, 'bodyBold', '700'),
+      ...font(theme, 'bodyBold'),
     },
 
     // ---- Recent searches --------------------------------------------------
@@ -346,7 +345,7 @@ export const createStyles = (theme: Theme, fontScale = 1): ReturnType<typeof Sty
     recentClearText: {
       fontSize: 12,
       color: theme.primary,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
     recentChipRow: {
       flexDirection: 'row',
@@ -359,9 +358,9 @@ export const createStyles = (theme: Theme, fontScale = 1): ReturnType<typeof Sty
       gap: 6,
       paddingHorizontal: 12,
       minHeight: 44,
-      borderRadius: radius(theme, 'chip', 22),
+      borderRadius: radius(theme, 'chip'),
       backgroundColor: theme.backgroundSecondary,
-      borderWidth: border(theme, 'chip', 1),
+      borderWidth: border(theme, 'chip'),
       borderColor: theme.border,
     },
     recentChipText: {
@@ -391,7 +390,7 @@ export const createStyles = (theme: Theme, fontScale = 1): ReturnType<typeof Sty
     },
     createCtaStrong: {
       textDecorationLine: 'underline',
-      ...font(theme, 'bodyBold', '700'),
+      ...font(theme, 'bodyBold'),
     },
 
     // ---- Filter sheet (category + grouping) -------------------------------
@@ -402,8 +401,8 @@ export const createStyles = (theme: Theme, fontScale = 1): ReturnType<typeof Sty
     },
     sheetContainer: {
       backgroundColor: theme.background,
-      borderTopLeftRadius: radius(theme, 'sheet', 20),
-      borderTopRightRadius: radius(theme, 'sheet', 20),
+      borderTopLeftRadius: radius(theme, 'sheet'),
+      borderTopRightRadius: radius(theme, 'sheet'),
       paddingHorizontal: 16,
     },
     sheetHeader: {
@@ -417,27 +416,26 @@ export const createStyles = (theme: Theme, fontScale = 1): ReturnType<typeof Sty
     sheetTitle: {
       fontSize: 18,
       color: theme.text,
-      ...font(theme, 'title', '700'),
+      ...font(theme, 'title'),
     },
     sheetSectionTitle: {
-      textTransform: 'uppercase',
       color: theme.textSecondary,
       marginTop: 16,
       marginBottom: 8,
-      ...eyebrow(theme, { fontSize: 13, letterSpacing: 0.5, fontWeight: '700' }),
+      ...eyebrow(theme),
     },
     /** "Reset" pill — shown only while a facet is off its default. */
     sheetClearBtn: {
       paddingHorizontal: 14,
       minHeight: 44,
       justifyContent: 'center',
-      borderRadius: radius(theme, 'button', 22),
+      borderRadius: radius(theme, 'button'),
       backgroundColor: theme.errorLight,
     },
     sheetClearText: {
       fontSize: 13,
       color: theme.error,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
     /**
      * The sheet holds two facets now — nine category chips and three grouping
@@ -458,9 +456,9 @@ export const createStyles = (theme: Theme, fontScale = 1): ReturnType<typeof Sty
       gap: 6,
       paddingHorizontal: 14,
       minHeight: 44,
-      borderRadius: radius(theme, 'chip', 22),
+      borderRadius: radius(theme, 'chip'),
       backgroundColor: theme.backgroundSecondary,
-      borderWidth: border(theme, 'chip', 1),
+      borderWidth: border(theme, 'chip'),
       borderColor: theme.border,
       ...shadow(theme, 'chip'),
     },
@@ -471,11 +469,11 @@ export const createStyles = (theme: Theme, fontScale = 1): ReturnType<typeof Sty
     sheetChipText: {
       fontSize: 14,
       color: theme.textSecondary,
-      ...font(theme, 'bodyMedium', '500'),
+      ...font(theme, 'bodyMedium'),
     },
     sheetChipTextActive: {
       color: theme.primary,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
     /**
      * The " (n)" on a category chip. A zero is information — "this category is

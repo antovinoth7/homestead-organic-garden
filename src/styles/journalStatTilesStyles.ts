@@ -47,13 +47,13 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       minWidth: 0,
     },
     value: {
-      ...monoMeta(theme, '700'),
+      ...monoMeta(theme),
       flexShrink: 1,
       fontSize: 26,
       lineHeight: 30,
     },
     unit: {
-      ...monoMeta(theme, '700'),
+      ...monoMeta(theme),
       fontSize: 13,
     },
     toneNeutral: { color: theme.text },
@@ -64,6 +64,6 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       fontSize: 13,
       lineHeight: 16,
       color: theme.textSecondary,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
   });

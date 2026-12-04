@@ -35,12 +35,12 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       fontSize: 17,
       color: theme.text,
       flex: 1,
-      ...font(theme, 'title', '700'),
+      ...font(theme, 'title'),
     },
     stickyBackButton: {
       width: 40,
       height: 40,
-      borderRadius: radius(theme, 'iconButton', 20),
+      borderRadius: radius(theme, 'iconButton'),
       backgroundColor: theme.primary,
       alignItems: 'center',
       justifyContent: 'center',
@@ -87,7 +87,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       left: 16,
       width: 40,
       height: 40,
-      borderRadius: radius(theme, 'iconButton', 20),
+      borderRadius: radius(theme, 'iconButton'),
       backgroundColor: theme.primary,
       alignItems: 'center',
       justifyContent: 'center',
@@ -114,21 +114,21 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     },
     heroRiskPill: {
       alignSelf: 'flex-start',
-      borderRadius: radius(theme, 'chip', 8),
+      borderRadius: radius(theme, 'chip'),
       paddingHorizontal: 9,
       paddingVertical: 4,
     },
     heroRiskPillText: {
       fontSize: 10.5,
       letterSpacing: 0.5,
-      ...font(theme, 'bodyBold', '700'),
+      ...font(theme, 'bodyBold'),
     },
     heroTitle: {
       fontSize: 32,
       lineHeight: 36,
       color: theme.text,
       marginTop: 8,
-      ...font(theme, 'title', '700'),
+      ...font(theme, 'title'),
     },
     heroSubtitle: {
       fontSize: 13.5,
@@ -142,9 +142,9 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       marginHorizontal: 18,
       marginTop: 16,
       backgroundColor: theme.card,
-      borderWidth: border(theme, 'card', 1),
+      borderWidth: border(theme, 'card'),
       borderColor: theme.borderLight,
-      borderRadius: radius(theme, 'card', 16),
+      borderRadius: radius(theme, 'card'),
       padding: 14,
       ...shadow(theme, 'card'),
     },
@@ -157,12 +157,12 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     riskCardTitle: {
       fontSize: 12,
       color: theme.text,
-      ...font(theme, 'bodyBold', '700'),
+      ...font(theme, 'bodyBold'),
     },
     riskCardReadout: {
       fontSize: 11,
       letterSpacing: 0.5,
-      ...font(theme, 'bodyBold', '700'),
+      ...font(theme, 'bodyBold'),
     },
     riskBars: {
       flexDirection: 'row',
@@ -186,7 +186,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     },
     riskBarLabelCurrent: {
       color: theme.text,
-      ...font(theme, 'bodyBold', '700'),
+      ...font(theme, 'bodyBold'),
     },
     riskAffectsRow: {
       flexDirection: 'row',
@@ -207,7 +207,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       minWidth: 0,
       fontSize: 11.5,
       color: theme.primary,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
 
     // Lower panel (spot/damage + action plan + prevention)
@@ -230,9 +230,9 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     pairCard: {
       flex: 1,
       backgroundColor: theme.card,
-      borderWidth: border(theme, 'card', 1),
+      borderWidth: border(theme, 'card'),
       borderColor: theme.borderLight,
-      borderRadius: radius(theme, 'card', 14),
+      borderRadius: radius(theme, 'card'),
       paddingVertical: 12,
       paddingHorizontal: 13,
       ...shadow(theme, 'card'),
@@ -241,7 +241,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       fontSize: 10,
       letterSpacing: 0.8,
       color: theme.textTertiary,
-      ...font(theme, 'bodyBold', '700'),
+      ...font(theme, 'bodyBold'),
     },
     pairText: {
       fontSize: 12.5,
@@ -256,7 +256,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       fontSize: 15,
       color: theme.text,
       marginBottom: 4,
-      ...font(theme, 'title', '700'),
+      ...font(theme, 'title'),
     },
     planSubtitle: {
       fontSize: 12.5,
@@ -266,9 +266,9 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     },
     planCard: {
       backgroundColor: theme.card,
-      borderWidth: border(theme, 'card', 1),
+      borderWidth: border(theme, 'card'),
       borderColor: theme.borderLight,
-      borderRadius: radius(theme, 'card', 16),
+      borderRadius: radius(theme, 'card'),
       marginBottom: 11,
       overflow: 'hidden',
       ...shadow(theme, 'card'),
@@ -290,7 +290,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     planNumberText: {
       fontSize: 12.5,
       color: theme.textInverse,
-      ...font(theme, 'bodyBold', '700'),
+      ...font(theme, 'bodyBold'),
     },
     planCardBody: {
       flex: 1,
@@ -300,7 +300,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       fontSize: 15,
       color: theme.text,
       lineHeight: 19,
-      ...font(theme, 'bodyBold', '700'),
+      ...font(theme, 'bodyBold'),
     },
     planChipRow: {
       flexDirection: 'row',
@@ -311,7 +311,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     planChip: {
       paddingHorizontal: 8,
       paddingVertical: 3,
-      borderRadius: radius(theme, 'chip', 7),
+      borderRadius: radius(theme, 'chip'),
     },
     planChipMethod: {
       backgroundColor: theme.primaryLight,
@@ -326,7 +326,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       fontSize: 10.5,
       letterSpacing: 0.3,
       textTransform: 'capitalize',
-      ...font(theme, 'bodyBold', '700'),
+      ...font(theme, 'bodyBold'),
     },
     planChipMethodText: {
       color: theme.primary,
@@ -337,7 +337,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     planChipDoseText: {
       color: theme.textTertiary,
       textTransform: 'none',
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
     planCardChevron: {
       paddingTop: 3,
@@ -396,7 +396,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       alignItems: 'center',
       gap: 7,
       backgroundColor: theme.primary,
-      borderRadius: radius(theme, 'button', 11),
+      borderRadius: radius(theme, 'button'),
       paddingVertical: 9,
       paddingHorizontal: 14,
       ...shadow(theme, 'button'),
@@ -404,7 +404,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     planAddButtonText: {
       fontSize: 13,
       color: theme.textInverse,
-      ...font(theme, 'bodyBold', '700'),
+      ...font(theme, 'bodyBold'),
     },
 
     // Prevention card
@@ -417,7 +417,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     preventionTitle: {
       fontSize: 12.5,
       color: theme.primary,
-      ...font(theme, 'bodyBold', '700'),
+      ...font(theme, 'bodyBold'),
     },
     preventionItem: {
       fontSize: 12.5,
@@ -442,7 +442,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     fallbackBackButton: {
       width: 40,
       height: 40,
-      borderRadius: radius(theme, 'iconButton', 20),
+      borderRadius: radius(theme, 'iconButton'),
       backgroundColor: theme.primary,
       alignItems: 'center',
       justifyContent: 'center',
@@ -451,6 +451,6 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     fallbackTitle: {
       fontSize: 22,
       color: theme.text,
-      ...font(theme, 'title', '700'),
+      ...font(theme, 'title'),
     },
   });

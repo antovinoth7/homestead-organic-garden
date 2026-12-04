@@ -45,7 +45,7 @@ export const createEditStyles = (theme: Theme): ReturnType<typeof StyleSheet.cre
       fontSize: 18,
       color: theme.text,
       flexShrink: 1,
-      ...font(theme, 'title', '700'),
+      ...font(theme, 'title'),
     },
     editHeaderSubtitle: {
       fontSize: 12,
@@ -90,8 +90,8 @@ export const createEditStyles = (theme: Theme): ReturnType<typeof StyleSheet.cre
       gap: 8,
       paddingVertical: 12,
       paddingHorizontal: 12,
-      borderRadius: radius(theme, 'card', 10),
-      borderWidth: border(theme, 'card', 1),
+      borderRadius: radius(theme, 'card'),
+      borderWidth: border(theme, 'card'),
       borderColor: theme.borderLight,
       backgroundColor: theme.backgroundSecondary,
       marginBottom: 12,
@@ -101,7 +101,7 @@ export const createEditStyles = (theme: Theme): ReturnType<typeof StyleSheet.cre
       flex: 1,
       fontSize: 14,
       color: theme.text,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
     adjustScheduleHint: {
       fontSize: 11,

@@ -34,7 +34,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     title: {
       fontSize: 13,
       color: theme.text,
-      ...font(theme, 'bodyBold', '700'),
+      ...font(theme, 'bodyBold'),
     },
     detail: {
       fontSize: 12,
@@ -52,6 +52,6 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     retryText: {
       fontSize: 13,
       color: theme.warningDark,
-      ...font(theme, 'bodyBold', '700'),
+      ...font(theme, 'bodyBold'),
     },
   });

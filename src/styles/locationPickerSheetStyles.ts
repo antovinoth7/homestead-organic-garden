@@ -6,8 +6,8 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
   StyleSheet.create({
     sheet: {
       backgroundColor: theme.background,
-      borderTopLeftRadius: radius(theme, 'sheet', 20),
-      borderTopRightRadius: radius(theme, 'sheet', 20),
+      borderTopLeftRadius: radius(theme, 'sheet'),
+      borderTopRightRadius: radius(theme, 'sheet'),
       // maxHeight is computed at runtime (window height minus the top inset).
       paddingBottom: 24,
     },
@@ -18,7 +18,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       paddingVertical: 10,
       borderBottomWidth: 1,
       borderBottomColor: theme.border,
-      ...font(theme, 'title', '700'),
+      ...font(theme, 'title'),
     },
     scrollContent: {
       paddingHorizontal: 14,
@@ -28,8 +28,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       color: theme.textTertiary,
       paddingTop: 14,
       paddingBottom: 8,
-      textTransform: 'uppercase' as const,
-      ...eyebrow(theme, { fontSize: 10, letterSpacing: 0.8, fontWeight: '700' }),
+      ...eyebrow(theme),
     },
     cardGrid: {
       flexDirection: 'row' as const,
@@ -40,8 +39,8 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       flexBasis: '47%' as const,
       flexGrow: 1,
       backgroundColor: theme.backgroundSecondary,
-      borderRadius: radius(theme, 'card', 12),
-      borderWidth: border(theme, 'card', 1.5),
+      borderRadius: radius(theme, 'card'),
+      borderWidth: border(theme, 'card'),
       borderColor: theme.border,
       padding: 12,
       alignItems: 'center' as const,
@@ -56,7 +55,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       fontSize: 13,
       color: theme.text,
       textAlign: 'center' as const,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
     locationCardNameSelected: {
       color: theme.primary,
@@ -64,13 +63,13 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     shortNameBadge: {
       paddingHorizontal: 7,
       paddingVertical: 2,
-      borderRadius: radius(theme, 'chip', 8),
+      borderRadius: radius(theme, 'chip'),
       backgroundColor: theme.backgroundTertiary,
     },
     shortNameBadgeText: {
       fontSize: 10,
       color: theme.textSecondary,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
     chipRow: {
       flexDirection: 'row' as const,
@@ -80,9 +79,9 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     chip: {
       paddingHorizontal: 14,
       paddingVertical: 8,
-      borderRadius: radius(theme, 'chip', 16),
+      borderRadius: radius(theme, 'chip'),
       backgroundColor: theme.backgroundSecondary,
-      borderWidth: border(theme, 'chip', 1),
+      borderWidth: border(theme, 'chip'),
       borderColor: theme.border,
     },
     chipSelected: {
@@ -96,7 +95,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     },
     chipTextSelected: {
       color: theme.primary,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
     emptyState: {
       alignItems: 'center' as const,

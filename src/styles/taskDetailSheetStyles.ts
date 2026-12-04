@@ -14,8 +14,8 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     },
     sheet: {
       backgroundColor: theme.backgroundSecondary,
-      borderTopLeftRadius: radius(theme, 'sheet', 24),
-      borderTopRightRadius: radius(theme, 'sheet', 24),
+      borderTopLeftRadius: radius(theme, 'sheet'),
+      borderTopRightRadius: radius(theme, 'sheet'),
       paddingTop: 12,
     },
     header: {
@@ -43,7 +43,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       fontSize: 20,
       color: theme.text,
       marginBottom: 2,
-      ...font(theme, 'title', '700'),
+      ...font(theme, 'title'),
     },
     subtitle: {
       fontSize: 14,
@@ -67,7 +67,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       flexShrink: 0,
       fontSize: 13,
       color: theme.textSecondary,
-      ...font(theme, 'bodyMedium', '500'),
+      ...font(theme, 'bodyMedium'),
     },
     // Value over its explanatory note, right-aligned against the label.
     valueBlock: {
@@ -80,7 +80,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       fontSize: 13,
       color: theme.text,
       textAlign: 'right',
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
     valueOverdue: {
       color: theme.error,
@@ -104,7 +104,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       fontSize: 11,
       color: theme.textTertiary,
       textAlign: 'right',
-      ...font(theme, 'bodyMedium', '500'),
+      ...font(theme, 'bodyMedium'),
     },
     amountEditor: {
       flex: 1,
@@ -136,7 +136,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     amountSaveText: {
       fontSize: 13,
       color: theme.textInverse,
-      ...font(theme, 'bodyBold', '700'),
+      ...font(theme, 'bodyBold'),
     },
     actions: {
       flexDirection: 'row',
@@ -149,7 +149,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       flex: 1,
       minHeight: 48,
       paddingVertical: 13,
-      borderRadius: radius(theme, 'button', 12),
+      borderRadius: radius(theme, 'button'),
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'center',
@@ -164,7 +164,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     actionText: {
       fontSize: 13,
       color: theme.textInverse,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
     notesLink: {
       alignSelf: 'center',
@@ -175,6 +175,6 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     notesLinkText: {
       fontSize: 13,
       color: theme.primary,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
   });

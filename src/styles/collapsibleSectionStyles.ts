@@ -6,10 +6,10 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
   StyleSheet.create({
     container: {
       backgroundColor: theme.card,
-      borderRadius: radius(theme, 'card', 12),
+      borderRadius: radius(theme, 'card'),
       marginBottom: 16,
       overflow: 'hidden',
-      borderWidth: border(theme, 'card', 1),
+      borderWidth: border(theme, 'card'),
       borderColor: theme.border,
       ...shadow(theme, 'card'),
     },
@@ -63,7 +63,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       fontSize: 16,
       color: theme.text,
       flexShrink: 1,
-      ...font(theme, 'title', '600'),
+      ...font(theme, 'title'),
     },
     headerSummary: {
       fontSize: 12,
@@ -85,7 +85,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     chevronButton: {
       width: 32,
       height: 32,
-      borderRadius: radius(theme, 'iconButton', 16),
+      borderRadius: radius(theme, 'iconButton'),
       alignItems: 'center',
       justifyContent: 'center',
     },
@@ -99,13 +99,13 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       backgroundColor: theme.success + '20',
       paddingHorizontal: 8,
       paddingVertical: 2,
-      borderRadius: radius(theme, 'chip', 10),
+      borderRadius: radius(theme, 'chip'),
       marginLeft: 8,
     },
     autoFilledText: {
       fontSize: 11,
       color: theme.success,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
     errorDot: {
       width: 8,
@@ -122,7 +122,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     statusCompleteBadge: {
       width: 22,
       height: 22,
-      borderRadius: radius(theme, 'chip', 11),
+      borderRadius: radius(theme, 'chip'),
       backgroundColor: theme.success,
       alignItems: 'center' as const,
       justifyContent: 'center' as const,
@@ -147,20 +147,20 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     statusRequiredText: {
       fontSize: 11,
       color: theme.error,
-      ...font(theme, 'bodyBold', '700'),
+      ...font(theme, 'bodyBold'),
     },
     statusOptionalBadge: {
       marginLeft: 8,
       backgroundColor: theme.background,
       paddingHorizontal: 8,
       paddingVertical: 3,
-      borderRadius: radius(theme, 'chip', 10),
-      borderWidth: border(theme, 'chip', 1),
+      borderRadius: radius(theme, 'chip'),
+      borderWidth: border(theme, 'chip'),
       borderColor: theme.borderLight,
     },
     statusOptionalText: {
       fontSize: 11,
       color: theme.textTertiary,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
   });

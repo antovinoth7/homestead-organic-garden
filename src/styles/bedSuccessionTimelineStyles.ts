@@ -10,15 +10,10 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     container: {
       marginTop: 4,
       backgroundColor: theme.card,
-      borderRadius: radius(theme, 'card', 12),
+      borderRadius: radius(theme, 'card'),
       padding: 12,
-      borderWidth: border(theme, 'card', 1),
+      borderWidth: border(theme, 'card'),
       borderColor: theme.border,
-      shadowColor: theme.shadow,
-      shadowOffset: { width: 0, height: 1 },
-      shadowOpacity: 0.06,
-      shadowRadius: 4,
-      elevation: 1,
       ...shadow(theme, 'card'),
     },
     timelineRow: {
@@ -37,12 +32,12 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     leftLabelText: {
       fontSize: 10,
       color: theme.text,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
     leftLabelGm: {
       fontSize: 10,
       color: theme.accent,
-      ...font(theme, 'bodyBold', '700'),
+      ...font(theme, 'bodyBold'),
     },
     leftLabelGmSub: {
       fontSize: 8,
@@ -75,7 +70,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     },
     bandLabel: {
       fontSize: 9,
-      ...font(theme, 'bodyBold', '700'),
+      ...font(theme, 'bodyBold'),
     },
     bandLabelCoolDry: {
       color: theme.textSecondary,
@@ -94,7 +89,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       position: 'absolute' as const,
       fontSize: 8,
       color: theme.textSecondary,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
     // Harvest bars
     harvestBar: {
@@ -136,7 +131,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       position: 'absolute' as const,
       fontSize: 8,
       color: theme.primary,
-      ...font(theme, 'bodyBold', '700'),
+      ...font(theme, 'bodyBold'),
     },
     // Legend row below the canvas
     legendRow: {
@@ -209,12 +204,12 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       color: theme.primary,
       letterSpacing: 1,
       marginBottom: 3,
-      ...font(theme, 'bodyBold', '700'),
+      ...font(theme, 'bodyBold'),
     },
     nextCropText: {
       fontSize: 12,
       color: theme.primary,
       lineHeight: 17,
-      ...font(theme, 'bodyMedium', '500'),
+      ...font(theme, 'bodyMedium'),
     },
   });

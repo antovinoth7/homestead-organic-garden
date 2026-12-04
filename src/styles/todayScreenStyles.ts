@@ -38,15 +38,15 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       paddingHorizontal: 20,
       paddingBottom: 26,
       backgroundColor: theme.heroGradientStart,
-      borderBottomLeftRadius: radius(theme, 'hero', 0),
-      borderBottomRightRadius: radius(theme, 'hero', 0),
+      borderBottomLeftRadius: radius(theme, 'hero'),
+      borderBottomRightRadius: radius(theme, 'hero'),
       overflow: 'hidden',
     },
     heroDate: {
       fontSize: 16,
       color: theme.heroText,
       letterSpacing: -0.2,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
     heroPanel: {
       flexDirection: 'row',
@@ -80,7 +80,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       fontSize: 24,
       color: theme.heroText,
       lineHeight: 28,
-      ...font(theme, 'bodyBold', '700'),
+      ...font(theme, 'bodyBold'),
     },
     // "All done" and "Nothing due" stand where a figure does. Words at the
     // figure's size would not fit half the panel beside the need-action count;
@@ -92,10 +92,9 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       color: theme.heroTextAlert,
     },
     heroStatLabel: {
-      textTransform: 'uppercase',
       color: theme.heroTextFaint,
       marginTop: 4,
-      ...eyebrow(theme, { fontSize: 11, letterSpacing: 0.9, fontWeight: '600' }),
+      ...eyebrow(theme),
     },
     heroStatLabelAlert: {
       color: theme.heroTextAlert,
@@ -128,13 +127,13 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       fontSize: 15.5,
       color: theme.text,
       letterSpacing: -0.2,
-      ...font(theme, 'title', '700'),
+      ...font(theme, 'title'),
     },
     sectionCount: {
       fontSize: 11.5,
       letterSpacing: 0.6,
       color: theme.errorDark,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
 
     // Indented past the icon tile (36 + 20 padding + 12 gap) so the eye follows

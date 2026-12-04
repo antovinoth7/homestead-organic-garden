@@ -14,7 +14,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     handle: {
       width: 44,
       height: 5,
-      borderRadius: radius(theme, 'bar', 2),
+      borderRadius: radius(theme, 'bar'),
       backgroundColor: theme.borderDark,
       alignSelf: 'center' as const,
       marginBottom: 4,

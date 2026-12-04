@@ -18,8 +18,8 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       marginHorizontal: CARD_GUTTER,
       marginTop: 12,
       backgroundColor: theme.card,
-      borderRadius: radius(theme, 'card', 20),
-      borderWidth: border(theme, 'card', StyleSheet.hairlineWidth),
+      borderRadius: radius(theme, 'card'),
+      borderWidth: border(theme, 'card'),
       borderColor: theme.borderLight,
       padding: 15,
       ...shadow(theme, 'card'),
@@ -28,7 +28,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       fontSize: 17,
       letterSpacing: -0.2,
       color: theme.text,
-      ...font(theme, 'bodyBold', '700'),
+      ...font(theme, 'bodyBold'),
     },
     body: {
       fontSize: 13.5,
@@ -51,7 +51,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     buttonText: {
       fontSize: 14.5,
       color: theme.textInverse,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
     // Beds are the other way in, for a grower who lays the ground out first.
     // A link, not a second button, so the two are not weighed against each other.
@@ -62,6 +62,6 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     linkText: {
       fontSize: 12.5,
       color: theme.primary,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
   });

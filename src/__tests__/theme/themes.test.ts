@@ -1,12 +1,6 @@
-/* eslint-disable import/first */
-// Node-only Jest preset: typography.ts resolves a per-platform monospace face.
-jest.mock('react-native', () => ({
-  Platform: { select: (spec: { default: unknown }) => spec.default },
-}));
-
 import { darkTheme, lightTheme } from '@/theme/colors';
 import type { Theme } from '@/theme/colors';
-import { border, eyebrow, font, labelCase, radius, shadow, typeSize } from '@/theme/styleTokens';
+import { border, eyebrow, font, radius, shadow, typeSize } from '@/theme/styleTokens';
 import { monoMeta } from '@/styles/typography';
 import { taskColor, TASK_TYPE_ORDER } from '@/utils/taskConstants';
 
@@ -89,30 +83,33 @@ describe('taskColor', () => {
 });
 
 describe('style tokens', () => {
-  const meadow = lightTheme;
-
-  it("returns Meadow's own values", () => {
-    expect(radius(meadow, 'card', 12)).toBe(24);
-    expect(radius(meadow, 'sheet', 20)).toBe(28);
-    expect(border(meadow, 'card', 1)).toBe(0);
-    expect(typeSize(meadow, 'title', 22)).toBe(28);
-    expect(font(meadow, 'title', '700')).toEqual({
+  it('reads the theme values', () => {
+    expect(radius(lightTheme, 'card')).toBe(24);
+    expect(radius(lightTheme, 'sheet')).toBe(28);
+    expect(border(lightTheme, 'card')).toBe(0);
+    expect(typeSize(lightTheme, 'title')).toBe(28);
+    expect(font(lightTheme, 'title')).toEqual({
       fontFamily: 'Outfit_600SemiBold',
       fontWeight: 'normal',
     });
-    expect(shadow(meadow, 'card')).toMatchObject({ elevation: 0, shadowOpacity: 0 });
-    expect(shadow(meadow, 'card').boxShadow).toContain('rgba(40,118,71,0.1)');
-    expect(labelCase(meadow)).toEqual({ textTransform: 'none', letterSpacing: 0 });
-    expect(eyebrow(meadow, { fontSize: 11, letterSpacing: 0.8 })).toMatchObject({
+    expect(eyebrow(lightTheme)).toEqual({
       fontSize: 13,
       letterSpacing: 0,
       textTransform: 'none',
       fontFamily: 'Figtree_600SemiBold',
+      fontWeight: 'normal',
     });
   });
 
+  it('draws the theme shadow over a cleared legacy shadow', () => {
+    expect(shadow(lightTheme, 'card')).toMatchObject({ elevation: 0, shadowOpacity: 0 });
+    expect(shadow(lightTheme, 'card').boxShadow).toContain('rgba(40,118,71,0.1)');
+    // Dark photos carry no shadow at all: only the reset is left.
+    expect(shadow(darkTheme, 'photo')).toEqual({ shadowOpacity: 0, elevation: 0 });
+  });
+
   it('uses the readout face for numbers', () => {
-    expect(monoMeta(meadow, '700')).toEqual({
+    expect(monoMeta(lightTheme)).toEqual({
       fontFamily: 'Outfit_600SemiBold',
       fontWeight: 'normal',
       fontVariant: ['tabular-nums'],

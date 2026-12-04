@@ -21,7 +21,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       fontSize: 32,
       color: theme.text,
       marginTop: 16,
-      ...font(theme, 'title', 'bold'),
+      ...font(theme, 'title'),
     },
     subtitle: {
       fontSize: 16,
@@ -35,7 +35,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     button: {
       backgroundColor: theme.primary,
       padding: 16,
-      borderRadius: radius(theme, 'button', 12),
+      borderRadius: radius(theme, 'button'),
       alignItems: 'center',
       marginTop: 8,
       ...shadow(theme, 'button'),
@@ -46,7 +46,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     buttonText: {
       color: theme.textInverse,
       fontSize: 18,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
     switchButton: {
       marginTop: 24,
@@ -55,6 +55,6 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     switchText: {
       color: theme.primary,
       fontSize: 16,
-      ...font(theme, 'bodyMedium', '500'),
+      ...font(theme, 'bodyMedium'),
     },
   });

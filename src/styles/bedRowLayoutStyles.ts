@@ -46,14 +46,14 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       color: theme.textInverse,
       letterSpacing: 0.3,
       flexShrink: 1,
-      ...font(theme, 'bodyBold', '700'),
+      ...font(theme, 'bodyBold'),
     },
     compassHeaderRight: {
       fontSize: 11,
       color: theme.textInverse,
       opacity: 0.85,
       marginLeft: 8,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
     compassFooter: {
       backgroundColor: theme.backgroundSecondary,
@@ -71,13 +71,13 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     compassFooterLeft: {
       fontSize: 11,
       color: theme.textSecondary,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
     compassFooterRight: {
       fontSize: 10,
       color: theme.textTertiary,
       letterSpacing: 0.5,
-      ...font(theme, 'bodyBold', '700'),
+      ...font(theme, 'bodyBold'),
     },
 
     // ── Capacity strip ────────────────────────────────────────────────────────
@@ -100,7 +100,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     },
     capacityStripText: {
       fontSize: 12,
-      ...font(theme, 'bodyBold', '700'),
+      ...font(theme, 'bodyBold'),
     },
     capacityStripTextOk: {
       color: theme.success,
@@ -142,13 +142,13 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     rowNumText: {
       fontSize: 11,
       color: theme.textInverse,
-      ...font(theme, 'bodyBold', '800'),
+      ...font(theme, 'bodyBold'),
     },
     rowNameText: {
       flex: 1,
       fontSize: 13,
       color: theme.text,
-      ...font(theme, 'bodyBold', '700'),
+      ...font(theme, 'bodyBold'),
     },
     badgeRow: {
       flexDirection: 'row',
@@ -159,54 +159,54 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     },
     nFixerBadge: {
       backgroundColor: theme.successLight,
-      borderRadius: radius(theme, 'chip', 4),
+      borderRadius: radius(theme, 'chip'),
       paddingHorizontal: 5,
       paddingVertical: 2,
     },
     nFixerBadgeText: {
       fontSize: 9,
       color: theme.successDark,
-      ...font(theme, 'bodyBold', '700'),
+      ...font(theme, 'bodyBold'),
     },
     fillsGapsBadge: {
       backgroundColor: theme.warningLight,
-      borderRadius: radius(theme, 'chip', 4),
+      borderRadius: radius(theme, 'chip'),
       paddingHorizontal: 5,
       paddingVertical: 2,
     },
     fillsGapsBadgeText: {
       fontSize: 9,
       color: theme.warningDark,
-      ...font(theme, 'bodyBold', '700'),
+      ...font(theme, 'bodyBold'),
     },
     staggeredBadge: {
       backgroundColor: theme.accentLight,
-      borderRadius: radius(theme, 'chip', 4),
+      borderRadius: radius(theme, 'chip'),
       paddingHorizontal: 5,
       paddingVertical: 2,
     },
     staggeredBadgeText: {
       fontSize: 9,
       color: theme.accent,
-      ...font(theme, 'bodyBold', '700'),
+      ...font(theme, 'bodyBold'),
     },
     mainCropBadge: {
       backgroundColor: theme.backgroundSecondary,
-      borderRadius: radius(theme, 'chip', 4),
+      borderRadius: radius(theme, 'chip'),
       paddingHorizontal: 5,
       paddingVertical: 2,
-      borderWidth: border(theme, 'chip', 1),
+      borderWidth: border(theme, 'chip'),
       borderColor: theme.border,
     },
     mainCropBadgeText: {
       fontSize: 9,
       color: theme.textSecondary,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
     plantCountText: {
       fontSize: 11,
       color: theme.textSecondary,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
 
     // ── Plant tiles ───────────────────────────────────────────────────────────
@@ -257,7 +257,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       color: theme.text,
       textAlign: 'center',
       lineHeight: 15,
-      ...font(theme, 'bodyBold', '700'),
+      ...font(theme, 'bodyBold'),
     },
     plantTileSpacing: {
       fontSize: 10,
@@ -281,7 +281,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     emptySlotSpacingText: {
       fontSize: 9,
       color: theme.textTertiary,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
 
     // ── Care task chips ────────────────────────────────────────────────────────
@@ -295,26 +295,26 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     },
     careTaskChip: {
       backgroundColor: theme.backgroundSecondary,
-      borderRadius: radius(theme, 'chip', 20),
+      borderRadius: radius(theme, 'chip'),
       paddingHorizontal: 10,
       paddingVertical: 4,
-      borderWidth: border(theme, 'chip', 1),
+      borderWidth: border(theme, 'chip'),
       borderColor: theme.border,
     },
     careTaskChipText: {
       fontSize: 10,
       color: theme.textSecondary,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
 
     // ── Planting schedule ─────────────────────────────────────────────────────
     scheduleSection: {
       backgroundColor: theme.backgroundSecondary,
-      borderRadius: radius(theme, 'card', 10),
+      borderRadius: radius(theme, 'card'),
       padding: 14,
       marginTop: 8,
       marginBottom: 8,
-      borderWidth: border(theme, 'card', 1),
+      borderWidth: border(theme, 'card'),
       borderColor: theme.border,
       ...shadow(theme, 'card'),
     },
@@ -323,7 +323,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       color: theme.textTertiary,
       letterSpacing: 1,
       marginBottom: 10,
-      ...font(theme, 'bodyBold', '800'),
+      ...font(theme, 'bodyBold'),
     },
     scheduleWeekRow: {
       marginBottom: 10,
@@ -332,7 +332,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       fontSize: 12,
       color: theme.text,
       marginBottom: 6,
-      ...font(theme, 'bodyBold', '700'),
+      ...font(theme, 'bodyBold'),
     },
     scheduleTagsRow: {
       flexDirection: 'row',
@@ -340,7 +340,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       gap: 6,
     },
     scheduleTag: {
-      borderRadius: radius(theme, 'chip', 6),
+      borderRadius: radius(theme, 'chip'),
       paddingHorizontal: 10,
       paddingVertical: 4,
     },
@@ -356,7 +356,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     },
     scheduleTagText: {
       fontSize: 11,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
     scheduleTagTextNow: {
       color: theme.primary,
@@ -368,11 +368,11 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     // ── Rules panel ────────────────────────────────────────────────────────────
     rulesPanel: {
       backgroundColor: theme.backgroundSecondary,
-      borderRadius: radius(theme, 'card', 10),
+      borderRadius: radius(theme, 'card'),
       padding: 14,
       marginTop: 4,
       marginBottom: 8,
-      borderWidth: border(theme, 'card', 1),
+      borderWidth: border(theme, 'card'),
       borderColor: theme.border,
       ...shadow(theme, 'card'),
     },
@@ -381,7 +381,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       color: theme.textTertiary,
       letterSpacing: 1,
       marginBottom: 10,
-      ...font(theme, 'bodyBold', '800'),
+      ...font(theme, 'bodyBold'),
     },
     ruleItem: {
       flexDirection: 'row',
@@ -399,7 +399,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     },
     ruleTextWarn: {
       color: theme.error,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
 
     // ── Legend ─────────────────────────────────────────────────────────────────
@@ -445,7 +445,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     legendText: {
       fontSize: 10,
       color: theme.textSecondary,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
 
     // ── Ghost rows (unoccupied layers) ─────────────────────────────────────────
@@ -455,8 +455,8 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
 
     // ── AvailableLayersSection ─────────────────────────────────────────────────
     availableLayersCard: {
-      borderRadius: radius(theme, 'card', 10),
-      borderWidth: border(theme, 'card', 1),
+      borderRadius: radius(theme, 'card'),
+      borderWidth: border(theme, 'card'),
       borderColor: theme.border,
       backgroundColor: theme.backgroundSecondary,
       marginBottom: 6,
@@ -474,18 +474,18 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       flex: 1,
       fontSize: 13,
       color: theme.text,
-      ...font(theme, 'bodyBold', '700'),
+      ...font(theme, 'bodyBold'),
     },
     availableLayersBadge: {
       backgroundColor: theme.primaryLight,
-      borderRadius: radius(theme, 'chip', 10),
+      borderRadius: radius(theme, 'chip'),
       paddingHorizontal: 7,
       paddingVertical: 2,
     },
     availableLayersBadgeText: {
       fontSize: 11,
       color: theme.primary,
-      ...font(theme, 'bodyBold', '700'),
+      ...font(theme, 'bodyBold'),
     },
     availableLayersList: {
       borderTopWidth: 1,
@@ -503,7 +503,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     availableLayerItemName: {
       fontSize: 13,
       color: theme.text,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
     availableLayerItemTextBlock: {
       flex: 1,
@@ -522,8 +522,8 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
 
     // ── BedInsightsAccordion ───────────────────────────────────────────────────
     insightsCard: {
-      borderRadius: radius(theme, 'card', 10),
-      borderWidth: border(theme, 'card', 1),
+      borderRadius: radius(theme, 'card'),
+      borderWidth: border(theme, 'card'),
       borderColor: theme.border,
       backgroundColor: theme.backgroundSecondary,
       marginTop: 8,
@@ -542,7 +542,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       flex: 1,
       fontSize: 13,
       color: theme.text,
-      ...font(theme, 'bodyBold', '700'),
+      ...font(theme, 'bodyBold'),
     },
     insightsSummary: {
       fontSize: 11,
@@ -552,7 +552,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     },
     insightsSummaryWarn: {
       color: theme.error,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
 
     // ── Tile remove button ───────────────────────────────────────────────────
@@ -571,14 +571,14 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       fontSize: 11,
       color: theme.textInverse,
       lineHeight: 13,
-      ...font(theme, 'bodyBold', '800'),
+      ...font(theme, 'bodyBold'),
     },
 
     // ── Resolution chip ────────────────────────────────────────────────────────
     resolutionChip: {
       paddingHorizontal: 6,
       paddingVertical: 2,
-      borderRadius: radius(theme, 'chip', 6),
+      borderRadius: radius(theme, 'chip'),
       borderWidth: 1,
       borderStyle: 'dashed' as const,
       borderColor: theme.textTertiary,
@@ -588,7 +588,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       fontSize: 9,
       color: theme.textSecondary,
       letterSpacing: 0.3,
-      ...font(theme, 'bodyBold', '700'),
+      ...font(theme, 'bodyBold'),
     },
     resolutionChipResolved: {
       borderStyle: 'solid' as const,
@@ -618,7 +618,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     rowCardAddBtnText: {
       fontSize: 12,
       color: theme.textInverse,
-      ...font(theme, 'bodyBold', '700'),
+      ...font(theme, 'bodyBold'),
     },
   });
 };

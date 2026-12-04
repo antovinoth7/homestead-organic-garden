@@ -73,11 +73,11 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       fontSize: 14.5,
       color: theme.text,
       textAlign: 'right',
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
     valuePlaceholder: {
       color: theme.textTertiary,
-      ...font(theme, 'body', '400'),
+      ...font(theme, 'body'),
     },
     hint: {
       fontSize: 11.5,
@@ -103,7 +103,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       minWidth: 52,
       paddingHorizontal: 8,
       paddingVertical: 5,
-      borderRadius: radius(theme, 'chip', 8),
+      borderRadius: radius(theme, 'chip'),
       backgroundColor: theme.background,
     },
     rangeChipText: {
@@ -134,12 +134,12 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       gap: 6,
       paddingHorizontal: 10,
       paddingVertical: 4,
-      borderRadius: radius(theme, 'chip', 20),
+      borderRadius: radius(theme, 'chip'),
       borderWidth: 1,
     },
     badgeText: {
       fontSize: 12.5,
-      ...font(theme, 'bodyBold', '700'),
+      ...font(theme, 'bodyBold'),
     },
 
     // ---- Free-text block (description, pruning tips) ----------------------
@@ -205,9 +205,9 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       gap: 6,
       paddingHorizontal: 11,
       paddingVertical: 6,
-      borderRadius: radius(theme, 'chip', 20),
+      borderRadius: radius(theme, 'chip'),
       backgroundColor: theme.background,
-      borderWidth: border(theme, 'chip', 1),
+      borderWidth: border(theme, 'chip'),
       borderColor: theme.border,
     },
     chipText: {
@@ -234,7 +234,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     chipDot: {
       width: 6,
       height: 6,
-      borderRadius: radius(theme, 'chip', 3),
+      borderRadius: radius(theme, 'chip'),
       backgroundColor: theme.primary,
     },
     chipEmpty: {

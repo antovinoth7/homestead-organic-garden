@@ -6,8 +6,8 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
   StyleSheet.create({
     sheet: {
       backgroundColor: theme.background,
-      borderTopLeftRadius: radius(theme, 'sheet', 20),
-      borderTopRightRadius: radius(theme, 'sheet', 20),
+      borderTopLeftRadius: radius(theme, 'sheet'),
+      borderTopRightRadius: radius(theme, 'sheet'),
       // maxHeight is computed at runtime (window height minus the top inset).
       paddingBottom: 24,
     },
@@ -18,7 +18,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       paddingVertical: 10,
       borderBottomWidth: 1,
       borderBottomColor: theme.border,
-      ...font(theme, 'title', '700'),
+      ...font(theme, 'title'),
     },
     scrollContent: {
       paddingHorizontal: 14,
@@ -28,8 +28,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       color: theme.textTertiary,
       paddingTop: 14,
       paddingBottom: 8,
-      textTransform: 'uppercase' as const,
-      ...eyebrow(theme, { fontSize: 10, letterSpacing: 0.8, fontWeight: '700' }),
+      ...eyebrow(theme),
     },
     row: {
       flexDirection: 'row' as const,
@@ -58,7 +57,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     rowName: {
       fontSize: 15,
       color: theme.text,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
     rowDescription: {
       fontSize: 12,
@@ -70,13 +69,13 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     currentBadge: {
       paddingHorizontal: 7,
       paddingVertical: 2,
-      borderRadius: radius(theme, 'chip', 8),
+      borderRadius: radius(theme, 'chip'),
       backgroundColor: theme.backgroundTertiary,
       marginLeft: 6,
     },
     currentBadgeText: {
       fontSize: 10,
       color: theme.textSecondary,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
   });

@@ -6,8 +6,8 @@ export const createCarePlanSummaryStyles = (theme: Theme): ReturnType<typeof Sty
   StyleSheet.create({
     card: {
       backgroundColor: theme.card,
-      borderRadius: radius(theme, 'card', 12),
-      borderWidth: border(theme, 'card', StyleSheet.hairlineWidth),
+      borderRadius: radius(theme, 'card'),
+      borderWidth: border(theme, 'card'),
       borderColor: theme.border,
       padding: 16,
       marginBottom: 16,
@@ -35,7 +35,7 @@ export const createCarePlanSummaryStyles = (theme: Theme): ReturnType<typeof Sty
       flex: 1,
       fontSize: 15,
       color: theme.text,
-      ...font(theme, 'title', '700'),
+      ...font(theme, 'title'),
     },
     subtitle: {
       fontSize: 13,
@@ -78,7 +78,7 @@ export const createCarePlanSummaryStyles = (theme: Theme): ReturnType<typeof Sty
       fontSize: 14,
       color: theme.text,
       textAlign: 'right',
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
     rowDetail: {
       fontSize: 12,

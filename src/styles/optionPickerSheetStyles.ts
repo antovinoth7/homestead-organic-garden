@@ -1,6 +1,6 @@
 import { Platform, StyleSheet } from 'react-native';
 import type { Theme } from '../theme/colors';
-import { eyebrow, font, labelCase, radius, shadow } from '@/theme/styleTokens';
+import { eyebrow, font, radius, shadow } from '@/theme/styleTokens';
 
 /**
  * Styles for the shared option-picker bottom sheet. Extracted from
@@ -12,8 +12,8 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     // The dim backdrop and tap-outside-to-close live in BottomSheetModal.
     sheet: {
       backgroundColor: theme.card,
-      borderTopLeftRadius: radius(theme, 'sheet', 20),
-      borderTopRightRadius: radius(theme, 'sheet', 20),
+      borderTopLeftRadius: radius(theme, 'sheet'),
+      borderTopRightRadius: radius(theme, 'sheet'),
       paddingHorizontal: 8,
       // maxHeight is computed at runtime (window height minus insets) and passed
       // in via the style array so the sheet never extends behind the nav bar.
@@ -33,12 +33,9 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       fontSize: 14,
       color: theme.textTertiary,
       textAlign: 'center' as const,
-      textTransform: 'uppercase',
-      letterSpacing: 0.8,
       paddingHorizontal: 16,
       paddingVertical: 8,
-      ...font(theme, 'bodyStrong', '600'),
-      ...labelCase(theme),
+      ...font(theme, 'bodyStrong'),
     },
     sheetSubtitle: {
       fontSize: 13.5,
@@ -53,17 +50,16 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     // Section header inside a grouped list ("Recently used", "In pots").
     groupHeader: {
       color: theme.textTertiary,
-      textTransform: 'uppercase',
       paddingHorizontal: 20,
       paddingTop: 14,
       paddingBottom: 6,
-      ...eyebrow(theme, { fontSize: 12, letterSpacing: 0.9, fontWeight: '700' }),
+      ...eyebrow(theme),
     },
     searchContainer: {
       flexDirection: 'row',
       alignItems: 'center',
       backgroundColor: theme.pickerBackground,
-      borderRadius: radius(theme, 'card', 10),
+      borderRadius: radius(theme, 'card'),
       borderWidth: 1,
       borderColor: theme.pickerBorder,
       marginHorizontal: 12,
@@ -117,11 +113,11 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       color: theme.text,
       letterSpacing: 0.15,
       marginRight: 8,
-      ...font(theme, 'body', '400'),
+      ...font(theme, 'body'),
     },
     optionTextSelected: {
       color: theme.primary,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
     optionDescription: {
       fontSize: 12.5,

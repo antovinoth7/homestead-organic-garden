@@ -37,8 +37,8 @@ export const createAddFormStyles = (theme: Theme): ReturnType<typeof StyleSheet.
     // Collapsible "Your care plan" section (successor to the review step).
     careSectionCard: {
       backgroundColor: theme.card,
-      borderRadius: radius(theme, 'card', 12),
-      borderWidth: border(theme, 'card', 1),
+      borderRadius: radius(theme, 'card'),
+      borderWidth: border(theme, 'card'),
       borderColor: theme.borderLight,
       padding: 14,
       marginBottom: 14,
@@ -63,7 +63,7 @@ export const createAddFormStyles = (theme: Theme): ReturnType<typeof StyleSheet.
     careSectionTitle: {
       fontSize: 14,
       color: theme.text,
-      ...font(theme, 'bodyBold', '700'),
+      ...font(theme, 'bodyBold'),
     },
     careSectionSummary: {
       fontSize: 12,

@@ -22,9 +22,9 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       gap: 6,
       paddingHorizontal: 14,
       paddingVertical: 8,
-      borderRadius: radius(theme, 'chip', 20),
+      borderRadius: radius(theme, 'chip'),
       backgroundColor: theme.backgroundSecondary,
-      borderWidth: border(theme, 'chip', 1),
+      borderWidth: border(theme, 'chip'),
       borderColor: theme.border,
     },
     pillActive: {
@@ -34,10 +34,10 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     pillText: {
       fontSize: 13,
       color: theme.textSecondary,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
     pillTextActive: {
       color: theme.primary,
-      ...font(theme, 'bodyBold', '700'),
+      ...font(theme, 'bodyBold'),
     },
   });

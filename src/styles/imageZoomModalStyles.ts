@@ -44,7 +44,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     counterText: {
       fontSize: 14,
       color: theme.textInverse,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
     /** Sized to its content so the overlay keeps it vertically centred. */
     pager: {

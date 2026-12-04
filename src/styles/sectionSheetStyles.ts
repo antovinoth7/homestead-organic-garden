@@ -8,8 +8,8 @@ export const createStyles = (theme: Theme) =>
   StyleSheet.create({
     sheet: {
       backgroundColor: theme.background,
-      borderTopLeftRadius: radius(theme, 'sheet', 26),
-      borderTopRightRadius: radius(theme, 'sheet', 26),
+      borderTopLeftRadius: radius(theme, 'sheet'),
+      borderTopRightRadius: radius(theme, 'sheet'),
       paddingHorizontal: 20,
       // Fallback for the runtime safe-area inset the sheet passes in; without
       // either, the translucent nav bar sits over the sheet's bottom edge.
@@ -29,7 +29,7 @@ export const createStyles = (theme: Theme) =>
     title: {
       fontSize: 18,
       color: theme.text,
-      ...font(theme, 'title', '700'),
+      ...font(theme, 'title'),
     },
     subtitle: {
       fontSize: 12.5,
@@ -42,17 +42,16 @@ export const createStyles = (theme: Theme) =>
     closeButton: {
       width: 36,
       height: 36,
-      borderRadius: radius(theme, 'iconButton', 18),
+      borderRadius: radius(theme, 'iconButton'),
       backgroundColor: theme.primary,
       alignItems: 'center',
       justifyContent: 'center',
       ...shadow(theme, 'iconButton'),
     },
     label: {
-      textTransform: 'uppercase',
       color: theme.textTertiary,
       marginTop: 20,
-      ...eyebrow(theme, { fontSize: 11, letterSpacing: 0.9, fontWeight: '700' }),
+      ...eyebrow(theme),
     },
     input: {
       backgroundColor: theme.card,
@@ -64,7 +63,7 @@ export const createStyles = (theme: Theme) =>
       marginTop: 8,
       fontSize: 16,
       color: theme.inputText,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
     usageLine: {
       fontSize: 12.5,
@@ -87,27 +86,22 @@ export const createStyles = (theme: Theme) =>
     quickChip: {
       paddingHorizontal: 11,
       paddingVertical: 6,
-      borderRadius: radius(theme, 'chip', 9),
+      borderRadius: radius(theme, 'chip'),
       backgroundColor: theme.primaryLight,
-      borderWidth: border(theme, 'chip', 1),
+      borderWidth: border(theme, 'chip'),
       borderColor: theme.borderLight,
     },
     quickChipText: {
       fontSize: 12.5,
       color: theme.primary,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
     // Header pill, matching the plot editor's header save.
     saveButton: {
       backgroundColor: theme.primary,
       paddingHorizontal: 18,
       paddingVertical: 9,
-      borderRadius: radius(theme, 'button', 20),
-      shadowColor: theme.primary,
-      shadowOffset: { width: 0, height: 3 },
-      shadowOpacity: 0.28,
-      shadowRadius: 10,
-      elevation: 3,
+      borderRadius: radius(theme, 'button'),
       ...shadow(theme, 'button'),
     },
     saveButtonDisabled: {
@@ -118,7 +112,7 @@ export const createStyles = (theme: Theme) =>
     saveButtonText: {
       fontSize: 14,
       color: theme.textInverse,
-      ...font(theme, 'bodyBold', '700'),
+      ...font(theme, 'bodyBold'),
     },
     saveButtonTextDisabled: {
       color: theme.textTertiary,

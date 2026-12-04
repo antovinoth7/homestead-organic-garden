@@ -1,6 +1,6 @@
 import { Platform, StyleSheet } from 'react-native';
 import type { Theme } from '@/theme/colors';
-import { border, font, labelCase, radius, shadow } from '@/theme/styleTokens';
+import { border, font, radius, shadow } from '@/theme/styleTokens';
 
 /**
  * The variety editor wears the same chrome as the other catalog edit sheets
@@ -13,8 +13,8 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
   StyleSheet.create({
     sheet: {
       backgroundColor: theme.card,
-      borderTopLeftRadius: radius(theme, 'sheet', 20),
-      borderTopRightRadius: radius(theme, 'sheet', 20),
+      borderTopLeftRadius: radius(theme, 'sheet'),
+      borderTopRightRadius: radius(theme, 'sheet'),
       paddingHorizontal: 16,
       // Keeps the handle and Done in frame however far the keyboard padding
       // pushes the sheet up; the fields between them scroll.
@@ -35,12 +35,9 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       fontSize: 14,
       color: theme.textTertiary,
       textAlign: 'center',
-      textTransform: 'uppercase',
-      letterSpacing: 0.8,
       paddingHorizontal: 16,
       paddingVertical: 8,
-      ...font(theme, 'bodyStrong', '600'),
-      ...labelCase(theme),
+      ...font(theme, 'bodyStrong'),
     },
     // Shrinks (rather than pushing Done off) when the sheet is clamped to
     // maxHeight or the keyboard reduces the available space.
@@ -66,9 +63,9 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     seasonChip: {
       paddingHorizontal: 11,
       paddingVertical: 6,
-      borderRadius: radius(theme, 'chip', 20),
+      borderRadius: radius(theme, 'chip'),
       backgroundColor: theme.background,
-      borderWidth: border(theme, 'chip', 1),
+      borderWidth: border(theme, 'chip'),
       borderColor: theme.border,
     },
     seasonChipActive: {
@@ -82,7 +79,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     },
     seasonChipTextActive: {
       color: theme.primary,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
     // Notes: label left, the compact mic | language pill right — the same row
     // the catalog's Description and pruning-tip blocks use.
@@ -114,7 +111,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     },
     doneButton: {
       backgroundColor: theme.primary,
-      borderRadius: radius(theme, 'button', 24),
+      borderRadius: radius(theme, 'button'),
       paddingVertical: 13,
       alignItems: 'center',
       marginTop: 4,
@@ -124,6 +121,6 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     doneButtonText: {
       fontSize: 15,
       color: theme.textInverse,
-      ...font(theme, 'bodyBold', '700'),
+      ...font(theme, 'bodyBold'),
     },
   });

@@ -13,8 +13,8 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
   StyleSheet.create({
     monthSheet: {
       backgroundColor: theme.card,
-      borderTopLeftRadius: radius(theme, 'sheet', 20),
-      borderTopRightRadius: radius(theme, 'sheet', 20),
+      borderTopLeftRadius: radius(theme, 'sheet'),
+      borderTopRightRadius: radius(theme, 'sheet'),
       paddingHorizontal: 18,
     },
     monthHeader: {
@@ -33,7 +33,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       flex: 1,
       fontSize: 18,
       color: theme.text,
-      ...font(theme, 'title', '700'),
+      ...font(theme, 'title'),
     },
     monthWeekdays: {
       flexDirection: 'row',
@@ -44,7 +44,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       textAlign: 'center',
       fontSize: 11,
       color: theme.textTertiary,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
     monthGrid: {
       flexDirection: 'row',
@@ -74,10 +74,10 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     monthCellNumber: {
       fontSize: 14,
       color: theme.text,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
     monthCellNumberPast: { color: theme.textTertiary, opacity: 0.6 },
-    monthCellNumberSelected: { color: theme.textInverse, ...font(theme, 'bodyBold', '700') },
+    monthCellNumberSelected: { color: theme.textInverse, ...font(theme, 'bodyBold') },
     // Overlaps the disc's lower edge so the dot reads as part of the date.
     monthDot: {
       width: 5,
@@ -110,6 +110,6 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     legendText: {
       fontSize: 12,
       color: theme.textSecondary,
-      ...font(theme, 'bodyMedium', '500'),
+      ...font(theme, 'bodyMedium'),
     },
   });

@@ -44,7 +44,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     recipeBannerTitle: {
       fontSize: 15,
       color: theme.textInverse,
-      ...font(theme, 'title', '700'),
+      ...font(theme, 'title'),
     },
     recipeBannerSubtitle: {
       fontSize: 12,
@@ -64,9 +64,9 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     // Row card
     card: {
       backgroundColor: theme.card,
-      borderWidth: border(theme, 'card', 1),
+      borderWidth: border(theme, 'card'),
       borderColor: theme.borderLight,
-      borderRadius: radius(theme, 'card', 14),
+      borderRadius: radius(theme, 'card'),
       paddingVertical: 12,
       paddingHorizontal: 13,
       flexDirection: 'row',
@@ -100,7 +100,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       fontSize: 14.5,
       color: theme.text,
       flexShrink: 1,
-      ...font(theme, 'bodyBold', '700'),
+      ...font(theme, 'bodyBold'),
     },
     cardTamil: {
       fontSize: 11,
@@ -125,13 +125,13 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     categoryPill: {
       paddingHorizontal: 8,
       paddingVertical: 3,
-      borderRadius: radius(theme, 'chip', 7),
+      borderRadius: radius(theme, 'chip'),
       backgroundColor: theme.backgroundTertiary,
     },
     categoryPillText: {
       fontSize: 10.5,
       color: theme.textTertiary,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
     cardRate: {
       fontSize: 10.5,
@@ -141,14 +141,14 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     recipeBadge: {
       paddingHorizontal: 8,
       paddingVertical: 3,
-      borderRadius: radius(theme, 'chip', 7),
+      borderRadius: radius(theme, 'chip'),
       backgroundColor: theme.primaryLight,
     },
     recipeBadgeText: {
       fontSize: 10.5,
       letterSpacing: 0.4,
       color: theme.primary,
-      ...font(theme, 'bodyBold', '700'),
+      ...font(theme, 'bodyBold'),
     },
     cardChevron: {
       paddingTop: 12,
@@ -177,6 +177,6 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     emptyActionText: {
       fontSize: 13,
       color: theme.textInverse,
-      ...font(theme, 'bodyBold', '700'),
+      ...font(theme, 'bodyBold'),
     },
   });

@@ -31,7 +31,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     backButton: {
       width: 44,
       height: 44,
-      borderRadius: radius(theme, 'iconButton', 22),
+      borderRadius: radius(theme, 'iconButton'),
       backgroundColor: theme.primary,
       alignItems: 'center',
       justifyContent: 'center',
@@ -50,7 +50,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     title: {
       fontSize: 20,
       color: theme.text,
-      ...font(theme, 'title', '700'),
+      ...font(theme, 'title'),
     },
     /** Zone line, e.g. "36 in the High Rainfall Zone". */
     subtitle: {
@@ -74,15 +74,14 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       paddingBottom: 2,
     },
     sectionTitle: {
-      textTransform: 'uppercase',
       color: theme.textTertiary,
       flexShrink: 1,
-      ...eyebrow(theme, { fontSize: 11, letterSpacing: 0.9, fontWeight: '700' }),
+      ...eyebrow(theme),
     },
     sectionCount: {
       fontSize: 11,
       color: theme.inputPlaceholder,
-      ...font(theme, 'bodyBold', '700'),
+      ...font(theme, 'bodyBold'),
     },
 
     // ---- Filter sheet -----------------------------------------------------
@@ -93,8 +92,8 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     },
     sheetContainer: {
       backgroundColor: theme.background,
-      borderTopLeftRadius: radius(theme, 'sheet', 20),
-      borderTopRightRadius: radius(theme, 'sheet', 20),
+      borderTopLeftRadius: radius(theme, 'sheet'),
+      borderTopRightRadius: radius(theme, 'sheet'),
       paddingHorizontal: 16,
     },
     sheetHeader: {
@@ -108,26 +107,25 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     sheetTitle: {
       fontSize: 18,
       color: theme.text,
-      ...font(theme, 'title', '700'),
+      ...font(theme, 'title'),
     },
     sheetSectionTitle: {
-      textTransform: 'uppercase',
       color: theme.textSecondary,
       marginTop: 16,
       marginBottom: 8,
-      ...eyebrow(theme, { fontSize: 13, letterSpacing: 0.5, fontWeight: '700' }),
+      ...eyebrow(theme),
     },
     /** Reset pill, shown only while a facet is off its default. */
     sheetClearBtn: {
       paddingHorizontal: 12,
       paddingVertical: 4,
-      borderRadius: radius(theme, 'button', 14),
+      borderRadius: radius(theme, 'button'),
       backgroundColor: theme.errorLight,
     },
     sheetClearText: {
       fontSize: 13,
       color: theme.error,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
     /**
      * Four facets overflow a short screen, so the body scrolls. Capped rather
@@ -147,9 +145,9 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       gap: 6,
       paddingHorizontal: 14,
       paddingVertical: 8,
-      borderRadius: radius(theme, 'chip', 20),
+      borderRadius: radius(theme, 'chip'),
       backgroundColor: theme.backgroundSecondary,
-      borderWidth: border(theme, 'chip', 1),
+      borderWidth: border(theme, 'chip'),
       borderColor: theme.border,
       ...shadow(theme, 'chip'),
     },
@@ -160,11 +158,11 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     sheetChipText: {
       fontSize: 14,
       color: theme.textSecondary,
-      ...font(theme, 'bodyMedium', '500'),
+      ...font(theme, 'bodyMedium'),
     },
     sheetChipTextActive: {
       color: theme.primary,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
     /**
      * The count on a chip. A zero is information — nothing here under your

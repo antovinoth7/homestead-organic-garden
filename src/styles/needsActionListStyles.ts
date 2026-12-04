@@ -47,7 +47,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     title: {
       fontSize: 14.5,
       color: theme.text,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
     // Where the item is. Sits directly under the name and is weighted above the
     // reason line: on a multi-plot farm this is what decides whether the grower
@@ -56,7 +56,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       fontSize: 12.5,
       color: theme.textSecondary,
       marginTop: 2,
-      ...font(theme, 'bodyMedium', '500'),
+      ...font(theme, 'bodyMedium'),
     },
     meta: {
       fontSize: 12.5,

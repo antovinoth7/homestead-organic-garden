@@ -19,16 +19,11 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     },
     card: {
       backgroundColor: theme.backgroundSecondary,
-      borderRadius: radius(theme, 'dialog', 20),
+      borderRadius: radius(theme, 'dialog'),
       padding: 28,
       alignItems: 'center' as const,
       width: '100%',
       maxWidth: 340,
-      shadowColor: theme.shadow,
-      shadowOffset: { width: 0, height: 8 },
-      shadowOpacity: 0.15,
-      shadowRadius: 24,
-      elevation: 8,
       ...shadow(theme, 'dialog'),
     },
     iconWrap: {
@@ -40,11 +35,11 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       marginBottom: 16,
     },
     title: {
-      fontSize: typeSize(theme, 'dialogTitle', 19),
+      fontSize: typeSize(theme, 'dialogTitle'),
       color: theme.text,
       textAlign: 'center' as const,
       marginBottom: 8,
-      ...font(theme, 'title', '700'),
+      ...font(theme, 'title'),
     },
     // What the dialog is about (e.g. "Water · Black Pepper 02 · due Mon, Jul 27").
     // Carried on its own line so the message below stays a single plain sentence.
@@ -53,7 +48,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       color: theme.text,
       textAlign: 'center' as const,
       marginBottom: 6,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
     message: {
       fontSize: 14,
@@ -73,7 +68,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       justifyContent: 'center' as const,
       gap: 8,
       paddingVertical: 14,
-      borderRadius: radius(theme, 'button', 14),
+      borderRadius: radius(theme, 'button'),
     },
     actionGhost: {
       backgroundColor: theme.background,
@@ -83,6 +78,6 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     actionText: {
       fontSize: 15,
       flexShrink: 1,
-      ...font(theme, 'bodyBold', '700'),
+      ...font(theme, 'bodyBold'),
     },
   });

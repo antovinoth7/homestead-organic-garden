@@ -20,9 +20,9 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       borderBottomColor: theme.border,
     },
     headerTitle: {
-      fontSize: typeSize(theme, 'title', 22),
+      fontSize: typeSize(theme, 'title'),
       color: theme.text,
-      ...font(theme, 'title', '700'),
+      ...font(theme, 'title'),
     },
     headerActions: {
       flexDirection: 'row',
@@ -39,8 +39,8 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     },
     sheetContainer: {
       backgroundColor: theme.background,
-      borderTopLeftRadius: radius(theme, 'sheet', 20),
-      borderTopRightRadius: radius(theme, 'sheet', 20),
+      borderTopLeftRadius: radius(theme, 'sheet'),
+      borderTopRightRadius: radius(theme, 'sheet'),
     },
     sheetHeader: {
       flexDirection: 'row',
@@ -54,18 +54,18 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     sheetTitle: {
       fontSize: 18,
       color: theme.text,
-      ...font(theme, 'title', '700'),
+      ...font(theme, 'title'),
     },
     sheetClearBtn: {
       paddingHorizontal: 12,
       paddingVertical: 4,
-      borderRadius: radius(theme, 'button', 14),
+      borderRadius: radius(theme, 'button'),
       backgroundColor: theme.errorLight,
     },
     sheetClearText: {
       fontSize: 13,
       color: theme.error,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
     sheetScroll: {
       paddingHorizontal: 20,
@@ -73,17 +73,16 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     },
     sheetSectionTitle: {
       color: theme.textSecondary,
-      textTransform: 'uppercase',
       marginTop: 16,
       marginBottom: 8,
-      ...eyebrow(theme, { fontSize: 13, letterSpacing: 0.5, fontWeight: '700' }),
+      ...eyebrow(theme),
     },
     sheetSubSectionTitle: {
       fontSize: 12,
       color: theme.textSecondary,
       marginTop: 8,
       marginBottom: 6,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
     sheetChipWrap: {
       flexDirection: 'row',
@@ -96,9 +95,9 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       gap: 6,
       paddingHorizontal: 14,
       paddingVertical: 8,
-      borderRadius: radius(theme, 'chip', 20),
+      borderRadius: radius(theme, 'chip'),
       backgroundColor: theme.backgroundSecondary,
-      borderWidth: border(theme, 'chip', 1),
+      borderWidth: border(theme, 'chip'),
       borderColor: theme.border,
       ...shadow(theme, 'chip'),
     },
@@ -115,11 +114,11 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     sheetChipText: {
       fontSize: 14,
       color: theme.textSecondary,
-      ...font(theme, 'bodyMedium', '500'),
+      ...font(theme, 'bodyMedium'),
     },
     sheetChipTextActive: {
       color: theme.primary,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
     // A facet that would empty the list still shows its "(0)", muted.
     sheetChipCountZero: {
@@ -145,19 +144,19 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     },
     sheetChipTextSuccess: {
       color: theme.successDark,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
     sheetChipTextWarning: {
       color: theme.warningDark,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
     sheetChipTextInfo: {
       color: theme.infoDark,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
     sheetChipTextError: {
       color: theme.errorDark,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
     statusDot: {
       width: 8,
@@ -197,7 +196,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       gap: 4,
       paddingHorizontal: 10,
       paddingVertical: 5,
-      borderRadius: radius(theme, 'chip', 12),
+      borderRadius: radius(theme, 'chip'),
     },
     segmentChipActive: {
       backgroundColor: theme.primaryLight,
@@ -205,7 +204,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     segmentChipText: {
       fontSize: 12,
       color: theme.textSecondary,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
     segmentChipTextActive: {
       color: theme.primary,
@@ -213,7 +212,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     segmentBadge: {
       minWidth: 18,
       height: 18,
-      borderRadius: radius(theme, 'chip', 9),
+      borderRadius: radius(theme, 'chip'),
       backgroundColor: theme.border,
       alignItems: 'center',
       justifyContent: 'center',
@@ -225,7 +224,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     segmentBadgeText: {
       fontSize: 10,
       color: theme.textTertiary,
-      ...font(theme, 'bodyBold', '700'),
+      ...font(theme, 'bodyBold'),
     },
     segmentBadgeTextActive: {
       color: theme.textInverse,
@@ -245,7 +244,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       fontSize: 20,
       color: theme.text,
       marginTop: 16,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
     emptySubtext: {
       fontSize: 14,
@@ -260,13 +259,13 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       marginTop: 20,
       paddingHorizontal: 20,
       paddingVertical: 10,
-      borderRadius: radius(theme, 'button', 20),
+      borderRadius: radius(theme, 'button'),
       backgroundColor: theme.primaryLight,
     },
     clearFiltersEmptyText: {
       fontSize: 14,
       color: theme.primary,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
     filterBottomSpacer: {
       height: 12,
@@ -284,7 +283,6 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     },
     groupHeaderText: {
       color: theme.textSecondary,
-      textTransform: 'uppercase',
-      ...eyebrow(theme, { fontSize: 13, letterSpacing: 0.5, fontWeight: '700' }),
+      ...eyebrow(theme),
     },
   });

@@ -20,15 +20,10 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     card: {
       flexDirection: 'row',
       backgroundColor: theme.card,
-      borderRadius: radius(theme, 'card', 12),
-      borderWidth: border(theme, 'card', 1),
+      borderRadius: radius(theme, 'card'),
+      borderWidth: border(theme, 'card'),
       borderColor: theme.border,
       overflow: 'hidden',
-      shadowColor: theme.shadow,
-      shadowOffset: { width: 0, height: 1 },
-      shadowOpacity: 0.05,
-      shadowRadius: 4,
-      elevation: 1,
       ...shadow(theme, 'card'),
     },
     cardSelected: {
@@ -57,7 +52,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       flexShrink: 1,
       fontSize: 15,
       color: theme.text,
-      ...font(theme, 'title', '700'),
+      ...font(theme, 'title'),
     },
     titleDone: {
       color: theme.textTertiary,
@@ -67,11 +62,11 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       flexShrink: 0,
       paddingHorizontal: 5,
       paddingVertical: 1,
-      borderRadius: radius(theme, 'chip', 5),
+      borderRadius: radius(theme, 'chip'),
       fontSize: 10,
       letterSpacing: 0.3,
       overflow: 'hidden',
-      ...font(theme, 'bodyBold', '700'),
+      ...font(theme, 'bodyBold'),
     },
     badgeCritical: {
       backgroundColor: theme.errorLight,
@@ -89,7 +84,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       gap: 3,
       paddingHorizontal: 5,
       paddingVertical: 1,
-      borderRadius: radius(theme, 'chip', 5),
+      borderRadius: radius(theme, 'chip'),
       backgroundColor: theme.infoLight,
     },
     rainChipText: {
@@ -97,7 +92,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       fontSize: 10,
       letterSpacing: 0.3,
       color: theme.infoDark,
-      ...font(theme, 'bodyBold', '700'),
+      ...font(theme, 'bodyBold'),
     },
     due: {
       flexShrink: 0,
@@ -109,11 +104,11 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     },
     dueOverdue: {
       color: theme.error,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
     dueDone: {
       color: theme.success,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
     metaRow: {
       flexDirection: 'row',
@@ -131,11 +126,11 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     },
     metaLabel: {
       color: theme.text,
-      ...font(theme, 'bodyBold', '700'),
+      ...font(theme, 'bodyBold'),
     },
     metaAmount: {
       color: theme.text,
-      ...font(theme, 'bodyMedium', '500'),
+      ...font(theme, 'bodyMedium'),
     },
     timeChip: {
       flexShrink: 0,
@@ -145,7 +140,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       gap: 3,
       paddingHorizontal: 6,
       paddingVertical: 2,
-      borderRadius: radius(theme, 'chip', 6),
+      borderRadius: radius(theme, 'chip'),
     },
     timeChipWarm: {
       backgroundColor: theme.timeWarmBg,
@@ -155,7 +150,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     },
     timeChipText: {
       fontSize: 11,
-      ...font(theme, 'bodyBold', '700'),
+      ...font(theme, 'bodyBold'),
     },
     timeChipTextWarm: {
       color: theme.timeWarmText,
@@ -173,7 +168,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       flexShrink: 1,
       fontSize: 12,
       color: theme.success,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
     tick: {
       width: TASK_TICK_TARGET,

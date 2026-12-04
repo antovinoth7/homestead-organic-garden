@@ -30,7 +30,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     rowTitle: {
       fontSize: 15,
       color: theme.text,
-      ...font(theme, 'title', '600'),
+      ...font(theme, 'title'),
     },
     rowDetail: {
       fontSize: 13,

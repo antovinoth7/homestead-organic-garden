@@ -1,7 +1,7 @@
 # Codemap
 
 > **Generated file — do not edit.** Regenerate with `npm run codemap`.
-> Snapshot: 2026-12-04 — src/: 788 files, 143,205 lines.
+> Snapshot: 2026-12-04 — src/: 788 files, 143,015 lines.
 >
 > Files marked ⚠️ exceed 800 lines: search inside them (Grep) instead of reading them whole.
 
@@ -9,7 +9,7 @@
 
 - src/screens/CalendarScreen.tsx (2578)
 - src/utils/plantHelpers.ts (1853)
-- src/styles/bedCreationWizardStyles.ts (1659)
+- src/styles/bedCreationWizardStyles.ts (1652)
 - src/services/tasks.ts (1513)
 - src/hooks/usePlantFormState.ts (1200)
 - src/services/plants.ts (1189)
@@ -18,7 +18,7 @@
 - src/screens/CatalogPlantDetailScreen.tsx (1064)
 - src/hooks/useBedCreationWizard.ts (937)
 - src/components/BedRowLayout.tsx (932)
-- src/styles/plantFormStyles.ts (853)
+- src/styles/plantFormStyles.ts (845)
 - src/screens/BedWizardSteps/GuildTemplateStep.tsx (839)
 - src/utils/plantCareDefaults/overrides/fruitTrees.ts (812)
 
@@ -163,10 +163,10 @@
 
 - catalogMetrics.test.ts (67)
 
-### src/__tests__/theme/ — 2 files, 244 lines
+### src/__tests__/theme/ — 2 files, 241 lines
 
-- themes.test.ts (123)
 - ThemeProvider.test.tsx (121)
+- themes.test.ts (120)
 
 ### src/__tests__/utils/ — 99 files, 14,736 lines
 
@@ -716,68 +716,68 @@
 - weatherLogic.ts (65)
 - alerts.ts (11)
 
-### src/styles/ — 98 files, 18,120 lines
+### src/styles/ — 98 files, 17,969 lines
 
-- bedCreationWizardStyles.ts (1659) ⚠️ large — Grep/search inside, do not read whole
-- plantFormStyles.ts (853) ⚠️ large — Grep/search inside, do not read whole
-- journalFormStyles.ts (691)
-- calendarStyles.ts (688)
+- bedCreationWizardStyles.ts (1652) ⚠️ large — Grep/search inside, do not read whole
+- plantFormStyles.ts (845) ⚠️ large — Grep/search inside, do not read whole
+- journalFormStyles.ts (690)
+- calendarStyles.ts (687)
 - bedRowLayoutStyles.ts (625)
-- managePlantCatalogStyles.ts (510)
+- managePlantCatalogStyles.ts (508)
 - pestDiseaseDetailStyles.ts (457)
-- plotEditStyles.ts (441)
-- plantDetailStyles.ts (440)
-- plotCardStyles.ts (390)
-- seasonBlockStyles.ts (365)
+- plantDetailStyles.ts (434)
+- plotEditStyles.ts (428)
+- plotCardStyles.ts (389)
 - carePlanBandStyles.ts (361)
+- seasonBlockStyles.ts (361)
 - organicInputDetailStyles.ts (344)
-- forecastOverlayStyles.ts (337)
+- forecastOverlayStyles.ts (332)
 - journalStyles.ts (317)
-- journalSheetStyles.ts (301)
-- plantsStyles.ts (291)
+- journalSheetStyles.ts (300)
+- plantsStyles.ts (289)
 - catalogPlantDetailStyles.ts (287)
-- inputRecipesStyles.ts (280)
-- bedListStyles.ts (272)
+- inputRecipesStyles.ts (279)
+- bedListStyles.ts (271)
 - enrichedSectionStyles.ts (271)
 - bedPlantPickerStyles.ts (270)
-- myFarmStyles.ts (260)
+- myFarmStyles.ts (249)
 - catalogRowStyles.ts (248)
 - bedDetailStyles.ts (230)
-- plantCardStyles.ts (223)
-- bedSuccessionTimelineStyles.ts (221)
-- carePlanTaskCardStyles.ts (211)
-- settingsStyles.ts (206)
-- onboardingStyles.ts (202)
+- plantCardStyles.ts (218)
+- bedSuccessionTimelineStyles.ts (216)
+- carePlanTaskCardStyles.ts (206)
 - archivedPlantsStyles.ts (201)
+- onboardingStyles.ts (201)
+- settingsStyles.ts (198)
 - organicInputListStyles.ts (183)
 - plantEntryResolverStyles.ts (183)
 - taskDetailSheetStyles.ts (181)
-- referenceBrowseStyles.ts (178)
+- referenceBrowseStyles.ts (176)
 - collapsibleSectionStyles.ts (167)
-- todayScreenStyles.ts (160)
-- optionPickerSheetStyles.ts (152)
+- todayScreenStyles.ts (159)
 - bedRotationStyles.ts (149)
+- optionPickerSheetStyles.ts (148)
 - voiceDictationStyles.ts (139)
 - pestDiseaseListStyles.ts (132)
-- varietyDetailSheetStyles.ts (130)
-- sectionSheetStyles.ts (127)
+- varietyDetailSheetStyles.ts (127)
+- sectionSheetStyles.ts (121)
 - moreStyles.ts (118)
 - headerActionStyles.ts (117)
 - carePlanCalendarStyles.ts (116)
 - growthStageTimelineStyles.ts (115)
 - skeletonStyles.ts (115)
-- locationPickerSheetStyles.ts (114)
+- locationPickerSheetStyles.ts (113)
 - plantEditFormStyles.ts (113)
-- plantPickerSheetStyles.ts (113)
+- plantPickerSheetStyles.ts (112)
 - plantAddFormStyles.ts (109)
-- profileStyles.ts (109)
+- profileStyles.ts (108)
 - referenceThumbStyles.ts (102)
 - carePlanSummaryStyles.ts (91)
-- bedCapacityModalStyles.ts (90)
-- confirmDeleteModalStyles.ts (90)
-- alertDialogStyles.ts (89)
 - locationModalStyles.ts (89)
-- stagePickerSheetStyles.ts (83)
+- bedCapacityModalStyles.ts (85)
+- confirmDeleteModalStyles.ts (85)
+- alertDialogStyles.ts (84)
+- stagePickerSheetStyles.ts (82)
 - errorBoundaryStyles.ts (76)
 - plantSectionHeaderStyles.ts (76)
 - pickerFieldStyles.ts (75)
@@ -792,16 +792,15 @@
 - needsActionListStyles.ts (68)
 - plantHistoryTabStyles.ts (67)
 - themedDropdownStyles.ts (67)
-- catalogSheetStyles.ts (65)
 - carePlanSectionStyles.ts (64)
 - hiddenPlantsStyles.ts (64)
+- catalogSheetStyles.ts (62)
 - authStyles.ts (61)
 - fieldHelpStyles.ts (59)
 - refreshNoticeStyles.ts (58)
 - catalogDangerStyles.ts (56)
 - photoSourceModalStyles.ts (50)
 - undoToastStyles.ts (48)
-- typography.ts (47)
 - plantPicturesTabStyles.ts (45)
 - segmentedTabsStyles.ts (44)
 - plantQuickActionsStyles.ts (43)
@@ -812,17 +811,18 @@
 - voiceInputButtonStyles.ts (32)
 - offlineBannerStyles.ts (31)
 - sheetHandleStyles.ts (23)
+- typography.ts (22)
 - fieldErrorTextStyles.ts (21)
 - bottomSheetModalStyles.ts (17)
 - fieldLabelWithHelpStyles.ts (17)
 - heroBackdropStyles.ts (14)
 
-### src/theme/ — 5 files, 678 lines
+### src/theme/ — 5 files, 642 lines
 
 - colors.ts (312)
-- themeStyle.ts (154)
-- styleTokens.ts (95)
+- themeStyle.ts (152)
 - index.tsx (94)
+- styleTokens.ts (61)
 - styleCache.ts (23)
 
 ### src/types/ — 5 files, 1,603 lines
@@ -968,8 +968,8 @@
 - BED_MANAGEMENT_TAMIL_NADU_AUDIT.md (532)
 - BED_TAB_ROADMAP_ALIGNMENT.md (76)
 - BEST_PRACTICES.md (74)
-- CODEMAP.md (990)
-- COMPONENTS.md (115)
+- CODEMAP.md (984)
+- COMPONENTS.md (116)
 - CONVENTIONS.md (302)
 - DOMAIN_LOGIC.md (283)
 - ENTERPRISE_AUDIT.md (444)

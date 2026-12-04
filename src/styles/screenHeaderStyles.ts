@@ -17,7 +17,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     backButton: {
       width: 40,
       height: 40,
-      borderRadius: radius(theme, 'iconButton', 20),
+      borderRadius: radius(theme, 'iconButton'),
       backgroundColor: theme.primary,
       alignItems: 'center',
       justifyContent: 'center',
@@ -25,9 +25,9 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     },
     title: {
       flex: 1,
-      fontSize: typeSize(theme, 'compactTitle', 20),
+      fontSize: typeSize(theme, 'compactTitle'),
       color: theme.text,
-      ...font(theme, 'title', '700'),
+      ...font(theme, 'title'),
     },
     right: {
       flexDirection: 'row',

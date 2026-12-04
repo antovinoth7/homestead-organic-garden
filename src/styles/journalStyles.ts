@@ -33,9 +33,9 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       borderBottomColor: theme.border,
     },
     headerTitle: {
-      fontSize: typeSize(theme, 'title', 22),
+      fontSize: typeSize(theme, 'title'),
       color: theme.text,
-      ...font(theme, 'title', '700'),
+      ...font(theme, 'title'),
     },
     headerActions: {
       flexDirection: 'row',
@@ -63,7 +63,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       color: theme.text,
       paddingTop: 10,
       paddingHorizontal: 2,
-      ...font(theme, 'bodyBold', '700'),
+      ...font(theme, 'bodyBold'),
     },
 
     // ── Entry card, with its type icon on a timeline rail to the left ──
@@ -104,11 +104,11 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       height: 28,
       justifyContent: 'center',
       paddingHorizontal: 10,
-      borderRadius: radius(theme, 'chip', 14),
+      borderRadius: radius(theme, 'chip'),
     },
     typeChipText: {
       fontSize: 13,
-      ...font(theme, 'bodyBold', '700'),
+      ...font(theme, 'bodyBold'),
     },
     // Per-type tint for the type chip, keyed `typeChip_<JournalEntryType>`.
     typeChip_observation: { backgroundColor: theme.primaryLight },
@@ -129,14 +129,14 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       textAlign: 'right',
       fontSize: 13,
       color: theme.textTertiary,
-      ...font(theme, 'bodyMedium', '500'),
+      ...font(theme, 'bodyMedium'),
     },
     moreButton: {
       width: 36,
       height: 36,
       marginVertical: -4,
       marginRight: -8,
-      borderRadius: radius(theme, 'iconButton', 18),
+      borderRadius: radius(theme, 'iconButton'),
       alignItems: 'center',
       justifyContent: 'center',
     },
@@ -145,7 +145,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       fontSize: 17,
       lineHeight: 21,
       color: theme.text,
-      ...font(theme, 'title', '700'),
+      ...font(theme, 'title'),
     },
     contentText: {
       fontSize: 15,
@@ -169,12 +169,12 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       alignItems: 'center',
       gap: 5,
       paddingHorizontal: 10,
-      borderRadius: radius(theme, 'chip', 14),
+      borderRadius: radius(theme, 'chip'),
     },
     chipText: {
       flexShrink: 1,
       fontSize: 13,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
     chipPlant: {
       backgroundColor: theme.primaryLight,
@@ -260,7 +260,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     thumbMoreText: {
       fontSize: 18,
       color: theme.textInverse,
-      ...font(theme, 'bodyBold', '700'),
+      ...font(theme, 'bodyBold'),
     },
     resolveButton: {
       alignSelf: 'flex-start',
@@ -269,14 +269,14 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       alignItems: 'center',
       gap: 6,
       paddingHorizontal: 14,
-      borderRadius: radius(theme, 'button', 12),
+      borderRadius: radius(theme, 'button'),
       borderWidth: 1,
       borderColor: theme.primary,
     },
     resolveButtonText: {
       fontSize: 14.5,
       color: theme.primary,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
 
     // ── Empty state ──
@@ -291,7 +291,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       fontSize: 17,
       color: theme.text,
       marginTop: 8,
-      ...font(theme, 'bodyBold', '700'),
+      ...font(theme, 'bodyBold'),
     },
     emptySubtext: {
       fontSize: 15,
@@ -304,13 +304,13 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       minHeight: 48,
       justifyContent: 'center',
       paddingHorizontal: 20,
-      borderRadius: radius(theme, 'button', 12),
+      borderRadius: radius(theme, 'button'),
       backgroundColor: theme.primary,
       ...shadow(theme, 'button'),
     },
     clearFiltersText: {
       fontSize: 16,
       color: theme.textInverse,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
   });

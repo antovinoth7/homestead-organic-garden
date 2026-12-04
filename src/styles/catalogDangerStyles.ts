@@ -15,8 +15,8 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       justifyContent: 'center',
       gap: 8,
       paddingVertical: 14,
-      borderRadius: radius(theme, 'card', 12),
-      borderWidth: border(theme, 'card', 1),
+      borderRadius: radius(theme, 'card'),
+      borderWidth: border(theme, 'card'),
       borderColor: theme.border,
       backgroundColor: theme.backgroundSecondary,
       ...shadow(theme, 'card'),
@@ -24,7 +24,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     resetText: {
       fontSize: 14,
       color: theme.textSecondary,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
     deleteRow: {
       flexDirection: 'row',
@@ -32,7 +32,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       justifyContent: 'center',
       gap: 8,
       paddingVertical: 14,
-      borderRadius: radius(theme, 'card', 12),
+      borderRadius: radius(theme, 'card'),
       borderWidth: 1,
       borderColor: theme.error,
       backgroundColor: theme.backgroundSecondary,
@@ -41,7 +41,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     deleteText: {
       fontSize: 14,
       color: theme.error,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
     safetyNote: {
       fontSize: 11.5,

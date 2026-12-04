@@ -2,8 +2,8 @@
  * Non-colour identity of the theme: type faces, type sizes, shape, shadows and
  * the floating tab bar's inset.
  *
- * Style factories read these tokens through the helpers in
- * `@/theme/styleTokens`.
+ * Every role has a value, so style factories read these tokens through the
+ * helpers in `@/theme/styleTokens` without a fallback.
  *
  * Font names are the Expo Google Fonts exports loaded in `App.tsx`. Radii,
  * widths and sizes are in dp. Shadows are CSS `boxShadow` strings, which RN
@@ -60,18 +60,17 @@ export interface ShadowStyle {
   boxShadow?: string;
 }
 
-export type ThemeShadows = Partial<Record<ShadowRole, ShadowStyle>>;
+export type ThemeShadows = Record<ShadowRole, ShadowStyle>;
 
 export interface ThemeStyle {
-  fonts: Partial<Record<FontRole, string>>;
-  type: Partial<Record<TypeRole, number>> & {
-    /** Small section labels in tracked uppercase; false sets them in sentence case. */
-    eyebrowUppercase: boolean;
-    eyebrowSize?: number;
-    eyebrowTracking?: number;
+  fonts: Record<FontRole, string>;
+  type: Record<TypeRole, number> & {
+    /** Small section labels ("eyebrows"), set in sentence case. */
+    eyebrowSize: number;
+    eyebrowTracking: number;
   };
-  radii: Partial<Record<RadiusRole, number>>;
-  borders: Partial<Record<BorderRole, number>>;
+  radii: Record<RadiusRole, number>;
+  borders: Record<BorderRole, number>;
   tabBar: {
     /** Gap between the floating bar and the screen edges / safe-area bottom. */
     inset: number;
@@ -97,7 +96,6 @@ export const meadowStyle: ThemeStyle = {
     sheetTitle: 19,
     modalTitle: 18,
     dialogTitle: 20,
-    eyebrowUppercase: false,
     eyebrowSize: 13,
     eyebrowTracking: 0,
   },

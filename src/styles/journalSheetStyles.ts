@@ -11,8 +11,8 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
   StyleSheet.create({
     sheet: {
       backgroundColor: theme.background,
-      borderTopLeftRadius: radius(theme, 'sheet', 24),
-      borderTopRightRadius: radius(theme, 'sheet', 24),
+      borderTopLeftRadius: radius(theme, 'sheet'),
+      borderTopRightRadius: radius(theme, 'sheet'),
       paddingHorizontal: 20,
       ...Platform.select({
         ios: {
@@ -31,13 +31,13 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     title: {
       fontSize: 21,
       color: theme.text,
-      ...font(theme, 'title', '700'),
+      ...font(theme, 'title'),
     },
     subtitle: {
       fontSize: 15,
       color: theme.textSecondary,
       marginTop: -4,
-      ...font(theme, 'bodyMedium', '500'),
+      ...font(theme, 'bodyMedium'),
     },
     message: {
       fontSize: 15.5,
@@ -72,7 +72,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       flex: 1,
       fontSize: 16,
       color: theme.text,
-      ...font(theme, 'bodyBold', '700'),
+      ...font(theme, 'bodyBold'),
     },
     actionTextOnPrimary: {
       color: theme.textInverse,
@@ -92,7 +92,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     ghostButtonText: {
       fontSize: 16,
       color: theme.textSecondary,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
 
     // ── Resolve prompt ──
@@ -108,7 +108,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       fontSize: 15,
       lineHeight: 21,
       color: theme.text,
-      ...font(theme, 'bodyMedium', '500'),
+      ...font(theme, 'bodyMedium'),
     },
     answerDot: {
       width: 12,
@@ -127,7 +127,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     quickPick: {
       flex: 1,
       minHeight: 48,
-      borderRadius: radius(theme, 'card', 12),
+      borderRadius: radius(theme, 'card'),
       alignItems: 'center',
       justifyContent: 'center',
       backgroundColor: theme.card,
@@ -142,14 +142,14 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     quickPickText: {
       fontSize: 14.5,
       color: theme.text,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
     quickPickTextActive: {
       color: theme.primary,
     },
     pickRow: {
       minHeight: 56,
-      borderRadius: radius(theme, 'card', 14),
+      borderRadius: radius(theme, 'card'),
       flexDirection: 'row',
       alignItems: 'center',
       gap: 12,
@@ -163,18 +163,18 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       flex: 1,
       fontSize: 16,
       color: theme.textSecondary,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
     pickRowValue: {
       fontSize: 16,
       color: theme.text,
-      ...font(theme, 'bodyBold', '700'),
+      ...font(theme, 'bodyBold'),
     },
     footnote: {
       fontSize: 13,
       color: theme.textTertiary,
       textAlign: 'center',
-      ...font(theme, 'bodyMedium', '500'),
+      ...font(theme, 'bodyMedium'),
     },
 
     // ── Filter sheet ──
@@ -188,14 +188,14 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     clearAllButton: {
       minHeight: 36,
       paddingHorizontal: 14,
-      borderRadius: radius(theme, 'button', 18),
+      borderRadius: radius(theme, 'button'),
       justifyContent: 'center',
       backgroundColor: theme.errorLight,
     },
     clearAllText: {
       fontSize: 14,
       color: theme.errorDark,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
     // Shrinks inside the sheet's maxHeight so the Show button stays on screen.
     filterScroll: {
@@ -210,9 +210,8 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       gap: 8,
     },
     sectionTitle: {
-      textTransform: 'uppercase',
       color: theme.textTertiary,
-      ...eyebrow(theme, { fontSize: 12.5, letterSpacing: 0.9, fontWeight: '700' }),
+      ...eyebrow(theme),
     },
     chipWrap: {
       flexDirection: 'row',
@@ -222,7 +221,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     chip: {
       minHeight: 44,
       paddingHorizontal: 14,
-      borderRadius: radius(theme, 'chip', 22),
+      borderRadius: radius(theme, 'chip'),
       flexDirection: 'row',
       alignItems: 'center',
       gap: 6,
@@ -238,7 +237,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       fontSize: 14.5,
       color: theme.text,
       textTransform: 'capitalize',
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
     chipTextActive: {
       color: theme.primary,
@@ -246,14 +245,14 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     chipCount: {
       fontSize: 12.5,
       color: theme.textTertiary,
-      ...font(theme, 'bodyMedium', '500'),
+      ...font(theme, 'bodyMedium'),
     },
     placeRow: {
       minHeight: 56,
       paddingVertical: 8,
       paddingLeft: 16,
       paddingRight: 12,
-      borderRadius: radius(theme, 'card', 14),
+      borderRadius: radius(theme, 'card'),
       flexDirection: 'row',
       alignItems: 'center',
       gap: 10,
@@ -273,7 +272,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     placeRowLabel: {
       fontSize: 16,
       color: theme.text,
-      ...font(theme, 'bodyBold', '700'),
+      ...font(theme, 'bodyBold'),
     },
     placeRowLabelActive: {
       color: theme.primary,
@@ -281,12 +280,12 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     placeRowHint: {
       fontSize: 13,
       color: theme.textTertiary,
-      ...font(theme, 'bodyMedium', '500'),
+      ...font(theme, 'bodyMedium'),
     },
     showButton: {
       minHeight: 56,
       marginTop: 6,
-      borderRadius: radius(theme, 'button', 16),
+      borderRadius: radius(theme, 'button'),
       alignItems: 'center',
       justifyContent: 'center',
       backgroundColor: theme.primary,
@@ -295,6 +294,6 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     showButtonText: {
       fontSize: 17,
       color: theme.textInverse,
-      ...font(theme, 'bodyBold', '700'),
+      ...font(theme, 'bodyBold'),
     },
   });

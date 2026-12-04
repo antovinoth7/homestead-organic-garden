@@ -22,7 +22,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     backButton: {
       width: 36,
       height: 36,
-      borderRadius: radius(theme, 'iconButton', 18),
+      borderRadius: radius(theme, 'iconButton'),
       backgroundColor: theme.primary,
       alignItems: 'center',
       justifyContent: 'center',
@@ -34,7 +34,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     title: {
       fontSize: 20,
       color: theme.text,
-      ...font(theme, 'title', '700'),
+      ...font(theme, 'title'),
     },
     listContent: {
       padding: 16,
@@ -42,10 +42,10 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     },
     card: {
       backgroundColor: theme.backgroundSecondary,
-      borderRadius: radius(theme, 'card', 12),
+      borderRadius: radius(theme, 'card'),
       padding: 16,
       marginBottom: 12,
-      borderWidth: border(theme, 'card', 1),
+      borderWidth: border(theme, 'card'),
       borderColor: theme.border,
       flexDirection: 'row',
       alignItems: 'center',
@@ -60,7 +60,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     name: {
       fontSize: 16,
       color: theme.text,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
     meta: {
       fontSize: 12,
@@ -91,7 +91,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     sectionTitle: {
       fontSize: 15,
       color: theme.text,
-      ...font(theme, 'title', '700'),
+      ...font(theme, 'title'),
     },
     sectionCount: {
       fontSize: 12,
@@ -110,14 +110,14 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       gap: 6,
       paddingHorizontal: 12,
       paddingVertical: 8,
-      borderRadius: radius(theme, 'button', 16),
+      borderRadius: radius(theme, 'button'),
       backgroundColor: theme.primary,
       ...shadow(theme, 'button'),
     },
     sectionRestoreText: {
       fontSize: 12,
       color: theme.textInverse,
-      ...font(theme, 'bodyBold', '700'),
+      ...font(theme, 'bodyBold'),
     },
     sectionDeleteButton: {
       flexDirection: 'row',
@@ -126,7 +126,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       gap: 6,
       paddingHorizontal: 12,
       paddingVertical: 8,
-      borderRadius: radius(theme, 'button', 16),
+      borderRadius: radius(theme, 'button'),
       backgroundColor: theme.errorLight,
       borderWidth: 1,
       borderColor: theme.error,
@@ -134,7 +134,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     sectionDeleteText: {
       fontSize: 12,
       color: theme.error,
-      ...font(theme, 'bodyBold', '700'),
+      ...font(theme, 'bodyBold'),
     },
     deletedAt: {
       fontSize: 12,
@@ -148,7 +148,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       gap: 6,
       paddingHorizontal: 12,
       paddingVertical: 8,
-      borderRadius: radius(theme, 'button', 16),
+      borderRadius: radius(theme, 'button'),
       backgroundColor: theme.primaryLight,
       borderWidth: 1,
       borderColor: theme.primary,
@@ -156,7 +156,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     restoreText: {
       fontSize: 12,
       color: theme.primary,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
     cardActions: {
       alignItems: 'flex-end',
@@ -168,7 +168,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       gap: 6,
       paddingHorizontal: 12,
       paddingVertical: 8,
-      borderRadius: radius(theme, 'button', 16),
+      borderRadius: radius(theme, 'button'),
       backgroundColor: theme.errorLight,
       borderWidth: 1,
       borderColor: theme.error,
@@ -176,7 +176,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     deleteText: {
       fontSize: 12,
       color: theme.error,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
     emptyState: {
       flex: 1,
@@ -188,7 +188,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       fontSize: 18,
       color: theme.text,
       marginTop: 16,
-      ...font(theme, 'title', '600'),
+      ...font(theme, 'title'),
     },
     emptyText: {
       fontSize: 14,

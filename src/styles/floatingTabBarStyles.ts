@@ -17,7 +17,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       right: theme.style.tabBar.inset,
       flexDirection: 'row',
       backgroundColor: theme.tabBarBackground,
-      borderRadius: radius(theme, 'tabBar', 30),
+      borderRadius: radius(theme, 'tabBar'),
       paddingTop: 8,
       paddingBottom: 9,
       paddingHorizontal: 6,
@@ -40,7 +40,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     },
     label: {
       fontSize: 10.5,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
     iconLabelSpacer: {
       height: 3,

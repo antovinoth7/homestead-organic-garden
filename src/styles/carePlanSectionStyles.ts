@@ -31,13 +31,13 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       ...font(theme, 'body'),
     },
     bannerHead: {
-      ...font(theme, 'bodyBold', '700'),
+      ...font(theme, 'bodyBold'),
     },
     bannerButton: {
       minHeight: 44,
       justifyContent: 'center',
       paddingHorizontal: 14,
-      borderRadius: radius(theme, 'button', 22),
+      borderRadius: radius(theme, 'button'),
       backgroundColor: theme.infoDark,
     },
     // The banner's own ground as the label colour: dark on the light blue
@@ -45,7 +45,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     bannerButtonText: {
       fontSize: 13,
       color: theme.infoSurface,
-      ...font(theme, 'bodyBold', '700'),
+      ...font(theme, 'bodyBold'),
     },
     bannerUndo: {
       minHeight: 44,
@@ -58,6 +58,6 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     bannerUndoText: {
       fontSize: 13,
       color: theme.infoDark,
-      ...font(theme, 'bodyBold', '700'),
+      ...font(theme, 'bodyBold'),
     },
   });

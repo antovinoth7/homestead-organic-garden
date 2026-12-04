@@ -32,7 +32,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     backButton: {
       width: 34,
       height: 34,
-      borderRadius: radius(theme, 'iconButton', 12),
+      borderRadius: radius(theme, 'iconButton'),
       backgroundColor: theme.primary,
       alignItems: 'center',
       justifyContent: 'center',
@@ -45,7 +45,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     headerTitle: {
       fontSize: 20,
       color: theme.text,
-      ...font(theme, 'title', '700'),
+      ...font(theme, 'title'),
     },
     headerSubtitle: {
       fontSize: 12,
@@ -83,7 +83,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     tabText: {
       fontSize: 12.5,
       color: theme.textSecondary,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
     tabTextActive: {
       color: theme.textInverse,
@@ -95,7 +95,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       fontSize: 24,
       lineHeight: 27,
       color: theme.text,
-      ...font(theme, 'bodyBold', '700'),
+      ...font(theme, 'bodyBold'),
     },
     recipeTamilName: {
       fontSize: 13,
@@ -130,13 +130,13 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       fontSize: 10,
       letterSpacing: 0.8,
       color: theme.primary,
-      ...font(theme, 'bodyBold', '700'),
+      ...font(theme, 'bodyBold'),
     },
     scalerValue: {
       fontSize: 13.5,
       color: theme.primary,
       marginTop: 3,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
     scalerButtons: {
       flexDirection: 'row',
@@ -146,7 +146,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     scalerButton: {
       width: 32,
       height: 32,
-      borderRadius: radius(theme, 'iconButton', 10),
+      borderRadius: radius(theme, 'iconButton'),
       backgroundColor: theme.card,
       borderWidth: 1,
       borderColor: theme.borderLight,
@@ -162,18 +162,17 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       paddingHorizontal: 18,
       paddingTop: 22,
       paddingBottom: 6,
-      textTransform: 'uppercase',
       color: theme.textTertiary,
-      ...eyebrow(theme, { fontSize: 11, letterSpacing: 0.9, fontWeight: '700' }),
+      ...eyebrow(theme),
     },
 
     // Ingredients
     ingredientCard: {
       marginHorizontal: 18,
       backgroundColor: theme.card,
-      borderWidth: border(theme, 'card', 1),
+      borderWidth: border(theme, 'card'),
       borderColor: theme.borderLight,
-      borderRadius: radius(theme, 'card', 16),
+      borderRadius: radius(theme, 'card'),
       paddingHorizontal: 14,
       ...shadow(theme, 'card'),
     },
@@ -189,7 +188,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       borderTopWidth: 0,
     },
     ingredientBody: { flex: 1, minWidth: 0 },
-    ingredientName: { fontSize: 14, color: theme.text, ...font(theme, 'bodyStrong', '600') },
+    ingredientName: { fontSize: 14, color: theme.text, ...font(theme, 'bodyStrong') },
     ingredientNote: {
       fontSize: 11.5,
       lineHeight: 16,
@@ -200,7 +199,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     ingredientQty: {
       fontSize: 15,
       color: theme.primary,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
 
     // Preparation steps
@@ -227,7 +226,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       alignItems: 'center',
       justifyContent: 'center',
     },
-    stepNumberText: { fontSize: 11.5, color: theme.textInverse, ...font(theme, 'bodyBold', '700') },
+    stepNumberText: { fontSize: 11.5, color: theme.textInverse, ...font(theme, 'bodyBold') },
     stepText: {
       flex: 1,
       minWidth: 0,
@@ -241,9 +240,9 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     applyCard: {
       marginHorizontal: 18,
       backgroundColor: theme.card,
-      borderWidth: border(theme, 'card', 1),
+      borderWidth: border(theme, 'card'),
       borderColor: theme.borderLight,
-      borderRadius: radius(theme, 'card', 16),
+      borderRadius: radius(theme, 'card'),
       padding: 14,
       ...shadow(theme, 'card'),
     },
@@ -265,14 +264,14 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     frequencyBadge: {
       paddingHorizontal: 10,
       paddingVertical: 5,
-      borderRadius: radius(theme, 'chip', 16),
+      borderRadius: radius(theme, 'chip'),
       backgroundColor: theme.primaryLight,
     },
-    frequencyBadgeText: { fontSize: 11.5, color: theme.primary, ...font(theme, 'bodyBold', '700') },
+    frequencyBadgeText: { fontSize: 11.5, color: theme.primary, ...font(theme, 'bodyBold') },
     seasonBadge: {
       paddingHorizontal: 10,
       paddingVertical: 5,
-      borderRadius: radius(theme, 'chip', 16),
+      borderRadius: radius(theme, 'chip'),
       backgroundColor: theme.backgroundTertiary,
     },
     seasonBadgeText: { fontSize: 11.5, color: theme.textTertiary, ...font(theme, 'body') },

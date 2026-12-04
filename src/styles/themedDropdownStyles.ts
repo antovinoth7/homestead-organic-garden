@@ -12,7 +12,7 @@ export const createStyles = (
       flexDirection: 'row',
       alignItems: 'center',
       backgroundColor: theme.pickerBackground,
-      borderRadius: radius(theme, 'card', 12),
+      borderRadius: radius(theme, 'card'),
       borderWidth: 1,
       borderColor: theme.pickerBorder,
       paddingHorizontal: 16,
@@ -36,7 +36,7 @@ export const createStyles = (
       fontSize: 14,
       color: theme.textTertiary,
       flexShrink: 1,
-      ...font(theme, 'bodyMedium', '500'),
+      ...font(theme, 'bodyMedium'),
     },
     triggerLabelDisabled: {
       color: theme.textTertiary,
@@ -49,11 +49,11 @@ export const createStyles = (
       flexShrink: 1,
       maxWidth: '58%',
       marginRight: 6,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
     triggerPlaceholder: {
       color: theme.inputPlaceholder,
-      ...font(theme, 'body', '400'),
+      ...font(theme, 'body'),
     },
     triggerTextDisabled: {
       color: theme.textTertiary,

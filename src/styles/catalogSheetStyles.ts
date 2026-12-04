@@ -1,13 +1,13 @@
 import { Platform, StyleSheet } from 'react-native';
 import type { Theme } from '@/theme/colors';
-import { font, labelCase, radius, shadow } from '@/theme/styleTokens';
+import { font, radius, shadow } from '@/theme/styleTokens';
 
 export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create> =>
   StyleSheet.create({
     sheet: {
       backgroundColor: theme.card,
-      borderTopLeftRadius: radius(theme, 'sheet', 20),
-      borderTopRightRadius: radius(theme, 'sheet', 20),
+      borderTopLeftRadius: radius(theme, 'sheet'),
+      borderTopRightRadius: radius(theme, 'sheet'),
       paddingHorizontal: 16,
       ...Platform.select({
         ios: {
@@ -25,12 +25,9 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       fontSize: 14,
       color: theme.textTertiary,
       textAlign: 'center',
-      textTransform: 'uppercase',
-      letterSpacing: 0.8,
       paddingHorizontal: 16,
       paddingVertical: 8,
-      ...font(theme, 'bodyStrong', '600'),
-      ...labelCase(theme),
+      ...font(theme, 'bodyStrong'),
     },
     helpText: {
       fontSize: 12.5,
@@ -49,7 +46,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     },
     doneButton: {
       backgroundColor: theme.primary,
-      borderRadius: radius(theme, 'button', 24),
+      borderRadius: radius(theme, 'button'),
       paddingVertical: 13,
       alignItems: 'center',
       marginTop: 4,
@@ -59,6 +56,6 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     doneButtonText: {
       fontSize: 15,
       color: theme.textInverse,
-      ...font(theme, 'bodyBold', '700'),
+      ...font(theme, 'bodyBold'),
     },
   });

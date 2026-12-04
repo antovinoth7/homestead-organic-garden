@@ -29,7 +29,7 @@ export const createStyles = (theme: Theme) =>
     closeButton: {
       width: 34,
       height: 34,
-      borderRadius: radius(theme, 'iconButton', 17),
+      borderRadius: radius(theme, 'iconButton'),
       backgroundColor: theme.primary,
       alignItems: 'center',
       justifyContent: 'center',
@@ -43,18 +43,13 @@ export const createStyles = (theme: Theme) =>
       fontSize: 17,
       color: theme.text,
       textAlign: 'center',
-      ...font(theme, 'title', '700'),
+      ...font(theme, 'title'),
     },
     saveButton: {
       backgroundColor: theme.primary,
       paddingHorizontal: 18,
       paddingVertical: 9,
-      borderRadius: radius(theme, 'button', 20),
-      shadowColor: theme.primary,
-      shadowOffset: { width: 0, height: 3 },
-      shadowOpacity: 0.28,
-      shadowRadius: 10,
-      elevation: 3,
+      borderRadius: radius(theme, 'button'),
       ...shadow(theme, 'button'),
     },
     saveButtonDisabled: {
@@ -65,7 +60,7 @@ export const createStyles = (theme: Theme) =>
     saveButtonText: {
       fontSize: 14,
       color: theme.textInverse,
-      ...font(theme, 'bodyBold', '700'),
+      ...font(theme, 'bodyBold'),
     },
     saveButtonTextDisabled: {
       color: theme.textTertiary,
@@ -79,16 +74,11 @@ export const createStyles = (theme: Theme) =>
     // ── Card shell ───────────────────────────────────────────────────────────
     card: {
       backgroundColor: theme.card,
-      borderWidth: border(theme, 'card', 1),
+      borderWidth: border(theme, 'card'),
       borderColor: theme.borderLight,
-      borderRadius: radius(theme, 'card', 16),
+      borderRadius: radius(theme, 'card'),
       paddingHorizontal: 14,
       paddingVertical: 13,
-      shadowColor: theme.shadow,
-      shadowOffset: { width: 0, height: 1 },
-      shadowOpacity: 0.05,
-      shadowRadius: 2,
-      elevation: 1,
       ...shadow(theme, 'card'),
     },
     cardDivider: {
@@ -110,7 +100,7 @@ export const createStyles = (theme: Theme) =>
       width: 96,
       fontSize: 13,
       color: theme.textTertiary,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
     fieldInput: {
       flex: 1,
@@ -118,12 +108,12 @@ export const createStyles = (theme: Theme) =>
       fontSize: 15.5,
       color: theme.text,
       padding: 0,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
     /** Short name — a 5-char uppercase code, spaced out to read as one. */
     fieldInputCode: {
       letterSpacing: 1,
-      ...font(theme, 'bodyBold', '700'),
+      ...font(theme, 'bodyBold'),
     },
     shortNameHint: {
       fontSize: 12,
@@ -153,7 +143,7 @@ export const createStyles = (theme: Theme) =>
     stepperButton: {
       width: 38,
       height: 38,
-      borderRadius: radius(theme, 'iconButton', 19),
+      borderRadius: radius(theme, 'iconButton'),
       backgroundColor: theme.primaryLight,
       alignItems: 'center',
       justifyContent: 'center',
@@ -162,7 +152,7 @@ export const createStyles = (theme: Theme) =>
       fontSize: 20,
       color: theme.primary,
       lineHeight: 24,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
     stepperValueWrap: {
       minWidth: 60,
@@ -173,7 +163,7 @@ export const createStyles = (theme: Theme) =>
     stepperValue: {
       fontSize: 19,
       color: theme.primary,
-      ...font(theme, 'bodyBold', '700'),
+      ...font(theme, 'bodyBold'),
     },
     stepperUnit: {
       fontSize: 12,
@@ -200,9 +190,9 @@ export const createStyles = (theme: Theme) =>
       flex: 1,
       minWidth: 0,
       backgroundColor: theme.background,
-      borderWidth: border(theme, 'input', 1),
+      borderWidth: border(theme, 'input'),
       borderColor: theme.inputBorder,
-      borderRadius: radius(theme, 'input', 10),
+      borderRadius: radius(theme, 'input'),
       paddingHorizontal: 11,
       paddingVertical: 10,
       fontSize: 14,
@@ -223,10 +213,9 @@ export const createStyles = (theme: Theme) =>
 
     // ── Soil chip groups ─────────────────────────────────────────────────────
     groupLabel: {
-      textTransform: 'uppercase',
       color: theme.textTertiary,
       marginBottom: 9,
-      ...eyebrow(theme, { fontSize: 11, letterSpacing: 0.9, fontWeight: '700' }),
+      ...eyebrow(theme),
     },
     groupLabelSpaced: {
       marginTop: 15,
@@ -239,8 +228,8 @@ export const createStyles = (theme: Theme) =>
     chip: {
       paddingHorizontal: 13,
       paddingVertical: 9,
-      borderRadius: radius(theme, 'chip', 19),
-      borderWidth: border(theme, 'chip', 1),
+      borderRadius: radius(theme, 'chip'),
+      borderWidth: border(theme, 'chip'),
       borderColor: theme.borderLight,
       backgroundColor: theme.background,
     },
@@ -251,7 +240,7 @@ export const createStyles = (theme: Theme) =>
     chipText: {
       fontSize: 13.5,
       color: theme.textSecondary,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
     chipTextSelected: {
       color: theme.primary,
@@ -278,7 +267,7 @@ export const createStyles = (theme: Theme) =>
     segmentText: {
       fontSize: 13,
       color: theme.textSecondary,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
     segmentTextSelected: {
       color: theme.primary,
@@ -296,7 +285,7 @@ export const createStyles = (theme: Theme) =>
       width: 12,
       fontSize: 14,
       color: theme.text,
-      ...font(theme, 'bodyBold', '700'),
+      ...font(theme, 'bodyBold'),
     },
     npkSegments: {
       flex: 1,
@@ -322,15 +311,14 @@ export const createStyles = (theme: Theme) =>
       flex: 1,
     },
     dateLabel: {
-      textTransform: 'uppercase',
       color: theme.textTertiary,
-      ...eyebrow(theme, { fontSize: 11, letterSpacing: 0.55, fontWeight: '700' }),
+      ...eyebrow(theme),
     },
     dateValue: {
       fontSize: 14.5,
       color: theme.text,
       marginTop: 2,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
     datePlaceholder: {
       fontSize: 14,
@@ -371,15 +359,14 @@ export const createStyles = (theme: Theme) =>
     },
     notesLabel: {
       flex: 1,
-      textTransform: 'uppercase',
       color: theme.textTertiary,
-      ...eyebrow(theme, { fontSize: 11, letterSpacing: 0.9, fontWeight: '700' }),
+      ...eyebrow(theme),
     },
     notesInput: {
       backgroundColor: theme.background,
-      borderWidth: border(theme, 'input', 1),
+      borderWidth: border(theme, 'input'),
       borderColor: theme.inputBorder,
-      borderRadius: radius(theme, 'input', 12),
+      borderRadius: radius(theme, 'input'),
       padding: 12,
       marginTop: 9,
       fontSize: 14,
@@ -405,7 +392,7 @@ export const createStyles = (theme: Theme) =>
       backgroundColor: theme.card,
       borderWidth: 1,
       borderColor: theme.errorBorder,
-      borderRadius: radius(theme, 'card', 16),
+      borderRadius: radius(theme, 'card'),
       padding: 14,
       ...shadow(theme, 'card'),
     },
@@ -423,7 +410,7 @@ export const createStyles = (theme: Theme) =>
     deleteTitle: {
       fontSize: 14.5,
       color: theme.error,
-      ...font(theme, 'bodyBold', '700'),
+      ...font(theme, 'bodyBold'),
     },
     deleteSubtitle: {
       fontSize: 12,

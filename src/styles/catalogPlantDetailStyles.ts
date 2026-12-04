@@ -36,7 +36,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     loadErrorButton: {
       minHeight: 44,
       paddingHorizontal: 20,
-      borderRadius: radius(theme, 'button', 22),
+      borderRadius: radius(theme, 'button'),
       borderWidth: 1,
       borderColor: theme.border,
       alignItems: 'center',
@@ -49,12 +49,12 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     loadErrorButtonText: {
       fontSize: 14,
       color: theme.textSecondary,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
     loadErrorButtonTextPrimary: {
       fontSize: 14,
       color: theme.textInverse,
-      ...font(theme, 'bodyBold', '700'),
+      ...font(theme, 'bodyBold'),
     },
     /**
      * Absolute bar that fades in as the hero scrolls away, mirroring the pest
@@ -79,12 +79,12 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       minWidth: 0,
       fontSize: 17,
       color: theme.text,
-      ...font(theme, 'title', '700'),
+      ...font(theme, 'title'),
     },
     backButton: {
       width: 36,
       height: 36,
-      borderRadius: radius(theme, 'iconButton', 18),
+      borderRadius: radius(theme, 'iconButton'),
       backgroundColor: theme.primary,
       alignItems: 'center',
       justifyContent: 'center',
@@ -103,7 +103,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       backgroundColor: theme.primary,
       paddingHorizontal: 16,
       paddingVertical: 9,
-      borderRadius: radius(theme, 'button', 20),
+      borderRadius: radius(theme, 'button'),
       ...shadow(theme, 'button'),
     },
     headerSaveButtonDisabled: {
@@ -112,7 +112,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     headerSaveText: {
       fontSize: 14,
       color: theme.textInverse,
-      ...font(theme, 'bodyBold', '700'),
+      ...font(theme, 'bodyBold'),
     },
     /** Amber dot marking unsaved edits. */
     headerSaveDot: {
@@ -176,7 +176,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     savingText: {
       fontSize: 14,
       color: theme.textInverse,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
     modalOverlay: {
       flex: 1,
@@ -189,9 +189,9 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       width: '100%',
       maxWidth: 420,
       backgroundColor: theme.backgroundSecondary,
-      borderRadius: radius(theme, 'card', 16),
+      borderRadius: radius(theme, 'card'),
       padding: 20,
-      borderWidth: border(theme, 'card', 1),
+      borderWidth: border(theme, 'card'),
       borderColor: theme.border,
       ...shadow(theme, 'card'),
     },
@@ -204,7 +204,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     modalTitle: {
       fontSize: 18,
       color: theme.text,
-      ...font(theme, 'title', '700'),
+      ...font(theme, 'title'),
     },
     modalHint: {
       fontSize: 13,
@@ -221,7 +221,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       flex: 1,
       alignItems: 'center',
       paddingVertical: 12,
-      borderRadius: radius(theme, 'button', 10),
+      borderRadius: radius(theme, 'button'),
     },
     modalButtonSecondary: {
       backgroundColor: theme.background,
@@ -242,12 +242,12 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     modalButtonTextSecondary: {
       fontSize: 14,
       color: theme.textSecondary,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
     modalButtonTextPrimary: {
       fontSize: 14,
       color: theme.textInverse,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
     reassignList: {
       flexDirection: 'row',
@@ -269,7 +269,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     reassignText: {
       fontSize: 13,
       color: theme.textSecondary,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
     reassignTextActive: {
       color: theme.primary,
@@ -277,7 +277,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     modalCloseButton: {
       width: 30,
       height: 30,
-      borderRadius: radius(theme, 'iconButton', 15),
+      borderRadius: radius(theme, 'iconButton'),
       backgroundColor: theme.primary,
       alignItems: 'center',
       justifyContent: 'center',

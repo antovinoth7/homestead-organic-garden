@@ -22,7 +22,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     text: {
       fontSize: 12,
       color: theme.warningDark,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
     textSyncing: {
       color: theme.success,

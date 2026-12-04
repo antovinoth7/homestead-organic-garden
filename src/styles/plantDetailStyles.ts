@@ -34,7 +34,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     floatingCircleButton: {
       width: 40,
       height: 40,
-      borderRadius: radius(theme, 'iconButton', 20),
+      borderRadius: radius(theme, 'iconButton'),
       backgroundColor: theme.primary,
       alignItems: 'center',
       justifyContent: 'center',
@@ -45,7 +45,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       fontSize: 16,
       color: theme.text,
       textAlign: 'center',
-      ...font(theme, 'title', '700'),
+      ...font(theme, 'title'),
     },
     photo: {
       width: '100%',
@@ -69,7 +69,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       fontSize: 32,
       color: theme.text,
       marginBottom: 4,
-      ...font(theme, 'bodyBold', 'bold'),
+      ...font(theme, 'bodyBold'),
     },
     variety: {
       fontSize: 18,
@@ -90,7 +90,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     rowRecordBadgeText: {
       fontSize: 13,
       color: theme.primary,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
     infoSection: {
       marginBottom: 24,
@@ -119,7 +119,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       alignItems: 'center',
       backgroundColor: theme.card,
       padding: 16,
-      borderRadius: radius(theme, 'card', 12),
+      borderRadius: radius(theme, 'card'),
       marginBottom: 8,
       ...shadow(theme, 'card'),
     },
@@ -129,7 +129,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     taskType: {
       fontSize: 16,
       color: theme.text,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
     taskFrequency: {
       fontSize: 14,
@@ -140,16 +140,15 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     taskStatus: {
       fontSize: 14,
       color: theme.primary,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
     taskDisabled: {
       color: theme.textTertiary,
     },
     careTasksLabel: {
       color: theme.textSecondary,
-      textTransform: 'uppercase',
       marginBottom: 10,
-      ...eyebrow(theme, { fontSize: 12, letterSpacing: 0.5, fontWeight: '700' }),
+      ...eyebrow(theme),
     },
     centered: {
       flex: 1,
@@ -160,7 +159,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       color: theme.primary,
       fontSize: 16,
       marginTop: 16,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
     // Last Care Summary
     lastCareGrid: {
@@ -187,7 +186,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       fontSize: 14,
       color: theme.text,
       marginTop: 2,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
     // Coconut metrics
     metricsGrid: {
@@ -208,7 +207,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       fontSize: 22,
       color: theme.primary,
       marginTop: 4,
-      ...font(theme, 'bodyBold', '700'),
+      ...font(theme, 'bodyBold'),
     },
     metricLabel: {
       fontSize: 11,
@@ -221,7 +220,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       fontSize: 11,
       color: theme.error,
       marginTop: 2,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
     // Companion planting
     companionRow: {
@@ -234,23 +233,23 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       backgroundColor: theme.primaryLight,
       paddingHorizontal: 10,
       paddingVertical: 5,
-      borderRadius: radius(theme, 'chip', 16),
+      borderRadius: radius(theme, 'chip'),
     },
     companionChipText: {
       fontSize: 13,
       color: theme.primary,
-      ...font(theme, 'bodyMedium', '500'),
+      ...font(theme, 'bodyMedium'),
     },
     incompatibleChip: {
       backgroundColor: theme.errorLight,
       paddingHorizontal: 10,
       paddingVertical: 5,
-      borderRadius: radius(theme, 'chip', 16),
+      borderRadius: radius(theme, 'chip'),
     },
     incompatibleChipText: {
       fontSize: 13,
       color: theme.error,
-      ...font(theme, 'bodyMedium', '500'),
+      ...font(theme, 'bodyMedium'),
     },
     // Coconut age care tips
     careTipItem: {
@@ -292,26 +291,26 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       color: theme.text,
       marginTop: 6,
       marginBottom: 4,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
     subsectionTitle: {
       fontSize: 14,
       color: theme.textSecondary,
       marginBottom: 6,
       marginTop: 8,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
     healthStatusHealthy: {
       color: theme.success,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
     healthStatusSick: {
       color: theme.error,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
     healthStatusWarning: {
       color: theme.warning,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
     infoRowMarginTop: {
       marginTop: 12,
@@ -326,7 +325,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     growthStageBadgeText: {
       fontSize: 11,
       color: theme.primary,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
     growthStageAction: {
       flexDirection: 'row' as const,
@@ -345,7 +344,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     growthStageActionText: {
       fontSize: 13,
       color: theme.primary,
-      ...font(theme, 'bodyMedium', '500'),
+      ...font(theme, 'bodyMedium'),
     },
     sectionDivider: {
       height: 1,
@@ -366,15 +365,10 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     },
     pinModalSheet: {
       marginHorizontal: 24,
-      borderRadius: radius(theme, 'card', 20),
+      borderRadius: radius(theme, 'card'),
       backgroundColor: theme.backgroundSecondary,
-      borderWidth: border(theme, 'card', 1),
+      borderWidth: border(theme, 'card'),
       borderColor: theme.border,
-      shadowColor: theme.shadow,
-      shadowOpacity: 0.2,
-      shadowRadius: 12,
-      shadowOffset: { width: 0, height: 6 },
-      elevation: 10,
       overflow: 'hidden',
       ...shadow(theme, 'card'),
     },
@@ -390,12 +384,12 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     pinModalTitle: {
       fontSize: 17,
       color: theme.text,
-      ...font(theme, 'title', '700'),
+      ...font(theme, 'title'),
     },
     pinModalCloseButton: {
       width: 32,
       height: 32,
-      borderRadius: radius(theme, 'iconButton', 16),
+      borderRadius: radius(theme, 'iconButton'),
       backgroundColor: theme.background,
       borderWidth: 1,
       borderColor: theme.border,
@@ -417,7 +411,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     pinModalItemText: {
       fontSize: 15,
       color: theme.text,
-      ...font(theme, 'bodyMedium', '500'),
+      ...font(theme, 'bodyMedium'),
     },
     clearBedHint: {
       fontSize: 13,
@@ -431,7 +425,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       alignItems: 'center' as const,
       gap: 6,
       borderWidth: 1,
-      borderRadius: radius(theme, 'button', 8),
+      borderRadius: radius(theme, 'button'),
       padding: 12,
       borderColor: theme.warning,
       backgroundColor: theme.warning + '20',

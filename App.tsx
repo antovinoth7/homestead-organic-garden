@@ -251,13 +251,12 @@ const AppRoot = (): React.JSX.Element | null => {
         border: theme.border,
         notification: theme.primary,
       },
-      // A palette with its own faces (Meadow) names one family per weight, so
-      // the weight resets to normal; Garden keeps the system face.
+      // The theme names one family per weight, so the weight resets to normal.
       fonts: {
-        regular: navFont(theme.style.fonts.body, '400'),
-        medium: navFont(theme.style.fonts.bodyMedium, '500'),
-        bold: navFont(theme.style.fonts.bodyBold, '700'),
-        heavy: navFont(theme.style.fonts.bodyBold, '900'),
+        regular: navFont(theme.style.fonts.body),
+        medium: navFont(theme.style.fonts.bodyMedium),
+        bold: navFont(theme.style.fonts.bodyBold),
+        heavy: navFont(theme.style.fonts.bodyBold),
       },
     }),
     [resolvedMode, theme]
@@ -533,15 +532,10 @@ function App(): React.JSX.Element {
   );
 }
 
-type NavFontWeight = '400' | '500' | '700' | '900' | 'normal';
-
-const navFont = (
-  family: string | undefined,
-  weight: NavFontWeight
-): { fontFamily: string; fontWeight: NavFontWeight } =>
-  family
-    ? { fontFamily: family, fontWeight: 'normal' }
-    : { fontFamily: 'System', fontWeight: weight };
+const navFont = (fontFamily: string): { fontFamily: string; fontWeight: 'normal' } => ({
+  fontFamily,
+  fontWeight: 'normal',
+});
 
 const ROOT_SCREEN_OPTIONS = { headerShown: false } as const;
 

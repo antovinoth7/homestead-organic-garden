@@ -16,20 +16,20 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       borderBottomWidth: 1,
       borderBottomColor: theme.border,
     },
-    title: { fontSize: 18, color: theme.text, ...font(theme, 'title', '700') },
+    title: { fontSize: 18, color: theme.text, ...font(theme, 'title') },
     list: { padding: 12, paddingBottom: 100 },
     plantRow: {
       backgroundColor: theme.backgroundSecondary,
-      borderRadius: radius(theme, 'card', 10),
+      borderRadius: radius(theme, 'card'),
       padding: 12,
       marginBottom: 8,
-      borderWidth: border(theme, 'card', 1.5),
+      borderWidth: border(theme, 'card'),
       borderColor: theme.border,
       ...shadow(theme, 'card'),
     },
     plantRowSelected: { borderColor: theme.primary, backgroundColor: theme.primaryLight },
     plantRowInfo: {},
-    plantName: { fontSize: 15, color: theme.text, ...font(theme, 'bodyStrong', '600') },
+    plantName: { fontSize: 15, color: theme.text, ...font(theme, 'bodyStrong') },
     plantVariety: {
       fontSize: 12,
       color: theme.textSecondary,
@@ -46,31 +46,31 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     layerChip: {
       paddingHorizontal: 10,
       paddingVertical: 5,
-      borderRadius: radius(theme, 'chip', 14),
+      borderRadius: radius(theme, 'chip'),
       backgroundColor: theme.border,
     },
     layerChipActive: { backgroundColor: theme.primaryLight },
     layerChipText: { fontSize: 11, color: theme.text, ...font(theme, 'body') },
-    layerChipTextActive: { color: theme.primary, ...font(theme, 'bodyStrong', '600') },
+    layerChipTextActive: { color: theme.primary, ...font(theme, 'bodyStrong') },
     confirmButton: {
       position: 'absolute',
       bottom: 24,
       left: 16,
       right: 16,
       backgroundColor: theme.primary,
-      borderRadius: radius(theme, 'button', 12),
+      borderRadius: radius(theme, 'button'),
       padding: 16,
       alignItems: 'center',
       ...shadow(theme, 'button'),
     },
     confirmButtonDisabled: { backgroundColor: theme.textTertiary },
-    confirmText: { color: theme.textInverse, fontSize: 16, ...font(theme, 'bodyBold', '700') },
+    confirmText: { color: theme.textInverse, fontSize: 16, ...font(theme, 'bodyBold') },
 
     // ── Bottom sheet ─────────────────────────────────────────────────────────
     sheet: {
       backgroundColor: theme.background,
-      borderTopLeftRadius: radius(theme, 'sheet', 20),
-      borderTopRightRadius: radius(theme, 'sheet', 20),
+      borderTopLeftRadius: radius(theme, 'sheet'),
+      borderTopRightRadius: radius(theme, 'sheet'),
       // maxHeight and paddingBottom are computed at runtime from the safe-area insets.
     },
     sheetTitle: {
@@ -80,7 +80,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       paddingVertical: 10,
       borderBottomWidth: 1,
       borderBottomColor: theme.border,
-      ...font(theme, 'title', '700'),
+      ...font(theme, 'title'),
     },
 
     // ── Tab bar ──────────────────────────────────────────────────────────────
@@ -101,7 +101,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     tabText: {
       fontSize: 13,
       color: theme.textSecondary,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
     tabTextActive: {
       color: theme.primary,
@@ -115,7 +115,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       paddingHorizontal: 14,
       paddingTop: 12,
       paddingBottom: 4,
-      ...font(theme, 'bodyBold', '700'),
+      ...font(theme, 'bodyBold'),
     },
     guildPlantRow: {
       flexDirection: 'row' as const,
@@ -127,7 +127,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       gap: 10,
     },
     guildMeta: { flex: 1 },
-    guildName: { fontSize: 14, color: theme.text, ...font(theme, 'bodyStrong', '600') },
+    guildName: { fontSize: 14, color: theme.text, ...font(theme, 'bodyStrong') },
     guildBadgeRow: {
       flexDirection: 'row' as const,
       gap: 6,
@@ -137,40 +137,40 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     guildLayerBadge: {
       paddingHorizontal: 7,
       paddingVertical: 2,
-      borderRadius: radius(theme, 'chip', 8),
+      borderRadius: radius(theme, 'chip'),
       backgroundColor: theme.backgroundTertiary,
     },
     guildLayerBadgeText: {
       fontSize: 10,
       color: theme.textSecondary,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
     guildAddBtn: {
       paddingHorizontal: 14,
       paddingVertical: 6,
-      borderRadius: radius(theme, 'button', 14),
+      borderRadius: radius(theme, 'button'),
       backgroundColor: theme.primary,
       ...shadow(theme, 'button'),
     },
     guildAddBtnText: {
       fontSize: 12,
       color: theme.textInverse,
-      ...font(theme, 'bodyBold', '700'),
+      ...font(theme, 'bodyBold'),
     },
 
     // ── My Plants tab ─────────────────────────────────────────────────────────
     myPlantRow: {
       backgroundColor: theme.backgroundSecondary,
-      borderRadius: radius(theme, 'card', 10),
+      borderRadius: radius(theme, 'card'),
       padding: 12,
       marginHorizontal: 12,
       marginBottom: 8,
-      borderWidth: border(theme, 'card', 1.5),
+      borderWidth: border(theme, 'card'),
       borderColor: theme.border,
       ...shadow(theme, 'card'),
     },
     myPlantRowSelected: { borderColor: theme.primary, backgroundColor: theme.primaryLight },
-    myPlantName: { fontSize: 15, color: theme.text, ...font(theme, 'bodyStrong', '600') },
+    myPlantName: { fontSize: 15, color: theme.text, ...font(theme, 'bodyStrong') },
     myPlantVariety: {
       fontSize: 12,
       color: theme.textSecondary,
@@ -182,13 +182,13 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       marginTop: 10,
       marginBottom: 4,
       backgroundColor: theme.primary,
-      borderRadius: radius(theme, 'button', 12),
+      borderRadius: radius(theme, 'button'),
       padding: 14,
       alignItems: 'center' as const,
       ...shadow(theme, 'button'),
     },
     addSelectedBtnDisabled: { backgroundColor: theme.textTertiary },
-    addSelectedText: { color: theme.textInverse, fontSize: 15, ...font(theme, 'bodyBold', '700') },
+    addSelectedText: { color: theme.textInverse, fontSize: 15, ...font(theme, 'bodyBold') },
 
     // ── Info note ─────────────────────────────────────────────────────────────
     infoNote: {
@@ -251,10 +251,10 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       fontSize: 10,
       color: theme.textTertiary,
       backgroundColor: theme.backgroundTertiary,
-      borderRadius: radius(theme, 'chip', 4),
+      borderRadius: radius(theme, 'chip'),
       paddingHorizontal: 5,
       paddingVertical: 2,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
     spacingTagRow: {
       flexDirection: 'row' as const,

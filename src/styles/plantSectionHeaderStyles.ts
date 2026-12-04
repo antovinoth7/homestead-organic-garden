@@ -16,7 +16,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     title: {
       fontSize: 18,
       color: theme.text,
-      ...font(theme, 'title', '700'),
+      ...font(theme, 'title'),
     },
     titleError: {
       color: theme.error,
@@ -30,7 +30,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     statusCompleteBadge: {
       width: 22,
       height: 22,
-      borderRadius: radius(theme, 'chip', 11),
+      borderRadius: radius(theme, 'chip'),
       backgroundColor: theme.success,
       alignItems: 'center',
       justifyContent: 'center',
@@ -39,14 +39,14 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       backgroundColor: theme.background,
       paddingHorizontal: 8,
       paddingVertical: 3,
-      borderRadius: radius(theme, 'chip', 10),
-      borderWidth: border(theme, 'chip', 1),
+      borderRadius: radius(theme, 'chip'),
+      borderWidth: border(theme, 'chip'),
       borderColor: theme.borderLight,
     },
     statusOptionalText: {
       fontSize: 11,
       color: theme.textTertiary,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
     statusRequired: {
       flexDirection: 'row',
@@ -66,7 +66,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     statusRequiredText: {
       fontSize: 11,
       color: theme.error,
-      ...font(theme, 'bodyBold', '700'),
+      ...font(theme, 'bodyBold'),
     },
     /** Pushes the action slot to the trailing edge. */
     action: {

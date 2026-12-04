@@ -1,6 +1,6 @@
 import { StyleSheet } from 'react-native';
 import type { Theme } from '../theme/colors';
-import { border, font, labelCase, radius, shadow } from '@/theme/styleTokens';
+import { border, font, radius, shadow } from '@/theme/styleTokens';
 
 export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create> =>
   StyleSheet.create({
@@ -22,7 +22,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     backButton: {
       width: 36,
       height: 36,
-      borderRadius: radius(theme, 'iconButton', 18),
+      borderRadius: radius(theme, 'iconButton'),
       backgroundColor: theme.primary,
       alignItems: 'center',
       justifyContent: 'center',
@@ -34,7 +34,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     title: {
       fontSize: 20,
       color: theme.text,
-      ...font(theme, 'title', '700'),
+      ...font(theme, 'title'),
     },
     content: {
       flex: 1,
@@ -47,10 +47,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       fontSize: 16,
       color: theme.textSecondary,
       marginBottom: 12,
-      textTransform: 'uppercase',
-      letterSpacing: 1,
-      ...font(theme, 'title', '600'),
-      ...labelCase(theme),
+      ...font(theme, 'title'),
     },
     sectionDescription: {
       fontSize: 14,
@@ -61,13 +58,8 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     },
     card: {
       backgroundColor: theme.backgroundSecondary,
-      borderRadius: radius(theme, 'card', 12),
+      borderRadius: radius(theme, 'card'),
       padding: 16,
-      shadowColor: theme.shadow,
-      shadowOffset: { width: 0, height: 2 },
-      shadowOpacity: 0.1,
-      shadowRadius: 4,
-      elevation: 3,
       ...shadow(theme, 'card'),
     },
     row: {
@@ -80,7 +72,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     rowTitle: {
       fontSize: 18,
       color: theme.text,
-      ...font(theme, 'title', '600'),
+      ...font(theme, 'title'),
     },
     rowSubtitle: {
       fontSize: 14,
@@ -105,7 +97,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       alignItems: 'center',
       justifyContent: 'center',
       padding: 14,
-      borderRadius: radius(theme, 'button', 10),
+      borderRadius: radius(theme, 'button'),
       marginTop: 12,
     },
     exportButton: {
@@ -120,7 +112,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       fontSize: 16,
       color: theme.textInverse,
       marginLeft: 8,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
     backupNoteRow: {
       flexDirection: 'row',
@@ -154,7 +146,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     backupProgressText: {
       fontSize: 14,
       color: theme.textInverse,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
     backupProgressTextSuccess: {
       color: theme.primary,
@@ -163,7 +155,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       fontSize: 16,
       color: theme.text,
       marginBottom: 12,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
     themePills: {
       flexDirection: 'row',
@@ -177,9 +169,9 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       gap: 6,
       paddingHorizontal: 10,
       paddingVertical: 10,
-      borderRadius: radius(theme, 'chip', 20),
+      borderRadius: radius(theme, 'chip'),
       backgroundColor: theme.background,
-      borderWidth: border(theme, 'chip', 1),
+      borderWidth: border(theme, 'chip'),
       borderColor: theme.border,
     },
     themePillActive: {
@@ -189,11 +181,11 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     themePillText: {
       fontSize: 13,
       color: theme.textSecondary,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
     themePillTextActive: {
       color: theme.primary,
-      ...font(theme, 'bodyBold', '700'),
+      ...font(theme, 'bodyBold'),
     },
     themeHint: {
       fontSize: 13,

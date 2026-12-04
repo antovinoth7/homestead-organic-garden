@@ -18,7 +18,7 @@
 
 import { StyleSheet } from 'react-native';
 import type { Theme } from '../theme/colors';
-import { eyebrow, font, labelCase, radius, shadow } from '@/theme/styleTokens';
+import { eyebrow, font, radius, shadow } from '@/theme/styleTokens';
 import { monoMeta } from '@/styles/typography';
 import { CARD_GUTTER } from './todayScreenStyles';
 
@@ -42,7 +42,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       backgroundColor: theme.primaryLight,
       borderWidth: StyleSheet.hairlineWidth,
       borderColor: theme.successBorder,
-      borderRadius: radius(theme, 'chip', 999),
+      borderRadius: radius(theme, 'chip'),
       paddingHorizontal: 11,
       paddingVertical: 5,
       maxWidth: 140,
@@ -50,7 +50,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     pillText: {
       fontSize: 11.5,
       color: theme.primary,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
 
     // ─── Notice cards ────────────────────────────────────────────────────────
@@ -84,7 +84,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       fontSize: 12,
       color: theme.primary,
       paddingVertical: 4,
-      ...font(theme, 'bodyBold', '700'),
+      ...font(theme, 'bodyBold'),
     },
 
     // ─── Today card ──────────────────────────────────────────────────────────
@@ -104,16 +104,13 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       gap: 10,
     },
     todayEyebrow: {
-      ...monoMeta(theme, '600'),
+      ...monoMeta(theme),
       flex: 1,
       fontSize: 10.5,
-      letterSpacing: 1.2,
-      textTransform: 'uppercase',
       color: theme.heroTextMuted,
-      ...labelCase(theme),
     },
     todayCondition: {
-      ...monoMeta(theme, '600'),
+      ...monoMeta(theme),
       fontSize: 10.5,
       letterSpacing: 1.2,
       textTransform: 'uppercase',
@@ -127,7 +124,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       marginBottom: 16,
     },
     todayTemp: {
-      ...monoMeta(theme, '700'),
+      ...monoMeta(theme),
       fontSize: 34,
       lineHeight: 40,
       color: theme.heroText,
@@ -153,16 +150,15 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       marginVertical: 2,
     },
     todayStatValue: {
-      ...monoMeta(theme, '700'),
+      ...monoMeta(theme),
       fontSize: 20,
       lineHeight: 24,
       color: theme.heroText,
     },
     todayStatLabel: {
-      textTransform: 'uppercase',
       color: theme.heroTextFaint,
       marginTop: 4,
-      ...eyebrow(theme, { fontSize: 9.5, letterSpacing: 0.9, fontWeight: '600' }),
+      ...eyebrow(theme),
     },
     // Sits under the jobs figure. Overdue work is the one thing on this card
     // that is not weather, so it gets the one alert colour the hero ramp has.
@@ -171,7 +167,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       color: theme.heroTextMuted,
       marginTop: 3,
       textAlign: 'center',
-      ...font(theme, 'bodyBold', '700'),
+      ...font(theme, 'bodyBold'),
     },
     todayStatNoteAlert: {
       color: theme.heroTextAlert,
@@ -179,12 +175,11 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
 
     // ─── Six days ────────────────────────────────────────────────────────────
     sectionLabel: {
-      textTransform: 'uppercase',
       color: theme.textTertiary,
       paddingHorizontal: CARD_GUTTER,
       paddingTop: 22,
       paddingBottom: 10,
-      ...eyebrow(theme, { fontSize: 11, letterSpacing: 1.2, fontWeight: '600' }),
+      ...eyebrow(theme),
     },
     days: {
       paddingHorizontal: CARD_GUTTER,
@@ -229,10 +224,10 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       fontSize: 13.5,
       color: theme.text,
       letterSpacing: -0.2,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
     dayTemp: {
-      ...monoMeta(theme, '600'),
+      ...monoMeta(theme),
       fontSize: 13.5,
       color: theme.text,
     },
@@ -240,7 +235,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     // same line rather than given a column of its own.
     dayTempMin: {
       color: theme.textTertiary,
-      ...font(theme, 'bodyMedium', '500'),
+      ...font(theme, 'bodyMedium'),
     },
     dayMetaRow: {
       flexDirection: 'row',
@@ -251,10 +246,10 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     dayConditionLabel: {
       fontSize: 12,
       color: theme.textSecondary,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
     dayRain: {
-      ...monoMeta(theme, '500'),
+      ...monoMeta(theme),
       flexShrink: 1,
       textAlign: 'right',
       fontSize: 11.5,
@@ -268,7 +263,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       marginTop: 8,
       fontSize: 11.5,
       color: theme.textSecondary,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
     dayJobOverdue: {
       color: theme.errorDark,
@@ -303,14 +298,14 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       alignItems: 'center',
       justifyContent: 'center',
       paddingHorizontal: 18,
-      borderRadius: radius(theme, 'button', 22),
+      borderRadius: radius(theme, 'button'),
       backgroundColor: theme.primary,
       ...shadow(theme, 'button'),
     },
     retryButtonText: {
       fontSize: 13,
       color: theme.textInverse,
-      ...font(theme, 'bodyBold', '700'),
+      ...font(theme, 'bodyBold'),
     },
 
     // ─── Source footer ───────────────────────────────────────────────────────
@@ -319,7 +314,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       paddingTop: 16,
     },
     footerText: {
-      ...monoMeta(theme, '500'),
+      ...monoMeta(theme),
       fontSize: 10,
       lineHeight: 17,
       color: theme.textTertiary,
@@ -331,6 +326,6 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       fontSize: 11,
       color: theme.primary,
       textDecorationLine: 'underline',
-      ...font(theme, 'bodyBold', '700'),
+      ...font(theme, 'bodyBold'),
     },
   });

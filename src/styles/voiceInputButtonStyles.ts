@@ -13,7 +13,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     buttonCircle: {
       width: 32,
       height: 32,
-      borderRadius: radius(theme, 'iconButton', 16),
+      borderRadius: radius(theme, 'iconButton'),
       alignItems: 'center',
       justifyContent: 'center',
       backgroundColor: theme.primaryLight,

@@ -34,7 +34,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       borderWidth: 2,
       borderColor: theme.primary,
     },
-    stepCircleText: { fontSize: 12, color: theme.textTertiary, ...font(theme, 'bodyBold', '700') },
+    stepCircleText: { fontSize: 12, color: theme.textTertiary, ...font(theme, 'bodyBold') },
     stepCircleTextActive: { color: theme.textInverse },
     stepConnector: {
       flex: 1,
@@ -50,12 +50,12 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       textAlign: 'center' as const,
       ...font(theme, 'body'),
     },
-    progressLabelActive: { color: theme.primary, ...font(theme, 'bodyStrong', '600') },
+    progressLabelActive: { color: theme.primary, ...font(theme, 'bodyStrong') },
     progressLabelComplete: { color: theme.textSecondary },
     keyboardAvoiding: { flex: 1 },
     stepContent: { flex: 1 },
     stepContainer: { padding: 16, paddingBottom: 40 },
-    stepTitle: { fontSize: 20, color: theme.text, marginBottom: 6, ...font(theme, 'title', '700') },
+    stepTitle: { fontSize: 20, color: theme.text, marginBottom: 6, ...font(theme, 'title') },
     stepSubtitle: {
       fontSize: 14,
       color: theme.textSecondary,
@@ -79,13 +79,13 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       gap: 6,
       paddingHorizontal: 16,
       height: 44,
-      borderRadius: radius(theme, 'button', 22),
+      borderRadius: radius(theme, 'button'),
       borderWidth: 1.5,
       borderColor: theme.border,
       backgroundColor: theme.primary,
       ...shadow(theme, 'button'),
     },
-    backText: { color: theme.textInverse, fontSize: 14, ...font(theme, 'bodyStrong', '600') },
+    backText: { color: theme.textInverse, fontSize: 14, ...font(theme, 'bodyStrong') },
     nextButton: {
       flexDirection: 'row' as const,
       alignItems: 'center',
@@ -93,12 +93,12 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       gap: 6,
       paddingHorizontal: 16,
       height: 44,
-      borderRadius: radius(theme, 'button', 22),
+      borderRadius: radius(theme, 'button'),
       backgroundColor: theme.primary,
       ...shadow(theme, 'button'),
     },
     nextButtonDisabled: { backgroundColor: theme.textTertiary },
-    nextText: { color: theme.textInverse, fontSize: 14, ...font(theme, 'bodyBold', '700') },
+    nextText: { color: theme.textInverse, fontSize: 14, ...font(theme, 'bodyBold') },
     blockedBanner: {
       flexDirection: 'row' as const,
       alignItems: 'center' as const,
@@ -129,16 +129,11 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     },
     discardCard: {
       backgroundColor: theme.backgroundSecondary,
-      borderRadius: radius(theme, 'card', 20),
+      borderRadius: radius(theme, 'card'),
       padding: 28,
       alignItems: 'center' as const,
       width: '100%',
       maxWidth: 340,
-      shadowColor: theme.shadow,
-      shadowOffset: { width: 0, height: 8 },
-      shadowOpacity: 0.15,
-      shadowRadius: 24,
-      elevation: 8,
       ...shadow(theme, 'card'),
     },
     discardIconWrap: {
@@ -154,7 +149,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       fontSize: 19,
       color: theme.text,
       marginBottom: 8,
-      ...font(theme, 'title', '700'),
+      ...font(theme, 'title'),
     },
     discardMessage: {
       fontSize: 14,
@@ -176,7 +171,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       justifyContent: 'center' as const,
       gap: 6,
       paddingVertical: 13,
-      borderRadius: radius(theme, 'button', 12),
+      borderRadius: radius(theme, 'button'),
       borderWidth: 1.5,
       borderColor: theme.primary,
       backgroundColor: theme.primaryLight,
@@ -184,7 +179,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     discardKeepText: {
       fontSize: 14,
       color: theme.primary,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
     discardButton: {
       flex: 1,
@@ -193,23 +188,23 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       justifyContent: 'center' as const,
       gap: 6,
       paddingVertical: 13,
-      borderRadius: radius(theme, 'button', 12),
+      borderRadius: radius(theme, 'button'),
       backgroundColor: theme.error,
       ...shadow(theme, 'button'),
     },
     discardButtonText: {
       fontSize: 14,
       color: theme.textInverse,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
     // Step 1 — type grid
     typeGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
     typeCard: {
       width: '47%',
       padding: 10,
-      borderRadius: radius(theme, 'card', 10),
+      borderRadius: radius(theme, 'card'),
       backgroundColor: theme.backgroundSecondary,
-      borderWidth: border(theme, 'card', 1.5),
+      borderWidth: border(theme, 'card'),
       borderColor: theme.border,
       alignItems: 'center',
       ...shadow(theme, 'card'),
@@ -221,7 +216,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       fontSize: 13,
       color: theme.text,
       textAlign: 'center',
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
     typeLabelSelected: { color: theme.primary },
     typeDesc: {
@@ -235,22 +230,22 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       marginTop: 4,
       paddingHorizontal: 8,
       paddingVertical: 3,
-      borderRadius: radius(theme, 'chip', 10),
+      borderRadius: radius(theme, 'chip'),
       backgroundColor: theme.primaryLight,
       alignSelf: 'center' as const,
     },
-    typeInfoTagText: { fontSize: 10, color: theme.primary, ...font(theme, 'bodyStrong', '600') },
+    typeInfoTagText: { fontSize: 10, color: theme.primary, ...font(theme, 'bodyStrong') },
     // Step 1 — Ideal season badge overlaid on card
     btIdealBadge: {
       position: 'absolute' as const,
       top: 6,
       right: 6,
       backgroundColor: theme.success,
-      borderRadius: radius(theme, 'chip', 8),
+      borderRadius: radius(theme, 'chip'),
       paddingHorizontal: 6,
       paddingVertical: 2,
     },
-    btIdealBadgeText: { fontSize: 9, color: theme.textInverse, ...font(theme, 'bodyBold', '700') },
+    btIdealBadgeText: { fontSize: 9, color: theme.textInverse, ...font(theme, 'bodyBold') },
     // Step 1 — Season context banner
     btSeasonBanner: {
       flexDirection: 'row',
@@ -267,12 +262,12 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     btSeasonBannerText: {
       fontSize: 12,
       color: theme.infoDark,
-      ...font(theme, 'bodyMedium', '500'),
+      ...font(theme, 'bodyMedium'),
     },
     // Field groups
     fieldGroup: { marginBottom: 12 },
     // Stands in for the location dropdown (44 = its minHeight) while plots load.
-    fieldLoading: { height: 44, borderRadius: radius(theme, 'input', 10) },
+    fieldLoading: { height: 44, borderRadius: radius(theme, 'input') },
     // Step 2 — collapsible "More soil details" toggle
     lcMoreToggle: {
       flexDirection: 'row' as const,
@@ -287,7 +282,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       marginBottom: 12,
     },
     lcMoreToggleLabelBlock: { flex: 1, paddingRight: 8 },
-    lcMoreToggleText: { fontSize: 14, color: theme.text, ...font(theme, 'bodyStrong', '600') },
+    lcMoreToggleText: { fontSize: 14, color: theme.text, ...font(theme, 'bodyStrong') },
     lcMoreToggleHint: {
       fontSize: 11,
       color: theme.textSecondary,
@@ -300,14 +295,14 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       gap: 6,
       marginBottom: 8,
     },
-    fieldLabel: { fontSize: 13, color: theme.text, ...font(theme, 'bodyStrong', '600') },
+    fieldLabel: { fontSize: 13, color: theme.text, ...font(theme, 'bodyStrong') },
     chipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
     chip: {
       paddingHorizontal: 10,
       paddingVertical: 6,
-      borderRadius: radius(theme, 'chip', 18),
+      borderRadius: radius(theme, 'chip'),
       backgroundColor: theme.backgroundSecondary,
-      borderWidth: border(theme, 'chip', 1.5),
+      borderWidth: border(theme, 'chip'),
       borderColor: theme.border,
       alignItems: 'center',
     },
@@ -315,8 +310,8 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       backgroundColor: theme.primaryLight,
       borderColor: theme.primary,
     },
-    chipLabel: { fontSize: 12, color: theme.textTertiary, ...font(theme, 'bodyMedium', '500') },
-    chipLabelSelected: { color: theme.primary, ...font(theme, 'bodyBold', '700') },
+    chipLabel: { fontSize: 12, color: theme.textTertiary, ...font(theme, 'bodyMedium') },
+    chipLabelSelected: { color: theme.primary, ...font(theme, 'bodyBold') },
     chipHint: { fontSize: 10, color: theme.textTertiary, marginTop: 1, ...font(theme, 'body') },
     chipHintSelected: { color: theme.primary },
     switchRow: {
@@ -376,7 +371,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     // Step 4 — guild
     infoBadge: {
       backgroundColor: theme.infoLight,
-      borderRadius: radius(theme, 'chip', 6),
+      borderRadius: radius(theme, 'chip'),
       padding: 10,
       marginBottom: 12,
     },
@@ -387,11 +382,11 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       flexDirection: 'row' as const,
       alignItems: 'center' as const,
       backgroundColor: theme.inputBackground,
-      borderRadius: radius(theme, 'input', 12),
+      borderRadius: radius(theme, 'input'),
       paddingHorizontal: 16,
       minHeight: 52,
       marginBottom: 12,
-      borderWidth: border(theme, 'input', 1),
+      borderWidth: border(theme, 'input'),
       borderColor: theme.inputBorder,
       gap: 8,
     },
@@ -403,24 +398,24 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       fontSize: 12,
       color: theme.textSecondary,
       backgroundColor: theme.backgroundSecondary,
-      ...font(theme, 'bodyMedium', '500'),
+      ...font(theme, 'bodyMedium'),
     },
     namePreviewValue: {
       fontSize: 14,
       color: theme.text,
       flex: 1,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
     nameCustomRow: {
       flexDirection: 'row' as const,
       alignItems: 'center' as const,
       backgroundColor: theme.inputBackground,
-      borderRadius: radius(theme, 'input', 12),
+      borderRadius: radius(theme, 'input'),
       paddingLeft: 16,
       paddingRight: 10,
       minHeight: 52,
       marginBottom: 12,
-      borderWidth: border(theme, 'input', 1),
+      borderWidth: border(theme, 'input'),
       borderColor: theme.inputBorder,
     },
     nameCustomInput: {
@@ -429,7 +424,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       color: theme.inputText,
       paddingVertical: 14,
       paddingRight: 8,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
     nameCustomActions: {
       flexDirection: 'row' as const,
@@ -457,16 +452,16 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     namePreviewActionText: {
       fontSize: 12,
       color: theme.primary,
-      ...font(theme, 'bodyBold', '700'),
+      ...font(theme, 'bodyBold'),
     },
     namePreviewActionTextMuted: {
       fontSize: 12,
       color: theme.textTertiary,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
     sequenceCard: {
       backgroundColor: theme.backgroundSecondary,
-      borderRadius: radius(theme, 'card', 8),
+      borderRadius: radius(theme, 'card'),
       padding: 12,
       marginBottom: 12,
       ...shadow(theme, 'card'),
@@ -475,7 +470,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       fontSize: 13,
       color: theme.text,
       marginBottom: 2,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
     sequenceSubtitle: {
       fontSize: 11,
@@ -488,7 +483,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       fontSize: 12,
       color: theme.primary,
       width: 48,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
     sequenceAction: { flex: 1, fontSize: 12, color: theme.textSecondary, ...font(theme, 'body') },
     sequenceNote: {
@@ -509,8 +504,8 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     // Step 6 — modern Review redesign (cf*)
     cfOverviewCard: {
       backgroundColor: theme.backgroundSecondary,
-      borderRadius: radius(theme, 'card', 12),
-      borderWidth: border(theme, 'card', 1),
+      borderRadius: radius(theme, 'card'),
+      borderWidth: border(theme, 'card'),
       borderColor: theme.border,
       padding: 14,
       marginBottom: 16,
@@ -526,7 +521,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       justifyContent: 'center' as const,
     },
     cfOverviewTextCol: { flex: 1 },
-    cfOverviewName: { fontSize: 17, color: theme.text, ...font(theme, 'bodyBold', '800') },
+    cfOverviewName: { fontSize: 17, color: theme.text, ...font(theme, 'bodyBold') },
     cfOverviewType: {
       fontSize: 12,
       color: theme.textSecondary,
@@ -551,9 +546,8 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     cfSection: { marginBottom: 16 },
     cfEyebrow: {
       color: theme.textTertiary,
-      textTransform: 'uppercase' as const,
       marginBottom: 8,
-      ...eyebrow(theme, { fontSize: 10, letterSpacing: 0.9, fontWeight: '700' }),
+      ...eyebrow(theme),
     },
     cfAutoCard: {
       backgroundColor: theme.primaryLight,
@@ -565,9 +559,8 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     },
     cfAutoTitle: {
       color: theme.primary,
-      textTransform: 'uppercase' as const,
       marginBottom: 8,
-      ...eyebrow(theme, { fontSize: 12, letterSpacing: 0.5, fontWeight: '700' }),
+      ...eyebrow(theme),
     },
     cfAutoRow: {
       flexDirection: 'row' as const,
@@ -597,7 +590,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       color: theme.primary,
       flex: 1,
       marginRight: 8,
-      ...font(theme, 'title', '700'),
+      ...font(theme, 'title'),
     },
     szRecTags: {
       fontSize: 11,
@@ -611,20 +604,20 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       letterSpacing: 1.2,
       color: theme.textTertiary,
       marginBottom: 4,
-      ...font(theme, 'bodyBold', '700'),
+      ...font(theme, 'bodyBold'),
     },
     szSizeRow: {
       flexDirection: 'row',
       alignItems: 'baseline',
       marginBottom: 8,
     },
-    szSizeValue: { fontSize: 40, color: theme.primary, ...font(theme, 'bodyBold', '800') },
-    szSizeSep: { fontSize: 28, color: theme.primary, ...font(theme, 'body', '400') },
+    szSizeValue: { fontSize: 40, color: theme.primary, ...font(theme, 'bodyBold') },
+    szSizeSep: { fontSize: 28, color: theme.primary, ...font(theme, 'body') },
     szSizeUnit: {
       fontSize: 16,
       color: theme.primary,
       marginLeft: 2,
-      ...font(theme, 'body', '400'),
+      ...font(theme, 'body'),
     },
     szRationale: {
       fontSize: 12,
@@ -645,14 +638,14 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       paddingVertical: 10,
     },
     szMetricDivider: { width: 1, backgroundColor: theme.primaryDark },
-    szMetricValue: { fontSize: 14, color: theme.textInverse, ...font(theme, 'bodyBold', '700') },
+    szMetricValue: { fontSize: 14, color: theme.textInverse, ...font(theme, 'bodyBold') },
     szMetricLabel: { fontSize: 10, color: theme.textInverse, marginTop: 2, ...font(theme, 'body') },
     szSectionLabel: {
       fontSize: 10,
       letterSpacing: 1.2,
       color: theme.textTertiary,
       marginBottom: 12,
-      ...font(theme, 'bodyBold', '700'),
+      ...font(theme, 'bodyBold'),
     },
     // Step 3 — unit toggle + arm's reach hint
     szCustomHeader: {
@@ -677,7 +670,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     szUnitBtnText: {
       fontSize: 13,
       color: theme.textSecondary,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
     szUnitBtnTextActive: { color: theme.textInverse },
     szArmReachHint: {
@@ -692,7 +685,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       borderWidth: 1,
       borderColor: theme.warning,
     },
-    szArmReachText: { fontSize: 11, color: theme.warning, ...font(theme, 'bodyMedium', '500') },
+    szArmReachText: { fontSize: 11, color: theme.warning, ...font(theme, 'bodyMedium') },
     szStepperRow: {
       flexDirection: 'row',
       alignItems: 'center',
@@ -701,12 +694,12 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       borderBottomWidth: 1,
       borderBottomColor: theme.borderLight,
     },
-    szStepperLabel: { fontSize: 15, color: theme.text, ...font(theme, 'bodyMedium', '500') },
+    szStepperLabel: { fontSize: 15, color: theme.text, ...font(theme, 'bodyMedium') },
     szStepperControls: { flexDirection: 'row', alignItems: 'center', gap: 12 },
     szCircleBtn: {
       width: 34,
       height: 34,
-      borderRadius: radius(theme, 'iconButton', 17),
+      borderRadius: radius(theme, 'iconButton'),
       alignItems: 'center',
       justifyContent: 'center',
     },
@@ -717,7 +710,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       fontSize: 20,
       color: theme.text,
       lineHeight: 24,
-      ...font(theme, 'body', '400'),
+      ...font(theme, 'body'),
     },
     szCircleBtnTextPlus: { color: theme.textInverse },
     szCircleBtnTextDisabled: {},
@@ -726,9 +719,9 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       color: theme.text,
       minWidth: 52,
       textAlign: 'center',
-      ...font(theme, 'bodyBold', '700'),
+      ...font(theme, 'bodyBold'),
     },
-    szStepperUnit: { fontSize: 13, color: theme.textSecondary, ...font(theme, 'body', '400') },
+    szStepperUnit: { fontSize: 13, color: theme.textSecondary, ...font(theme, 'body') },
     // ── Guild Template Step (gt*) ─────────────────────────────────────────────
     gtSectionHeader: {
       fontSize: 10,
@@ -736,7 +729,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       color: theme.textTertiary,
       marginBottom: 10,
       marginTop: 4,
-      ...font(theme, 'bodyBold', '700'),
+      ...font(theme, 'bodyBold'),
     },
     gtSectionHeaderMt: { marginTop: 24 },
     // Plant row card
@@ -746,8 +739,8 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       padding: 12,
       marginBottom: 8,
       backgroundColor: theme.backgroundSecondary,
-      borderRadius: radius(theme, 'card', 10),
-      borderWidth: border(theme, 'card', 1.5),
+      borderRadius: radius(theme, 'card'),
+      borderWidth: border(theme, 'card'),
       borderColor: theme.border,
       ...shadow(theme, 'card'),
     },
@@ -774,18 +767,18 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       fontSize: 14,
       color: theme.text,
       flexShrink: 1 as const,
-      ...font(theme, 'bodyBold', '700'),
+      ...font(theme, 'bodyBold'),
     },
     gtPlantNameBlocked: { color: theme.textTertiary },
     gtHarvestBadge: {
       paddingHorizontal: 7,
       paddingVertical: 2,
-      borderRadius: radius(theme, 'chip', 8),
+      borderRadius: radius(theme, 'chip'),
       backgroundColor: theme.successLight,
       borderWidth: 1,
       borderColor: theme.success,
     },
-    gtHarvestBadgeText: { fontSize: 9, color: theme.success, ...font(theme, 'bodyStrong', '600') },
+    gtHarvestBadgeText: { fontSize: 9, color: theme.success, ...font(theme, 'bodyStrong') },
     gtBadgeRow: {
       flexDirection: 'row' as const,
       alignItems: 'center' as const,
@@ -797,27 +790,27 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     gtLayerBadge: {
       paddingHorizontal: 8,
       paddingVertical: 3,
-      borderRadius: radius(theme, 'chip', 10),
+      borderRadius: radius(theme, 'chip'),
       backgroundColor: theme.backgroundTertiary,
-      borderWidth: border(theme, 'chip', 1),
+      borderWidth: border(theme, 'chip'),
       borderColor: theme.border,
     },
     gtLayerBadgeSelected: { backgroundColor: theme.primary, borderColor: theme.primary },
     gtLayerBadgeText: {
       fontSize: 10,
       color: theme.textSecondary,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
     gtLayerBadgeTextSelected: { color: theme.textInverse },
     gtNFixerBadge: {
       paddingHorizontal: 8,
       paddingVertical: 3,
-      borderRadius: radius(theme, 'chip', 10),
+      borderRadius: radius(theme, 'chip'),
       backgroundColor: theme.successLight,
       borderWidth: 1,
       borderColor: theme.success,
     },
-    gtNFixerBadgeText: { fontSize: 10, color: theme.success, ...font(theme, 'bodyStrong', '600') },
+    gtNFixerBadgeText: { fontSize: 10, color: theme.success, ...font(theme, 'bodyStrong') },
     gtAntagonistText: { fontSize: 11, color: theme.error, marginTop: 5, ...font(theme, 'body') },
     gtPlantRight: {
       alignItems: 'flex-end' as const,
@@ -829,7 +822,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       fontSize: 11,
       color: theme.accent,
       letterSpacing: 0.1,
-      ...font(theme, 'bodyMedium', '500'),
+      ...font(theme, 'bodyMedium'),
     },
     // ── Quantity stepper (Guild step) ─────────────────────────────────────────
     gtQtyStepper: {
@@ -840,7 +833,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     gtQtyBtn: {
       width: 28,
       height: 28,
-      borderRadius: radius(theme, 'iconButton', 14),
+      borderRadius: radius(theme, 'iconButton'),
       alignItems: 'center' as const,
       justifyContent: 'center' as const,
     },
@@ -855,7 +848,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       fontSize: 16,
       color: theme.text,
       lineHeight: 18,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
     gtQtyBtnTextPlus: { color: theme.textInverse },
     gtQtyValue: {
@@ -863,9 +856,9 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       color: theme.text,
       minWidth: 18,
       textAlign: 'center' as const,
-      ...font(theme, 'bodyBold', '700'),
+      ...font(theme, 'bodyBold'),
     },
-    gtQtyValueZero: { color: theme.textTertiary, ...font(theme, 'bodyMedium', '500') },
+    gtQtyValueZero: { color: theme.textTertiary, ...font(theme, 'bodyMedium') },
     // Companion section
     gtCompanionRow: {
       flexDirection: 'row' as const,
@@ -875,7 +868,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       borderBottomWidth: 1,
       borderBottomColor: theme.borderLight,
     },
-    gtCompanionName: { fontSize: 13, color: theme.text, ...font(theme, 'bodyMedium', '500') },
+    gtCompanionName: { fontSize: 13, color: theme.text, ...font(theme, 'bodyMedium') },
     gtCompanionNameBlock: { flex: 1 },
     gtCompanionFitText: {
       fontSize: 10,
@@ -899,10 +892,10 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     },
     gtAccCard: {
       backgroundColor: theme.backgroundSecondary,
-      borderRadius: radius(theme, 'card', 10),
+      borderRadius: radius(theme, 'card'),
       padding: 12,
       marginBottom: 10,
-      borderWidth: border(theme, 'card', 1.5),
+      borderWidth: border(theme, 'card'),
       borderColor: theme.border,
       ...shadow(theme, 'card'),
     },
@@ -914,7 +907,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       marginBottom: 8,
     },
     gtAccNameBlock: { flex: 1, marginRight: 10 },
-    gtAccName: { fontSize: 14, color: theme.text, ...font(theme, 'bodyBold', '700') },
+    gtAccName: { fontSize: 14, color: theme.text, ...font(theme, 'bodyBold') },
     gtAccNameSelected: { color: theme.primary },
     gtIntervalText: {
       fontSize: 12,
@@ -927,11 +920,11 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     gtNutrientChip: {
       paddingHorizontal: 9,
       paddingVertical: 3,
-      borderRadius: radius(theme, 'chip', 10),
+      borderRadius: radius(theme, 'chip'),
       backgroundColor: theme.primaryLight,
     },
     gtNutrientChipSelected: { backgroundColor: theme.borderLight },
-    gtNutrientText: { fontSize: 10, color: theme.primary, ...font(theme, 'bodyBold', '700') },
+    gtNutrientText: { fontSize: 10, color: theme.primary, ...font(theme, 'bodyBold') },
     gtNutrientTextSelected: { color: theme.primary },
     // Plant count chip (beside spacing tag)
     gtPlantCountTag: {
@@ -946,7 +939,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       alignItems: 'center' as const,
       paddingHorizontal: 6,
       paddingVertical: 2,
-      borderRadius: radius(theme, 'chip', 4),
+      borderRadius: radius(theme, 'chip'),
       backgroundColor: theme.warning,
       marginTop: 4,
       alignSelf: 'flex-start' as const,
@@ -954,7 +947,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     gtDrainageBadgeText: {
       fontSize: 9,
       color: theme.textInverse,
-      ...font(theme, 'bodyBold', '700'),
+      ...font(theme, 'bodyBold'),
     },
     // Rotation hint banner
     gtRotationHint: {
@@ -980,7 +973,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       fontSize: 13,
       color: theme.warning,
       flex: 1,
-      ...font(theme, 'bodyBold', '700'),
+      ...font(theme, 'bodyBold'),
     },
     szPrepStepRow: {
       flexDirection: 'row' as const,
@@ -999,7 +992,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     szPrepStepNumberText: {
       fontSize: 10,
       color: theme.textInverse,
-      ...font(theme, 'bodyBold', '800'),
+      ...font(theme, 'bodyBold'),
     },
     szPrepToggleRow: {
       flexDirection: 'row' as const,
@@ -1011,7 +1004,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     szPrepStepText: {
       fontSize: 13,
       color: theme.text,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
     szPrepStepDetail: {
       fontSize: 11,
@@ -1027,7 +1020,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       alignItems: 'center' as const,
       justifyContent: 'space-between' as const,
       backgroundColor: theme.primaryLight,
-      borderRadius: radius(theme, 'button', 10),
+      borderRadius: radius(theme, 'button'),
       paddingHorizontal: 12,
       paddingVertical: 8,
       marginBottom: 12,
@@ -1046,7 +1039,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     gtQuickStartTitle: {
       fontSize: 13,
       color: theme.primary,
-      ...font(theme, 'bodyBold', '700'),
+      ...font(theme, 'bodyBold'),
     },
     gtQuickStartTitleApplied: {
       color: theme.success,
@@ -1059,19 +1052,19 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     },
     gtQuickStartPill: {
       backgroundColor: theme.primary,
-      borderRadius: radius(theme, 'chip', 8),
+      borderRadius: radius(theme, 'chip'),
       paddingHorizontal: 12,
       paddingVertical: 6,
     },
     gtQuickStartPillText: {
       fontSize: 12,
       color: theme.textInverse,
-      ...font(theme, 'bodyBold', '700'),
+      ...font(theme, 'bodyBold'),
     },
     gtQuickStartIconBtn: {
       width: 34,
       height: 34,
-      borderRadius: radius(theme, 'iconButton', 17),
+      borderRadius: radius(theme, 'iconButton'),
       borderWidth: 1.5,
       borderColor: theme.error,
       alignItems: 'center' as const,
@@ -1088,7 +1081,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     gtBenefitTagBadge: {
       paddingHorizontal: 8,
       paddingVertical: 3,
-      borderRadius: radius(theme, 'chip', 10),
+      borderRadius: radius(theme, 'chip'),
       backgroundColor: theme.infoLight,
       borderWidth: 1,
       borderColor: theme.info,
@@ -1096,15 +1089,15 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     gtBenefitTagBadgeText: {
       fontSize: 10,
       color: theme.infoDark,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
     // Layout step — top-down bed map (Step 5 hero)
     tdmCard: {
       backgroundColor: theme.backgroundSecondary,
-      borderRadius: radius(theme, 'card', 12),
+      borderRadius: radius(theme, 'card'),
       padding: 10,
       marginBottom: 12,
-      borderWidth: border(theme, 'card', 1),
+      borderWidth: border(theme, 'card'),
       borderColor: theme.border,
       ...shadow(theme, 'card'),
     },
@@ -1118,7 +1111,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       fontSize: 10,
       letterSpacing: 0.9,
       color: theme.textTertiary,
-      ...font(theme, 'bodyBold', '700'),
+      ...font(theme, 'bodyBold'),
     },
     tdmMeta: {
       fontSize: 10,
@@ -1154,13 +1147,13 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       fontSize: 10,
       color: theme.primary,
       letterSpacing: 0.3,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
     tdmCompassS: {
       fontSize: 10,
       color: theme.accent,
       letterSpacing: 0.3,
-      ...font(theme, 'bodyMedium', '500'),
+      ...font(theme, 'bodyMedium'),
     },
     tdmCompassDim: {
       fontSize: 10,
@@ -1234,7 +1227,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       fontSize: 11,
       color: theme.primary,
       letterSpacing: 0.2,
-      ...font(theme, 'bodyBold', '700'),
+      ...font(theme, 'bodyBold'),
     },
     tdmPathStrip: {
       position: 'absolute' as const,
@@ -1263,7 +1256,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       fontSize: 9,
       color: theme.textTertiary,
       letterSpacing: 0.2,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
     tdmStripLabelN: {
       top: 1,
@@ -1294,7 +1287,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       borderRadius: 3,
       overflow: 'hidden' as const,
       backgroundColor: theme.backgroundSecondary,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
     // Chip on the midline between two adjacent rows showing their exact N-S gap.
     tdmRowGapChip: {
@@ -1312,7 +1305,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       borderRadius: 3,
       overflow: 'hidden' as const,
       backgroundColor: theme.backgroundSecondary,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
     tdmZoomHint: {
       position: 'absolute' as const,
@@ -1331,7 +1324,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     tdmZoomHintText: {
       fontSize: 10,
       color: theme.textSecondary,
-      ...font(theme, 'bodyMedium', '500'),
+      ...font(theme, 'bodyMedium'),
     },
     tdmZoomControls: {
       position: 'absolute' as const,
@@ -1350,7 +1343,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     tdmZoomBtn: {
       width: 28,
       height: 28,
-      borderRadius: radius(theme, 'iconButton', 14),
+      borderRadius: radius(theme, 'iconButton'),
       alignItems: 'center' as const,
       justifyContent: 'center' as const,
     },
@@ -1362,7 +1355,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       top: 6,
       right: 6,
       height: 28,
-      borderRadius: radius(theme, 'button', 14),
+      borderRadius: radius(theme, 'button'),
       backgroundColor: theme.backgroundSecondary,
       borderWidth: 1,
       borderColor: theme.border,
@@ -1375,7 +1368,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     tdmExpandButtonText: {
       fontSize: 10,
       color: theme.textSecondary,
-      ...font(theme, 'bodyMedium', '500'),
+      ...font(theme, 'bodyMedium'),
     },
     tdmModalGestureRoot: {
       flex: 1,
@@ -1397,7 +1390,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     tdmModalTitle: {
       fontSize: 16,
       color: theme.text,
-      ...font(theme, 'title', '700'),
+      ...font(theme, 'title'),
     },
     tdmModalSubtitle: {
       fontSize: 12,
@@ -1429,7 +1422,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     tdmPin: {
       width: 22,
       height: 22,
-      borderRadius: radius(theme, 'card', 11),
+      borderRadius: radius(theme, 'card'),
       backgroundColor: theme.backgroundSecondary,
       borderWidth: 1.5,
       borderColor: theme.primary,
@@ -1481,12 +1474,12 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       borderColor: theme.warning,
       paddingHorizontal: 5,
       paddingVertical: 1,
-      borderRadius: radius(theme, 'chip', 4),
+      borderRadius: radius(theme, 'chip'),
     },
     tdmOverflowText: {
       fontSize: 8,
       color: theme.warning,
-      ...font(theme, 'bodyBold', '700'),
+      ...font(theme, 'bodyBold'),
     },
     tdmLegend: {
       flexDirection: 'row' as const,
@@ -1597,13 +1590,13 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       fontSize: 12,
       color: theme.success,
       lineHeight: 17,
-      ...font(theme, 'bodyMedium', '500'),
+      ...font(theme, 'bodyMedium'),
     },
     gtAutoAddedBannerDismiss: {
       fontSize: 18,
       color: theme.success,
       marginLeft: 8,
-      ...font(theme, 'bodyBold', '700'),
+      ...font(theme, 'bodyBold'),
     },
 
     // Step 5 — Name / Plot tabs at the top of the layout designer
@@ -1631,11 +1624,11 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     blLayoutTabText: {
       fontSize: 14,
       color: theme.textSecondary,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
     blLayoutTabTextActive: {
       color: theme.textInverse,
-      ...font(theme, 'bodyBold', '700'),
+      ...font(theme, 'bodyBold'),
     },
 
     // ── Crops tab — companion antagonist warning banner ───────────────────────

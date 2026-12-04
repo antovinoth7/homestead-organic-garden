@@ -6,8 +6,8 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
   StyleSheet.create({
     sheet: {
       backgroundColor: theme.background,
-      borderTopLeftRadius: radius(theme, 'sheet', 20),
-      borderTopRightRadius: radius(theme, 'sheet', 20),
+      borderTopLeftRadius: radius(theme, 'sheet'),
+      borderTopRightRadius: radius(theme, 'sheet'),
       // height is computed at runtime (85% of the window, capped below the top inset).
       paddingBottom: 24,
     },
@@ -18,7 +18,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       paddingVertical: 10,
       borderBottomWidth: 1,
       borderBottomColor: theme.border,
-      ...font(theme, 'title', '700'),
+      ...font(theme, 'title'),
     },
     searchBarContainer: {
       flexDirection: 'row' as const,
@@ -48,8 +48,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       paddingHorizontal: 14,
       paddingTop: 14,
       paddingBottom: 4,
-      textTransform: 'uppercase' as const,
-      ...eyebrow(theme, { fontSize: 10, letterSpacing: 0.8, fontWeight: '700' }),
+      ...eyebrow(theme),
     },
     row: {
       flexDirection: 'row' as const,
@@ -67,7 +66,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     rowName: {
       fontSize: 15,
       color: theme.text,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
     badgeRow: {
       flexDirection: 'row' as const,
@@ -78,24 +77,24 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     categoryBadge: {
       paddingHorizontal: 7,
       paddingVertical: 2,
-      borderRadius: radius(theme, 'chip', 8),
+      borderRadius: radius(theme, 'chip'),
       backgroundColor: theme.backgroundTertiary,
     },
     categoryBadgeText: {
       fontSize: 10,
       color: theme.textSecondary,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
     seasonBadge: {
       paddingHorizontal: 7,
       paddingVertical: 2,
-      borderRadius: radius(theme, 'chip', 8),
+      borderRadius: radius(theme, 'chip'),
       backgroundColor: theme.primaryLight,
     },
     seasonBadgeText: {
       fontSize: 10,
       color: theme.primary,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
     emptyState: {
       alignItems: 'center' as const,

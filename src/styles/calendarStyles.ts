@@ -35,8 +35,8 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     },
     sheetContainer: {
       backgroundColor: theme.background,
-      borderTopLeftRadius: radius(theme, 'sheet', 20),
-      borderTopRightRadius: radius(theme, 'sheet', 20),
+      borderTopLeftRadius: radius(theme, 'sheet'),
+      borderTopRightRadius: radius(theme, 'sheet'),
     },
     sheetHeader: {
       flexDirection: 'row',
@@ -50,18 +50,18 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     sheetTitle: {
       fontSize: 18,
       color: theme.text,
-      ...font(theme, 'title', '700'),
+      ...font(theme, 'title'),
     },
     sheetClearBtn: {
       paddingHorizontal: 12,
       paddingVertical: 4,
-      borderRadius: radius(theme, 'button', 14),
+      borderRadius: radius(theme, 'button'),
       backgroundColor: theme.errorLight,
     },
     sheetClearText: {
       fontSize: 13,
       color: theme.error,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
     sheetScroll: {
       paddingHorizontal: 20,
@@ -75,10 +75,9 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     },
     sheetSectionTitle: {
       color: theme.textSecondary,
-      textTransform: 'uppercase',
       marginTop: 16,
       marginBottom: 8,
-      ...eyebrow(theme, { fontSize: 13, letterSpacing: 0.5, fontWeight: '700' }),
+      ...eyebrow(theme),
     },
     sheetChipWrap: {
       flexDirection: 'row',
@@ -92,9 +91,9 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       paddingHorizontal: 14,
       paddingVertical: 8,
       minHeight: 44,
-      borderRadius: radius(theme, 'chip', 20),
+      borderRadius: radius(theme, 'chip'),
       backgroundColor: theme.backgroundSecondary,
-      borderWidth: border(theme, 'chip', 1),
+      borderWidth: border(theme, 'chip'),
       borderColor: theme.border,
       ...shadow(theme, 'chip'),
     },
@@ -105,11 +104,11 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     sheetChipText: {
       fontSize: 14,
       color: theme.textSecondary,
-      ...font(theme, 'bodyMedium', '500'),
+      ...font(theme, 'bodyMedium'),
     },
     sheetChipTextActive: {
       color: theme.primary,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
     /** A facet count of zero — still shown, but visibly inert. */
     sheetChipCountZero: {
@@ -134,7 +133,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       color: theme.text,
       marginTop: 16,
       textAlign: 'center',
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
     emptyStateSubtext: {
       fontSize: 14,
@@ -164,7 +163,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     emptyStateCompactText: {
       fontSize: 15,
       color: theme.text,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
     emptyStateCompactSubtext: {
       fontSize: 13,
@@ -184,20 +183,20 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     emptyStateCompactActionText: {
       fontSize: 13,
       color: theme.primary,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
     clearSearchButton: {
       marginTop: 8,
       paddingVertical: 10,
       paddingHorizontal: 20,
       backgroundColor: theme.primary,
-      borderRadius: radius(theme, 'button', 8),
+      borderRadius: radius(theme, 'button'),
       ...shadow(theme, 'button'),
     },
     clearSearchText: {
       fontSize: 14,
       color: theme.textInverse,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
     addTaskButton: {
       flexDirection: 'row',
@@ -206,17 +205,17 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       paddingVertical: 8,
       paddingHorizontal: 16,
       backgroundColor: theme.primaryLight,
-      borderRadius: radius(theme, 'button', 20),
+      borderRadius: radius(theme, 'button'),
     },
     addTaskButtonText: {
       fontSize: 14,
       color: theme.primary,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
     modalContent: {
       backgroundColor: theme.backgroundSecondary,
-      borderTopLeftRadius: radius(theme, 'sheet', 24),
-      borderTopRightRadius: radius(theme, 'sheet', 24),
+      borderTopLeftRadius: radius(theme, 'sheet'),
+      borderTopRightRadius: radius(theme, 'sheet'),
       maxHeight: '85%',
     },
     modalHeader: {
@@ -230,7 +229,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     modalCloseButton: {
       width: 44,
       height: 44,
-      borderRadius: radius(theme, 'iconButton', 18),
+      borderRadius: radius(theme, 'iconButton'),
       backgroundColor: theme.primary,
       alignItems: 'center',
       justifyContent: 'center',
@@ -239,7 +238,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     modalTitle: {
       fontSize: 20,
       color: theme.text,
-      ...font(theme, 'title', 'bold'),
+      ...font(theme, 'title'),
     },
     modalTitleWrap: {
       flex: 1,
@@ -252,7 +251,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       backgroundColor: theme.primary,
       paddingHorizontal: 16,
       paddingVertical: 8,
-      borderRadius: radius(theme, 'button', 20),
+      borderRadius: radius(theme, 'button'),
       ...shadow(theme, 'button'),
     },
     modalSaveButtonDisabled: {
@@ -261,7 +260,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     modalSaveText: {
       fontSize: 14,
       color: theme.buttonText,
-      ...font(theme, 'bodyBold', '700'),
+      ...font(theme, 'bodyBold'),
     },
     modalSaveTextDisabled: {
       color: theme.textTertiary,
@@ -279,7 +278,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       fontSize: 14,
       color: theme.textSecondary,
       marginBottom: 8,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
 
     dateButton: {
@@ -288,15 +287,15 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       gap: 12,
       backgroundColor: theme.inputBackground,
       padding: 16,
-      borderRadius: radius(theme, 'input', 12),
+      borderRadius: radius(theme, 'input'),
       marginBottom: 16,
-      borderWidth: border(theme, 'input', 1),
+      borderWidth: border(theme, 'input'),
       borderColor: theme.inputBorder,
     },
     dateButtonText: {
       fontSize: 16,
       color: theme.text,
-      ...font(theme, 'bodyMedium', '500'),
+      ...font(theme, 'bodyMedium'),
     },
     timeButtons: {
       flexDirection: 'row',
@@ -310,7 +309,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       gap: 5,
       paddingVertical: 12,
       paddingHorizontal: 8,
-      borderRadius: radius(theme, 'button', 12),
+      borderRadius: radius(theme, 'button'),
       borderWidth: 2,
       borderColor: theme.border,
       backgroundColor: theme.backgroundSecondary,
@@ -323,11 +322,11 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     timeButtonText: {
       fontSize: 12,
       color: theme.textSecondary,
-      ...font(theme, 'bodyMedium', '500'),
+      ...font(theme, 'bodyMedium'),
     },
     timeButtonTextActive: {
       color: theme.primary,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
     taskTypeToggle: {
       flexDirection: 'row',
@@ -341,7 +340,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       gap: 6,
       paddingVertical: 14,
       paddingHorizontal: 12,
-      borderRadius: radius(theme, 'button', 12),
+      borderRadius: radius(theme, 'button'),
       borderWidth: 2,
       borderColor: theme.border,
       backgroundColor: theme.backgroundSecondary,
@@ -354,11 +353,11 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     toggleButtonText: {
       fontSize: 14,
       color: theme.textSecondary,
-      ...font(theme, 'bodyMedium', '500'),
+      ...font(theme, 'bodyMedium'),
     },
     toggleButtonTextActive: {
       color: theme.primary,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
     presets: {
       flexDirection: 'row',
@@ -369,7 +368,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     presetButton: {
       paddingVertical: 8,
       paddingHorizontal: 16,
-      borderRadius: radius(theme, 'button', 20),
+      borderRadius: radius(theme, 'button'),
       backgroundColor: theme.background,
       borderWidth: 1,
       borderColor: theme.border,
@@ -381,7 +380,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     presetText: {
       fontSize: 12,
       color: theme.textSecondary,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
     presetTextActive: {
       color: theme.primary,
@@ -399,7 +398,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       fontSize: 14,
       color: theme.text,
       marginBottom: 8,
-      ...font(theme, 'bodyBold', 'bold'),
+      ...font(theme, 'bodyBold'),
     },
     previewText: {
       fontSize: 13,
@@ -424,7 +423,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       fontSize: 18,
       color: theme.text,
       marginBottom: 4,
-      ...font(theme, 'title', 'bold'),
+      ...font(theme, 'title'),
     },
     selectedTaskPlant: {
       fontSize: 14,
@@ -449,7 +448,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     staleBannerTitle: {
       color: theme.text,
       fontSize: 13,
-      ...font(theme, 'bodyBold', '700'),
+      ...font(theme, 'bodyBold'),
     },
     staleBannerText: {
       color: theme.textSecondary,
@@ -466,7 +465,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     staleBannerRetryText: {
       color: theme.warning,
       fontSize: 12,
-      ...font(theme, 'bodyBold', '700'),
+      ...font(theme, 'bodyBold'),
     },
     earlyCompletionNotice: {
       minHeight: 48,
@@ -499,7 +498,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     farmDetailsToggleText: {
       fontSize: 14,
       color: theme.text,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
     farmDetailsFields: {
       marginTop: 12,
@@ -525,18 +524,18 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       fontSize: 13,
       color: theme.warning,
       marginBottom: 16,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
     skipModalInput: {
       backgroundColor: theme.inputBackground,
-      borderRadius: radius(theme, 'input', 12),
+      borderRadius: radius(theme, 'input'),
       padding: 12,
       fontSize: 15,
       color: theme.inputText,
       minHeight: 80,
       textAlignVertical: 'top',
       marginBottom: 12,
-      borderWidth: border(theme, 'input', 1),
+      borderWidth: border(theme, 'input'),
       borderColor: theme.inputBorder,
       ...font(theme, 'body'),
     },
@@ -552,8 +551,8 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       paddingHorizontal: 12,
       paddingVertical: 6,
       backgroundColor: theme.background,
-      borderRadius: radius(theme, 'chip', 16),
-      borderWidth: border(theme, 'chip', 1),
+      borderRadius: radius(theme, 'chip'),
+      borderWidth: border(theme, 'chip'),
       borderColor: theme.border,
     },
     skipReasonChipActive: {
@@ -563,7 +562,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     skipReasonChipText: {
       fontSize: 13,
       color: theme.textSecondary,
-      ...font(theme, 'bodyMedium', '500'),
+      ...font(theme, 'bodyMedium'),
     },
     skipReasonChipTextActive: {
       color: theme.primary,
@@ -611,13 +610,13 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       paddingVertical: 10,
       minHeight: 44,
       paddingHorizontal: 18,
-      borderRadius: radius(theme, 'button', 999),
+      borderRadius: radius(theme, 'button'),
       ...shadow(theme, 'button'),
     },
     selectionBarBtnText: {
       color: theme.textInverse,
       fontSize: 13,
-      ...font(theme, 'bodyBold', '700'),
+      ...font(theme, 'bodyBold'),
     },
     previewTitleRow: {
       flexDirection: 'row',
@@ -633,13 +632,13 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       paddingVertical: 8,
       minHeight: 44,
       paddingHorizontal: 14,
-      borderRadius: radius(theme, 'button', 999),
+      borderRadius: radius(theme, 'button'),
       backgroundColor: theme.backgroundSecondary,
     },
     selectionBarSecondaryBtnText: {
       fontSize: 12,
       color: theme.textSecondary,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
     skipDaysRow: {
       flexDirection: 'row',
@@ -650,10 +649,10 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       flex: 1,
       minHeight: 44,
       paddingVertical: 10,
-      borderRadius: radius(theme, 'chip', 10),
+      borderRadius: radius(theme, 'chip'),
       alignItems: 'center',
       backgroundColor: theme.background,
-      borderWidth: border(theme, 'chip', 1.5),
+      borderWidth: border(theme, 'chip'),
       borderColor: theme.border,
     },
     skipDayChipActive: {
@@ -663,7 +662,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     skipDayChipText: {
       fontSize: 13,
       color: theme.textSecondary,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
     skipDayChipTextActive: {
       color: theme.warning,

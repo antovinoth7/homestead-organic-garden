@@ -68,9 +68,9 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       marginTop: 18,
       marginBottom: 22,
       backgroundColor: theme.card,
-      borderWidth: border(theme, 'card', StyleSheet.hairlineWidth),
+      borderWidth: border(theme, 'card'),
       borderColor: theme.border,
-      borderRadius: radius(theme, 'card', 18),
+      borderRadius: radius(theme, 'card'),
       paddingHorizontal: CARD_PADDING,
       paddingVertical: 14,
       ...shadow(theme, 'card'),
@@ -90,7 +90,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     iconBadge: {
       width: 36,
       height: 36,
-      borderRadius: radius(theme, 'chip', 18),
+      borderRadius: radius(theme, 'chip'),
       alignItems: 'center',
       justifyContent: 'center',
       backgroundColor: theme.primaryLight,
@@ -103,7 +103,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       fontSize: 17,
       lineHeight: 22,
       color: theme.text,
-      ...font(theme, 'title', '700'),
+      ...font(theme, 'title'),
     },
     subtitle: {
       fontSize: 12.5,
@@ -116,14 +116,14 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     daysLeftPill: {
       paddingHorizontal: 10,
       paddingVertical: 5,
-      borderRadius: radius(theme, 'chip', 999),
+      borderRadius: radius(theme, 'chip'),
       backgroundColor: theme.primaryLight,
     },
     daysLeftText: {
       fontSize: 12,
       letterSpacing: 0.2,
       color: theme.primaryDark,
-      ...font(theme, 'bodyBold', '700'),
+      ...font(theme, 'bodyBold'),
     },
 
     // ─── Progress bar ────────────────────────────────────────────────────────
@@ -152,7 +152,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       fontSize: 11.5,
       letterSpacing: 0.3,
       color: theme.textTertiary,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
 
     note: {
@@ -172,10 +172,9 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
 
     // ─── Plant now ───────────────────────────────────────────────────────────
     sowTitle: {
-      textTransform: 'uppercase',
       color: theme.textTertiary,
       marginTop: 13,
-      ...eyebrow(theme, { fontSize: 11, letterSpacing: 1.1, fontWeight: '600' }),
+      ...eyebrow(theme),
     },
 
     plantGroup: {
@@ -191,7 +190,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     plantAction: {
       fontSize: 13,
       color: theme.text,
-      ...font(theme, 'bodyBold', '700'),
+      ...font(theme, 'bodyBold'),
     },
     // The cut-off tile says the row scrolls; this says how far. A caption —
     // there is no list of its own for it to open.
@@ -284,9 +283,8 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       borderTopColor: theme.borderLight,
     },
     openingNextTitle: {
-      textTransform: 'uppercase',
       color: theme.textTertiary,
-      ...eyebrow(theme, { fontSize: 11, letterSpacing: 1.1, fontWeight: '600' }),
+      ...eyebrow(theme),
     },
     openingNextCrops: {
       fontSize: 13.5,
@@ -308,7 +306,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       fontSize: 13.5,
       color: theme.primary,
       marginTop: 6,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
 
     // ─── Seasonal risk ───────────────────────────────────────────────────────
@@ -331,9 +329,8 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       gap: 3,
     },
     riskTitle: {
-      textTransform: 'uppercase',
       color: theme.warningDark,
-      ...eyebrow(theme, { fontSize: 11, letterSpacing: 0.9, fontWeight: '700' }),
+      ...eyebrow(theme),
     },
     riskText: {
       fontSize: 13.5,
@@ -350,9 +347,8 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       borderTopColor: theme.successBorder,
     },
     perennialTitle: {
-      textTransform: 'uppercase',
       color: theme.textTertiary,
-      ...eyebrow(theme, { fontSize: 11, letterSpacing: 1.1, fontWeight: '600' }),
+      ...eyebrow(theme),
     },
     perennialText: {
       fontSize: 13.5,

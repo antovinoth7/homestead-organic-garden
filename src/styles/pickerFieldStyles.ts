@@ -11,9 +11,9 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       flexDirection: 'row' as const,
       alignItems: 'center' as const,
       gap: 12,
-      borderWidth: border(theme, 'card', 1),
+      borderWidth: border(theme, 'card'),
       borderColor: theme.border,
-      borderRadius: radius(theme, 'card', 12),
+      borderRadius: radius(theme, 'card'),
       backgroundColor: theme.backgroundSecondary,
       paddingHorizontal: 12,
       paddingVertical: 10,
@@ -35,13 +35,13 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       fontSize: 11,
       color: theme.textSecondary,
       letterSpacing: 0.3,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
     value: {
       fontSize: 15,
       color: theme.text,
       marginTop: 1,
-      ...font(theme, 'bodyStrong', '600'),
+      ...font(theme, 'bodyStrong'),
     },
     placeholder: {
       fontSize: 15,
@@ -62,13 +62,13 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     },
     badge: {
       backgroundColor: theme.primaryLight,
-      borderRadius: radius(theme, 'chip', 8),
+      borderRadius: radius(theme, 'chip'),
       paddingHorizontal: 7,
       paddingVertical: 2,
     },
     badgeText: {
       fontSize: 10,
       color: theme.primary,
-      ...font(theme, 'bodyBold', '700'),
+      ...font(theme, 'bodyBold'),
     },
   });

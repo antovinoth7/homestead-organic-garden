@@ -27,8 +27,8 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       marginBottom: 8,
     },
     left: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-    text: { fontSize: 14, color: theme.text, ...font(theme, 'bodyMedium', '500') },
-    action: { fontSize: 14, color: theme.primary, ...font(theme, 'bodyBold', '700') },
+    text: { fontSize: 14, color: theme.text, ...font(theme, 'bodyMedium') },
+    action: { fontSize: 14, color: theme.primary, ...font(theme, 'bodyBold') },
     progressTrack: {
       height: 3,
       backgroundColor: theme.border,
