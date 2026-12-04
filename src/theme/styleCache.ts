@@ -5,9 +5,9 @@ import type { Theme } from './colors';
  * shares one sheet. For list rows: each mounted row otherwise builds its own
  * copy of the whole sheet, and rows mount continuously while a list scrolls.
  *
- * Themes are module-level constants (`themes[palette][mode]`), so the cache
- * holds at most one entry per palette and mode, and a palette switch simply
- * misses once.
+ * Themes are module-level constants (`lightTheme` / `darkTheme`), so the
+ * cache holds at most one entry per mode, and a mode switch simply misses
+ * once.
  */
 export function cacheStylesByTheme<S>(factory: (theme: Theme) => S): (theme: Theme) => S {
   const cache = new WeakMap<Theme, S>();

@@ -1,19 +1,14 @@
 /**
- * Non-colour identity of a palette: type faces, shape, shadows, tab bar, hero
- * and photo treatment.
+ * Non-colour identity of the theme: type faces, type sizes, shape, shadows and
+ * the floating tab bar's inset.
  *
- * Every shape / type / shadow token is optional. A palette that leaves a token
- * out keeps the value each style factory has always hard-coded — that is how
- * Garden (the original look) stays pixel-identical while Meadow overrides it.
- * Style factories read tokens through the helpers in `@/theme/styleTokens`,
- * which take that original value as the fallback.
+ * Style factories read these tokens through the helpers in
+ * `@/theme/styleTokens`.
  *
  * Font names are the Expo Google Fonts exports loaded in `App.tsx`. Radii,
  * widths and sizes are in dp. Shadows are CSS `boxShadow` strings, which RN
  * supports on all three platforms under the New Architecture.
  */
-
-export type ThemePalette = 'garden' | 'meadow';
 
 export type FontRole =
   | 'display'
@@ -70,7 +65,7 @@ export type ThemeShadows = Partial<Record<ShadowRole, ShadowStyle>>;
 export interface ThemeStyle {
   fonts: Partial<Record<FontRole, string>>;
   type: Partial<Record<TypeRole, number>> & {
-    /** Small section labels: uppercase + tracked in Garden, sentence case in Meadow. */
+    /** Small section labels in tracked uppercase; false sets them in sentence case. */
     eyebrowUppercase: boolean;
     eyebrowSize?: number;
     eyebrowTracking?: number;
@@ -78,29 +73,10 @@ export interface ThemeStyle {
   radii: Partial<Record<RadiusRole, number>>;
   borders: Partial<Record<BorderRole, number>>;
   tabBar: {
-    /** Inset pill bar with rounded corners instead of the docked edge-to-edge bar. */
-    floating: boolean;
-    /** Gap between a floating bar and the screen edges / safe-area bottom. */
+    /** Gap between the floating bar and the screen edges / safe-area bottom. */
     inset: number;
-    activeMark: 'none' | 'pill';
   };
-  /** Icon tiles carry a primary-tint fill behind the glyph. */
-  icons: { strokeWidth: number; duotone: boolean };
-  photos: { treatment: 'natural' | 'soft-wash' };
-  hero: { texture: 'none' | 'soft-circles' };
 }
-
-/** Garden: no overrides — every factory keeps its original literal values. */
-export const gardenStyle: ThemeStyle = {
-  fonts: {},
-  type: { eyebrowUppercase: true },
-  radii: {},
-  borders: {},
-  tabBar: { floating: false, inset: 0, activeMark: 'none' },
-  icons: { strokeWidth: 1.5, duotone: false },
-  photos: { treatment: 'natural' },
-  hero: { texture: 'none' },
-};
 
 export const meadowStyle: ThemeStyle = {
   fonts: {
@@ -140,10 +116,7 @@ export const meadowStyle: ThemeStyle = {
     tabBar: 30,
   },
   borders: { card: 0, chip: 0, rule: 1, input: 1.5 },
-  tabBar: { floating: true, inset: 12, activeMark: 'pill' },
-  icons: { strokeWidth: 1.9, duotone: true },
-  photos: { treatment: 'soft-wash' },
-  hero: { texture: 'soft-circles' },
+  tabBar: { inset: 12 },
 };
 
 /** `rgba()` of a 6-digit hex colour. */

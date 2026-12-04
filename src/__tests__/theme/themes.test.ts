@@ -5,15 +5,15 @@ jest.mock('react-native', () => ({
 }));
 
 import { darkTheme, lightTheme } from '@/theme/colors';
-import { DEFAULT_PALETTE, isThemePalette, PALETTE_ORDER, themeMeta, themes } from '@/theme/themes';
 import type { Theme } from '@/theme/colors';
 import { border, eyebrow, font, labelCase, radius, shadow, typeSize } from '@/theme/styleTokens';
-import { mono, monoMeta, MONO_FONT, MONO_META } from '@/styles/typography';
+import { monoMeta } from '@/styles/typography';
 import { taskColor, TASK_TYPE_ORDER } from '@/utils/taskConstants';
 
-const ALL: [string, Theme][] = Object.entries(themes).flatMap(([palette, modes]) =>
-  Object.entries(modes).map(([mode, theme]) => [`${palette} ${mode}`, theme] as [string, Theme])
-);
+const MODES: [string, Theme][] = [
+  ['light', lightTheme],
+  ['dark', darkTheme],
+];
 
 /** WCAG 2.x relative luminance of a #rrggbb colour. */
 const luminance = (hex: string): number => {
@@ -30,27 +30,8 @@ const contrast = (a: string, b: string): number => {
   return (hi! + 0.05) / (lo! + 0.05);
 };
 
-describe('palettes', () => {
-  it('defaults to Meadow, with Garden still offered', () => {
-    expect(DEFAULT_PALETTE).toBe('meadow');
-    expect(PALETTE_ORDER).toEqual(['meadow', 'garden']);
-    expect(themeMeta.garden.name).toBe('Garden');
-    expect(themeMeta.meadow.name).toBe('Meadow');
-  });
-
-  it('recognises only known palettes', () => {
-    expect(isThemePalette('meadow')).toBe(true);
-    expect(isThemePalette('garden')).toBe(true);
-    expect(isThemePalette('terracotta')).toBe(false);
-    expect(isThemePalette(null)).toBe(false);
-  });
-
-  it('keeps Garden as the original light and dark themes', () => {
-    expect(themes.garden.light).toBe(lightTheme);
-    expect(themes.garden.dark).toBe(darkTheme);
-  });
-
-  it.each(ALL)('%s has exactly the Garden token set', (_name, theme) => {
+describe('theme shape', () => {
+  it.each(MODES)('%s has the full token set', (_mode, theme) => {
     expect(Object.keys(theme).sort()).toEqual(Object.keys(lightTheme).sort());
     expect(Object.keys(theme.layerColors).sort()).toEqual(
       Object.keys(lightTheme.layerColors).sort()
@@ -59,13 +40,8 @@ describe('palettes', () => {
   });
 });
 
-describe('Meadow contrast (WCAG AA)', () => {
-  const meadow: [string, Theme][] = [
-    ['light', themes.meadow.light],
-    ['dark', themes.meadow.dark],
-  ];
-
-  it.each(meadow)('%s: text pairs reach 4.5:1', (_mode, t) => {
+describe('contrast (WCAG AA)', () => {
+  it.each(MODES)('%s: text pairs reach 4.5:1', (_mode, t) => {
     const pairs: [string, string][] = [
       [t.text, t.background],
       [t.textSecondary, t.background],
@@ -92,7 +68,7 @@ describe('Meadow contrast (WCAG AA)', () => {
     }
   });
 
-  it.each(meadow)('%s: input border and task colours reach 3:1', (_mode, t) => {
+  it.each(MODES)('%s: input border and task colours reach 3:1', (_mode, t) => {
     expect(contrast(t.inputBorder, t.inputBackground)).toBeGreaterThanOrEqual(3);
     for (const type of TASK_TYPE_ORDER) {
       expect({ type, ok: contrast(taskColor(t, type), t.card) >= 3 }).toEqual({ type, ok: true });
@@ -100,37 +76,20 @@ describe('Meadow contrast (WCAG AA)', () => {
   });
 
   it('puts dark ink on the light dark-mode primary', () => {
-    expect(luminance(themes.meadow.dark.textInverse)).toBeLessThan(0.05);
-    expect(themes.meadow.dark.buttonText).toBe(themes.meadow.dark.textInverse);
+    expect(luminance(darkTheme.textInverse)).toBeLessThan(0.05);
+    expect(darkTheme.buttonText).toBe(darkTheme.textInverse);
   });
 });
 
 describe('taskColor', () => {
-  it('reads the colour from the palette', () => {
-    expect(taskColor(lightTheme, 'water')).toBe('#2196F3');
-    expect(taskColor(themes.meadow.light, 'water')).toBe('#2480cf');
-    expect(taskColor(themes.meadow.dark, 'water')).toBe('#6ab4f2');
+  it('reads the colour for the active mode', () => {
+    expect(taskColor(lightTheme, 'water')).toBe('#2480cf');
+    expect(taskColor(darkTheme, 'water')).toBe('#6ab4f2');
   });
 });
 
 describe('style tokens', () => {
-  const garden = themes.garden.light;
-  const meadow = themes.meadow.light;
-
-  it('returns the factory literal for Garden', () => {
-    expect(radius(garden, 'card', 12)).toBe(12);
-    expect(border(garden, 'card', 1)).toBe(1);
-    expect(typeSize(garden, 'title', 22)).toBe(22);
-    expect(font(garden, 'title', '700')).toEqual({ fontWeight: '700' });
-    expect(font(garden, 'body')).toEqual({});
-    expect(shadow(garden, 'card')).toEqual({});
-    expect(labelCase(garden)).toEqual({});
-    expect(eyebrow(garden, { fontSize: 11, letterSpacing: 0.8, fontWeight: '700' })).toEqual({
-      fontSize: 11,
-      letterSpacing: 0.8,
-      fontWeight: '700',
-    });
-  });
+  const meadow = lightTheme;
 
   it("returns Meadow's own values", () => {
     expect(radius(meadow, 'card', 12)).toBe(24);
@@ -152,9 +111,7 @@ describe('style tokens', () => {
     });
   });
 
-  it('uses the palette readout face for numbers', () => {
-    expect(mono(garden, '700')).toEqual({ fontFamily: MONO_FONT, fontWeight: '700' });
-    expect(monoMeta(garden)).toEqual({ ...MONO_META, fontFamily: MONO_FONT });
+  it('uses the readout face for numbers', () => {
     expect(monoMeta(meadow, '700')).toEqual({
       fontFamily: 'Outfit_600SemiBold',
       fontWeight: 'normal',

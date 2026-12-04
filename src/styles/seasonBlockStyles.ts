@@ -112,7 +112,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       ...font(theme, 'body'),
     },
     // `primaryDark` rather than `primary` for the text: it is the token that
-    // stays legible on `primaryLight` in both palettes, which invert it.
+    // stays legible on `primaryLight` in both modes, which invert it.
     daysLeftPill: {
       paddingHorizontal: 10,
       paddingVertical: 5,

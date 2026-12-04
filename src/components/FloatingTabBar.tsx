@@ -197,12 +197,12 @@ export function FloatingTabBar({
     return null;
   }
 
-  const { floating, inset } = theme.style.tabBar;
-  // Docked: the bar runs to the screen edge and pads itself over the inset.
-  // Floating: the bar keeps its own padding and sits `inset` above the edge.
-  const placement = floating
-    ? { bottom: Math.max(insets.bottom, inset), transform: [{ translateY }] }
-    : { paddingBottom: Math.max(insets.bottom, 8), transform: [{ translateY }] };
+  // The bar keeps its own padding and sits `inset` above the screen edge, or
+  // above the safe-area bottom when that is taller.
+  const placement = {
+    bottom: Math.max(insets.bottom, theme.style.tabBar.inset),
+    transform: [{ translateY }],
+  };
 
   return (
     <Animated.View style={[styles.container, placement]}>
@@ -233,7 +233,7 @@ export function FloatingTabBar({
         const icon = options.tabBarIcon?.({
           focused: isFocused,
           color: isFocused ? theme.tabBarActive : theme.tabBarInactive,
-          size: floating ? 22 : 24,
+          size: 22,
         });
 
         const label =
@@ -261,7 +261,6 @@ export function FloatingTabBar({
                 {
                   color: isFocused ? theme.tabBarActive : theme.tabBarInactive,
                 },
-                isFocused && styles.labelFocused,
               ]}
               numberOfLines={1}
             >

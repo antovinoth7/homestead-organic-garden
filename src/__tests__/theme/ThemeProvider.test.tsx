@@ -16,10 +16,10 @@ jest.mock('@/utils/safeStorage', () => ({
 jest.mock('@/utils/errorLogging', () => ({ logStorageError: jest.fn() }));
 
 import React from 'react';
-import { PALETTE_STORAGE_KEY, ThemeProvider, usePalette, useTheme, useThemeMode } from '@/theme';
+import { THEME_STORAGE_KEY, ThemeProvider, useTheme, useThemeMode } from '@/theme';
+import { darkTheme, lightTheme } from '@/theme/colors';
 import type { Theme } from '@/theme/colors';
-import type { ThemePalette } from '@/theme/themeStyle';
-import { themes } from '@/theme/themes';
+import { safeSetItem } from '@/utils/safeStorage';
 
 const TestRenderer = jest.requireActual('react-test-renderer') as {
   create: (element: React.ReactElement) => { unmount: () => void };
@@ -28,8 +28,7 @@ const TestRenderer = jest.requireActual('react-test-renderer') as {
 
 interface Snapshot {
   theme: Theme;
-  palette: ThemePalette;
-  setPalette: (palette: ThemePalette) => void;
+  mode: 'light' | 'dark' | 'system';
   setMode: (mode: 'light' | 'dark' | 'system') => void;
 }
 
@@ -37,10 +36,9 @@ let latest: Snapshot;
 
 function Probe(): null {
   const theme = useTheme();
-  const { palette, setPalette } = usePalette();
-  const { setMode } = useThemeMode();
+  const { mode, setMode } = useThemeMode();
   React.useEffect(() => {
-    latest = { theme, palette, setPalette, setMode };
+    latest = { theme, mode, setMode };
   });
   return null;
 }
@@ -57,7 +55,7 @@ async function mount(): Promise<{ unmount: () => void }> {
   return tree;
 }
 
-describe('ThemeProvider palette', () => {
+describe('ThemeProvider mode', () => {
   beforeAll(() => {
     (
       globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }
@@ -65,55 +63,58 @@ describe('ThemeProvider palette', () => {
   });
 
   beforeEach(() => {
+    jest.clearAllMocks();
     mockStore.clear();
     mockScheme.current = 'light';
   });
 
-  it('defaults to Meadow when nothing is stored', async () => {
+  it('follows the light system scheme when nothing is stored', async () => {
     const tree = await mount();
-    expect(latest.palette).toBe('meadow');
-    expect(latest.theme).toBe(themes.meadow.light);
+    expect(latest.mode).toBe('system');
+    expect(latest.theme).toBe(lightTheme);
     tree.unmount();
   });
 
-  it('follows the system scheme within the palette', async () => {
+  it('follows the dark system scheme', async () => {
     mockScheme.current = 'dark';
     const tree = await mount();
-    expect(latest.theme).toBe(themes.meadow.dark);
+    expect(latest.theme).toBe(darkTheme);
     tree.unmount();
   });
 
-  it('restores a stored Garden choice', async () => {
-    mockStore.set(PALETTE_STORAGE_KEY, 'garden');
+  it('restores a stored mode over the system scheme', async () => {
+    mockStore.set(THEME_STORAGE_KEY, 'dark');
     const tree = await mount();
-    expect(latest.palette).toBe('garden');
-    expect(latest.theme).toBe(themes.garden.light);
+    expect(latest.mode).toBe('dark');
+    expect(latest.theme).toBe(darkTheme);
     tree.unmount();
   });
 
-  it('ignores an unknown stored palette', async () => {
-    mockStore.set(PALETTE_STORAGE_KEY, 'terracotta');
+  it('ignores an unknown stored mode', async () => {
+    mockStore.set(THEME_STORAGE_KEY, 'sepia');
     const tree = await mount();
-    expect(latest.palette).toBe('meadow');
+    expect(latest.mode).toBe('system');
+    expect(latest.theme).toBe(lightTheme);
     tree.unmount();
   });
 
-  it('applies and persists a new palette and mode at once', async () => {
+  it('applies and persists a new mode at once', async () => {
     const tree = await mount();
     await TestRenderer.act(async () => {
-      latest.setPalette('garden');
       latest.setMode('dark');
     });
-    expect(latest.theme).toBe(themes.garden.dark);
-    expect(mockStore.get(PALETTE_STORAGE_KEY)).toBe('garden');
-    expect(mockStore.get('@garden_theme_mode')).toBe('dark');
+    expect(latest.theme).toBe(darkTheme);
+    expect(mockStore.get(THEME_STORAGE_KEY)).toBe('dark');
     tree.unmount();
   });
 
-  it('does not overwrite a stored choice with the defaults before it loads', async () => {
-    mockStore.set(PALETTE_STORAGE_KEY, 'garden');
+  it('does not overwrite a stored mode with the default before it loads', async () => {
+    mockStore.set(THEME_STORAGE_KEY, 'light');
+    mockScheme.current = 'dark';
     const tree = await mount();
-    expect(mockStore.get(PALETTE_STORAGE_KEY)).toBe('garden');
+    expect(safeSetItem).not.toHaveBeenCalledWith(THEME_STORAGE_KEY, 'system');
+    expect(mockStore.get(THEME_STORAGE_KEY)).toBe('light');
+    expect(latest.theme).toBe(lightTheme);
     tree.unmount();
   });
 });

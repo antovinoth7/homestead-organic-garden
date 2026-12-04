@@ -80,19 +80,19 @@ When adding complex data logic to a screen, extract it into a custom hook in `sr
 
 - Use `useTheme()` for colors and shared tokens.
 - **Loading states**: content that is loading shows `skeleton/` placeholders in the shape of what is coming, never a centred `ActivityIndicator`. Keep the screen's header up when it does not depend on the data (Beds, Bed detail, My Farm, Input recipes). Show the placeholder only while there is nothing to show (`loading && items.length === 0`); a reload over existing data keeps the data. On a list with pull-to-refresh, the first load must not also drive `RefreshControl` (`refreshing={refreshing}` on Plants, `loading && !firstLoad` on Journal), or the spinner and the placeholder show together. `ActivityIndicator` stays for an *action* in progress only: a button's busy state, a "Saving…" modal overlay, `ConfirmDeleteModal`.
-- Use `useThemeMode()` for theme mode changes and `usePalette()` for the palette. The only place the user picks either is the **Appearance** section at the top of `SettingsScreen` (More → Settings) — palette cards (`components/settings/ThemePaletteCard`) above a Light / Dark / Auto pill row. Do not add theme controls to other screens.
+- Use `useThemeMode()` for theme mode changes. The only place the user picks the mode is the **Appearance** section at the top of `SettingsScreen` (More → Settings) — a Light / Dark / Auto pill row. Do not add theme controls to other screens.
 
-### Palettes (Meadow, Garden)
+### Theme (Meadow)
 
-- `theme = themes[palette][mode]` (`src/theme/themes.ts`). **Meadow** is the default; **Garden** is the original look (`lightTheme` / `darkTheme` in `colors.ts`). Persisted under `@garden_theme_palette`.
-- Every palette has the full `Theme` shape: the colour tokens plus `rule`, `taskColors`, `photoWash`, `heroGlow`, `heroSky`, `style` (shape / type / tab bar / hero tokens, `src/theme/themeStyle.ts`) and `shadows` (CSS `boxShadow` strings).
-- Read shape, type and shadow tokens in style factories through `src/theme/styleTokens.ts`, passing the value the factory used before as the fallback: `radius(theme, 'card', 12)`, `border(theme, 'card', 1)`, `shadow(theme, 'card')`, `typeSize(theme, 'title', 22)`, `font(theme, 'bodyStrong', '600')`, `eyebrow(...)`, `labelCase(theme)`. Garden sets no tokens, so it renders exactly as before; Meadow overrides them.
+- `useTheme()` returns `lightTheme` or `darkTheme` (`src/theme/colors.ts`) for the resolved mode: the Meadow palette, the app's only theme (the original Garden palette was removed on 2026-12-04). The mode is persisted under `@garden_theme_mode`.
+- Both modes have the full `Theme` shape: the colour tokens plus `rule`, `taskColors`, `photoWash`, `heroGlow`, `heroSky`, `style` (shape / type / tab bar tokens, `src/theme/themeStyle.ts`) and `shadows` (CSS `boxShadow` strings).
+- Read shape, type and shadow tokens in style factories through `src/theme/styleTokens.ts` (the last argument is a fallback for a token the theme leaves unset): `radius(theme, 'card', 12)`, `border(theme, 'card', 1)`, `shadow(theme, 'card')`, `typeSize(theme, 'title', 22)`, `font(theme, 'bodyStrong', '600')`, `eyebrow(...)`, `labelCase(theme)`.
 - `font()` sets a per-weight family (Outfit / Figtree, loaded in `App.tsx`) and resets `fontWeight` to normal — spread it **after** any `fontWeight`, and do not add `fontWeight` back on a style that spreads it.
 - Numbers shown as readings use `mono(theme, weight)` / `monoMeta(theme, weight)` from `styles/typography.ts`, not `MONO_FONT` / `MONO_META` directly.
 - Task colours: `taskColor(theme, type)` (`utils/taskConstants.ts`) — there is no fixed map.
-- Text or icons on `primary`, `error`, `info` or `accent` use `theme.textInverse` (dark ink in Meadow dark), never a literal white. On photo overlays and hero grounds use `heroText`.
-- Hero headers: put `<HeroBackdrop />` first inside a hero with `overflow: 'hidden'`; it draws the gradient + soft circles for a palette with a hero texture and nothing for Garden. `hasHeroTexture(theme)` switches a header's own colours (see `moreStyles`).
-- `FloatingTabBar` draws an inset pill bar when `theme.style.tabBar.floating` (Meadow) and the docked bar otherwise.
+- Text or icons on `primary`, `error`, `info` or `accent` use `theme.textInverse` (dark ink in dark mode), never a literal white. On photo overlays and hero grounds use `heroText`.
+- Hero headers: put `<HeroBackdrop />` first inside a hero with `overflow: 'hidden'`; it draws the gradient and soft circles. Text and icons on the hero use the `hero*` colours (see `moreStyles`).
+- `FloatingTabBar` draws an inset pill bar, `theme.style.tabBar.inset` from the screen edges and the safe-area bottom.
 - Prefer existing themed styles over new hardcoded colors.
 - Most screens use safe area insets and refresh on focus; preserve those patterns.
 - Main tabs: `Home`, `Plants`, `Care Plan`, `Journal`, `More`.

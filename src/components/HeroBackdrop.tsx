@@ -1,10 +1,9 @@
 /**
  * HeroBackdrop — the gradient and texture behind a hero header.
  *
- * Draws a 135° gradient from `heroGradientStart` to `heroGradientEnd`, and for
- * the soft-circles texture (Meadow) two soft glows: white near the top right,
- * sky near the bottom. Renders nothing for a palette without a hero texture
- * (Garden), whose hero stays its flat `heroGradientStart` ground.
+ * Draws a 135° gradient from `heroGradientStart` to `heroGradientEnd` and two
+ * soft glows over it: white (`heroGlow`) near the top right, sky (`heroSky`)
+ * near the bottom.
  *
  * Place it as the first child of a hero with `overflow: 'hidden'`.
  */
@@ -12,15 +11,12 @@ import React, { useId } from 'react';
 import { View } from 'react-native';
 import Svg, { Defs, LinearGradient, RadialGradient, Rect, Stop } from 'react-native-svg';
 import { useTheme } from '@/theme';
-import { hasHeroTexture } from '@/theme/styleTokens';
 import { styles } from '@/styles/heroBackdropStyles';
 
-export function HeroBackdrop(): React.JSX.Element | null {
+export function HeroBackdrop(): React.JSX.Element {
   const theme = useTheme();
   // SVG ids are document-global on web; keep each hero's gradients distinct.
   const id = useId().replace(/[^a-zA-Z0-9]/g, '');
-
-  if (!hasHeroTexture(theme)) return null;
 
   return (
     <View style={styles.fill} pointerEvents="none">

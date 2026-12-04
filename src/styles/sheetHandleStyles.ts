@@ -11,13 +11,11 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       width: '100%' as const,
       paddingTop: 12,
     },
-    // A palette with its own sheet shape (Meadow) uses a slightly larger,
-    // stronger grab handle.
     handle: {
-      width: theme.style.radii.sheet ? 44 : 40,
-      height: theme.style.radii.sheet ? 5 : 4,
+      width: 44,
+      height: 5,
       borderRadius: radius(theme, 'bar', 2),
-      backgroundColor: theme.style.radii.sheet ? theme.borderDark : theme.border,
+      backgroundColor: theme.borderDark,
       alignSelf: 'center' as const,
       marginBottom: 4,
     },

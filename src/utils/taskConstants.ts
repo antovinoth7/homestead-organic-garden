@@ -57,8 +57,8 @@ export const TASK_TYPE_ORDER: readonly TaskType[] = [
 ];
 
 /**
- * One colour per task type, tuned to the active palette (Care Plan task bars,
- * task detail). Garden keeps the original fixed map; see `Theme.taskColors`.
+ * One colour per task type, tuned to the active mode (Care Plan task bars,
+ * task detail); see `Theme.taskColors`.
  */
 export const taskColor = (theme: Theme, type: TaskType): string => theme.taskColors[type];
 

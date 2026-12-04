@@ -1,36 +1,26 @@
 import { StyleSheet } from 'react-native';
 import type { Theme } from '../theme/colors';
-import { border, font, hasHeroTexture, radius, shadow } from '@/theme/styleTokens';
+import { border, font, radius, shadow } from '@/theme/styleTokens';
 
 /**
- * The account header is a plain bar in Garden and a gradient hero in Meadow
- * (`HeroBackdrop` draws the ground). `onHero` swaps the header's own colours.
+ * The account header is a gradient hero (`HeroBackdrop` draws the ground), so
+ * its own text and avatar use the `hero*` colours.
  */
-export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create> => {
-  const onHero = hasHeroTexture(theme);
-  return StyleSheet.create({
+export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create> =>
+  StyleSheet.create({
     container: {
       flex: 1,
       backgroundColor: theme.background,
     },
-    header: onHero
-      ? {
-          paddingHorizontal: 20,
-          paddingBottom: 28,
-          paddingTop: 12,
-          backgroundColor: theme.heroGradientStart,
-          borderBottomLeftRadius: radius(theme, 'hero', 0),
-          borderBottomRightRadius: radius(theme, 'hero', 0),
-          overflow: 'hidden',
-        }
-      : {
-          paddingHorizontal: 20,
-          paddingBottom: 20,
-          paddingTop: 12,
-          backgroundColor: theme.tabBarBackground,
-          borderBottomWidth: 1,
-          borderBottomColor: theme.border,
-        },
+    header: {
+      paddingHorizontal: 20,
+      paddingBottom: 28,
+      paddingTop: 12,
+      backgroundColor: theme.heroGradientStart,
+      borderBottomLeftRadius: radius(theme, 'hero', 0),
+      borderBottomRightRadius: radius(theme, 'hero', 0),
+      overflow: 'hidden',
+    },
     accountHeader: {
       flexDirection: 'row',
       alignItems: 'center',
@@ -44,7 +34,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       width: 72,
       height: 72,
       borderRadius: 36,
-      backgroundColor: onHero ? theme.heroSurface : theme.backgroundTertiary,
+      backgroundColor: theme.heroSurface,
       alignItems: 'center',
       justifyContent: 'center',
     },
@@ -66,18 +56,14 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       alignItems: 'flex-start',
       justifyContent: 'center',
     },
-    accountName: onHero
-      ? { fontSize: 24, color: theme.heroText, ...font(theme, 'display', '500') }
-      : {
-          fontSize: 17,
-          color: theme.text,
-          textTransform: 'uppercase',
-          letterSpacing: 0.3,
-          ...font(theme, 'bodyBold', '800'),
-        },
+    accountName: {
+      fontSize: 24,
+      color: theme.heroText,
+      ...font(theme, 'display', '500'),
+    },
     accountEmail: {
       fontSize: 13,
-      color: onHero ? theme.heroTextMuted : theme.textSecondary,
+      color: theme.heroTextMuted,
       marginTop: 2,
       ...font(theme, 'bodyMedium', '500'),
     },
@@ -129,4 +115,3 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       ...font(theme, 'bodyStrong', '600'),
     },
   });
-};

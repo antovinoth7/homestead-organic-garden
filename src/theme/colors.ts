@@ -1,124 +1,143 @@
 /**
- * Theme colors for dark and light mode
+ * Theme colours for light and dark mode: the Meadow palette — sage and leaf
+ * greens with a sky accent. The values are copied exactly from the Meadow
+ * design handoff's `themes.ts`.
+ *
+ * Every text pair the app uses passes WCAG AA in both modes (see
+ * `__tests__/theme/themes.test.ts`). In dark mode `textInverse` and
+ * `buttonText` are dark ink, because `primary` is a light tint: anything that
+ * puts text on `primary`, `error`, `info` or `accent` must use `textInverse`,
+ * never a literal white.
  */
 
 import type { BedLayer, TaskType } from '@/types/database.types';
-import { gardenStyle } from './themeStyle';
-import type { ThemeShadows } from './themeStyle';
+import { meadowDarkShadows, meadowLightShadows, meadowStyle } from './themeStyle';
 
 type LayerColorMap = Record<BedLayer, { color: string; bg: string }>;
 
-// Garden task colours: the original fixed map, the same in both modes.
-const gardenTaskColors: Record<TaskType, string> = {
-  water: '#2196F3',
-  fertilise: '#FF9800',
-  prune: '#9C27B0',
-  repot: '#4CAF50',
-  spray: '#00BCD4',
-  mulch: '#795548',
-  harvest: '#8BC34A',
-  harvest_leaves: '#66BB6A',
-  weeding: '#7CB342',
-  transplanting: '#26A69A',
-  cultivating: '#8D6E63',
-};
-
-// Garden overrides no shadow: each factory keeps its own.
-const gardenShadows: ThemeShadows = {};
-
-// Per-layer accent (border) + tile background colors. Light values preserve the
-// original hand-picked hues; dark values use the same low-saturation tinting
-// strategy as the *Light status tokens so tiles stay readable on dark surfaces.
+// Per-layer accent (border) + tile background colours. Dark values are
+// low-saturation tints, like the `*Light` status tokens, so tiles stay readable
+// on dark surfaces.
 const lightLayerColors: LayerColorMap = {
-  canopy: { color: '#2e7d32', bg: '#f1f8f1' },
-  climber: { color: '#7b1fa2', bg: '#f5f0fa' },
-  understory: { color: '#558b2f', bg: '#f4f8ee' },
-  root: { color: '#e65100', bg: '#fff8f0' },
-  ground_cover: { color: '#c8842a', bg: '#fdf5e8' },
+  canopy: { color: '#26733f', bg: '#e5f2e8' },
+  climber: { color: '#6f45a0', bg: '#f0e9f8' },
+  understory: { color: '#54802a', bg: '#edf4e1' },
+  root: { color: '#a8500f', bg: '#fbeee0' },
+  ground_cover: { color: '#946519', bg: '#f8f0db' },
 };
 
 const darkLayerColors: LayerColorMap = {
-  canopy: { color: '#66bb6a', bg: '#1b3a1e' },
-  climber: { color: '#ce93d8', bg: '#3a1a4a' },
-  understory: { color: '#9ccc65', bg: '#24331a' },
-  root: { color: '#ffb74d', bg: '#3a2515' },
-  ground_cover: { color: '#e0b072', bg: '#3a2e1a' },
+  canopy: { color: '#7fdc9b', bg: '#173626' },
+  climber: { color: '#cdb2f1', bg: '#2d1f42' },
+  understory: { color: '#b4dc82', bg: '#243219' },
+  root: { color: '#f5b56e', bg: '#3a2616' },
+  ground_cover: { color: '#e3bc7c', bg: '#3a2e1a' },
+};
+
+// One colour per task type (Care Plan bars, task detail), tuned per mode so
+// each reaches 3:1 on `card`. Read through `taskColor(theme, type)`.
+const lightTaskColors: Record<TaskType, string> = {
+  water: '#2480cf',
+  fertilise: '#c47400',
+  prune: '#8f55c2',
+  repot: '#3d9a5e',
+  spray: '#12918d',
+  mulch: '#8b6a4f',
+  harvest: '#5d9020',
+  harvest_leaves: '#3f9b68',
+  weeding: '#6a9a2f',
+  transplanting: '#1f9a82',
+  cultivating: '#8a6f5c',
+};
+
+const darkTaskColors: Record<TaskType, string> = {
+  water: '#6ab4f2',
+  fertilise: '#f3b24c',
+  prune: '#c79bf0',
+  repot: '#7fd49a',
+  spray: '#5fd3cf',
+  mulch: '#c7a487',
+  harvest: '#b4e060',
+  harvest_leaves: '#8fdcaa',
+  weeding: '#a9d86a',
+  transplanting: '#6fdcc0',
+  cultivating: '#cdb09c',
 };
 
 export const lightTheme = {
   // Background colors
-  background: '#fbf9f5',
+  background: '#f2f7ef',
   backgroundSecondary: '#ffffff',
-  backgroundTertiary: '#f4eee6',
+  backgroundTertiary: '#e4eedf',
 
   // Text colors
-  text: '#1a110a',
-  textSecondary: '#4a3828',
-  textTertiary: '#645242',
+  text: '#16261d',
+  textSecondary: '#3c5446',
+  textTertiary: '#566b5e',
   textInverse: '#ffffff',
 
   // Primary colors
-  primary: '#1a4a2e',
-  primaryLight: '#edf7f2',
-  primaryDark: '#0f2d1a',
+  primary: '#287647',
+  primaryLight: '#e5f3e8',
+  primaryDark: '#1b5a36',
 
   // Accent colors
-  accent: '#c8842a',
-  accentLight: '#fff8ed',
+  accent: '#1a6bad',
+  accentLight: '#e3f1fa',
 
   // Border colors
-  border: '#dccfc0',
-  borderLight: '#e7dccf',
-  borderDark: '#d0c1b0',
+  border: '#d5e3cf',
+  borderLight: '#e6efe1',
+  borderDark: '#bcd0b4',
 
   // Status colors
-  success: '#4caf50',
-  warning: '#ff9800',
-  error: '#f44336',
-  info: '#2196f3',
-  warningLight: '#fff3e0',
-  errorLight: '#ffebee',
-  coconut: '#8B5A2B',
+  success: '#26733f',
+  warning: '#9a5500',
+  error: '#bf2f2a',
+  info: '#1a6bad',
+  warningLight: '#fdf0d8',
+  errorLight: '#fde8e6',
+  coconut: '#85603f',
 
   // Semantic chip colors
-  successLight: '#E8F5E9',
-  successBorder: '#C8E6C9',
-  successDark: '#2E7D32',
-  errorDark: '#C62828',
-  errorDarkest: '#B71C1C',
-  errorBorder: '#FFCDD2',
-  warningBorder: '#FFE0B2',
-  warningDark: '#E65100',
-  cautionLight: '#FFF8E1',
-  cautionBorder: '#FFECB3',
-  cautionDark: '#F57F17',
-  infoLight: '#E3F2FD',
-  infoBorder: '#BBDEFB',
-  infoDark: '#1565C0',
-  purpleLight: '#F3E5F5',
-  purpleBorder: '#E1BEE7',
-  purpleDark: '#7B1FA2',
+  successLight: '#e1f3e5',
+  successBorder: '#bfe0c7',
+  successDark: '#1d5c33',
+  errorDark: '#a12620',
+  errorDarkest: '#7f1d19',
+  errorBorder: '#f4c4bf',
+  warningBorder: '#f0d29a',
+  warningDark: '#7a4200',
+  cautionLight: '#fbf3cf',
+  cautionBorder: '#efe0a0',
+  cautionDark: '#6b5300',
+  infoLight: '#e3f1fa',
+  infoBorder: '#b5d8f1',
+  infoDark: '#134f82',
+  purpleLight: '#efe6f8',
+  purpleBorder: '#d9c6ee',
+  purpleDark: '#5f2d93',
   // Plot weather banner ground on the Care Plan — paler than `infoLight` so the
   // `infoDark` text and button on it read as one calm block.
-  infoSurface: '#eaf4fd',
+  infoSurface: '#e8f4fc',
 
   // Best-time chips on Care Plan cards: warm for morning / any-time windows,
   // cool for the evening ones. Background + text pairs, AA on both.
-  timeWarmBg: '#fff4e0',
-  timeWarmText: '#9a5b00',
-  timeCoolBg: '#ede7f6',
-  timeCoolText: '#5e35b1',
+  timeWarmBg: '#fdf0d8',
+  timeWarmText: '#7a4200',
+  timeCoolBg: '#dcedf9',
+  timeCoolText: '#134f82',
 
   // Month-sheet day dots: a few tasks, a busy day (4+). Today with overdue work uses `error`.
-  calendarDotLight: '#81c784',
-  calendarDotBusy: '#1a4a2e',
+  calendarDotLight: '#9fd4ad',
+  calendarDotBusy: '#287647',
 
   // Special colors
-  overlay: 'rgba(0,0,0,0.5)',
-  shadow: '#000',
-  // Deep forest green faded under white text on photos. The same in both
-  // themes: dark `primaryDark` is a light green that white text cannot sit on.
-  scrim: '#0f2d1a',
+  overlay: 'rgba(14,36,24,0.46)',
+  shadow: '#143a26',
+  // Deep green faded under white text on photos. Not `primaryDark`: in dark
+  // mode that is a light green white text cannot sit on.
+  scrim: '#14402a',
 
   // Card & button
   card: '#ffffff',
@@ -126,168 +145,167 @@ export const lightTheme = {
 
   // Input colors
   inputBackground: '#ffffff',
-  inputText: '#1a110a',
-  inputPlaceholder: '#7a6858',
-  inputBorder: '#dccfc0',
+  inputText: '#16261d',
+  inputPlaceholder: '#5d7266',
+  inputBorder: '#7a9686',
 
   // Picker colors
   pickerBackground: '#ffffff',
-  pickerBorder: '#dccfc0',
+  pickerBorder: '#bcd0b4',
 
   // Tab bar
-  tabBarActive: '#1a4a2e',
-  tabBarInactive: '#7a6858',
-  tabBarBackground: '#fbf9f5',
+  tabBarActive: '#1f6b42',
+  tabBarInactive: '#5d7266',
+  tabBarBackground: '#ffffff',
 
-  // Dashboard hero — a deep-green gradient block that always carries light
-  // content, so text/track values are white-alpha in both themes and only the
-  // green ground and the ring fill shift.
-  heroGradientStart: '#1a4a2e',
-  heroGradientEnd: '#0f2d1a',
+  // Hero headers (Today, More) — a deep-green gradient block that always
+  // carries light content, so text and track values are near-white in both
+  // modes and only the green ground and the ring fill shift.
+  heroGradientStart: '#27744a',
+  heroGradientEnd: '#1a5f55',
   heroText: '#ffffff',
-  heroTextMuted: 'rgba(255,255,255,0.74)',
-  heroTextFaint: 'rgba(255,255,255,0.55)',
-  // Alert text on the hero green. The `error*` ramp is tuned for paper and is
-  // near-invisible here (`errorDark` is about 1.6:1 on the green ground), so
-  // this is the one hero value that is a colour rather than white-alpha.
-  heroTextAlert: '#ff8a80',
+  heroTextMuted: 'rgba(255,255,255,0.9)',
+  heroTextFaint: 'rgba(255,255,255,0.86)',
+  // Alert text on the hero green. The `error*` ramp is tuned for light
+  // surfaces and is too dark on the green ground, so this is the one hero value
+  // that is a colour rather than white-alpha.
+  heroTextAlert: '#ffe3de',
   // Raised chip ground on the hero green — a translucent white so it lifts on
   // either green without carrying a colour of its own.
-  heroSurface: 'rgba(255,255,255,0.10)',
-  heroDivider: 'rgba(255,255,255,0.16)',
-  heroRingFill: '#a5d6a7',
-  heroBarTrack: 'rgba(255,255,255,0.16)',
+  heroSurface: 'rgba(255,255,255,0.14)',
+  heroDivider: 'rgba(255,255,255,0.24)',
+  heroRingFill: '#c4ecd1',
+  heroBarTrack: 'rgba(255,255,255,0.24)',
 
   // Bed layer accent + tile background colors
   layerColors: lightLayerColors,
 
   // Strong line colour (dividers, the frame on photos).
-  rule: '#d0c1b0',
+  rule: '#bcd0b4',
   // One colour per task type (Care Plan bars, task detail).
-  taskColors: gardenTaskColors,
-  // Bottom fade over photos ("soft wash"); transparent = no treatment.
-  photoWash: 'transparent',
-  // Soft circles drawn over the hero gradient; transparent = no texture.
-  heroGlow: 'transparent',
-  heroSky: 'transparent',
+  taskColors: lightTaskColors,
+  // Bottom fade over photos ("soft wash").
+  photoWash: 'rgba(20,90,60,0.30)',
+  // Soft circles drawn over the hero gradient (`HeroBackdrop`).
+  heroGlow: 'rgba(255,255,255,0.20)',
+  heroSky: 'rgba(170,225,255,0.34)',
 
   // Shape, type and shadow tokens — see `themeStyle.ts`.
-  style: gardenStyle,
-  shadows: gardenShadows,
+  style: meadowStyle,
+  shadows: meadowLightShadows,
 };
 
 export const darkTheme: Theme = {
   // Background colors
-  background: '#121212',
-  backgroundSecondary: '#1a1a1a',
-  backgroundTertiary: '#2d4a2e',
+  background: '#0e1913',
+  backgroundSecondary: '#15241c',
+  backgroundTertiary: '#1d3126',
 
   // Text colors
-  text: '#fafafa',
-  textSecondary: '#d6d6d6',
-  textTertiary: '#b8b8b8',
-  textInverse: '#ffffff',
+  text: '#edf6ee',
+  textSecondary: '#c4d6c9',
+  textTertiary: '#9fb6a6',
+  textInverse: '#0b1a11',
 
   // Primary colors
-  primary: '#4caf50',
-  primaryLight: '#2d4a2e',
-  primaryDark: '#66bb6a',
+  primary: '#6dcf8d',
+  primaryLight: '#1c3a29',
+  primaryDark: '#93e0aa',
 
   // Accent colors
-  accent: '#e08b4f',
-  accentLight: '#55321b',
+  accent: '#6bc0f1',
+  accentLight: '#12303f',
 
   // Border colors
-  border: '#404040',
-  borderLight: '#333333',
-  borderDark: '#505050',
+  border: '#2a4034',
+  borderLight: '#213528',
+  borderDark: '#3b5748',
 
   // Status colors
-  success: '#66bb6a',
-  warning: '#ffa726',
-  error: '#ef5350',
-  info: '#42a5f5',
-  warningLight: '#4a3a1f',
-  errorLight: '#4a1f1f',
-  coconut: '#A67B5B',
+  success: '#7fdc9b',
+  warning: '#f3b552',
+  error: '#ff9088',
+  info: '#7cc6f5',
+  warningLight: '#3a2d12',
+  errorLight: '#411d1b',
+  coconut: '#c49a74',
 
   // Semantic chip colors
-  successLight: '#1b3a1e',
-  successBorder: '#2e5930',
-  successDark: '#81c784',
-  errorDark: '#ef9a9a',
-  errorDarkest: '#e57373',
-  errorBorder: '#5a2020',
-  warningBorder: '#5a3a10',
-  warningDark: '#ffb74d',
-  cautionLight: '#4a3a10',
-  cautionBorder: '#5a4a10',
-  cautionDark: '#fff176',
-  infoLight: '#1a3050',
-  infoBorder: '#1a4070',
-  infoDark: '#90caf9',
-  purpleLight: '#3a1a4a',
-  purpleBorder: '#4a2a5a',
-  purpleDark: '#ce93d8',
-  infoSurface: '#16263a',
+  successLight: '#173626',
+  successBorder: '#25563a',
+  successDark: '#a3ebb8',
+  errorDark: '#ffb3ad',
+  errorDarkest: '#ff9a93',
+  errorBorder: '#612b28',
+  warningBorder: '#5c4519',
+  warningDark: '#f9c978',
+  cautionLight: '#3b3411',
+  cautionBorder: '#5c5019',
+  cautionDark: '#f6e07a',
+  infoLight: '#15324a',
+  infoBorder: '#1f4f74',
+  infoDark: '#a8d8f9',
+  purpleLight: '#2d1f42',
+  purpleBorder: '#47306a',
+  purpleDark: '#cdb2f1',
+  infoSurface: '#112a3c',
 
-  timeWarmBg: '#3a2c14',
-  timeWarmText: '#ffcc80',
-  timeCoolBg: '#2a2140',
-  timeCoolText: '#b39ddb',
+  timeWarmBg: '#3a2d12',
+  timeWarmText: '#f9c978',
+  timeCoolBg: '#15324a',
+  timeCoolText: '#a8d8f9',
 
-  calendarDotLight: '#3f7a43',
-  calendarDotBusy: '#a5d6a7',
+  calendarDotLight: '#3d7a52',
+  calendarDotBusy: '#a3ebb8',
 
   // Special colors
-  overlay: 'rgba(0,0,0,0.8)',
-  shadow: '#000',
-  scrim: '#0f2d1a',
+  overlay: 'rgba(0,0,0,0.7)',
+  shadow: '#000000',
+  scrim: '#0f2f1f',
 
   // Card & button
-  card: '#1e1e1e',
-  buttonText: '#ffffff',
+  card: '#15241c',
+  buttonText: '#0b1a11',
 
   // Input colors
-  inputBackground: '#222',
-  inputText: '#f5f5f5',
-  inputPlaceholder: '#b0b0b0',
-  inputBorder: '#404040',
+  inputBackground: '#122019',
+  inputText: '#edf6ee',
+  inputPlaceholder: '#97ae9d',
+  inputBorder: '#6f8f7c',
 
   // Picker colors
-  pickerBackground: '#2a2a2a',
-  pickerBorder: '#404040',
+  pickerBackground: '#1a2c22',
+  pickerBorder: '#3b5748',
 
   // Tab bar
-  tabBarActive: '#4caf50',
-  tabBarInactive: '#808080',
-  tabBarBackground: '#1e1e1e',
+  tabBarActive: '#6dcf8d',
+  tabBarInactive: '#93ab9a',
+  tabBarBackground: '#15241c',
 
-  // Dashboard hero — deepened so the block reads as a raised surface against
+  // Hero headers — deepened so the block reads as a raised surface against
   // the near-black background rather than glowing off it.
-  heroGradientStart: '#173a1d',
-  heroGradientEnd: '#0d2011',
-  heroText: '#ffffff',
-  heroTextMuted: 'rgba(255,255,255,0.74)',
-  heroTextFaint: 'rgba(255,255,255,0.55)',
-  // Same value as light: the hero ground is dark in both themes.
-  heroTextAlert: '#ff8a80',
+  heroGradientStart: '#1b4a33',
+  heroGradientEnd: '#123a3c',
+  heroText: '#f4fbf5',
+  heroTextMuted: 'rgba(244,251,245,0.9)',
+  heroTextFaint: 'rgba(244,251,245,0.78)',
+  heroTextAlert: '#ffc9c3',
   heroSurface: 'rgba(255,255,255,0.10)',
-  heroDivider: 'rgba(255,255,255,0.16)',
-  heroRingFill: '#81c784',
-  heroBarTrack: 'rgba(255,255,255,0.16)',
+  heroDivider: 'rgba(255,255,255,0.18)',
+  heroRingFill: '#8be3a8',
+  heroBarTrack: 'rgba(255,255,255,0.18)',
 
   // Bed layer accent + tile background colors
   layerColors: darkLayerColors,
 
-  rule: '#505050',
-  taskColors: gardenTaskColors,
-  photoWash: 'transparent',
-  heroGlow: 'transparent',
-  heroSky: 'transparent',
+  rule: '#3b5748',
+  taskColors: darkTaskColors,
+  photoWash: 'rgba(0,0,0,0.35)',
+  heroGlow: 'rgba(255,255,255,0.20)',
+  heroSky: 'rgba(120,200,240,0.20)',
 
-  style: gardenStyle,
-  shadows: gardenShadows,
+  style: meadowStyle,
+  shadows: meadowDarkShadows,
 };
 
 export type Theme = typeof lightTheme;

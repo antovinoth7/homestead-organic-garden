@@ -15,14 +15,12 @@ version heading with the release date.
 
 ### Added
 
-- **Meadow theme (new default) and a palette picker** — sage and leaf greens
-  with a sky accent, Outfit titles and Figtree body text, round soft-lit
-  cards, a floating pill tab bar and gradient hero headers, in light and dark.
-  Settings → Appearance now offers Meadow or Garden (the original look) above
-  the Light / Dark / Auto control; the choice applies at once and is kept on
-  the device (`@garden_theme_palette`). Style factories read shape, type and
-  shadow values through `src/theme/styleTokens.ts`, so Garden renders exactly
-  as before. Task colours now come from the palette (`taskColor(theme, type)`).
+- **Meadow theme** — sage and leaf greens with a sky accent, Outfit titles
+  and Figtree body text, round soft-lit cards, a floating pill tab bar and
+  gradient hero headers, in light and dark. It replaces the original Garden
+  look (see **Removed**). Style factories read shape, type and shadow values
+  through `src/theme/styleTokens.ts`. Task colours now come from the theme
+  (`taskColor(theme, type)`).
 
 - **Offline write queue with auto-sync** — creating, updating, and deleting
   data now works offline. Failed-due-to-offline writes are saved to an
@@ -104,6 +102,15 @@ version heading with the release date.
   read and token refresh on every launch once up to date.
 - `deleteJournalEntry` now wraps its Firestore delete with timeout/retry
   (previously a bare `deleteDoc`).
+
+### Removed
+
+- **Garden palette and the palette picker** — Meadow is the only theme.
+  Settings → Appearance keeps the Light / Dark / Auto control; the palette
+  cards (`ThemePaletteCard`), `usePalette()`, `src/theme/themes.ts` and the
+  Garden-only code paths (docked tab bar, flat More header, system-font
+  fallbacks) are gone. `lightTheme` / `darkTheme` in `src/theme/colors.ts` now
+  hold the Meadow values. A stored `@garden_theme_palette` choice is ignored.
 
 ### Planned (Phase 1)
 

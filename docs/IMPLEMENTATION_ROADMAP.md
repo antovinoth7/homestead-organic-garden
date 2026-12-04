@@ -731,12 +731,13 @@ wiring one in is a product decision, not a cleanup.
 
 ## 10. Meadow Theme — Follow-ups
 
-Meadow (2026-11-03) shipped as the default palette, with Garden selectable in
-Settings → Appearance. Every `createStyles(theme)` factory reads radii, borders,
-shadows and faces through `@/theme/styleTokens`, so all screens pick up Meadow's
-colours, shapes and Outfit / Figtree faces. Hand-tuned so far: floating pill tab
-bar, hero headers (Today, More), dialogs, sheet handle, root-screen titles,
-readout numbers, sentence-case section labels and the Appearance picker.
+Meadow (2026-11-03) shipped as the default palette. The original Garden palette
+and the Settings → Appearance palette picker were removed on 2026-12-04, so
+Meadow is the only theme. Every `createStyles(theme)` factory reads radii,
+borders, shadows and faces through `@/theme/styleTokens`, so all screens use
+Meadow's colours, shapes and Outfit / Figtree faces. Hand-tuned so far: floating
+pill tab bar, hero headers (Today, More), dialogs, sheet handle, root-screen
+titles, readout numbers and sentence-case section labels.
 
 Still to do against the design handoff (`design_handoff_meadow_theme`):
 
