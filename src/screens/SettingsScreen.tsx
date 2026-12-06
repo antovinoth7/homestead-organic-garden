@@ -511,15 +511,15 @@ export default function SettingsScreen(): React.JSX.Element {
           <View style={styles.card}>
             <TouchableOpacity style={styles.infoItem} onPress={handleClearCache} disabled={loading}>
               <Ionicons name="trash-outline" size={20} color={theme.warning} />
-              <Text style={styles.infoText}>Clear App Cache</Text>
+              <Text style={styles.actionTitle}>Clear App Cache</Text>
             </TouchableOpacity>
             <Text style={styles.helpText}>
               Clears temporary data to improve performance. Your plants, tasks, and journal entries
               are not affected.
             </Text>
-          </View>
 
-          <View style={styles.card}>
+            <View style={styles.maintenanceDivider} />
+
             <TouchableOpacity
               style={styles.infoItem}
               onPress={handleRebuildCareTasks}
@@ -530,7 +530,7 @@ export default function SettingsScreen(): React.JSX.Element {
               ) : (
                 <Ionicons name="refresh-outline" size={20} color={theme.primary} />
               )}
-              <Text style={styles.infoText}>
+              <Text style={styles.actionTitle}>
                 {loadingAction === 'rebuild-tasks' && progressLabel
                   ? progressLabel
                   : 'Rebuild Care Schedule'}

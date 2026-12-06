@@ -92,6 +92,19 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       flex: 1,
       ...font(theme, 'body'),
     },
+    actionTitle: {
+      fontSize: 15,
+      color: theme.text,
+      marginLeft: 12,
+      flex: 1,
+      ...font(theme, 'bodyStrong'),
+    },
+    maintenanceDivider: {
+      height: StyleSheet.hairlineWidth,
+      backgroundColor: theme.border,
+      marginVertical: 12,
+      marginLeft: 32,
+    },
     backupButton: {
       flexDirection: 'row',
       alignItems: 'center',
