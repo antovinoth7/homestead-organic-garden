@@ -1,5 +1,6 @@
 import { StyleSheet } from 'react-native';
 import type { Theme } from '../theme/colors';
+import { border, font, radius, shadow } from '@/theme/styleTokens';
 
 export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create> =>
   StyleSheet.create({
@@ -7,18 +8,14 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     card: {
       flexDirection: 'row',
       backgroundColor: theme.backgroundSecondary,
-      borderRadius: 12,
+      borderRadius: radius(theme, 'card'),
       padding: 10,
       paddingLeft: 14,
       marginBottom: 8,
       alignItems: 'center',
-      borderWidth: 1,
+      borderWidth: border(theme, 'card'),
       borderColor: theme.border,
-      shadowColor: theme.shadow,
-      shadowOffset: { width: 0, height: 1 },
-      shadowOpacity: 0.08,
-      shadowRadius: 3,
-      elevation: 2,
+      ...shadow(theme, 'card'),
     },
     healthStripe: {
       position: 'absolute',
@@ -52,7 +49,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       right: 2,
       width: 20,
       height: 20,
-      borderRadius: 10,
+      borderRadius: radius(theme, 'chip'),
       backgroundColor: theme.textInverse + 'D9',
       alignItems: 'center',
       justifyContent: 'center',
@@ -70,9 +67,9 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     },
     name: {
       fontSize: 16,
-      fontWeight: '600',
       color: theme.text,
       flex: 1,
+      ...font(theme, 'bodyStrong'),
     },
     badge: {
       fontSize: 9,
@@ -80,11 +77,11 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       backgroundColor: theme.accentLight,
       paddingHorizontal: 7,
       paddingVertical: 2,
-      borderRadius: 8,
-      fontWeight: '700',
+      borderRadius: radius(theme, 'chip'),
       textTransform: 'uppercase',
       maxWidth: 110,
       overflow: 'hidden',
+      ...font(theme, 'bodyBold'),
     },
     variety: {
       fontSize: 12,
@@ -107,16 +104,18 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       fontSize: 12,
       color: theme.textTertiary,
       flexShrink: 1,
+      ...font(theme, 'body'),
     },
     metaDot: {
       fontSize: 12,
       color: theme.border,
       marginHorizontal: 5,
+      ...font(theme, 'body'),
     },
     ageText: {
       fontSize: 12,
       color: theme.primary,
-      fontWeight: '600',
+      ...font(theme, 'bodyStrong'),
     },
     statusRow: {
       flexDirection: 'row',
@@ -130,7 +129,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       gap: 4,
       paddingHorizontal: 6,
       paddingVertical: 2,
-      borderRadius: 6,
+      borderRadius: radius(theme, 'chip'),
       backgroundColor: theme.info + '20',
       borderWidth: 1,
       borderColor: theme.info + '40',
@@ -142,7 +141,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     statusChipText: {
       fontSize: 11,
       color: theme.info,
-      fontWeight: '600',
+      ...font(theme, 'bodyStrong'),
     },
     statusChipTextOverdue: {
       color: theme.error,
@@ -158,8 +157,8 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     },
     pestStatusChipText: {
       fontSize: 11,
-      fontWeight: '600',
       color: theme.error,
+      ...font(theme, 'bodyStrong'),
     },
     bedChip: {
       flexDirection: 'row',
@@ -167,7 +166,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       gap: 3,
       paddingHorizontal: 6,
       paddingVertical: 2,
-      borderRadius: 6,
+      borderRadius: radius(theme, 'chip'),
       backgroundColor: theme.primaryLight,
       borderWidth: 1,
       borderColor: theme.primary + '40',
@@ -175,22 +174,15 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     bedChipText: {
       fontSize: 11,
       color: theme.primary,
-      fontWeight: '600',
+      ...font(theme, 'bodyStrong'),
     },
     highlight: {
-      fontWeight: '700',
       color: theme.primary,
       backgroundColor: theme.primaryLight,
+      ...font(theme, 'bodyBold'),
     },
     chevron: {
       marginLeft: 4,
-    },
-    moreBtn: {
-      width: 36,
-      height: 36,
-      alignItems: 'center',
-      justifyContent: 'center',
-      paddingLeft: 4,
     },
 
     // ── Swipe action buttons (list mode only) ──
@@ -219,121 +211,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     },
     swipeActionText: {
       fontSize: 10,
-      fontWeight: '700',
       color: theme.textInverse,
+      ...font(theme, 'bodyBold'),
     },
-
-    // ── Plant action menu (bottom sheet) ──
-    menuOverlay: {
-      flex: 1,
-      justifyContent: 'flex-end',
-    },
-    menuBackdrop: {
-      position: 'absolute',
-      top: 0,
-      left: 0,
-      right: 0,
-      bottom: 0,
-      backgroundColor: theme.overlay,
-    },
-    menuSheet: {
-      backgroundColor: theme.backgroundSecondary,
-      borderTopLeftRadius: 20,
-      borderTopRightRadius: 20,
-      overflow: 'hidden',
-      shadowColor: theme.shadow,
-      shadowOffset: { width: 0, height: -4 },
-      shadowOpacity: 0.12,
-      shadowRadius: 16,
-      elevation: 12,
-      paddingBottom: 8,
-    },
-    menuHandle: {
-      alignItems: 'center',
-      paddingTop: 12,
-      paddingBottom: 4,
-    },
-    menuHandlePill: {
-      width: 40,
-      height: 4,
-      borderRadius: 2,
-      backgroundColor: theme.border,
-    },
-    menuHeader: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      gap: 12,
-      padding: 16,
-    },
-    menuPlantAvatar: {
-      width: 48,
-      height: 48,
-      borderRadius: 12,
-      alignItems: 'center',
-      justifyContent: 'center',
-    },
-    menuPlantEmoji: {
-      fontSize: 26,
-    },
-    menuPlantInfo: {
-      flex: 1,
-    },
-    menuPlantName: {
-      fontSize: 16,
-      fontWeight: '700',
-      color: theme.text,
-    },
-    menuPlantMeta: {
-      fontSize: 13,
-      color: theme.textSecondary,
-      marginTop: 2,
-    },
-    menuDivider: {
-      height: 1,
-      backgroundColor: theme.border,
-      marginHorizontal: 0,
-    },
-    menuAction: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      gap: 12,
-      paddingVertical: 14,
-      paddingHorizontal: 16,
-    },
-    menuActionDestructive: {
-      // no extra background; icon color signals destructive intent
-    },
-    menuActionIconWrap: {
-      width: 36,
-      height: 36,
-      borderRadius: 10,
-      backgroundColor: theme.primaryLight,
-      alignItems: 'center',
-      justifyContent: 'center',
-    },
-    menuActionIconDestructive: {
-      backgroundColor: theme.errorLight,
-    },
-    menuActionText: {
-      flex: 1,
-      fontSize: 15,
-      fontWeight: '500',
-      color: theme.text,
-    },
-    menuActionTextDestructive: {
-      flex: 1,
-      fontSize: 15,
-      fontWeight: '500',
-      color: theme.error,
-    },
-    menuCancelBtn: {
-      alignItems: 'center',
-      paddingVertical: 14,
-    },
-    menuCancelText: {
-      fontSize: 15,
-      fontWeight: '600',
-      color: theme.textSecondary,
-    },
-
   });

@@ -1,5 +1,6 @@
 import { Dimensions, StyleSheet } from 'react-native';
 import type { Theme } from '../theme/colors';
+import { border, eyebrow, font, radius, shadow } from '@/theme/styleTokens';
 
 /**
  * Header bar, filter sheet and section divider shared by the pest, disease and
@@ -28,12 +29,13 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       borderBottomColor: theme.border,
     },
     backButton: {
-      width: 40,
-      height: 40,
-      borderRadius: 20,
+      width: 44,
+      height: 44,
+      borderRadius: radius(theme, 'iconButton'),
       backgroundColor: theme.primary,
       alignItems: 'center',
       justifyContent: 'center',
+      ...shadow(theme, 'iconButton'),
     },
     /**
      * Title and subtitle share the middle of the bar. A zero min-width lets a
@@ -47,110 +49,20 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     },
     title: {
       fontSize: 20,
-      fontWeight: '700',
       color: theme.text,
+      ...font(theme, 'title'),
     },
     /** Zone line, e.g. "36 in the High Rainfall Zone". */
     subtitle: {
       fontSize: 12,
       color: theme.inputPlaceholder,
       marginTop: 1,
+      ...font(theme, 'body'),
     },
     headerActions: {
       flexDirection: 'row',
       alignItems: 'center',
       gap: 8,
-    },
-    /** Filled primary circle, matching the catalog and Plants headers. */
-    headerIconBtn: {
-      width: 40,
-      height: 40,
-      borderRadius: 20,
-      backgroundColor: theme.primary,
-      alignItems: 'center',
-      justifyContent: 'center',
-    },
-    headerIconBtnActive: {
-      backgroundColor: theme.accent,
-    },
-    /**
-     * Dot saying the search icon hides a query that is still in force — the bar
-     * collapses without clearing what was typed. Accent, because the button
-     * beneath it is filled with the primary colour.
-     */
-    headerActiveDot: {
-      position: 'absolute',
-      bottom: 6,
-      right: 6,
-      width: 7,
-      height: 7,
-      borderRadius: 4,
-      backgroundColor: theme.accent,
-    },
-    /**
-     * How many of the sheet's facets are off default. A plain dot could say only
-     * that something was filtered, never whether one facet or all four were
-     * responsible for the list on screen.
-     */
-    filterBadge: {
-      position: 'absolute',
-      top: 1,
-      right: 1,
-      minWidth: 14,
-      height: 14,
-      borderRadius: 7,
-      backgroundColor: theme.accent,
-      alignItems: 'center',
-      justifyContent: 'center',
-      paddingHorizontal: 2,
-    },
-    filterBadgeText: {
-      fontSize: 9,
-      color: theme.textInverse,
-      fontWeight: '700',
-      lineHeight: 14,
-    },
-
-    // ---- Expanded search --------------------------------------------------
-    /** The chevron that collapses search, in place of the back button. */
-    searchBackBtn: {
-      width: 38,
-      height: 38,
-      borderRadius: 19,
-      backgroundColor: theme.primary,
-      alignItems: 'center',
-      justifyContent: 'center',
-    },
-    /** Takes over the whole bar — title and both actions step aside for it. */
-    searchExpandedRow: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      gap: 8,
-      flex: 1,
-    },
-    /**
-     * The flex is what makes the pill fill the row beside the chevron; without
-     * it the field shrinks to its placeholder and runs past the header's right
-     * edge on a narrow screen.
-     */
-    searchBar: {
-      flex: 1,
-      flexDirection: 'row',
-      alignItems: 'center',
-      gap: 8,
-      paddingHorizontal: 14,
-      paddingVertical: 8,
-      minHeight: 40,
-      borderRadius: 24,
-      backgroundColor: theme.background,
-      borderWidth: 1,
-      borderColor: theme.primary,
-    },
-    searchInput: {
-      flex: 1,
-      fontSize: 16,
-      color: theme.inputText,
-      padding: 0,
     },
 
     // ---- Section divider --------------------------------------------------
@@ -162,17 +74,14 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       paddingBottom: 2,
     },
     sectionTitle: {
-      fontSize: 11,
-      fontWeight: '700',
-      letterSpacing: 0.9,
-      textTransform: 'uppercase',
       color: theme.textTertiary,
       flexShrink: 1,
+      ...eyebrow(theme),
     },
     sectionCount: {
       fontSize: 11,
-      fontWeight: '700',
       color: theme.inputPlaceholder,
+      ...font(theme, 'bodyBold'),
     },
 
     // ---- Filter sheet -----------------------------------------------------
@@ -183,8 +92,8 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     },
     sheetContainer: {
       backgroundColor: theme.background,
-      borderTopLeftRadius: 20,
-      borderTopRightRadius: 20,
+      borderTopLeftRadius: radius(theme, 'sheet'),
+      borderTopRightRadius: radius(theme, 'sheet'),
       paddingHorizontal: 16,
     },
     sheetHeader: {
@@ -197,29 +106,26 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     },
     sheetTitle: {
       fontSize: 18,
-      fontWeight: '700',
       color: theme.text,
+      ...font(theme, 'title'),
     },
     sheetSectionTitle: {
-      fontSize: 13,
-      fontWeight: '700',
-      letterSpacing: 0.5,
-      textTransform: 'uppercase',
       color: theme.textSecondary,
       marginTop: 16,
       marginBottom: 8,
+      ...eyebrow(theme),
     },
     /** Reset pill, shown only while a facet is off its default. */
     sheetClearBtn: {
       paddingHorizontal: 12,
       paddingVertical: 4,
-      borderRadius: 14,
+      borderRadius: radius(theme, 'button'),
       backgroundColor: theme.errorLight,
     },
     sheetClearText: {
       fontSize: 13,
-      fontWeight: '600',
       color: theme.error,
+      ...font(theme, 'bodyStrong'),
     },
     /**
      * Four facets overflow a short screen, so the body scrolls. Capped rather
@@ -239,10 +145,11 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       gap: 6,
       paddingHorizontal: 14,
       paddingVertical: 8,
-      borderRadius: 20,
+      borderRadius: radius(theme, 'chip'),
       backgroundColor: theme.backgroundSecondary,
-      borderWidth: 1,
+      borderWidth: border(theme, 'chip'),
       borderColor: theme.border,
+      ...shadow(theme, 'chip'),
     },
     sheetChipActive: {
       backgroundColor: theme.primaryLight,
@@ -251,11 +158,11 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     sheetChipText: {
       fontSize: 14,
       color: theme.textSecondary,
-      fontWeight: '500',
+      ...font(theme, 'bodyMedium'),
     },
     sheetChipTextActive: {
       color: theme.primary,
-      fontWeight: '600',
+      ...font(theme, 'bodyStrong'),
     },
     /**
      * The count on a chip. A zero is information — nothing here under your

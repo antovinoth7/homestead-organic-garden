@@ -6,19 +6,25 @@
  * decision. Both figures are tappable shortcuts — into the Care Plan, and into
  * the needs-action list further down.
  *
- * The task figure is *remaining* work, so it falls as tasks are completed. The
- * plot count is deliberately absent: the cards below already name every plot.
+ * The task figure is *remaining* work, so it falls as tasks are completed — and
+ * the completions are stated beside it, because on their own a finished day and
+ * an empty one are both a nought. See `heroTaskFigure`. The plot count is
+ * deliberately absent: the cards below already name every plot.
  */
 
 import React, { useMemo } from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
 import { useTheme } from '@/theme';
 import { createStyles } from '@/styles/todayScreenStyles';
+import { HeroBackdrop } from '@/components/HeroBackdrop';
+import { heroTaskFigure } from '@/utils/heroTaskFigure';
 
 interface Props {
   dateLabel: string;
   /** Work still owed today — due plus overdue, completions removed. */
   taskCount: number;
+  /** Tasks logged as done today. */
+  completedCount: number;
   needActionCount: number;
   /** Safe-area top inset — the header sits directly under the status bar. */
   topInset: number;
@@ -29,6 +35,7 @@ interface Props {
 export const TodayHeader = React.memo(function TodayHeader({
   dateLabel,
   taskCount,
+  completedCount,
   needActionCount,
   topInset,
   onPressTasks,
@@ -37,10 +44,11 @@ export const TodayHeader = React.memo(function TodayHeader({
   const theme = useTheme();
   const styles = useMemo(() => createStyles(theme), [theme]);
 
-  const taskWord = taskCount === 1 ? 'Task' : 'Tasks';
+  const figure = heroTaskFigure(taskCount, completedCount);
 
   return (
     <View style={[styles.hero, { paddingTop: topInset + 10 }]}>
+      <HeroBackdrop />
       <Text style={styles.heroDate}>{dateLabel}</Text>
 
       <View style={[styles.heroPanel, needActionCount === 0 && styles.heroPanelSolo]}>
@@ -49,10 +57,17 @@ export const TodayHeader = React.memo(function TodayHeader({
           onPress={onPressTasks}
           activeOpacity={0.7}
           accessibilityRole="button"
-          accessibilityLabel={`${taskCount} ${taskWord} left today. Opens the care plan.`}
+          accessibilityLabel={`${figure.spoken}. Opens the care plan.`}
         >
-          <Text style={styles.heroStatValue}>{taskCount}</Text>
-          <Text style={styles.heroStatLabel}>{taskWord}</Text>
+          <Text
+            style={[styles.heroStatValue, figure.isWord && styles.heroStatValueWord]}
+            numberOfLines={1}
+          >
+            {figure.value}
+          </Text>
+          <Text style={styles.heroStatLabel} numberOfLines={1}>
+            {figure.label}
+          </Text>
         </TouchableOpacity>
 
         {/* Withheld at zero: a nothing-to-do day should say nothing, and the

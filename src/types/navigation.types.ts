@@ -57,13 +57,18 @@ export type RootTabParamList = {
   'Care Plan':
     | {
         resetFilters?: boolean;
-        filterOverdue?: boolean;
         /**
          * One-shot: reveal a section of the plan rather than opening at the top.
          * Set by the Today plot card's overdue count, which names a section the
          * Care Plan already renders.
          */
         scrollTo?: 'overdue';
+        /**
+         * One-shot: parent location name, or `UNASSIGNED_PLOT_ID` — narrows the
+         * plan to one plot by preselecting the filter sheet's plot filter. Set
+         * by the Today plot card, whose due and overdue counts are per-plot.
+         */
+        plotFilter?: string;
         openCreateTask?: boolean;
         prefillPlantId?: string;
         prefillTaskType?: TaskType;

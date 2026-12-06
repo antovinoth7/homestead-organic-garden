@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useMemo, useRef, useCallback } from 'react';
+import React, { useEffect, useState, useMemo, useRef, useCallback, useDeferredValue } from 'react';
 import {
   View,
   Text,
@@ -10,8 +10,14 @@ import {
   Platform,
   UIManager,
 } from 'react-native';
-import { getJournalEntries, deleteJournalEntry, updateJournalEntry } from '../services/journal';
-import { getAllPlants } from '../services/plants';
+import {
+  getJournalEntries,
+  deleteJournalEntry,
+  invalidateJournalCache,
+  updateJournalEntry,
+} from '../services/journal';
+import { getAllPlants, getStoredPlants, invalidatePlantsCache } from '../services/plants';
+import { reuseUnchanged } from '@/utils/structuralShare';
 import {
   JournalEntry,
   JournalEntryType,
@@ -22,7 +28,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../theme';
 import { createStyles } from '../styles/journalStyles';
-import { useNavigation, useRoute } from '@react-navigation/native';
+import { useFocusEffect, useNavigation, useRoute } from '@react-navigation/native';
 import { JournalScreenNavigationProp, JournalScreenRouteProp } from '../types/navigation.types';
 import { getErrorMessage } from '../utils/errorLogging';
 import { sanitizeAlphaNumericSpaces } from '../utils/textSanitizer';
@@ -48,6 +54,7 @@ import {
   EMPTY_JOURNAL_FILTERS,
   countActiveJournalFilters,
   filterJournalEntries,
+  matchJournalEntries,
   journalEmptySubtext,
   journalEntriesTileLabel,
   type JournalFilterContext,
@@ -58,11 +65,14 @@ import { toLocalDateString } from '@/utils/dateHelpers';
 import { useTabBarScroll, TAB_BAR_HEIGHT, AnimatedFAB } from '../components/FloatingTabBar';
 import { ImageZoomModal } from '@/components/ImageZoomModal';
 import { JournalEntryCard } from '@/components/JournalEntryCard';
+import { HeaderIconButton } from '@/components/header/HeaderIconButton';
+import { HeaderSearchField } from '@/components/header/HeaderSearchField';
 import { StatusToast } from '@/components/StatusToast';
 import { OptionPickerSheet } from '@/components/OptionPickerSheet';
 import { JournalActionSheet } from '@/components/journal/JournalActionSheet';
 import { JournalResolveSheet } from '@/components/journal/JournalResolveSheet';
 import { JournalStatTiles, type JournalStatTile } from '@/components/journal/JournalStatTiles';
+import { SkeletonCards, SkeletonTiles, type SkeletonCardSize } from '@/components/skeleton';
 import {
   JournalFilterSheet,
   type JournalFilterCount,
@@ -80,6 +90,9 @@ if (Platform.OS === 'android' && UIManager.setLayoutAnimationEnabledExperimental
 const SHEET_SWAP_DELAY_MS = Platform.OS === 'ios' ? 320 : 0;
 
 type OpenSheet = 'filter' | 'place' | null;
+
+/** First-load placeholder: entry cards of mixed height, as a real day reads. */
+const JOURNAL_SKELETON_CARDS: readonly SkeletonCardSize[] = ['medium', 'short', 'medium', 'short'];
 
 export default function JournalScreen(): React.JSX.Element {
   const navigation = useNavigation<JournalScreenNavigationProp>();
@@ -112,14 +125,22 @@ export default function JournalScreen(): React.JSX.Element {
     setFilters((prev) => ({ ...prev, ...patch }));
   }, []);
 
-  const loadData = async (options?: { silent?: boolean }): Promise<void> => {
+  const loadData = useCallback(async (options?: { silent?: boolean }): Promise<void> => {
     if (!options?.silent) {
       setLoading(true);
     }
     try {
-      const [entriesData, plantsData] = await Promise.all([getJournalEntries(), getAllPlants()]);
-      setEntries(entriesData);
-      setPlants(plantsData);
+      // Plants only label entries with their place, so the image-free stored
+      // read is enough (as on Beds and Today); getAllPlants, which pages
+      // Firestore and resolves every plant photo, runs only on a cold store.
+      const [entriesData, storedPlants] = await Promise.all([
+        getJournalEntries(),
+        getStoredPlants(),
+      ]);
+      const plantsData = storedPlants.length > 0 ? storedPlants : await getAllPlants();
+      // Same objects for unchanged data, so an unchanged reload renders nothing.
+      setEntries((prev) => reuseUnchanged(prev, entriesData));
+      setPlants((prev) => reuseUnchanged(prev, plantsData));
     } catch (error: unknown) {
       if (!options?.silent) {
         Alert.alert('Error', getErrorMessage(error));
@@ -129,28 +150,29 @@ export default function JournalScreen(): React.JSX.Element {
         setLoading(false);
       }
     }
-  };
+  }, []);
 
-  useEffect(() => {
-    let isMounted = true;
+  // Pull-to-refresh asks the server: without dropping the in-memory copies, a
+  // read within the cache window returns what was fetched moments ago.
+  const pullToRefresh = useCallback((): void => {
+    invalidateJournalCache();
+    invalidatePlantsCache();
+    void loadData();
+  }, [loadData]);
 
-    // Load data on mount
-    loadData();
-
-    const unsubscribe = navigation.addListener('focus', () => {
-      if (isMounted) {
-        // Reset scroll and refresh data so imported image URIs render immediately.
-        listRef.current?.scrollToOffset({ offset: 0, animated: false });
-        resetTabBar();
-        void loadData({ silent: true });
-      }
-    });
-
-    return () => {
-      isMounted = false;
-      unsubscribe();
-    };
-  }, [navigation, resetTabBar]);
+  // One load per focus: the first, on open, shows the spinner; later ones
+  // revalidate silently. A mount load plus a focus listener used to run both
+  // on open, because React Navigation emits `focus` on the first render too.
+  const hasLoadedRef = useRef(false);
+  useFocusEffect(
+    useCallback(() => {
+      // Reset scroll and refresh data so imported image URIs render immediately.
+      listRef.current?.scrollToOffset({ offset: 0, animated: false });
+      resetTabBar();
+      void loadData({ silent: hasLoadedRef.current });
+      hasLoadedRef.current = true;
+    }, [resetTabBar, loadData])
+  );
 
   // Listen for refresh param from child screens (after add/edit/delete)
   useEffect(() => {
@@ -158,7 +180,7 @@ export default function JournalScreen(): React.JSX.Element {
       loadData();
       navigation.setParams({ refresh: undefined });
     }
-  }, [route.params, navigation]);
+  }, [route.params, navigation, loadData]);
 
   useEffect(
     () => () => {
@@ -194,21 +216,26 @@ export default function JournalScreen(): React.JSX.Element {
     [plantById, bedById, getLocation]
   );
 
+  // The search field and chips update at once; everything computed from the
+  // filters follows at a deferred priority, so typing never waits on the list.
+  const listFilters = useDeferredValue(filters);
+
   // Summary tiles. Entries/harvests/weight follow the date filter; active
   // problems is a current-state count over all entries (see computeJournalStats).
   const stats = useMemo(
-    () => computeJournalStats(entries, getDateFilterStart(filters.period)),
-    [entries, filters.period]
+    () => computeJournalStats(entries, getDateFilterStart(listFilters.period)),
+    [entries, listFilters.period]
   );
 
   const filteredEntries = useMemo(
-    () => filterJournalEntries(entries, filters, filterContext),
-    [entries, filters, filterContext]
+    () => filterJournalEntries(entries, listFilters, filterContext),
+    [entries, listFilters, filterContext]
   );
 
   // ─── Filter sheet data — each chip counts what picking it would show ────
+  // Counts need only how many match, so these passes skip the sort.
   const typeCounts = useMemo<JournalFilterCount[]>(() => {
-    const base = filterJournalEntries(entries, filters, filterContext, 'type');
+    const base = matchJournalEntries(entries, listFilters, filterContext, 'type');
     return [
       { value: '', count: base.length },
       ...JOURNAL_TYPE_OPTIONS.map((option) => ({
@@ -216,21 +243,21 @@ export default function JournalScreen(): React.JSX.Element {
         count: base.filter((e) => e.entry_type === option.value).length,
       })),
     ];
-  }, [entries, filters, filterContext]);
+  }, [entries, listFilters, filterContext]);
   const plotCounts = useMemo<JournalFilterCount[]>(() => {
-    const base = filterJournalEntries(entries, filters, filterContext, 'plot');
+    const base = matchJournalEntries(entries, listFilters, filterContext, 'plot');
     return collectUsedPlots(entries, plantById, bedById).map((plot) => ({
       value: plot,
       count: base.filter((e) => entryMatchesPlot(e, plot, plantById, bedById)).length,
     }));
-  }, [entries, filters, filterContext, plantById, bedById]);
+  }, [entries, listFilters, filterContext, plantById, bedById]);
   const tagCounts = useMemo<JournalFilterCount[]>(() => {
-    const base = filterJournalEntries(entries, filters, filterContext, 'tag');
+    const base = matchJournalEntries(entries, listFilters, filterContext, 'tag');
     return collectUsedTags(entries).map((tag) => ({
       value: tag,
       count: base.filter((e) => (e.tags ?? []).includes(tag)).length,
     }));
-  }, [entries, filters, filterContext]);
+  }, [entries, listFilters, filterContext]);
 
   // Plants and beds that have entries, grouped by plot, for the place picker.
   const usedLocations = useMemo(
@@ -327,7 +354,7 @@ export default function JournalScreen(): React.JSX.Element {
         Alert.alert('Error', getErrorMessage(error));
       }
     },
-    []
+    [loadData]
   );
   // With a treatment on record, ask how well it worked before resolving — the
   // farmer's own evidence for next time. Without one there is nothing to rate.
@@ -374,7 +401,7 @@ export default function JournalScreen(): React.JSX.Element {
     } catch (error: unknown) {
       Alert.alert('Error', getErrorMessage(error));
     }
-  }, [actionTarget]);
+  }, [actionTarget, loadData]);
   const handleDeleteConfirmed = useCallback((): void => {
     void deleteFromActions();
   }, [deleteFromActions]);
@@ -494,15 +521,24 @@ export default function JournalScreen(): React.JSX.Element {
     ]
   );
 
+  // First load with nothing to show yet: placeholders instead of zeroed tiles
+  // and a "No journal entries yet" flash.
+  const firstLoad = loading && entries.length === 0;
+
   // The tiles name their own period, so there is no caption row above them.
   const listHeader = (
     <View style={styles.statsHeader}>
-      <JournalStatTiles tiles={statTiles} />
+      {firstLoad ? (
+        <SkeletonTiles label="Loading journal stats" count={statTiles.length} />
+      ) : (
+        <JournalStatTiles tiles={statTiles} />
+      )}
     </View>
   );
 
-  // Empty state — hidden while the first load is in flight to avoid a flash.
-  const listEmpty = loading ? null : (
+  const listEmpty = loading ? (
+    <SkeletonCards label="Loading journal entries" cards={JOURNAL_SKELETON_CARDS} flush />
+  ) : (
     <View style={styles.emptyState}>
       <Ionicons name="book-outline" size={56} color={theme.border} />
       {entries.length === 0 ? (
@@ -520,6 +556,21 @@ export default function JournalScreen(): React.JSX.Element {
         </>
       )}
     </View>
+  );
+
+  const listContentStyle = useMemo(
+    () => [
+      styles.listContent,
+      { paddingBottom: TAB_BAR_HEIGHT + Math.max(insets.bottom, 48) + 16 },
+    ],
+    [styles.listContent, insets.bottom]
+  );
+
+  // A first load paints placeholders instead; a pull over entries still spins.
+  const refreshing = loading && !firstLoad;
+  const refreshControl = useMemo(
+    () => <RefreshControl refreshing={refreshing} onRefresh={pullToRefresh} />,
+    [refreshing, pullToRefresh]
   );
 
   const resolveName = resolvePrompt?.pest_name?.trim() || 'problem';
@@ -541,75 +592,34 @@ export default function JournalScreen(): React.JSX.Element {
     <View style={styles.container}>
       <View style={[styles.header, { paddingTop: insets.top + 12 }]}>
         {searchActive ? (
-          <View style={styles.searchExpandedRow}>
-            <TouchableOpacity
-              style={styles.searchBackBtn}
-              onPress={closeSearch}
-              accessibilityRole="button"
-              accessibilityLabel="Close search"
-            >
-              <Ionicons name="chevron-back" size={22} color={theme.textInverse} />
-            </TouchableOpacity>
-            <View style={styles.searchExpandedWrapper}>
-              <Ionicons name="search" size={16} color={theme.textSecondary} />
-              <TextInput
-                ref={searchInputRef}
-                style={styles.searchExpandedInput}
-                placeholder="Search journal..."
-                placeholderTextColor={theme.inputPlaceholder}
-                value={filters.query}
-                onChangeText={handleQueryChange}
-                autoFocus
-                returnKeyType="search"
-                accessibilityLabel="Search journal"
-              />
-              {filters.query !== '' && (
-                <TouchableOpacity
-                  onPress={clearQuery}
-                  accessibilityRole="button"
-                  accessibilityLabel="Clear search"
-                >
-                  <Ionicons name="close-circle" size={18} color={theme.textTertiary} />
-                </TouchableOpacity>
-              )}
-            </View>
-          </View>
+          <HeaderSearchField
+            inputRef={searchInputRef}
+            value={filters.query}
+            onChangeText={handleQueryChange}
+            onClear={clearQuery}
+            onClose={closeSearch}
+            placeholder="Search journal..."
+            accessibilityLabel="Search journal"
+          />
         ) : (
           <>
             <Text style={styles.headerTitle} accessibilityRole="header">
               Journal
             </Text>
             <View style={styles.headerActions}>
-              <TouchableOpacity
-                style={styles.headerIconBtn}
+              <HeaderIconButton
+                icon="search"
                 onPress={openSearch}
-                accessibilityRole="button"
                 accessibilityLabel="Search journal"
-              >
-                <Ionicons name="search" size={20} color={theme.textInverse} />
-                {filters.query.trim() !== '' && <View style={styles.searchActiveDot} />}
-              </TouchableOpacity>
-              <TouchableOpacity
-                style={[styles.headerIconBtn, filterSheetOpen && styles.headerIconBtnActive]}
+                showDot={filters.query.trim() !== ''}
+              />
+              <HeaderIconButton
+                icon="funnel"
                 onPress={openFilters}
-                accessibilityRole="button"
-                accessibilityLabel={
-                  activeFilterCount > 0
-                    ? `Filter journal, ${activeFilterCount} active`
-                    : 'Filter journal'
-                }
-              >
-                <Ionicons
-                  name="funnel"
-                  size={20}
-                  color={filterSheetOpen ? theme.primary : theme.textInverse}
-                />
-                {activeFilterCount > 0 && !filterSheetOpen && (
-                  <View style={styles.filterBadge}>
-                    <Text style={styles.filterBadgeText}>{activeFilterCount}</Text>
-                  </View>
-                )}
-              </TouchableOpacity>
+                accessibilityLabel="Filter journal"
+                active={filterSheetOpen}
+                badgeCount={activeFilterCount}
+              />
             </View>
           </>
         )}
@@ -621,17 +631,17 @@ export default function JournalScreen(): React.JSX.Element {
         keyExtractor={rowKey}
         renderItem={renderItem}
         style={styles.content}
-        contentContainerStyle={[
-          styles.listContent,
-          { paddingBottom: TAB_BAR_HEIGHT + Math.max(insets.bottom, 48) + 16 },
-        ]}
+        contentContainerStyle={listContentStyle}
         onScroll={onTabBarScroll}
         scrollEventThrottle={16}
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
-        refreshControl={<RefreshControl refreshing={loading} onRefresh={loadData} />}
+        refreshControl={refreshControl}
         ListHeaderComponent={listHeader}
         ListEmptyComponent={listEmpty}
+        // Memoizes the cell renderer, so a screen render that changes nothing
+        // in the list (a keystroke, a toast) does not re-run every entry card.
+        strictMode
       />
 
       <AnimatedFAB onPress={openNewEntry} />

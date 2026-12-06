@@ -1,5 +1,5 @@
-import { TaskTemplate, TaskLog, Plant, TaskType } from '../types/database.types';
-import { db, auth, refreshAuthToken } from '../lib/firebase';
+import { TaskTemplate, TaskLog, Plant, TaskType } from '@/types/database.types';
+import { db, auth, refreshAuthToken } from '@/lib/firebase';
 import {
   collection,
   doc,
@@ -14,17 +14,17 @@ import {
   Timestamp,
   type DocumentReference,
 } from 'firebase/firestore';
-import { getData, setData, KEYS } from '../lib/storage';
-import { writeOrQueue, isOfflineWriteError } from '../lib/offlineWrite';
-import type { OfflineMutationInput } from '../types/offline.types';
+import { getData, setData, KEYS } from '@/lib/storage';
+import { writeOrQueue, isOfflineWriteError } from '@/lib/offlineWrite';
+import type { OfflineMutationInput } from '@/types/offline.types';
 import {
   withTimeoutAndRetry,
-  FIRESTORE_WRITE_TIMEOUT_MS,
   FIRESTORE_READ_TIMEOUT_MS,
-} from '../utils/firestoreTimeout';
-import { logError } from '../utils/errorLogging';
-import { logger } from '../utils/logger';
-import { convertTimestamp } from '../utils/dateHelpers';
+  CACHED_READ_OPTIONS,
+} from '@/utils/firestoreTimeout';
+import { logError } from '@/utils/errorLogging';
+import { logger } from '@/utils/logger';
+import { convertTimestamp } from '@/utils/dateHelpers';
 import {
   getCached,
   peekCached,
@@ -33,17 +33,12 @@ import {
   invalidatePrefix,
   dedup,
   CACHE_KEYS,
-} from '../lib/dataCache';
-import { TASK_LABELS, EARLY_COMPLETION_BLOCK_REASON } from '../utils/taskConstants';
-import { getCurrentSeason } from '../utils/seasonHelpers';
-import { getCoconutAgeInfo, getEffectiveGrowthStage, isPlantArchived } from '../utils/plantHelpers';
-import { getEffectiveWateringIntervalDays } from '../utils/plantWatering';
-import { getPlantCareProfile } from '../utils/plantCareDefaults';
+} from '@/lib/dataCache';
+import { TASK_LABELS, EARLY_COMPLETION_BLOCK_REASON } from '@/utils/taskConstants';
+import { reuseUnchanged } from '@/utils/structuralShare';
+import { getEffectiveGrowthStage, isPlantArchived } from '@/utils/plantHelpers';
+import { getPlantCareProfile } from '@/utils/plantCareDefaults';
 import {
-  TASK_TYPE_TO_PLANT_LAST_CARE_FIELD,
-  parseDateValue,
-  getLastCareDate,
-  computeNextDueAt,
   computeSkipDate,
   calendarDaysOverdue,
   isEarlyCompletionBlocked,
@@ -51,8 +46,15 @@ import {
   isSkipBlocked,
   isSyncOwnedTemplate,
   computeScheduleAfterCompletion,
-  resolveCareInterval,
-} from './taskSchedulingLogic';
+  templateChangeAfterCompletion,
+  plantCareStampAfterCompletion,
+  oneShotArchivePlantId,
+  desiredCareTasks,
+  careNextDueAt,
+  careTemplateUpdates,
+  dueHourForTemplate,
+  type DesiredCareTask,
+} from '@/services/taskSchedulingLogic';
 import {
   addDaysToDateKey,
   farmDateKey,
@@ -85,7 +87,19 @@ export interface MarkTaskDoneOptions {
 }
 
 /**
- * Get all task templates with offline-first approach
+ * The last list `getTaskTemplates` fetched. Unlike the dataCache entry it
+ * survives `invalidate()`, so the refetch that follows a mutation can still
+ * reuse the templates the mutation did not touch.
+ */
+let lastTaskTemplates: TaskTemplate[] | null = null;
+
+/**
+ * Get all task templates with offline-first approach.
+ *
+ * Like `getAllPlants`, a refetch hands back the previous object for every
+ * template that did not change, and the previous array when none did — so
+ * memoized Care Plan cards, and the derivations keyed off them, skip a refetch
+ * that found nothing new.
  */
 export const getTaskTemplates = async (): Promise<TaskTemplate[]> => {
   const user = auth.currentUser;
@@ -105,16 +119,21 @@ export const getTaskTemplates = async (): Promise<TaskTemplate[]> => {
     );
 
     const tasks = await dedup(CACHE_KEYS.TASK_TEMPLATES, async () => {
-      const snapshot = await withTimeoutAndRetry(() => getDocs(q), {
-        timeoutMs: FIRESTORE_WRITE_TIMEOUT_MS,
-      });
+      const snapshot = await withTimeoutAndRetry(() => getDocs(q), CACHED_READ_OPTIONS);
 
-      return snapshot.docs.map((doc) => ({
+      const fetched = snapshot.docs.map((doc) => ({
         id: doc.id,
         ...doc.data(),
         created_at: convertTimestamp(doc.data().created_at),
         next_due_at: convertTimestamp(doc.data().next_due_at),
       })) as TaskTemplate[];
+
+      const shared = reuseUnchanged(
+        peekCached<TaskTemplate[]>(CACHE_KEYS.TASK_TEMPLATES) ?? lastTaskTemplates,
+        fetched
+      );
+      lastTaskTemplates = shared;
+      return shared;
     });
 
     // Cache locally
@@ -128,65 +147,39 @@ export const getTaskTemplates = async (): Promise<TaskTemplate[]> => {
   }
 };
 
-export const getTodayTasks = async (): Promise<TaskTemplate[]> => {
-  const user = auth.currentUser;
-  if (!user) throw new Error('Not authenticated');
+/**
+ * Warm read of every template for an instant first paint: the in-memory list
+ * (fresh or not), otherwise the AsyncStorage copy. Never touches the network.
+ */
+export const getStoredTaskTemplates = async (): Promise<TaskTemplate[]> => {
+  const warm = peekCached<TaskTemplate[]>(CACHE_KEYS.TASK_TEMPLATES);
+  if (warm) return warm;
+  return getData<TaskTemplate>(KEYS.TASKS);
+};
 
-  // Return fresh in-memory data if available
-  const cached = getCached<TaskTemplate[]>(CACHE_KEYS.TODAY_TASKS);
-  if (cached) return cached;
-
-  // Refresh token to prevent expiration issues
-  await refreshAuthToken();
-
-  // Get today's date range (start and end of day)
-  const now = new Date();
-  const todayEnd = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59, 999);
-
-  try {
-    // Simplified query without orderBy to avoid composite index requirement
-    const q = query(
-      collection(db, TASKS_COLLECTION),
-      where('user_id', '==', user.uid),
-      where('enabled', '==', true)
-    );
-
-    const snapshot = await withTimeoutAndRetry(() => getDocs(q), {
-      timeoutMs: FIRESTORE_WRITE_TIMEOUT_MS,
-    });
-
-    let tasks = snapshot.docs.map((doc) => ({
-      id: doc.id,
-      ...doc.data(),
-      created_at: convertTimestamp(doc.data().created_at),
-      next_due_at: convertTimestamp(doc.data().next_due_at),
-    })) as TaskTemplate[];
-
-    // Filter tasks: include overdue tasks and tasks due today
-    tasks = tasks.filter((task) => {
-      if (!task.next_due_at) return false;
-      const dueDate = new Date(task.next_due_at);
-      // Show tasks that are overdue or due today
-      return dueDate <= todayEnd;
-    });
-
-    tasks.sort((a, b) => a.next_due_at.localeCompare(b.next_due_at));
-
-    setCached(CACHE_KEYS.TODAY_TASKS, tasks);
-    return tasks;
-  } catch (error) {
-    logger.warn('Failed to fetch today tasks, using cached data', error as Error);
-    logError('network', 'Failed to fetch today tasks', error as Error);
-    const cachedTasks = await getData<TaskTemplate>(KEYS.TASKS);
-    const todayEnd = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59, 999);
-    const filtered = cachedTasks.filter((task) => {
+/** Enabled templates due today or overdue on the farm calendar, soonest first. */
+const selectTodayTasks = (templates: TaskTemplate[]): TaskTemplate[] => {
+  const todayKey = farmDateKey(new Date());
+  if (!todayKey) return [];
+  return templates
+    .filter((task) => {
       if (!task.enabled || !task.next_due_at) return false;
-      const dueDate = new Date(task.next_due_at);
-      return dueDate <= todayEnd;
-    });
-    filtered.sort((a, b) => a.next_due_at.localeCompare(b.next_due_at));
-    return filtered;
-  }
+      const dueKey = farmDateKey(task.next_due_at);
+      return dueKey !== null && dueKey <= todayKey;
+    })
+    .sort((a, b) => a.next_due_at.localeCompare(b.next_due_at));
+};
+
+/**
+ * Today's due and overdue templates, derived from `getTaskTemplates()`. The
+ * Today brief reads both, and a separate `enabled == true` query over the same
+ * collection paid a second document read for every enabled template. Filtering
+ * on the farm-calendar day — the rule `getStoredTodayTasks` uses — also keeps
+ * the cached paint and the revalidate from disagreeing about what "today" is.
+ */
+export const getTodayTasks = async (): Promise<TaskTemplate[]> => {
+  if (!auth.currentUser) throw new Error('Not authenticated');
+  return selectTodayTasks(await getTaskTemplates());
 };
 
 export const createTaskTemplate = async (
@@ -219,7 +212,7 @@ export const createTaskTemplate = async (
       : template.next_due_at,
   } as TaskTemplate;
 
-  invalidate(CACHE_KEYS.TASK_TEMPLATES, CACHE_KEYS.TODAY_TASKS);
+  invalidate(CACHE_KEYS.TASK_TEMPLATES);
 
   // Keep the AsyncStorage copy in sync so the task is visible offline
   const cachedTasks = await getData<TaskTemplate>(KEYS.TASKS);
@@ -301,7 +294,7 @@ export const updateTaskTemplate = async (
     }
   }
 
-  invalidate(CACHE_KEYS.TASK_TEMPLATES, CACHE_KEYS.TODAY_TASKS);
+  invalidate(CACHE_KEYS.TASK_TEMPLATES);
 
   return result;
 };
@@ -338,9 +331,51 @@ export const skipTaskTemplate = async (
   return updateTaskTemplate(template.id, {
     next_due_at: computeSkipDate(template, days).toISOString(),
     last_skipped_at: new Date().toISOString(),
-    last_skip_reason: trimmedReason ? trimmedReason : null,
+    last_skip_reason: trimmedReason || null,
     skip_count: (template.skip_count ?? 0) + 1,
   });
+};
+
+/** Firestore's cap on the number of values in an `in` filter. */
+const IN_QUERY_LIMIT = 30;
+
+/**
+ * The user's task logs whose `field` is one of `values` — all the delete
+ * cascades need, where they used to read `getTaskLogs()`'s entire history (one
+ * document read per log the farmer ever recorded) and filter it client-side.
+ * Equality-only filters (`user_id ==` + `field in`), so no composite index.
+ * On a read failure it filters the AsyncStorage copy, the same fallback
+ * `getTaskLogs` gives.
+ */
+const getTaskLogsWhereIn = async (
+  userUid: string,
+  field: 'plant_id' | 'template_id',
+  values: string[]
+): Promise<TaskLog[]> => {
+  if (values.length === 0) return [];
+  try {
+    const logs: TaskLog[] = [];
+    for (let i = 0; i < values.length; i += IN_QUERY_LIMIT) {
+      const q = query(
+        collection(db, TASK_LOGS_COLLECTION),
+        where('user_id', '==', userUid),
+        where(field, 'in', values.slice(i, i + IN_QUERY_LIMIT))
+      );
+      const snapshot = await withTimeoutAndRetry(() => getDocs(q), CACHED_READ_OPTIONS);
+      for (const d of snapshot.docs) {
+        logs.push({ id: d.id, ...d.data() } as TaskLog);
+      }
+    }
+    return logs;
+  } catch (error) {
+    logger.warn(`Failed to fetch task logs by ${field}, using cached data`, error as Error);
+    const wanted = new Set(values);
+    const cachedLogs = await getData<TaskLog>(KEYS.TASK_LOGS);
+    return cachedLogs.filter((log) => {
+      const value = log[field];
+      return value != null && wanted.has(value);
+    });
+  }
 };
 
 export const deleteTasksForPlantIds = async (plantIds: string[]): Promise<void> => {
@@ -354,10 +389,9 @@ export const deleteTasksForPlantIds = async (plantIds: string[]): Promise<void> 
 
   const plantIdSet = new Set(uniquePlantIds);
   const tasks = await getTaskTemplates();
-  const logs = await getTaskLogs();
+  const logsToDelete = await getTaskLogsWhereIn(user.uid, 'plant_id', uniquePlantIds);
 
   const tasksToDelete = tasks.filter((task) => task.plant_id && plantIdSet.has(task.plant_id));
-  const logsToDelete = logs.filter((log) => log.plant_id && plantIdSet.has(log.plant_id));
 
   // Batch delete all related templates and logs atomically
   // Firestore batches support up to 500 operations
@@ -398,12 +432,7 @@ export const deleteTasksForPlantIds = async (plantIds: string[]): Promise<void> 
     await setData(KEYS.TASK_LOGS, filteredLogs);
   }
 
-  invalidate(
-    CACHE_KEYS.TASK_TEMPLATES,
-    CACHE_KEYS.TODAY_TASKS,
-    CACHE_KEYS.TODAY_TASK_LOGS,
-    CACHE_KEYS.TASK_LOGS
-  );
+  invalidate(CACHE_KEYS.TASK_TEMPLATES, CACHE_KEYS.TODAY_TASK_LOGS, CACHE_KEYS.TASK_LOGS);
   invalidatePrefix(PLANT_TASK_LOGS_CACHE_PREFIX);
 };
 
@@ -423,7 +452,6 @@ export const deleteTasksForBedIds = async (bedIds: string[]): Promise<void> => {
 
   const bedIdSet = new Set(uniqueBedIds);
   const tasks = await getTaskTemplates();
-  const logs = await getTaskLogs();
 
   // Bed-level only (`plant_id == null`), matching `isBedLevelOrphanTask`. Without
   // that clause this deleted every task carrying the bed_id, so one stale
@@ -435,7 +463,7 @@ export const deleteTasksForBedIds = async (bedIds: string[]): Promise<void> => {
   if (tasksToDelete.length === 0) return;
 
   const deletedTaskIds = new Set(tasksToDelete.map((task) => task.id));
-  const logsToDelete = logs.filter((log) => deletedTaskIds.has(log.template_id));
+  const logsToDelete = await getTaskLogsWhereIn(user.uid, 'template_id', [...deletedTaskIds]);
 
   // Batch delete templates + logs atomically (Firestore caps batches at 500 ops)
   const BATCH_LIMIT = 500;
@@ -475,12 +503,7 @@ export const deleteTasksForBedIds = async (bedIds: string[]): Promise<void> => {
     await setData(KEYS.TASK_LOGS, filteredLogs);
   }
 
-  invalidate(
-    CACHE_KEYS.TASK_TEMPLATES,
-    CACHE_KEYS.TODAY_TASKS,
-    CACHE_KEYS.TODAY_TASK_LOGS,
-    CACHE_KEYS.TASK_LOGS
-  );
+  invalidate(CACHE_KEYS.TASK_TEMPLATES, CACHE_KEYS.TODAY_TASK_LOGS, CACHE_KEYS.TASK_LOGS);
   invalidatePrefix(PLANT_TASK_LOGS_CACHE_PREFIX);
 };
 
@@ -531,6 +554,64 @@ interface TaskDoneOps {
  */
 type PlantWriteData = Record<string, string | number | null>;
 
+/** What the farmer recorded about a completion — shared by the Firestore log and its cached copy. */
+type CompletionDetails = Required<
+  Pick<
+    TaskLog,
+    | 'notes'
+    | 'product_used'
+    | 'completed_early'
+    | 'completion_reason'
+    | 'input_quantity'
+    | 'input_unit'
+    | 'treated_area'
+    | 'area_unit'
+    | 'labour_minutes'
+  >
+>;
+
+const completionDetails = (
+  notes: string | undefined,
+  productUsed: string | undefined,
+  completedEarly: boolean,
+  completionReason: string | null,
+  farmDetails: TaskFarmDetails | undefined
+): CompletionDetails => ({
+  notes: notes || null,
+  product_used: productUsed || null,
+  completed_early: completedEarly,
+  completion_reason: completionReason,
+  input_quantity: farmDetails?.inputQuantity ?? null,
+  input_unit: farmDetails?.inputUnit?.trim() || null,
+  treated_area: farmDetails?.treatedArea ?? null,
+  area_unit: farmDetails?.areaUnit?.trim() || null,
+  labour_minutes: farmDetails?.labourMinutes ?? null,
+});
+
+/**
+ * A completion's schedule change as the template write and the matching cache
+ * patch (same keys, same order), or null when the template is left as it is.
+ */
+const templateCompletionUpdate = (
+  change: ReturnType<typeof templateChangeAfterCompletion>
+): {
+  data: { next_due_at?: Timestamp; enabled?: boolean };
+  patch: Partial<Pick<TaskTemplate, 'enabled' | 'next_due_at'>>;
+} | null => {
+  if (change.enabled === undefined && !change.nextDueAt) return null;
+  const data: { next_due_at?: Timestamp; enabled?: boolean } = {};
+  const patch: Partial<Pick<TaskTemplate, 'enabled' | 'next_due_at'>> = {};
+  if (change.enabled === false) {
+    data.enabled = false;
+    patch.enabled = false;
+  }
+  if (change.nextDueAt) {
+    data.next_due_at = Timestamp.fromDate(change.nextDueAt);
+    patch.next_due_at = change.nextDueAt.toISOString();
+  }
+  return { data, patch };
+};
+
 const buildTaskDoneOps = (
   template: TaskTemplate,
   userId: string,
@@ -545,17 +626,24 @@ const buildTaskDoneOps = (
 
   // Scheduling lives in taskSchedulingLogic so it can be unit-tested without a
   // Firestore emulator; this function only turns the result into batch writes.
-  const waterPlant = template.plant_id
+  // Resolved once: the schedule and the one-shot archive decision both read it.
+  const templatePlant = template.plant_id
     ? cachedPlants.find((p) => p.id === template.plant_id) ?? null
     : null;
   const { nextDueAt, wateringMultiplier } = computeScheduleAfterCompletion(
     template,
-    waterPlant,
+    templatePlant,
     doneAt
   );
   const completedEarly = isFutureTask(template, doneAt);
   const completionReason = options?.completionReason?.trim() || null;
-  const farmDetails = options?.farmDetails;
+  const details = completionDetails(
+    notes,
+    productUsed,
+    completedEarly,
+    completionReason,
+    options?.farmDetails
+  );
 
   // Insert task log with optional notes
   const logRef = doc(collection(db, TASK_LOGS_COLLECTION));
@@ -565,46 +653,25 @@ const buildTaskDoneOps = (
     plant_id: template.plant_id,
     task_type: template.task_type,
     done_at: Timestamp.fromDate(doneAt),
-    notes: notes || null,
-    product_used: productUsed || null,
-    completed_early: completedEarly,
-    completion_reason: completionReason,
-    input_quantity: farmDetails?.inputQuantity ?? null,
-    input_unit: farmDetails?.inputUnit?.trim() || null,
-    treated_area: farmDetails?.treatedArea ?? null,
-    area_unit: farmDetails?.areaUnit?.trim() || null,
-    labour_minutes: farmDetails?.labourMinutes ?? null,
+    ...details,
     created_at: Timestamp.now(),
   };
 
   // Update next due date
-  const templateUpdates: { next_due_at?: Timestamp; enabled?: boolean } = {};
-  let nextDueAtIso: string | undefined;
-  if (frequencyDays <= 0) {
-    templateUpdates.enabled = false;
-    templateUpdates.next_due_at = Timestamp.fromDate(doneAt);
-    nextDueAtIso = doneAtIso;
-  } else if (nextDueAt && !Number.isNaN(nextDueAt.getTime())) {
-    templateUpdates.next_due_at = Timestamp.fromDate(nextDueAt);
-    nextDueAtIso = nextDueAt.toISOString();
-  }
-  const hasTemplateUpdate = Object.keys(templateUpdates).length > 0;
+  const templateUpdate = templateCompletionUpdate(
+    templateChangeAfterCompletion(frequencyDays, nextDueAt, doneAt)
+  );
 
-  // Determine plant last-care update. A water completion also stamps the
-  // multiplier it used, so the overdue math can read the decision back instead
-  // of re-deriving it from a season (and a forecast) that have since moved on.
-  const plantLastCareField = TASK_TYPE_TO_PLANT_LAST_CARE_FIELD[template.task_type];
-  const plantCareUpdate: Partial<Plant> | null = plantLastCareField
-    ? {
-        [plantLastCareField]: doneAtIso,
-        ...(wateringMultiplier !== null
-          ? {
-              last_watering_multiplier: wateringMultiplier,
-              last_watering_adjustment: null,
-            }
-          : {}),
-      }
-    : null;
+  // Determine plant last-care update (see plantCareStampAfterCompletion).
+  const plantCareUpdate = plantCareStampAfterCompletion(
+    template.task_type,
+    doneAtIso,
+    wateringMultiplier
+  );
+  const plantStamp =
+    template.plant_id && plantCareUpdate
+      ? { plantId: template.plant_id, data: plantCareUpdate }
+      : null;
 
   const newTaskLog: TaskLog = {
     id: logRef.id,
@@ -613,15 +680,7 @@ const buildTaskDoneOps = (
     plant_id: template.plant_id,
     task_type: template.task_type,
     done_at: doneAtIso,
-    notes: notes || null,
-    product_used: productUsed || null,
-    completed_early: completedEarly,
-    completion_reason: completionReason,
-    input_quantity: farmDetails?.inputQuantity ?? null,
-    input_unit: farmDetails?.inputUnit?.trim() || null,
-    treated_area: farmDetails?.treatedArea ?? null,
-    area_unit: farmDetails?.areaUnit?.trim() || null,
-    labour_minutes: farmDetails?.labourMinutes ?? null,
+    ...details,
     created_at: doneAtIso,
   };
 
@@ -631,49 +690,30 @@ const buildTaskDoneOps = (
     ? BED_TASK_SUBTYPE_DATE_FIELD[template.task_subtype]
     : undefined;
 
-  // For one_shot annual plants: completing a harvest task auto-archives the plant.
-  let archiveOneShotPlantId: string | null = null;
-  if (template.task_type === 'harvest' && template.plant_id) {
-    const harvestedPlant = cachedPlants.find((p) => p.id === template.plant_id);
-    if (harvestedPlant?.harvest_mode === 'one_shot' && !isPlantArchived(harvestedPlant)) {
-      archiveOneShotPlantId = template.plant_id;
-    }
-  }
-
   return {
     log: { ref: logRef, data: logData },
-    templateUpdate: hasTemplateUpdate
-      ? { ref: doc(db, TASKS_COLLECTION, template.id), data: templateUpdates }
+    templateUpdate: templateUpdate
+      ? { ref: doc(db, TASKS_COLLECTION, template.id), data: templateUpdate.data }
       : null,
-    plantUpdate:
-      template.plant_id && plantCareUpdate
-        ? {
-            ref: doc(db, PLANTS_COLLECTION, template.plant_id),
-            data: plantCareUpdate as PlantWriteData,
-          }
-        : null,
+    plantUpdate: plantStamp
+      ? {
+          ref: doc(db, PLANTS_COLLECTION, plantStamp.plantId),
+          data: plantStamp.data as PlantWriteData,
+        }
+      : null,
     cache: {
       newTaskLog,
       taskId: template.id,
-      taskPatch: hasTemplateUpdate
-        ? {
-            ...(typeof templateUpdates.enabled === 'boolean'
-              ? { enabled: templateUpdates.enabled }
-              : {}),
-            ...(nextDueAtIso ? { next_due_at: nextDueAtIso } : {}),
-          }
-        : null,
-      plantPatch:
-        template.plant_id && plantCareUpdate
-          ? { plantId: template.plant_id, data: plantCareUpdate }
-          : null,
+      taskPatch: templateUpdate?.patch ?? null,
+      plantPatch: plantStamp,
     },
     sideEffects: {
       bedStamp:
         template.bed_id && bedDateField
           ? { bedId: template.bed_id, field: bedDateField, value: doneAtIso }
           : null,
-      archiveOneShotPlantId,
+      // For one_shot annual plants: completing a harvest task auto-archives the plant.
+      archiveOneShotPlantId: oneShotArchivePlantId(template, templatePlant),
     },
   };
 };
@@ -784,10 +824,6 @@ const applyTaskDoneCacheDeltas = async (opsList: TaskDoneOps[]): Promise<void> =
   // would mean re-deriving which plant every new log belongs to, and the next
   // History open refetches a single plant's logs cheaply.
   invalidatePrefix(PLANT_TASK_LOGS_CACHE_PREFIX);
-
-  // TODAY_TASKS is a differently-filtered list used by other screens; leave it
-  // to a plain invalidate rather than reconstructing the filter here.
-  invalidate(CACHE_KEYS.TODAY_TASKS);
 };
 
 /**
@@ -879,8 +915,13 @@ export const markTaskDone = async (
     const startOfDay = todayKey ? farmDateTimeFromKey(todayKey, 0) : null;
     const endOfDay = tomorrowKey ? farmDateTimeFromKey(tomorrowKey, 0) : null;
 
-    const existingLogs = await getTaskLogs(template.id);
-    const alreadyDoneToday = existingLogs.some((log) => {
+    // Today's logs answer "done today?": a cached, date-bounded read that each
+    // completion patches in place. This used to fetch the template's entire
+    // history from Firestore on every tap — one more document per day for a
+    // daily task — and wait on the network before the completion could save.
+    const todayLogs = await getTodayTaskLogs();
+    const alreadyDoneToday = todayLogs.some((log) => {
+      if (log.template_id !== template.id) return false;
       const logDate = new Date(log.done_at);
       return (
         startOfDay !== null && endOfDay !== null && logDate >= startOfDay && logDate < endOfDay
@@ -975,7 +1016,7 @@ export const markTasksDone = async (
       if (ops.plantUpdate) {
         const key = ops.plantUpdate.ref.path;
         plantRefs.set(key, ops.plantUpdate.ref);
-        plantData.set(key, { ...(plantData.get(key) ?? {}), ...ops.plantUpdate.data });
+        plantData.set(key, { ...plantData.get(key), ...ops.plantUpdate.data });
       }
     }
     for (const [key, data] of plantData) {
@@ -1039,9 +1080,7 @@ export const getTaskLogs = async (templateId?: string): Promise<TaskLog[]> => {
       q = query(collection(db, TASK_LOGS_COLLECTION), where('user_id', '==', user.uid));
     }
 
-    const snapshot = await withTimeoutAndRetry(() => getDocs(q), {
-      timeoutMs: FIRESTORE_WRITE_TIMEOUT_MS,
-    });
+    const snapshot = await withTimeoutAndRetry(() => getDocs(q), CACHED_READ_OPTIONS);
     const logs = snapshot.docs.map((doc) => ({
       id: doc.id,
       ...doc.data(),
@@ -1102,9 +1141,7 @@ export const getPlantTaskLogs = async (plantId: string): Promise<TaskLog[]> => {
       where('plant_id', '==', plantId)
     );
 
-    const snapshot = await withTimeoutAndRetry(() => getDocs(q), {
-      timeoutMs: FIRESTORE_READ_TIMEOUT_MS,
-    });
+    const snapshot = await withTimeoutAndRetry(() => getDocs(q), CACHED_READ_OPTIONS);
     const logs = snapshot.docs.map((d) => ({
       id: d.id,
       ...d.data(),
@@ -1152,9 +1189,7 @@ export const getTodayTaskLogs = async (): Promise<TaskLog[]> => {
       where('done_at', '<', Timestamp.fromDate(todayEnd))
     );
 
-    const snapshot = await withTimeoutAndRetry(() => getDocs(q), {
-      timeoutMs: FIRESTORE_WRITE_TIMEOUT_MS,
-    });
+    const snapshot = await withTimeoutAndRetry(() => getDocs(q), CACHED_READ_OPTIONS);
 
     const logs = snapshot.docs.map((d) => ({
       id: d.id,
@@ -1178,24 +1213,12 @@ export const getTodayTaskLogs = async (): Promise<TaskLog[]> => {
 };
 
 /**
- * Warm read of today's tasks for an instant first paint: the fresh in-memory
- * cache if present, otherwise the AsyncStorage copy filtered to today's window.
- * Mirrors the offline fallback in `getTodayTasks` but never touches the network.
+ * Warm read of today's tasks for an instant first paint: the same filter as
+ * `getTodayTasks`, over the in-memory templates if present, otherwise the
+ * AsyncStorage copy. Never touches the network.
  */
-export const getStoredTodayTasks = async (): Promise<TaskTemplate[]> => {
-  const cached = getCached<TaskTemplate[]>(CACHE_KEYS.TODAY_TASKS);
-  if (cached) return cached;
-
-  const todayKey = farmDateKey(new Date());
-  const stored = await getData<TaskTemplate>(KEYS.TASKS);
-  const filtered = stored.filter((task) => {
-    if (!task.enabled || !task.next_due_at) return false;
-    const dueKey = farmDateKey(task.next_due_at);
-    return dueKey !== null && todayKey !== null && dueKey <= todayKey;
-  });
-  filtered.sort((a, b) => a.next_due_at.localeCompare(b.next_due_at));
-  return filtered;
-};
+export const getStoredTodayTasks = async (): Promise<TaskTemplate[]> =>
+  selectTodayTasks(await getStoredTaskTemplates());
 
 /**
  * Warm read of today's task logs for an instant first paint: the fresh
@@ -1215,62 +1238,94 @@ export interface SyncCareTasksResult {
   updated: TaskType[];
 }
 
-export const syncCareTasksForPlant = async (plant: Plant): Promise<SyncCareTasksResult> => {
-  const result: SyncCareTasksResult = { created: [], updated: [] };
-  if (!plant?.id) return result;
-
-  // Archived plants have their tasks disabled in archivePlant() — skip sync.
-  if (isPlantArchived(plant)) return result;
-
-  // Every care type the plant could have a template for, with its on/off intent.
-  // Disabled types are kept (not filtered out) so an existing template can be
-  // flipped to enabled: false below — otherwise turning a care type off would
-  // leave a stale "Active" task on the Care Plan and detail screen.
-  const desiredFrequencies: {
-    taskType: TaskType;
-    frequency: number | null | undefined;
-    enabled: boolean;
-  }[] = [
-    {
-      taskType: 'water',
-      frequency: resolveCareInterval(plant, 'watering'),
-      enabled: plant.watering_enabled !== false,
-    },
-    {
-      taskType: 'fertilise',
-      frequency: resolveCareInterval(plant, 'fertilising'),
-      enabled: plant.fertilising_enabled !== false,
-    },
-    {
-      taskType: 'prune',
-      frequency: resolveCareInterval(plant, 'pruning'),
-      enabled: plant.pruning_enabled !== false,
-    },
-  ];
-
-  // For coconut trees, auto-derive a Harvest task from the tree's age.
-  // harvestFrequencyDays === 0 means the tree is not yet bearing.
-  if (plant.plant_type === 'coconut_tree' && plant.planting_date) {
-    const ageInfo = getCoconutAgeInfo(plant.planting_date);
-    if (ageInfo && ageInfo.harvestFrequencyDays > 0) {
-      desiredFrequencies.push({
-        taskType: 'harvest',
-        frequency: ageInfo.harvestFrequencyDays,
-        enabled: true,
-      });
+/**
+ * Switch off every enabled template in the list. True if any changed.
+ *
+ * One write at a time: `updateTaskTemplate` rewrites the whole stored task
+ * list (read, patch one entry, save), so two running together would each save
+ * a list missing the other's change.
+ */
+const disableEnabledTemplates = async (templates: TaskTemplate[]): Promise<boolean> => {
+  let changed = false;
+  for (const task of templates) {
+    if (task.enabled) {
+      await updateTaskTemplate(task.id, { enabled: false });
+      changed = true;
     }
   }
+  return changed;
+};
 
-  // For perennial plants (Type 2), maintain a recurring "harvest_leaves" task
-  // so the user is prompted to log leaf/produce weight on a fixed cycle.
-  // Default 14-day cycle; permanent plants use their own harvest cadence (coconut above).
-  if (plant.lifecycle_type === 'perennial') {
-    desiredFrequencies.push({
-      taskType: 'harvest_leaves',
-      frequency: 14,
-      enabled: true,
-    });
+/**
+ * Bring a plant's sync-owned templates of one care type in line with what the
+ * plant wants, recording every change in `result`.
+ */
+const reconcileCareType = async (
+  plant: Plant,
+  { taskType, frequency, enabled }: DesiredCareTask,
+  plantTasks: TaskTemplate[],
+  result: SyncCareTasksResult
+): Promise<void> => {
+  // Collect every template of this type for the plant. Using filter (not a
+  // single find) is deliberate: if duplicate templates ever got created for
+  // the same plant + task type, all of them must be reconciled — otherwise a
+  // stale duplicate keeps reading "Active" (and firing reminders) after the
+  // care type is turned off.
+  const matching = plantTasks.filter((task) => task.task_type === taskType);
+
+  // Care type switched off by the farmer: disable every existing template so
+  // none linger on the Care Plan / detail screen and no reminders fire.
+  if (!enabled) {
+    if (await disableEnabledTemplates(matching)) result.updated.push(taskType);
+    return;
   }
+
+  // No interval could be resolved — not even a plant-type default, so the
+  // plant type is unrecognised. That is "unknown", not "switched off": leave
+  // whatever templates exist exactly as they are rather than disabling work
+  // the farmer is doing. Absence is not evidence (see CLAUDE.md), and this is
+  // the one branch a recovery action must never take.
+  if (frequency === null) return;
+
+  // Keep the first template as canonical and disable any duplicates so only
+  // one enabled template of this type survives.
+  const [existing, ...duplicates] = matching;
+  const duplicatesDisabled = await disableEnabledTemplates(duplicates);
+
+  if (existing) {
+    // Season-adjusted for water tasks; the stored frequency stays the base.
+    // Stamped at the template's own hour so a re-base keeps `preferred_time`.
+    const nextDueAt = careNextDueAt(plant, taskType, frequency, dueHourForTemplate(existing));
+    const updates = careTemplateUpdates(existing, plant, taskType, frequency, nextDueAt);
+    const canonicalChanged = Object.keys(updates).length > 0;
+    if (canonicalChanged) await updateTaskTemplate(existing.id, updates);
+    // Reported once per care type, however many of its templates were written.
+    if (duplicatesDisabled || canonicalChanged) result.updated.push(taskType);
+    return;
+  }
+
+  const nextDueAt = careNextDueAt(plant, taskType, frequency);
+  await createTaskTemplate({
+    plant_id: plant.id,
+    task_type: taskType,
+    frequency_days: frequency,
+    next_due_at: nextDueAt,
+    enabled: true,
+    preferred_time: null,
+    source: 'auto',
+  });
+  result.created.push(taskType);
+};
+
+export const syncCareTasksForPlant = async (plant: Plant): Promise<SyncCareTasksResult> => {
+  if (!plant?.id) return { created: [], updated: [] };
+
+  // Archived plants have their tasks disabled in archivePlant() — skip sync.
+  if (isPlantArchived(plant)) return { created: [], updated: [] };
+
+  // Every care type the plant could have a template for, with its on/off intent
+  // (see desiredCareTasks — disabled types are kept so they can be switched off).
+  const desired = desiredCareTasks(plant);
 
   const existingTasks = await getTaskTemplates();
   // Only templates sync owns. A manually-created task for this plant is left
@@ -1279,114 +1334,14 @@ export const syncCareTasksForPlant = async (plant: Plant): Promise<SyncCareTasks
   const plantTasks = existingTasks.filter(
     (task) => task.plant_id === plant.id && isSyncOwnedTemplate(task)
   );
-  const plantCreatedAt = parseDateValue(plant.created_at);
 
-  for (const item of desiredFrequencies) {
-    const { taskType, enabled } = item;
-    const frequency =
-      typeof item.frequency === 'number' && Number.isFinite(item.frequency) && item.frequency > 0
-        ? item.frequency
-        : null;
-    // Collect every template of this type for the plant. Using filter (not a
-    // single find) is deliberate: if duplicate templates ever got created for
-    // the same plant + task type, all of them must be reconciled — otherwise a
-    // stale duplicate keeps reading "Active" (and firing reminders) after the
-    // care type is turned off.
-    const matching = plantTasks.filter((task) => task.task_type === taskType);
-
-    // Care type switched off by the farmer: disable every existing template so
-    // none linger on the Care Plan / detail screen and no reminders fire.
-    if (!enabled) {
-      let changed = false;
-      for (const task of matching) {
-        if (task.enabled) {
-          await updateTaskTemplate(task.id, { enabled: false });
-          changed = true;
-        }
-      }
-      if (changed) result.updated.push(taskType);
-      continue;
-    }
-
-    // No interval could be resolved — not even a plant-type default, so the
-    // plant type is unrecognised. That is "unknown", not "switched off": leave
-    // whatever templates exist exactly as they are rather than disabling work
-    // the farmer is doing. Absence is not evidence (see CLAUDE.md), and this is
-    // the one branch a recovery action must never take.
-    if (frequency === null) continue;
-
-    // Apply the farm zone's season multiplier for water tasks. frequencyDays
-    // stored remains the user-configured base so the user's intent is preserved
-    // across seasons; only next_due_at is adjusted. The shared helper keeps this
-    // in step with the listing/alerts overdue math — and, because that helper
-    // now prefers the multiplier recorded at the last watering, a plant keeps
-    // the cadence it was actually put on rather than being re-derived into a
-    // different one the moment the calendar crosses a season.
-    const effectiveFrequency =
-      taskType === 'water' ? getEffectiveWateringIntervalDays(plant) ?? frequency : frequency;
-    const nextDueAt = computeNextDueAt(plant, taskType, effectiveFrequency);
-
-    // Keep the first template as canonical and disable any duplicates so only
-    // one enabled template of this type survives.
-    const [existing, ...duplicates] = matching;
-    let disabledDuplicate = false;
-    for (const dup of duplicates) {
-      if (dup.enabled) {
-        await updateTaskTemplate(dup.id, { enabled: false });
-        disabledDuplicate = true;
-      }
-    }
-    if (disabledDuplicate) result.updated.push(taskType);
-
-    if (existing) {
-      const updates: Partial<TaskTemplate> = {};
-      if (existing.frequency_days !== frequency) {
-        updates.frequency_days = frequency;
-        updates.next_due_at = nextDueAt;
-      }
-      if (!existing.enabled) {
-        // Re-enabling always means the schedule is resuming after a pause — a
-        // restored plant, or a care type switched back on — so the stored due
-        // date is stale by however long the gap was. Re-base it, or a plant
-        // restored after three months returns showing three months of overdue
-        // work nobody was expected to do. `computeNextDueAt` caps at today, so
-        // the task comes back due today rather than backdated.
-        updates.enabled = true;
-        updates.next_due_at = nextDueAt;
-      }
-      const existingDueDate = parseDateValue(existing.next_due_at);
-      if (!existingDueDate) {
-        updates.next_due_at = nextDueAt;
-      } else if (plantCreatedAt && existingDueDate < plantCreatedAt) {
-        updates.next_due_at = nextDueAt;
-      } else if (
-        TASK_TYPE_TO_PLANT_LAST_CARE_FIELD[taskType] !== undefined &&
-        !parseDateValue(getLastCareDate(plant, taskType)) &&
-        existingDueDate > new Date(nextDueAt)
-      ) {
-        // Older builds seeded the first due date from "now" instead of the
-        // planting date; pull never-completed tasks back into agreement.
-        // Only for task types with a plant last-care field — completions of
-        // other types (harvest_leaves) are invisible on the plant doc.
-        updates.next_due_at = nextDueAt;
-      }
-      if (Object.keys(updates).length > 0) {
-        await updateTaskTemplate(existing.id, updates);
-        result.updated.push(taskType);
-      }
-      continue;
-    }
-
-    await createTaskTemplate({
-      plant_id: plant.id,
-      task_type: taskType,
-      frequency_days: frequency,
-      next_due_at: nextDueAt,
-      enabled: true,
-      preferred_time: null,
-      source: 'auto',
-    });
-    result.created.push(taskType);
+  // `plantTasks` is a snapshot taken once, above. No step reads another's
+  // writes — each care type only touches templates of its own type. They run
+  // one at a time because the template writes must not overlap (see
+  // disableEnabledTemplates).
+  const result: SyncCareTasksResult = { created: [], updated: [] };
+  for (const item of desired) {
+    await reconcileCareType(plant, item, plantTasks, result);
   }
 
   return result;
@@ -1441,7 +1396,7 @@ export const rebuildCareTasksForAllPlants = async (
     onProgress?.(result.plantsProcessed, plants.length);
   }
 
-  invalidate(CACHE_KEYS.TASK_TEMPLATES, CACHE_KEYS.TODAY_TASKS);
+  invalidate(CACHE_KEYS.TASK_TEMPLATES);
   logger.info(
     `Care task rebuild: ${result.created} created, ${result.updated} updated, ${result.failed} failed across ${result.plantsProcessed} plants`
   );
@@ -1490,39 +1445,6 @@ export const calculateTaskPriority = (
   }
 
   return 'medium';
-};
-
-/**
- * Get seasonal care reminder for plant
- * (Simplified version - seasonal care profiles removed)
- */
-export const getSeasonalCareReminder = (
-  plant: Plant,
-  zone?: import('@/config/zones').AgroClimaticZone
-): string | null => {
-  if (!zone) return null;
-  const season = getCurrentSeason(undefined, zone);
-
-  // Provide season-specific advice for Kanyakumari conditions
-  if ((season === 'sw_monsoon' || season === 'ne_monsoon') && plant.space_type === 'pot') {
-    return season === 'ne_monsoon'
-      ? 'NE Monsoon: heaviest rains — check drainage daily, move pots under cover if needed'
-      : 'SW Monsoon: ensure proper drainage to prevent waterlogging';
-  }
-
-  if (season === 'ne_monsoon' && (plant.space_type === 'bed' || plant.space_type === 'ground')) {
-    return 'NE Monsoon season — reduce watering; natural rainfall is usually sufficient';
-  }
-
-  if (season === 'summer') {
-    return 'Peak summer heat — water early morning or after sunset to reduce evaporation';
-  }
-
-  if (season === 'cool_dry') {
-    return 'Cool dry period — good time to apply organic mulch and prepare beds for the next season';
-  }
-
-  return null;
 };
 
 /**
@@ -1577,7 +1499,7 @@ export const disableTasksForPlantIds = async (plantIds: string[]): Promise<void>
     );
   }
 
-  invalidate(CACHE_KEYS.TASK_TEMPLATES, CACHE_KEYS.TODAY_TASKS);
+  invalidate(CACHE_KEYS.TASK_TEMPLATES);
 };
 
 /**
@@ -1588,12 +1510,3 @@ export const disableTasksForPlantIds = async (plantIds: string[]): Promise<void>
 export const disableTasksForPlant = async (plantId: string): Promise<void> => {
   await disableTasksForPlantIds([plantId]);
 };
-
-// ─── Pre-Monsoon Batch Tasks ─────────────────────────────────────────────────
-
-// Re-export pure pre-monsoon functions from utility (avoids Firebase dep in tests)
-export { getDaysToSWMonsoon, getPreMonsoonTasks } from '@/utils/preMonsoonTasks';
-export type { PreMonsoonTaskItem } from '@/utils/preMonsoonTasks';
-
-// Re-export bed task sync for consumers that import from tasks.ts
-export { syncBedTasksFromPlants } from './BedTaskResolver';

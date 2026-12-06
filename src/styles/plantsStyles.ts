@@ -1,5 +1,6 @@
 import { StyleSheet, Dimensions } from 'react-native';
 import type { Theme } from '../theme/colors';
+import { border, eyebrow, font, radius, shadow, typeSize } from '@/theme/styleTokens';
 
 export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create> =>
   StyleSheet.create({
@@ -19,132 +20,16 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       borderBottomColor: theme.border,
     },
     headerTitle: {
-      fontSize: 22,
-      fontWeight: '700',
+      fontSize: typeSize(theme, 'title'),
       color: theme.text,
+      ...font(theme, 'title'),
     },
     headerActions: {
       flexDirection: 'row',
       alignItems: 'center',
       gap: 8,
     },
-    headerIconBtn: {
-      width: 40,
-      height: 40,
-      borderRadius: 20,
-      backgroundColor: theme.primary,
-      alignItems: 'center',
-      justifyContent: 'center',
-    },
-    headerIconBtnActive: {
-      backgroundColor: theme.accent,
-    },
-    searchActiveDot: {
-      position: 'absolute',
-      bottom: 6,
-      right: 6,
-      width: 7,
-      height: 7,
-      borderRadius: 4,
-      backgroundColor: theme.accent,
-    },
-    searchExpandedRow: {
-      flex: 1,
-      flexDirection: 'row',
-      alignItems: 'center',
-      gap: 8,
-    },
-    searchBackBtn: {
-      width: 38,
-      height: 38,
-      borderRadius: 19,
-      backgroundColor: theme.primary,
-      alignItems: 'center',
-      justifyContent: 'center',
-    },
-    searchExpandedWrapper: {
-      flex: 1,
-      flexDirection: 'row',
-      alignItems: 'center',
-      backgroundColor: theme.background,
-      borderRadius: 24,
-      borderWidth: 1,
-      borderColor: theme.primary,
-      paddingHorizontal: 14,
-      paddingVertical: 8,
-      gap: 8,
-    },
-    searchExpandedInput: {
-      flex: 1,
-      fontSize: 16,
-      color: theme.text,
-      padding: 0,
-    },
-    filterBadge: {
-      position: 'absolute',
-      top: 1,
-      right: 1,
-      minWidth: 14,
-      height: 14,
-      borderRadius: 7,
-      backgroundColor: theme.primary,
-      alignItems: 'center',
-      justifyContent: 'center',
-      paddingHorizontal: 2,
-    },
-    filterBadgeText: {
-      fontSize: 9,
-      color: theme.buttonText,
-      fontWeight: '700',
-      lineHeight: 14,
-    },
-    filterToggleButton: {
-      width: 40,
-      height: 40,
-      borderRadius: 20,
-      backgroundColor: theme.primaryLight,
-      alignItems: 'center',
-      justifyContent: 'center',
-    },
-    filterToggleButtonActive: {
-      backgroundColor: theme.primary,
-    },
 
-    sortMenu: {
-      backgroundColor: theme.backgroundSecondary,
-      marginHorizontal: 16,
-      marginTop: 4,
-      marginBottom: 8,
-      borderRadius: 12,
-      borderWidth: 1,
-      borderColor: theme.border,
-      shadowColor: theme.shadow,
-      shadowOffset: { width: 0, height: 2 },
-      shadowOpacity: 0.1,
-      shadowRadius: 4,
-      elevation: 3,
-    },
-    sortOption: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      paddingHorizontal: 16,
-      paddingVertical: 14,
-      borderBottomWidth: 1,
-      borderBottomColor: theme.border,
-      gap: 12,
-    },
-    sortOptionActive: {
-      backgroundColor: theme.background,
-    },
-    sortText: {
-      flex: 1,
-      fontSize: 15,
-      color: theme.text,
-    },
-    sortTextActive: {
-      fontWeight: '600',
-      color: theme.primary,
-    },
     sheetOverlay: {
       flex: 1,
       backgroundColor: theme.overlay,
@@ -154,8 +39,8 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     },
     sheetContainer: {
       backgroundColor: theme.background,
-      borderTopLeftRadius: 20,
-      borderTopRightRadius: 20,
+      borderTopLeftRadius: radius(theme, 'sheet'),
+      borderTopRightRadius: radius(theme, 'sheet'),
     },
     sheetHeader: {
       flexDirection: 'row',
@@ -168,39 +53,36 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     },
     sheetTitle: {
       fontSize: 18,
-      fontWeight: '700',
       color: theme.text,
+      ...font(theme, 'title'),
     },
     sheetClearBtn: {
       paddingHorizontal: 12,
       paddingVertical: 4,
-      borderRadius: 14,
+      borderRadius: radius(theme, 'button'),
       backgroundColor: theme.errorLight,
     },
     sheetClearText: {
       fontSize: 13,
-      fontWeight: '600',
       color: theme.error,
+      ...font(theme, 'bodyStrong'),
     },
     sheetScroll: {
       paddingHorizontal: 20,
       maxHeight: Dimensions.get('window').height * 0.55,
     },
     sheetSectionTitle: {
-      fontSize: 13,
-      fontWeight: '700',
       color: theme.textSecondary,
-      textTransform: 'uppercase',
-      letterSpacing: 0.5,
       marginTop: 16,
       marginBottom: 8,
+      ...eyebrow(theme),
     },
     sheetSubSectionTitle: {
       fontSize: 12,
-      fontWeight: '600',
       color: theme.textSecondary,
       marginTop: 8,
       marginBottom: 6,
+      ...font(theme, 'bodyStrong'),
     },
     sheetChipWrap: {
       flexDirection: 'row',
@@ -213,10 +95,11 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       gap: 6,
       paddingHorizontal: 14,
       paddingVertical: 8,
-      borderRadius: 20,
+      borderRadius: radius(theme, 'chip'),
       backgroundColor: theme.backgroundSecondary,
-      borderWidth: 1,
+      borderWidth: border(theme, 'chip'),
       borderColor: theme.border,
+      ...shadow(theme, 'chip'),
     },
     sheetChipActive: {
       backgroundColor: theme.primaryLight,
@@ -231,11 +114,11 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     sheetChipText: {
       fontSize: 14,
       color: theme.textSecondary,
-      fontWeight: '500',
+      ...font(theme, 'bodyMedium'),
     },
     sheetChipTextActive: {
       color: theme.primary,
-      fontWeight: '600',
+      ...font(theme, 'bodyStrong'),
     },
     // A facet that would empty the list still shows its "(0)", muted.
     sheetChipCountZero: {
@@ -261,19 +144,19 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     },
     sheetChipTextSuccess: {
       color: theme.successDark,
-      fontWeight: '600',
+      ...font(theme, 'bodyStrong'),
     },
     sheetChipTextWarning: {
       color: theme.warningDark,
-      fontWeight: '600',
+      ...font(theme, 'bodyStrong'),
     },
     sheetChipTextInfo: {
       color: theme.infoDark,
-      fontWeight: '600',
+      ...font(theme, 'bodyStrong'),
     },
     sheetChipTextError: {
       color: theme.errorDark,
-      fontWeight: '600',
+      ...font(theme, 'bodyStrong'),
     },
     statusDot: {
       width: 8,
@@ -313,15 +196,15 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       gap: 4,
       paddingHorizontal: 10,
       paddingVertical: 5,
-      borderRadius: 12,
+      borderRadius: radius(theme, 'chip'),
     },
     segmentChipActive: {
       backgroundColor: theme.primaryLight,
     },
     segmentChipText: {
       fontSize: 12,
-      fontWeight: '600',
       color: theme.textSecondary,
+      ...font(theme, 'bodyStrong'),
     },
     segmentChipTextActive: {
       color: theme.primary,
@@ -329,7 +212,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     segmentBadge: {
       minWidth: 18,
       height: 18,
-      borderRadius: 9,
+      borderRadius: radius(theme, 'chip'),
       backgroundColor: theme.border,
       alignItems: 'center',
       justifyContent: 'center',
@@ -340,62 +223,16 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     },
     segmentBadgeText: {
       fontSize: 10,
-      fontWeight: '700',
       color: theme.textTertiary,
+      ...font(theme, 'bodyBold'),
     },
     segmentBadgeTextActive: {
       color: theme.textInverse,
-    },
-    resultsShowing: {
-      fontSize: 12,
-      color: theme.textTertiary,
     },
     listContent: {
       paddingHorizontal: 16,
       paddingTop: 8,
       paddingBottom: 120,
-    },
-    loadingMore: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      justifyContent: 'center',
-      paddingVertical: 20,
-      gap: 8,
-    },
-    loadingText: {
-      fontSize: 14,
-      color: theme.textSecondary,
-    },
-    loadMoreButton: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      justifyContent: 'center',
-      paddingVertical: 16,
-      marginVertical: 8,
-      backgroundColor: theme.primaryLight,
-      borderRadius: 12,
-      gap: 8,
-    },
-    loadMoreText: {
-      fontSize: 14,
-      color: theme.primary,
-      fontWeight: '600',
-    },
-    healthAlertBanner: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      backgroundColor: theme.warningLight,
-      paddingHorizontal: 16,
-      paddingVertical: 10,
-      gap: 8,
-      borderBottomWidth: 1,
-      borderBottomColor: theme.border,
-    },
-    healthAlertText: {
-      flex: 1,
-      fontSize: 13,
-      color: theme.warning,
-      fontWeight: '600',
     },
     emptyState: {
       alignItems: 'center',
@@ -405,14 +242,15 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     },
     emptyText: {
       fontSize: 20,
-      fontWeight: '600',
       color: theme.text,
       marginTop: 16,
+      ...font(theme, 'bodyStrong'),
     },
     emptySubtext: {
       fontSize: 14,
       color: theme.textSecondary,
       marginTop: 4,
+      ...font(theme, 'body'),
     },
     clearFiltersEmptyButton: {
       flexDirection: 'row',
@@ -421,62 +259,13 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       marginTop: 20,
       paddingHorizontal: 20,
       paddingVertical: 10,
-      borderRadius: 20,
+      borderRadius: radius(theme, 'button'),
       backgroundColor: theme.primaryLight,
     },
     clearFiltersEmptyText: {
       fontSize: 14,
-      fontWeight: '600',
       color: theme.primary,
-    },
-    undoToast: {
-      position: 'absolute',
-      left: 16,
-      right: 16,
-      backgroundColor: theme.backgroundSecondary,
-      borderRadius: 12,
-      paddingHorizontal: 16,
-      paddingTop: 12,
-      paddingBottom: 4,
-      elevation: 6,
-      shadowColor: theme.shadow,
-      shadowOffset: { width: 0, height: 3 },
-      shadowOpacity: 0.16,
-      shadowRadius: 8,
-      zIndex: 100,
-    },
-    undoToastRow: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      justifyContent: 'space-between',
-      marginBottom: 8,
-    },
-    undoToastLeft: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      gap: 8,
-    },
-    undoToastText: {
-      fontSize: 14,
-      color: theme.text,
-      fontWeight: '500',
-    },
-    undoToastAction: {
-      fontSize: 14,
-      fontWeight: '700',
-      color: theme.primary,
-    },
-    undoProgressTrack: {
-      height: 3,
-      backgroundColor: theme.border,
-      borderRadius: 2,
-      overflow: 'hidden',
-      marginBottom: 8,
-    },
-    undoProgressBar: {
-      height: 3,
-      backgroundColor: theme.primary,
-      borderRadius: 2,
+      ...font(theme, 'bodyStrong'),
     },
     filterBottomSpacer: {
       height: 12,
@@ -493,10 +282,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       marginBottom: 4,
     },
     groupHeaderText: {
-      fontSize: 13,
-      fontWeight: '700',
       color: theme.textSecondary,
-      textTransform: 'uppercase',
-      letterSpacing: 0.5,
+      ...eyebrow(theme),
     },
   });

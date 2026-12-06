@@ -1,9 +1,4 @@
-import {
-  Bed,
-  CropFamily,
-  PestHistoryItem,
-  GreenManureRecommendation,
-} from '@/types/database.types';
+import { Bed, CropFamily, PestHistoryItem } from '@/types/database.types';
 import { db, auth, refreshAuthToken } from '@/lib/firebase';
 import {
   collection,
@@ -17,23 +12,21 @@ import {
 } from 'firebase/firestore';
 import { getData, setData, KEYS } from '@/lib/storage';
 import { writeOrQueue } from '@/lib/offlineWrite';
-import { withTimeoutAndRetry, FIRESTORE_READ_TIMEOUT_MS } from '@/utils/firestoreTimeout';
+import { withTimeoutAndRetry, CACHED_READ_OPTIONS } from '@/utils/firestoreTimeout';
 import { logError } from '@/utils/errorLogging';
 import { logger } from '@/utils/logger';
-import { getCached, invalidate, dedup, CACHE_KEYS } from '@/lib/dataCache';
+import { getCached, peekCached, invalidate, dedup, CACHE_KEYS } from '@/lib/dataCache';
 import {
-  getBedSizeRecommendation,
-  getGreenManureForMonth,
   getTransitionInputs as getTransitionInputsConfig,
   validateCompanionPair as validateCompanionPairConfig,
 } from '@/config/beds';
 import { getPlantsByBed, deletePlantsForBed } from '@/services/plants';
-import type { BedSizeConditions, BedSizeResult, CompanionValidation } from '@/config/beds';
-import { normalizeBed, getHarvestGapWarnings, getCrossBedStatus } from '@/services/bedLogic';
+import type { CompanionValidation } from '@/config/beds';
+import { normalizeBed } from '@/services/bedLogic';
 
 // Pure domain logic lives in `bedLogic.ts` (no Firestore/RN imports, unit-tested).
 // Re-exported here so existing `@/services/beds` import sites keep working.
-export { normalizeBed, getHarvestGapWarnings, getCrossBedStatus };
+export { normalizeBed, getHarvestGapWarnings, getCrossBedStatus } from '@/services/bedLogic';
 
 const BEDS_COLLECTION = 'beds';
 
@@ -55,9 +48,7 @@ export async function getBeds(): Promise<Bed[]> {
       // while being perfectly alive — and callers treat "missing from this list"
       // as "deleted". `normalizeBed` already defaults the flag on read.
       const q = query(collection(db, BEDS_COLLECTION), where('user_id', '==', user.uid));
-      const snapshot = await withTimeoutAndRetry(() => getDocs(q), {
-        timeoutMs: FIRESTORE_READ_TIMEOUT_MS,
-      });
+      const snapshot = await withTimeoutAndRetry(() => getDocs(q), CACHED_READ_OPTIONS);
 
       const beds = snapshot.docs
         .map((d) => normalizeBed(d.id, d.data() as Record<string, unknown>))
@@ -72,15 +63,38 @@ export async function getBeds(): Promise<Bed[]> {
   });
 }
 
+/**
+ * Warm read for an instant first paint: the in-memory list (fresh or not),
+ * otherwise the AsyncStorage copy. Never touches the network — unlike
+ * `getBeds`, which on a cold start waits on Firestore before falling back.
+ */
+export async function getStoredBeds(): Promise<Bed[]> {
+  const warm = peekCached<Bed[]>(CACHE_KEYS.BEDS);
+  if (warm) return warm;
+  return getData<Bed>(KEYS.BEDS);
+}
+
+/**
+ * One bed as the in-memory list holds it, whatever its age, or null.
+ * Synchronous and network-free: an instant first paint for the bed detail
+ * before `getBed` revalidates.
+ */
+export function peekCachedBed(id: string): Bed | null {
+  return peekCached<Bed[]>(CACHE_KEYS.BEDS)?.find((bed) => bed.id === id) ?? null;
+}
+
 export async function getBed(id: string): Promise<Bed | null> {
   const user = auth.currentUser;
   if (!user) throw new Error('Not authenticated');
   await refreshAuthToken();
 
   try {
-    const snap = await withTimeoutAndRetry(() => getDoc(doc(db, BEDS_COLLECTION, id)), {
-      timeoutMs: FIRESTORE_READ_TIMEOUT_MS,
-    });
+    // The cached-read policy, like the list reads: a stalled link reaches the
+    // stored copy below after one read timeout, not three plus backoff.
+    const snap = await withTimeoutAndRetry(
+      () => getDoc(doc(db, BEDS_COLLECTION, id)),
+      CACHED_READ_OPTIONS
+    );
     if (!snap.exists()) return null;
     return normalizeBed(snap.id, snap.data() as Record<string, unknown>);
   } catch (error) {
@@ -178,9 +192,7 @@ export async function getDeletedBeds(): Promise<Bed[]> {
       where('user_id', '==', user.uid),
       where('is_deleted', '==', true)
     );
-    const snapshot = await withTimeoutAndRetry(() => getDocs(q), {
-      timeoutMs: FIRESTORE_READ_TIMEOUT_MS,
-    });
+    const snapshot = await withTimeoutAndRetry(() => getDocs(q), CACHED_READ_OPTIONS);
     return snapshot.docs.map((d) => normalizeBed(d.id, d.data() as Record<string, unknown>));
   } catch (error) {
     logger.warn('getDeletedBeds: Firestore failed, using cache', error as Error);
@@ -204,14 +216,6 @@ export async function endBedRest(id: string): Promise<void> {
 // (see markTaskDone in services/tasks.ts) — the single completion surface.
 
 // ─── Domain helpers ───────────────────────────────────────────────────────────
-
-export function getBedSizeRecommendationForBed(conditions: BedSizeConditions): BedSizeResult {
-  return getBedSizeRecommendation(conditions);
-}
-
-export function getGreenManureForSeason(month: number): GreenManureRecommendation {
-  return getGreenManureForMonth(month);
-}
 
 export function getTransitionInputs(
   from: CropFamily,

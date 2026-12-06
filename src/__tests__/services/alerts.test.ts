@@ -1,24 +1,20 @@
-import {
-  getFarmAlerts,
-  sortAlerts,
-  isActionable,
-  getTopAlert,
-  ALERT_COMPLETE_FIELD,
-  ATTENTION_MIN_DAYS_OVERDUE,
-} from '@/services/alerts';
+import { getFarmAlerts, isActionable } from '@/services/alerts';
+import { sortAlerts, ATTENTION_MIN_DAYS_OVERDUE } from '@/services/alertsLogic';
 import type { FarmAlert } from '@/types/database.types';
+import { addDaysToDateKey, farmDateKey, farmDateTimeFromKey } from '@/utils/farmDate';
 import { summarizeTodayTasks } from '@/utils/taskSummary';
 import { makePlant } from '../fixtures/plant.fixtures';
 import { makeTaskTemplate } from '../fixtures/task.fixtures';
 
 const NOW = new Date('2026-03-15T12:00:00.000Z').getTime();
 
-/** ISO timestamp `days` before NOW, at the app's 6 PM due-time convention. */
+/**
+ * ISO timestamp `days` before NOW, stamped the way the app stamps a due date:
+ * 6 PM farm time on the farm's calendar day, whatever timezone the test runs in.
+ */
 function dueDaysAgo(days: number): string {
-  const d = new Date(NOW);
-  d.setDate(d.getDate() - days);
-  d.setHours(18, 0, 0, 0);
-  return d.toISOString();
+  const key = addDaysToDateKey(farmDateKey(NOW) ?? '', -days) ?? '';
+  return farmDateTimeFromKey(key, 18)?.toISOString() ?? '';
 }
 
 // Retained for fixtures that construct a pest alert directly. Today no longer
@@ -119,6 +115,26 @@ describe('getFarmAlerts', () => {
       });
       expect(alerts.some((a) => a.type === 'water_needed')).toBe(false);
       expect(ATTENTION_MIN_DAYS_OVERDUE).toBe(1);
+    });
+
+    it('counts overdue days on the farm calendar, not the device’s', () => {
+      // 00:30 on 16 March at the farm, still 15 March in UTC. A task due at
+      // 6 PM farm time on the 14th is two farm days late — the Care Plan's count.
+      const justAfterFarmMidnight = new Date('2026-03-15T19:00:00.000Z').getTime();
+      const alert = getFarmAlerts({
+        plants: [makePlant({ id: 'p2' })],
+        todayTasks: [
+          makeTaskTemplate({
+            id: 't',
+            plant_id: 'p2',
+            task_type: 'water',
+            frequency_days: 10,
+            next_due_at: farmDateTimeFromKey('2026-03-14', 18)?.toISOString() ?? '',
+          }),
+        ],
+        now: justAfterFarmMidnight,
+      }).find((a) => a.type === 'water_needed');
+      expect(alert).toMatchObject({ daysOverdue: 2 });
     });
 
     it('ignores disabled templates — a care type switched off cannot keep firing', () => {
@@ -434,6 +450,161 @@ describe('getFarmAlerts', () => {
       expect(alerts.some((a) => a.type === 'bed_resting_end')).toBe(false);
     });
   });
+
+  // One input reaching every alert family, pinned field for field and in sorted
+  // order — including the unnamed-bed and farm-level title fallbacks, the
+  // default half-cycle for a non-numeric frequency, and harvest-gap warnings.
+  it('emits exactly this for a farm with every kind of alert', () => {
+    const created_at = new Date(NOW).toISOString();
+    const alerts = getFarmAlerts({
+      plants: [
+        makePlant({ id: 'p-sick', name: 'Brinjal', health_status: 'sick' }),
+        makePlant({ id: 'p-ripe', name: 'Okra', expected_harvest_date: dueDaysAgo(1) }),
+        makePlant({ id: 'p-water', name: 'Chilli' }),
+      ],
+      todayTasks: [
+        makeTaskTemplate({
+          id: 't-plant',
+          plant_id: 'p-water',
+          task_type: 'water',
+          frequency_days: 2,
+          next_due_at: dueDaysAgo(3),
+        }),
+        makeTaskTemplate({
+          id: 't-bed',
+          plant_id: null,
+          bed_id: 'b-unnamed',
+          task_type: 'fertilise',
+          frequency_days: 30,
+          next_due_at: dueDaysAgo(2),
+        }),
+        makeTaskTemplate({
+          id: 't-farm',
+          plant_id: null,
+          bed_id: null,
+          task_type: 'prune',
+          frequency_days: Number.NaN,
+          next_due_at: dueDaysAgo(2),
+        }),
+      ],
+      rotationStatuses: [
+        {
+          bed_id: 'b1',
+          has_solanaceae_violation: true,
+          legume_coverage_pct: 10,
+          harvest_gap_warnings: [],
+          coordinator_checklist: [],
+          green_manure_recommendation: null,
+        },
+        {
+          bed_id: 'b2',
+          has_solanaceae_violation: false,
+          legume_coverage_pct: 40,
+          harvest_gap_warnings: [],
+          coordinator_checklist: [],
+          green_manure_recommendation: null,
+        },
+      ],
+      harvestGapWarnings: [
+        { bed_id: 'b1', category: 'leafy', gap_start: '2026-04-01', gap_end: '2026-04-15' },
+      ],
+      bedNames: { b1: 'North Bed' },
+      emptyOrRestingBedCount: 1,
+      now: NOW,
+    });
+
+    expect(alerts).toEqual([
+      {
+        id: 'task_t-plant',
+        type: 'water_needed',
+        templateId: 't-plant',
+        plantId: 'p-water',
+        title: 'Chilli',
+        message: 'Watering overdue by 3 days',
+        severity: 'critical',
+        iconKey: 'alert.water_needed',
+        daysOverdue: 3,
+        created_at,
+      },
+      {
+        id: 'task_t-farm',
+        type: 'prune_due',
+        templateId: 't-farm',
+        title: 'Farm',
+        message: 'Pruning overdue by 2 days',
+        severity: 'critical',
+        iconKey: 'alert.prune_due',
+        daysOverdue: 2,
+        created_at,
+      },
+      {
+        id: 'health_sick_p-sick',
+        type: 'health_sick',
+        plantId: 'p-sick',
+        title: 'Brinjal',
+        message: 'Marked sick — needs care',
+        severity: 'critical',
+        iconKey: 'alert.health_sick',
+        daysOverdue: 0,
+        created_at,
+      },
+      {
+        id: 'rotation_b1',
+        type: 'rotation_due',
+        bedId: 'b1',
+        title: 'North Bed',
+        message: 'Same-family repeat — rotate this bed',
+        severity: 'critical',
+        iconKey: 'alert.rotation_due',
+        daysOverdue: 0,
+        created_at,
+      },
+      {
+        id: 'task_t-bed',
+        type: 'fertilise_due',
+        templateId: 't-bed',
+        bedId: 'b-unnamed',
+        title: 'Bed',
+        message: 'Fertilising overdue by 2 days',
+        severity: 'warning',
+        iconKey: 'alert.fertilise_due',
+        daysOverdue: 2,
+        created_at,
+      },
+      {
+        id: 'harvest_p-ripe',
+        type: 'harvest_due',
+        plantId: 'p-ripe',
+        title: 'Okra',
+        message: 'Harvest overdue by 1 day',
+        severity: 'warning',
+        iconKey: 'alert.harvest_due',
+        daysOverdue: 1,
+        created_at,
+      },
+      {
+        id: 'gap_b1_2026-04-01',
+        type: 'rotation_due',
+        bedId: 'b1',
+        title: 'North Bed',
+        message: 'Harvest gap risk (leafy) — stagger clearing',
+        severity: 'warning',
+        iconKey: 'alert.rotation_due',
+        daysOverdue: 0,
+        created_at,
+      },
+      {
+        id: 'green_manure_2026_3',
+        type: 'bed_resting_end',
+        title: 'Green manure',
+        message: 'Sow Sunhemp in 1 empty bed',
+        severity: 'info',
+        iconKey: 'alert.bed_resting_end',
+        daysOverdue: 0,
+        created_at,
+      },
+    ]);
+  });
 });
 
 describe('sortAlerts', () => {
@@ -498,35 +669,5 @@ describe('isActionable', () => {
     expect(
       isActionable({ ...base, type: 'harvest_due', severity: 'warning', templateId: 't1' })
     ).toBe(false);
-  });
-});
-
-describe('ALERT_COMPLETE_FIELD', () => {
-  it('covers only the card kind that has no task to complete', () => {
-    expect(ALERT_COMPLETE_FIELD).toEqual({ harvest_due: 'last_harvest_date' });
-  });
-
-  it('covers only actionable alert types', () => {
-    const base = {
-      id: 'x',
-      iconKey: 'general.warning' as const,
-      title: '',
-      message: '',
-      created_at: '',
-      daysOverdue: 0,
-    };
-    for (const type of Object.keys(ALERT_COMPLETE_FIELD) as FarmAlert['type'][]) {
-      expect(isActionable({ ...base, type, severity: 'warning' })).toBe(true);
-    }
-  });
-});
-
-describe('getTopAlert', () => {
-  it('returns null for no alerts and the most urgent otherwise', () => {
-    expect(getTopAlert([])).toBeNull();
-    const top = getTopAlert(
-      getFarmAlerts({ plants: [makePlant({ health_status: 'sick' })], now: NOW })
-    );
-    expect(top?.severity).toBe('critical');
   });
 });

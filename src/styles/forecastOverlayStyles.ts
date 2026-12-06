@@ -18,7 +18,8 @@
 
 import { StyleSheet } from 'react-native';
 import type { Theme } from '../theme/colors';
-import { MONO_META } from './typography';
+import { eyebrow, font, radius, shadow } from '@/theme/styleTokens';
+import { monoMeta } from '@/styles/typography';
 import { CARD_GUTTER } from './todayScreenStyles';
 
 export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create> =>
@@ -41,15 +42,15 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       backgroundColor: theme.primaryLight,
       borderWidth: StyleSheet.hairlineWidth,
       borderColor: theme.successBorder,
-      borderRadius: 999,
+      borderRadius: radius(theme, 'chip'),
       paddingHorizontal: 11,
       paddingVertical: 5,
       maxWidth: 140,
     },
     pillText: {
       fontSize: 11.5,
-      fontWeight: '600',
       color: theme.primary,
+      ...font(theme, 'bodyStrong'),
     },
 
     // ─── Notice cards ────────────────────────────────────────────────────────
@@ -77,12 +78,13 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       fontSize: 11.5,
       lineHeight: 17,
       color: theme.textSecondary,
+      ...font(theme, 'body'),
     },
     retryLink: {
       fontSize: 12,
-      fontWeight: '700',
       color: theme.primary,
       paddingVertical: 4,
+      ...font(theme, 'bodyBold'),
     },
 
     // ─── Today card ──────────────────────────────────────────────────────────
@@ -102,18 +104,14 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       gap: 10,
     },
     todayEyebrow: {
-      ...MONO_META,
+      ...monoMeta(theme),
       flex: 1,
       fontSize: 10.5,
-      fontWeight: '600',
-      letterSpacing: 1.2,
-      textTransform: 'uppercase',
       color: theme.heroTextMuted,
     },
     todayCondition: {
-      ...MONO_META,
+      ...monoMeta(theme),
       fontSize: 10.5,
-      fontWeight: '600',
       letterSpacing: 1.2,
       textTransform: 'uppercase',
       color: theme.heroTextMuted,
@@ -126,10 +124,9 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       marginBottom: 16,
     },
     todayTemp: {
-      ...MONO_META,
+      ...monoMeta(theme),
       fontSize: 34,
       lineHeight: 40,
-      fontWeight: '700',
       color: theme.heroText,
     },
 
@@ -153,28 +150,24 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       marginVertical: 2,
     },
     todayStatValue: {
-      ...MONO_META,
+      ...monoMeta(theme),
       fontSize: 20,
       lineHeight: 24,
-      fontWeight: '700',
       color: theme.heroText,
     },
     todayStatLabel: {
-      fontSize: 9.5,
-      fontWeight: '600',
-      letterSpacing: 0.9,
-      textTransform: 'uppercase',
       color: theme.heroTextFaint,
       marginTop: 4,
+      ...eyebrow(theme),
     },
     // Sits under the jobs figure. Overdue work is the one thing on this card
     // that is not weather, so it gets the one alert colour the hero ramp has.
     todayStatNote: {
       fontSize: 10.5,
-      fontWeight: '700',
       color: theme.heroTextMuted,
       marginTop: 3,
       textAlign: 'center',
+      ...font(theme, 'bodyBold'),
     },
     todayStatNoteAlert: {
       color: theme.heroTextAlert,
@@ -182,14 +175,11 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
 
     // ─── Six days ────────────────────────────────────────────────────────────
     sectionLabel: {
-      fontSize: 11,
-      fontWeight: '600',
-      letterSpacing: 1.2,
-      textTransform: 'uppercase',
       color: theme.textTertiary,
       paddingHorizontal: CARD_GUTTER,
       paddingTop: 22,
       paddingBottom: 10,
+      ...eyebrow(theme),
     },
     days: {
       paddingHorizontal: CARD_GUTTER,
@@ -232,21 +222,20 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     dayName: {
       flex: 1,
       fontSize: 13.5,
-      fontWeight: '600',
       color: theme.text,
       letterSpacing: -0.2,
+      ...font(theme, 'bodyStrong'),
     },
     dayTemp: {
-      ...MONO_META,
+      ...monoMeta(theme),
       fontSize: 13.5,
-      fontWeight: '600',
       color: theme.text,
     },
     // The overnight low is the quieter half of the pair, so it is nested in the
     // same line rather than given a column of its own.
     dayTempMin: {
-      fontWeight: '500',
       color: theme.textTertiary,
+      ...font(theme, 'bodyMedium'),
     },
     dayMetaRow: {
       flexDirection: 'row',
@@ -256,15 +245,14 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     },
     dayConditionLabel: {
       fontSize: 12,
-      fontWeight: '600',
       color: theme.textSecondary,
+      ...font(theme, 'bodyStrong'),
     },
     dayRain: {
-      ...MONO_META,
+      ...monoMeta(theme),
       flexShrink: 1,
       textAlign: 'right',
       fontSize: 11.5,
-      fontWeight: '500',
       color: theme.textTertiary,
     },
     daySpacer: {
@@ -274,8 +262,8 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     dayJob: {
       marginTop: 8,
       fontSize: 11.5,
-      fontWeight: '600',
       color: theme.textSecondary,
+      ...font(theme, 'bodyStrong'),
     },
     dayJobOverdue: {
       color: theme.errorDark,
@@ -286,6 +274,12 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       fontSize: 13,
       textAlign: 'center',
       color: theme.textSecondary,
+      ...font(theme, 'body'),
+    },
+    // Day-card placeholders while the first forecast is fetched.
+    loadingDays: {
+      paddingHorizontal: CARD_GUTTER,
+      paddingTop: 0,
     },
     noDataBlock: {
       alignItems: 'center',
@@ -304,13 +298,14 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       alignItems: 'center',
       justifyContent: 'center',
       paddingHorizontal: 18,
-      borderRadius: 22,
+      borderRadius: radius(theme, 'button'),
       backgroundColor: theme.primary,
+      ...shadow(theme, 'button'),
     },
     retryButtonText: {
       fontSize: 13,
-      fontWeight: '700',
       color: theme.textInverse,
+      ...font(theme, 'bodyBold'),
     },
 
     // ─── Source footer ───────────────────────────────────────────────────────
@@ -319,9 +314,8 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       paddingTop: 16,
     },
     footerText: {
-      ...MONO_META,
+      ...monoMeta(theme),
       fontSize: 10,
-      fontWeight: '500',
       lineHeight: 17,
       color: theme.textTertiary,
       textTransform: 'uppercase',
@@ -330,8 +324,8 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       marginTop: 6,
       paddingVertical: 10,
       fontSize: 11,
-      fontWeight: '700',
       color: theme.primary,
       textDecorationLine: 'underline',
+      ...font(theme, 'bodyBold'),
     },
   });

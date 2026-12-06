@@ -25,7 +25,7 @@
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  ActivityIndicator,
+  AppState,
   FlatList,
   LayoutChangeEvent,
   RefreshControl,
@@ -44,9 +44,25 @@ import { useTabBarScroll, TAB_BAR_HEIGHT } from '@/components/FloatingTabBar';
 import { TodayHeader } from '@/components/today/TodayHeader';
 import { PlotHealthFilter } from '@/components/today/PlotCard';
 import { PlotCarousel } from '@/components/today/PlotCarousel';
+import { FirstPlantCard } from '@/components/today/FirstPlantCard';
+import { RefreshNotice } from '@/components/today/RefreshNotice';
+import { useOfflineStatus } from '@/hooks/useOfflineStatus';
+import { refreshNoticeDetail } from '@/utils/refreshNoticeDetail';
 import { NeedsActionRow } from '@/components/today/NeedsActionRow';
 import { SeasonBlock } from '@/components/today/SeasonBlock';
 import { ForecastOverlay } from '@/components/today/ForecastOverlay';
+import {
+  Skeleton,
+  SkeletonCards,
+  SkeletonList,
+  SkeletonTiles,
+  type SkeletonCardSize,
+} from '@/components/skeleton';
+
+/** First-launch placeholder: one plot card's worth of block. */
+const TODAY_SKELETON_CARDS: readonly SkeletonCardSize[] = ['tall'];
+
+const needsActionKey = (item: NeedsActionItem): string => item.alert.id;
 
 export default function TodayScreen(): React.JSX.Element {
   const navigation = useNavigation<TodayScreenNavigationProp>();
@@ -57,7 +73,25 @@ export default function TodayScreen(): React.JSX.Element {
   const listRef = useRef<FlatList<NeedsActionItem>>(null);
   const { onScroll: onTabBarScroll, resetTabBar } = useTabBarScroll();
 
-  const { brief, loading, error, reload, refreshWeatherFor, jobsByDateFor } = useTodayBrief();
+  const {
+    brief,
+    loading,
+    hydrated,
+    refreshFailedAt,
+    lastSyncedAt,
+    reload,
+    refreshWeatherFor,
+    jobsByDateFor,
+  } = useTodayBrief();
+  const { isOnline } = useOfflineStatus();
+
+  // Offline is the global banner's to say; this is a failure the phone did not
+  // see coming — a timeout on a weak signal, or a server error. Dated against
+  // the moment it failed, so render never reads the clock.
+  const refreshNotice =
+    refreshFailedAt !== null && isOnline
+      ? refreshNoticeDetail(lastSyncedAt, refreshFailedAt)
+      : null;
   const [forecastPlotId, setForecastPlotId] = useState<string | null>(null);
 
   const openPlot = useMemo<PlotBrief | null>(
@@ -73,16 +107,45 @@ export default function TodayScreen(): React.JSX.Element {
     }
   }, [route.params, navigation, reload]);
 
+  // The scroll position is deliberately left alone here. Working down the
+  // needs-action list means opening a row and coming back, and returning to the
+  // top each time made the grower find their place again for every item.
+  //
+  // The first focus is the mount, which `useTodayBrief` already loads for — so
+  // only later focuses revalidate. Reloading here too ran a second full read of
+  // every source on each cold start.
+  const hasFocusedRef = useRef(false);
   useFocusEffect(
     useCallback(() => {
-      listRef.current?.scrollToOffset({ offset: 0, animated: false });
       resetTabBar();
-      void reload({ silent: true });
+      if (hasFocusedRef.current) void reload({ silent: true });
+      hasFocusedRef.current = true;
       // Leaving the tab with the overlay open would strand the user on a
       // forecast when they came back.
       return () => setForecastPlotId(null);
     }, [reload, resetTabBar])
   );
+
+  // Pressing the tab is what asks for the top of the brief — from another tab
+  // or from further down this one.
+  useEffect(
+    () =>
+      navigation.addListener('tabPress', () => {
+        listRef.current?.scrollToOffset({ offset: 0, animated: navigation.isFocused() });
+      }),
+    [navigation]
+  );
+
+  // The tab stays mounted while the app is in the background, and coming back
+  // to the foreground is not a focus event — so without this the phone picked
+  // up in the morning still shows last night's brief. Only while this tab is
+  // the one showing: any other tab reloads through the focus effect on return.
+  useEffect(() => {
+    const subscription = AppState.addEventListener('change', (state) => {
+      if (state === 'active' && navigation.isFocused()) void reload({ silent: true });
+    });
+    return () => subscription.remove();
+  }, [navigation, reload]);
 
   // ─── Navigation ────────────────────────────────────────────────────────────
 
@@ -121,21 +184,46 @@ export default function TodayScreen(): React.JSX.Element {
         navigation.navigate('Beds', { screen: 'BedDetail', params: { bedId: alert.bedId } });
       } else {
         // Farm-level alert — the bed list is where it can be acted on.
-        navigation.navigate('Beds', { screen: 'BedList' });
+        navigation.navigate('Beds', { screen: 'BedList', pop: true });
       }
     },
     [navigation]
   );
 
-  const handlePressPlot = useCallback(() => goToCarePlan(), [goToCarePlan]);
+  // With no plots configured there is one card, and it is named after the district
+  // rather than after anything a task or bed is filed under — scoping by its id
+  // would open an empty list, so the whole list is the honest answer there.
+  // Configured plots and the unassigned bucket both resolve the same way on the
+  // other side: the Care Plan through `groupByPlot`, the bed list against
+  // `Bed.parent_location`.
+  const plotsAreConfigured = useMemo(
+    () => brief.plots.some((plot) => plot.isConfigured),
+    [brief.plots]
+  );
 
-  // The card's overdue figure names a section the Care Plan already renders, so
-  // it opens the plan *there* rather than at the top. Filters are still reset —
-  // the plan is not narrowed, the rest of it just sits below the section. The
-  // count is per-plot and the plan is farm-wide, so the plot id is not carried.
+  // The card's counts are this plot's, so the plan opens narrowed to it — the
+  // list has to hold the work the figure just named. The plot lands in the
+  // plan's own filter sheet, where it is visible and clearable. The hero's task
+  // figure is the farm's, and still opens the plan whole.
+  const handlePressPlot = useCallback(
+    (plotId: string) =>
+      navigation.navigate('Care Plan', {
+        resetFilters: true,
+        ...(plotsAreConfigured && { plotFilter: plotId }),
+      }),
+    [navigation, plotsAreConfigured]
+  );
+
+  // The overdue figure also names a section the Care Plan already renders, so it
+  // opens the plan *there* rather than at the top.
   const handlePressOverdue = useCallback(
-    () => navigation.navigate('Care Plan', { resetFilters: true, scrollTo: 'overdue' }),
-    [navigation]
+    (plotId: string) =>
+      navigation.navigate('Care Plan', {
+        resetFilters: true,
+        scrollTo: 'overdue',
+        ...(plotsAreConfigured && { plotFilter: plotId }),
+      }),
+    [navigation, plotsAreConfigured]
   );
   const handlePressWeather = useCallback((plotId: string) => setForecastPlotId(plotId), []);
   const closeForecast = useCallback(() => setForecastPlotId(null), []);
@@ -143,13 +231,21 @@ export default function TodayScreen(): React.JSX.Element {
     if (forecastPlotId) void refreshWeatherFor(forecastPlotId);
   }, [forecastPlotId, refreshWeatherFor]);
   const handleRefresh = useCallback(() => {
-    void reload({ forceWeather: true });
+    void reload({ forceWeather: true, fresh: true });
   }, [reload]);
 
   // The no-beds tile's "Add a bed" link — the one place a card opens the Beds tab
   // without saying which beds it means.
   const goToBeds = useCallback(
-    () => navigation.navigate('Beds', { screen: 'BedList' }),
+    () => navigation.navigate('Beds', { screen: 'BedList', pop: true }),
+    [navigation]
+  );
+
+  // The empty farm's way in. `initial: false` puts the plant list under the form:
+  // without it the form would be the Plants stack's only screen, and Back would
+  // have no list to return to.
+  const goToAddPlant = useCallback(
+    () => navigation.navigate('Plants', { screen: 'PlantForm', initial: false }),
     [navigation]
   );
 
@@ -178,31 +274,25 @@ export default function TodayScreen(): React.JSX.Element {
   // list opens on.
   const handlePressHealth = useCallback(
     (plotId: string, healthFilter: PlotHealthFilter) => {
+      // pop: back to the existing list rather than pushing a second one over
+      // whatever detail screen the Plants stack was left on.
       navigation.navigate('Plants', {
         screen: 'PlantsList',
         params: { healthFilter, plotFilter: plotId },
+        pop: true,
       });
     },
     [navigation]
   );
 
   // The bed counts do the same into the Beds tab: the lifecycle tapped, scoped to
-  // the plot that was tapped.
-  //
-  // With no plots configured there is one card, and it is named after the district
-  // rather than after anything a bed is filed under — scoping by its id would open
-  // an empty list, so the whole list is the honest answer there. Configured plots
-  // and the unassigned bucket both resolve against `Bed.parent_location`.
-  const plotsAreConfigured = useMemo(
-    () => brief.plots.some((plot) => plot.isConfigured),
-    [brief.plots]
-  );
-
+  // the plot that was tapped — on the same `plotsAreConfigured` terms as the plan.
   const handlePressBedStatus = useCallback(
     (plotId: string, lifecycleFilter: BedLifecycle) => {
       navigation.navigate('Beds', {
         screen: 'BedList',
         params: { lifecycleFilter, ...(plotsAreConfigured && { plotFilter: plotId }) },
+        pop: true,
       });
     },
     [navigation, plotsAreConfigured]
@@ -216,26 +306,35 @@ export default function TodayScreen(): React.JSX.Element {
         <TodayHeader
           dateLabel={brief.dateLabel}
           taskCount={brief.remainingTasks}
+          completedCount={brief.completedTasks}
           needActionCount={brief.needActionCount}
           topInset={insets.top}
           onPressTasks={goToCarePlan}
           onPressNeedAction={goToNeedsAction}
         />
 
-        {error !== null && <Text style={styles.errorText}>{error}</Text>}
+        {refreshNotice !== null && (
+          <RefreshNotice detail={refreshNotice} onRetry={handleRefresh} />
+        )}
 
-        {/* The card rides up onto the green. Suppressed while an error is
-            showing, so the card cannot pull up over the message. */}
-        <View style={error === null ? styles.plotsLift : null}>
-          <PlotCarousel
-            plots={brief.plots}
-            onPressPlot={handlePressPlot}
-            onPressOverdue={handlePressOverdue}
-            onPressWeather={handlePressWeather}
-            onPressHealth={handlePressHealth}
-            onPressBedStatus={handlePressBedStatus}
-            onPressBeds={goToBeds}
-          />
+        {/* The card rides up onto the green. Suppressed while the notice is
+            showing, so the card cannot pull up over it. */}
+        <View style={refreshNotice === null ? styles.plotsLift : null}>
+          {/* Nothing planted and no beds: the cards would be a column of
+              noughts, so the way to start stands in their place. */}
+          {brief.isEmptyFarm ? (
+            <FirstPlantCard onPressAddPlant={goToAddPlant} onPressAddBed={goToBeds} />
+          ) : (
+            <PlotCarousel
+              plots={brief.plots}
+              onPressPlot={handlePressPlot}
+              onPressOverdue={handlePressOverdue}
+              onPressWeather={handlePressWeather}
+              onPressHealth={handlePressHealth}
+              onPressBedStatus={handlePressBedStatus}
+              onPressBeds={goToBeds}
+            />
+          )}
         </View>
 
         {/* Withheld on an all-clear day: no heading, no empty row. */}
@@ -250,7 +349,8 @@ export default function TodayScreen(): React.JSX.Element {
     [
       brief,
       insets.top,
-      error,
+      refreshNotice,
+      handleRefresh,
       styles,
       goToCarePlan,
       goToNeedsAction,
@@ -261,6 +361,7 @@ export default function TodayScreen(): React.JSX.Element {
       handlePressHealth,
       handlePressBedStatus,
       goToBeds,
+      goToAddPlant,
     ]
   );
 
@@ -295,22 +396,43 @@ export default function TodayScreen(): React.JSX.Element {
 
   const separator = useCallback(() => <View style={styles.divider} />, [styles]);
 
+  // Stable props, so a re-render of this screen (a sync time, an alert count)
+  // does not re-render the list itself. FlatList is a PureComponent.
+  const listContentStyle = useMemo(
+    () => ({ paddingBottom: TAB_BAR_HEIGHT + Math.max(insets.bottom, 48) + 16 }),
+    [insets.bottom]
+  );
+  const refreshControl = useMemo(
+    () => (
+      <RefreshControl
+        refreshing={loading}
+        onRefresh={handleRefresh}
+        progressViewOffset={insets.top}
+      />
+    ),
+    [loading, handleRefresh, insets.top]
+  );
+
   // True first-ever launch: nothing cached, so there is genuinely nothing to paint.
-  if (loading && brief.plots.length === 0) {
+  // Asked of the hook rather than of the brief — with no plots configured the
+  // brief always carries its one fallback card, so it never looks empty.
+  if (!hydrated) {
     return (
       <View style={styles.container}>
         <TodayHeader
           dateLabel={brief.dateLabel}
           taskCount={0}
+          completedCount={0}
           needActionCount={0}
           topInset={insets.top}
           onPressTasks={goToCarePlan}
           onPressNeedAction={goToNeedsAction}
         />
-        <View style={styles.loadingState}>
-          <ActivityIndicator size="large" color={theme.primary} />
-          <Text style={styles.loadingText}>Loading your farm…</Text>
-        </View>
+        <Skeleton label="Loading your farm" style={styles.loadingState}>
+          <SkeletonCards label="Loading plots" cards={TODAY_SKELETON_CARDS} />
+          <SkeletonList label="Loading jobs" count={3} thumb="none" />
+          <SkeletonTiles label="Loading season" count={2} tall style={styles.loadingTiles} />
+        </Skeleton>
       </View>
     );
   }
@@ -321,23 +443,15 @@ export default function TodayScreen(): React.JSX.Element {
         ref={listRef}
         style={styles.list}
         data={brief.needsAction}
-        keyExtractor={(item) => item.alert.id}
+        keyExtractor={needsActionKey}
         renderItem={renderItem}
         ListHeaderComponent={listHeader}
         ListFooterComponent={listFooter}
         ItemSeparatorComponent={separator}
-        contentContainerStyle={{
-          paddingBottom: TAB_BAR_HEIGHT + Math.max(insets.bottom, 48) + 16,
-        }}
+        contentContainerStyle={listContentStyle}
         onScroll={onTabBarScroll}
         scrollEventThrottle={16}
-        refreshControl={
-          <RefreshControl
-            refreshing={loading}
-            onRefresh={handleRefresh}
-            progressViewOffset={insets.top}
-          />
-        }
+        refreshControl={refreshControl}
       />
 
       {openPlot !== null && (

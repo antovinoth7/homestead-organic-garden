@@ -65,4 +65,55 @@ describe('farmDate', () => {
       expect(farmDateKey('2026-08-21T18:30:00.000Z')).toBe('2026-08-22');
     });
   });
+
+  // farmDateKey computes the key arithmetically (IST is a fixed +05:30) rather
+  // than through Intl, because the schedule helpers call it with a fresh Date
+  // for every task. These pin it to what the Intl formatter it replaced says.
+  describe('farmDateKey arithmetic matches Intl Asia/Kolkata', () => {
+    const reference = new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'Asia/Kolkata',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+    });
+
+    it('agrees across a multi-year sweep, Date and string inputs alike', () => {
+      // An odd step (6 h 37 min) walks the time of day through every hour,
+      // IST midnight included, rather than sampling the same few.
+      const step = (6 * 60 + 37) * 60_000;
+      const mismatches: string[] = [];
+      for (let t = Date.UTC(2024, 0, 1); t < Date.UTC(2028, 0, 1); t += step) {
+        const date = new Date(t);
+        const expected = reference.format(date);
+        if (farmDateKey(date) !== expected || farmDateKey(date.toISOString()) !== expected) {
+          mismatches.push(date.toISOString());
+        }
+      }
+      expect(mismatches).toEqual([]);
+    });
+
+    it.each([
+      ['month end', '2026-01-31T18:29:59.999Z', '2026-01-31'],
+      ['month start', '2026-01-31T18:30:00.000Z', '2026-02-01'],
+      ['year end', '2026-12-31T18:29:59.999Z', '2026-12-31'],
+      ['year start', '2026-12-31T18:30:00.000Z', '2027-01-01'],
+      ['leap day', '2028-02-28T18:30:00.000Z', '2028-02-29'],
+      ['after leap day', '2028-02-29T18:30:00.000Z', '2028-03-01'],
+    ])('rolls the %s over at IST midnight', (_label, iso, expected) => {
+      expect(farmDateKey(new Date(iso))).toBe(expected);
+      expect(reference.format(new Date(iso))).toBe(expected);
+    });
+
+    it('falls back to Intl before IST settled at +05:30', () => {
+      // Wartime India ran at +06:30, so this instant was already the 2nd there;
+      // the fixed-offset arithmetic alone would say the 1st.
+      const wartime = new Date('1943-06-01T18:00:00.000Z');
+      expect(farmDateKey(wartime)).toBe(reference.format(wartime));
+      expect(farmDateKey(wartime)).toBe('1943-06-02');
+    });
+
+    it('still rejects an invalid Date', () => {
+      expect(farmDateKey(new Date(Number.NaN))).toBeNull();
+    });
+  });
 });

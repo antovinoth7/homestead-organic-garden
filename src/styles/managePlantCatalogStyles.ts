@@ -1,6 +1,7 @@
 import { Dimensions, StyleSheet } from 'react-native';
 import type { Theme } from '@/theme/colors';
-import { MONO_FONT } from '@/styles/typography';
+import { border, eyebrow, font, radius, shadow } from '@/theme/styleTokens';
+import { mono } from '@/styles/typography';
 import {
   catalogRowHeight,
   catalogSectionHeaderHeight,
@@ -24,10 +25,7 @@ export { catalogRowTotalHeight } from '@/styles/catalogMetrics';
  */
 const styleCache = new WeakMap<Theme, Map<number, ReturnType<typeof StyleSheet.create>>>();
 
-export const createStyles = (
-  theme: Theme,
-  fontScale = 1
-): ReturnType<typeof StyleSheet.create> => {
+export const createStyles = (theme: Theme, fontScale = 1): ReturnType<typeof StyleSheet.create> => {
   const scale = clampFontScale(fontScale);
 
   let byScale = styleCache.get(theme);
@@ -58,10 +56,11 @@ export const createStyles = (
     backButton: {
       width: 44,
       height: 44,
-      borderRadius: 22,
+      borderRadius: radius(theme, 'iconButton'),
       backgroundColor: theme.primary,
       alignItems: 'center',
       justifyContent: 'center',
+      ...shadow(theme, 'iconButton'),
     },
     headerActions: {
       flexDirection: 'row',
@@ -69,17 +68,6 @@ export const createStyles = (
       gap: 8,
     },
     /** Filled primary circle, matching the Plants screen's header controls. */
-    headerIconBtn: {
-      width: 44,
-      height: 44,
-      borderRadius: 22,
-      backgroundColor: theme.primary,
-      alignItems: 'center',
-      justifyContent: 'center',
-    },
-    headerIconBtnActive: {
-      backgroundColor: theme.accent,
-    },
     // Above the list when the user's own catalog data failed to load. The
     // bundled plants still show, so this is a banner, not an empty state.
     errorBanner: {
@@ -90,92 +78,31 @@ export const createStyles = (
       paddingHorizontal: 14,
       paddingVertical: 10,
       marginBottom: 12,
-      borderRadius: 12,
+      borderRadius: radius(theme, 'card'),
       backgroundColor: theme.backgroundSecondary,
-      borderWidth: 1,
+      borderWidth: border(theme, 'card'),
       borderColor: theme.border,
+      ...shadow(theme, 'card'),
     },
     errorBannerText: {
       flex: 1,
       fontSize: 13,
       color: theme.textSecondary,
+      ...font(theme, 'body'),
     },
     errorBannerAction: {
-      fontWeight: '700',
       color: theme.primary,
-    },
-    /**
-     * How many facets the filter sheet has off default. The funnel now carries
-     * two — category and grouping — so a plain dot could no longer say whether
-     * one or both were in force.
-     */
-    filterBadge: {
-      position: 'absolute',
-      top: 1,
-      right: 1,
-      minWidth: 14,
-      height: 14,
-      borderRadius: 7,
-      backgroundColor: theme.accent,
-      alignItems: 'center',
-      justifyContent: 'center',
-      paddingHorizontal: 2,
-    },
-    filterBadgeText: {
-      fontSize: 9,
-      color: theme.textInverse,
-      fontWeight: '700',
-      lineHeight: 14,
+      ...font(theme, 'bodyBold'),
     },
     /** The chevron that collapses search, mirroring `plantsStyles`. */
-    searchBackBtn: {
-      width: 44,
-      height: 44,
-      borderRadius: 22,
-      backgroundColor: theme.primary,
-      alignItems: 'center',
-      justifyContent: 'center',
-    },
     /** Expanded search row — takes the place of the title in the header bar. */
-    searchExpandedRow: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      gap: 8,
-      flex: 1,
-    },
     title: {
       fontSize: 20,
-      fontWeight: '700',
       color: theme.text,
+      ...font(theme, 'title'),
     },
 
     // ---- Search bar -------------------------------------------------------
-    /**
-     * The field lives inside the header bar, so it carries no outer margins —
-     * the header owns its padding. `flex: 1` is what makes it fill the row
-     * beside the back chevron; without it the pill shrank to its placeholder
-     * and ran past the header's right edge on a narrow screen. Geometry copied
-     * from `plantsStyles.searchExpandedWrapper` so the two screens match.
-     */
-    searchBar: {
-      flex: 1,
-      flexDirection: 'row',
-      alignItems: 'center',
-      gap: 8,
-      paddingHorizontal: 14,
-      paddingVertical: 8,
-      minHeight: 40,
-      borderRadius: 24,
-      backgroundColor: theme.background,
-      borderWidth: 1,
-      borderColor: theme.primary,
-    },
-    searchInput: {
-      flex: 1,
-      fontSize: 16,
-      color: theme.inputText,
-      padding: 0,
-    },
 
     // ---- List -------------------------------------------------------------
     contentWrapper: {
@@ -226,17 +153,18 @@ export const createStyles = (
     plantName: {
       fontSize: 16,
       lineHeight: 20,
-      fontWeight: '600',
       color: theme.text,
       // The English name takes the ellipsis; the Tamil name is often the one a
       // grower here recognises, so it keeps its width.
       flexShrink: 1,
+      ...font(theme, 'bodyStrong'),
     },
     plantTamil: {
       fontSize: 13.5,
       color: theme.textSecondary,
       flexShrink: 0,
       maxWidth: '50%',
+      ...font(theme, 'body'),
     },
     plantSubtitle: {
       fontSize: 12.5,
@@ -245,6 +173,7 @@ export const createStyles = (
       lineHeight: 16,
       color: theme.textSecondary,
       marginTop: 2,
+      ...font(theme, 'body'),
     },
     /** Pressed feedback — TouchableOpacity's fade alone reads as nothing. */
     plantRowPressed: {
@@ -294,16 +223,16 @@ export const createStyles = (
     },
     catalogSectionLetter: {
       fontSize: 13,
-      fontWeight: '700',
       // Tight enough that "Pulses, Oilseeds & Cereals" fits at 400px; shrinks
       // rather than pushing the count off the row.
       letterSpacing: 0.3,
       color: theme.primary,
       flexShrink: 1,
       paddingRight: 8,
+      ...font(theme, 'bodyBold'),
     },
     catalogSectionCount: {
-      fontFamily: MONO_FONT,
+      ...mono(theme),
       fontSize: 11,
       color: theme.textTertiary,
     },
@@ -313,20 +242,20 @@ export const createStyles = (
      * must not add height.
      */
     plantHabit: {
-      fontWeight: '700',
       color: theme.primary,
+      ...font(theme, 'bodyBold'),
     },
     plantCountChip: {
       paddingHorizontal: 8,
       paddingVertical: 2,
-      borderRadius: 10,
+      borderRadius: radius(theme, 'chip'),
       backgroundColor: theme.primaryLight,
       marginRight: 4,
     },
     plantCountChipText: {
       fontSize: 11,
       color: theme.primary,
-      fontWeight: '600',
+      ...font(theme, 'bodyStrong'),
     },
     rowDivider: {
       // Absolute so the hairline paints on the card's bottom edge without adding
@@ -351,16 +280,17 @@ export const createStyles = (
     },
     emptyTitle: {
       fontSize: 15,
-      fontWeight: '600',
       color: theme.text,
       marginTop: 12,
       textAlign: 'center',
+      ...font(theme, 'title'),
     },
     emptyText: {
       fontSize: 13,
       color: theme.textTertiary,
       marginTop: 6,
       textAlign: 'center',
+      ...font(theme, 'body'),
     },
     emptyAction: {
       marginTop: 14,
@@ -371,8 +301,8 @@ export const createStyles = (
     },
     emptyActionText: {
       fontSize: 13,
-      fontWeight: '700',
       color: theme.textInverse,
+      ...font(theme, 'bodyBold'),
     },
 
     // ---- Search results ---------------------------------------------------
@@ -384,14 +314,11 @@ export const createStyles = (
       marginBottom: 8,
     },
     sectionLabel: {
-      fontSize: 12,
-      fontWeight: '700',
-      letterSpacing: 0.6,
-      textTransform: 'uppercase',
       color: theme.textSecondary,
+      ...eyebrow(theme),
     },
     sectionLabelCount: {
-      fontFamily: MONO_FONT,
+      ...mono(theme),
       fontSize: 12,
       color: theme.textTertiary,
     },
@@ -399,11 +326,12 @@ export const createStyles = (
       fontSize: 11.5,
       color: theme.textTertiary,
       marginTop: 2,
+      ...font(theme, 'body'),
     },
     resultHighlight: {
       backgroundColor: theme.accentLight,
       color: theme.warningDark,
-      fontWeight: '700',
+      ...font(theme, 'bodyBold'),
     },
 
     // ---- Recent searches --------------------------------------------------
@@ -416,8 +344,8 @@ export const createStyles = (
     },
     recentClearText: {
       fontSize: 12,
-      fontWeight: '600',
       color: theme.primary,
+      ...font(theme, 'bodyStrong'),
     },
     recentChipRow: {
       flexDirection: 'row',
@@ -430,14 +358,15 @@ export const createStyles = (
       gap: 6,
       paddingHorizontal: 12,
       minHeight: 44,
-      borderRadius: 22,
+      borderRadius: radius(theme, 'chip'),
       backgroundColor: theme.backgroundSecondary,
-      borderWidth: 1,
+      borderWidth: border(theme, 'chip'),
       borderColor: theme.border,
     },
     recentChipText: {
       fontSize: 13,
       color: theme.text,
+      ...font(theme, 'body'),
     },
 
     // ---- "Add as new plant" call to action --------------------------------
@@ -457,10 +386,11 @@ export const createStyles = (
       fontSize: 13,
       lineHeight: 18,
       color: theme.primary,
+      ...font(theme, 'body'),
     },
     createCtaStrong: {
-      fontWeight: '700',
       textDecorationLine: 'underline',
+      ...font(theme, 'bodyBold'),
     },
 
     // ---- Filter sheet (category + grouping) -------------------------------
@@ -471,8 +401,8 @@ export const createStyles = (
     },
     sheetContainer: {
       backgroundColor: theme.background,
-      borderTopLeftRadius: 20,
-      borderTopRightRadius: 20,
+      borderTopLeftRadius: radius(theme, 'sheet'),
+      borderTopRightRadius: radius(theme, 'sheet'),
       paddingHorizontal: 16,
     },
     sheetHeader: {
@@ -485,30 +415,27 @@ export const createStyles = (
     },
     sheetTitle: {
       fontSize: 18,
-      fontWeight: '700',
       color: theme.text,
+      ...font(theme, 'title'),
     },
     sheetSectionTitle: {
-      fontSize: 13,
-      fontWeight: '700',
-      letterSpacing: 0.5,
-      textTransform: 'uppercase',
       color: theme.textSecondary,
       marginTop: 16,
       marginBottom: 8,
+      ...eyebrow(theme),
     },
     /** "Reset" pill — shown only while a facet is off its default. */
     sheetClearBtn: {
       paddingHorizontal: 14,
       minHeight: 44,
       justifyContent: 'center',
-      borderRadius: 22,
+      borderRadius: radius(theme, 'button'),
       backgroundColor: theme.errorLight,
     },
     sheetClearText: {
       fontSize: 13,
-      fontWeight: '600',
       color: theme.error,
+      ...font(theme, 'bodyStrong'),
     },
     /**
      * The sheet holds two facets now — nine category chips and three grouping
@@ -529,10 +456,11 @@ export const createStyles = (
       gap: 6,
       paddingHorizontal: 14,
       minHeight: 44,
-      borderRadius: 22,
+      borderRadius: radius(theme, 'chip'),
       backgroundColor: theme.backgroundSecondary,
-      borderWidth: 1,
+      borderWidth: border(theme, 'chip'),
       borderColor: theme.border,
+      ...shadow(theme, 'chip'),
     },
     sheetChipActive: {
       backgroundColor: theme.primaryLight,
@@ -541,11 +469,11 @@ export const createStyles = (
     sheetChipText: {
       fontSize: 14,
       color: theme.textSecondary,
-      fontWeight: '500',
+      ...font(theme, 'bodyMedium'),
     },
     sheetChipTextActive: {
       color: theme.primary,
-      fontWeight: '600',
+      ...font(theme, 'bodyStrong'),
     },
     /**
      * The " (n)" on a category chip. A zero is information — "this category is

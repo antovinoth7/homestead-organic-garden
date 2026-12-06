@@ -1,12 +1,12 @@
 import { useState, useCallback, useRef } from 'react';
 import { useFocusEffect } from '@react-navigation/native';
-import { Bed, GrowthStage, Plant } from '@/types/database.types';
+import { Bed, Plant } from '@/types/database.types';
 import { getBeds } from '@/services/beds';
 import { getAllPlants, getStoredPlants } from '@/services/plants';
 import { isPlantArchived } from '@/utils/plantHelpers';
 import { isPlantWaterOverdue } from '@/utils/plantWatering';
-import { buildBedPreview } from '@/utils/bedPreview';
 import { logError } from '@/utils/errorLogging';
+import { reuseUnchanged } from '@/utils/structuralShare';
 
 export interface BedWithCoverage extends Bed {
   legume_coverage_pct: number;
@@ -14,10 +14,6 @@ export interface BedWithCoverage extends Bed {
   active_plant_count: number;
   /** True when at least one active plant in the bed is due/overdue for watering. */
   water_overdue: boolean;
-  /** Plant names for the bed card's mini thumbnails — at most MAX_PREVIEW_PINS. */
-  preview_plant_names: string[];
-  /** Stage most of the bed's plants are in; null when none has one recorded. */
-  dominant_stage: GrowthStage | null;
 }
 
 interface UseBedDataResult {
@@ -62,22 +58,20 @@ export function useBedData(): UseBedDataResult {
       const enriched = rawBeds.map((bed) => {
         const bedPlants = plantsByBed.get(bed.id) ?? [];
         const activePlants = bedPlants.filter((p) => !isPlantArchived(p));
-        // The plants are already in hand, so the card's grid pins and stage
-        // badge cost nothing beyond this pass.
-        const preview = buildBedPreview(activePlants);
         return {
           ...bed,
           legume_coverage_pct: computeLegumePct(bedPlants),
           plant_count: bedPlants.length,
           active_plant_count: activePlants.length,
           water_overdue: activePlants.some((p) => isPlantWaterOverdue(p, now)),
-          preview_plant_names: preview.plantNames,
-          dominant_stage: preview.dominantStage,
         };
       });
       // Newest beds first.
       enriched.sort((a, b) => (b.created_at ?? '').localeCompare(a.created_at ?? ''));
-      setBeds(enriched);
+      // Every bed is rebuilt above, so keep the previous object for each one
+      // whose content did not change: otherwise every memoized BedCard
+      // re-rendered on every focus of the Beds tab.
+      setBeds((prev) => reuseUnchanged(prev, enriched));
     } catch (err) {
       logError('network', 'useBedData: failed to load beds', err as Error);
       setError('Failed to load beds');
@@ -91,7 +85,8 @@ export function useBedData(): UseBedDataResult {
   const hasLoadedRef = useRef(false);
   useFocusEffect(
     useCallback(() => {
-      load({ silent: hasLoadedRef.current });
+      // load() catches its own errors and surfaces them via `error` state.
+      void load({ silent: hasLoadedRef.current });
       hasLoadedRef.current = true;
     }, [load])
   );

@@ -27,6 +27,7 @@ import {
   resolveActiveZone,
   TAMIL_NADU_METEOROLOGICAL_ZONE,
 } from '@/config/zones';
+import { CACHE_KEYS, invalidate, invalidatePrefix } from '@/lib/dataCache';
 import { getFarmAlerts, isActionable } from '@/services/alerts';
 import { getCrossBedStatus, getHarvestGapWarnings } from '@/services/beds';
 import { createEmptyProfiles, getProfileEntry } from '@/services/plantProfiles';
@@ -38,8 +39,10 @@ import {
 import { resolveWeatherCoords, WEATHER_FRESH_MS } from '@/services/weather';
 import { useWeatherByPlot } from '@/hooks/useWeatherByPlot';
 import { useWeatherLocations, WeatherPlot } from '@/hooks/useWeatherLocations';
+import { advanceDay, advanceStaleCheck } from '@/utils/briefClock';
 import { getErrorMessage } from '@/utils/errorLogging';
 import { locationKey } from '@/utils/locationHelpers';
+import { isNetworkAvailable } from '@/utils/networkState';
 import { buildNeedsActionItems } from '@/utils/needsActionItems';
 import { filterPotAndGround, getPlantHealthSummary } from '@/utils/plantHealth';
 import { getPlantCareProfile } from '@/utils/plantCareDefaults';
@@ -48,6 +51,7 @@ import { getPerennialCareBrief } from '@/utils/perennialCare';
 import { countBedLifecycles } from '@/utils/plotBedCounts';
 import { buildPlotBriefLine } from '@/utils/plotBriefLine';
 import { groupByPlot } from '@/utils/plotGrouping';
+import { isJsonEqual, reuseUnchanged } from '@/utils/structuralShare';
 import { getSeasonProgress } from '@/utils/seasonProgress';
 import { toPlantNowChips } from '@/utils/sowNowChips';
 import { countRemaining, summarizeTasksByPlot, summarizeTodayTasks } from '@/utils/taskSummary';
@@ -60,8 +64,36 @@ export interface UseTodayBriefResult {
   brief: TodayBrief;
   /** True only on a cold start with nothing cached to paint. */
   loading: boolean;
+  /**
+   * False until there is something real to paint — the caches, or the first
+   * load settling either way. The brief cannot say this itself: with no plots
+   * configured it always carries one fallback card, loaded or not.
+   */
+  hydrated: boolean;
   error: string | null;
-  reload: (options?: { silent?: boolean; forceWeather?: boolean }) => Promise<void>;
+  /**
+   * When the last load threw (epoch ms), silent or not — the brief on screen is
+   * then older than it looks. `null` once a load succeeds. A time rather than a
+   * flag so the notice can date the data against it without reading the clock
+   * during render.
+   */
+  refreshFailedAt: number | null;
+  /**
+   * When the sources were last read with the network up (epoch ms), or `null`
+   * when they have not been this session. A load that succeeds offline is
+   * served from the local store and does not move it.
+   */
+  lastSyncedAt: number | null;
+  /**
+   * Re-read the sources. `fresh` (pull-to-refresh) drops the in-memory copies
+   * first so the reads go to Firestore instead of returning what was fetched
+   * moments ago.
+   */
+  reload: (options?: {
+    silent?: boolean;
+    forceWeather?: boolean;
+    fresh?: boolean;
+  }) => Promise<void>;
   /** Force-refresh one plot from the forecast overlay. */
   refreshWeatherFor: (plotId: string) => Promise<void>;
   /**
@@ -84,6 +116,33 @@ const EMPTY_SOURCES: TodayBriefSources = {
   profiles: createEmptyProfiles(),
 };
 
+/** `next` when it differs from `prev` by content, else `prev`. */
+const sameOr = <T>(prev: T, next: T): T => (isJsonEqual(prev, next) ? prev : next);
+
+/**
+ * `next`, keeping `prev`'s value for every field whose content did not change —
+ * and `prev` itself when none did, so the `setSources` bails out. Every reload
+ * re-filters tasks, logs and templates into new arrays (`scopeToKnownPlants`),
+ * and the derived alerts, plot groups and cards below key off those fields:
+ * without this, switching to Today re-derived all of it for identical data.
+ */
+function shareSources(prev: TodayBriefSources, next: TodayBriefSources): TodayBriefSources {
+  const shared: TodayBriefSources = {
+    tasks: reuseUnchanged(prev.tasks, next.tasks),
+    logs: reuseUnchanged(prev.logs, next.logs),
+    allTemplates: reuseUnchanged(prev.allTemplates, next.allTemplates),
+    plants: reuseUnchanged(prev.plants, next.plants),
+    beds: reuseUnchanged(prev.beds, next.beds),
+    locationConfig: sameOr(prev.locationConfig, next.locationConfig),
+    farmConfig: sameOr(prev.farmConfig, next.farmConfig),
+    profiles: sameOr(prev.profiles, next.profiles),
+  };
+  const unchanged = (Object.keys(shared) as (keyof TodayBriefSources)[]).every(
+    (key) => shared[key] === prev[key]
+  );
+  return unchanged ? prev : shared;
+}
+
 /**
  * "Friday, 31 July" — en-GB puts the day before the month, as the design does.
  * The weekday is formatted separately because `toLocaleDateString` runs the
@@ -99,7 +158,27 @@ export function useTodayBrief(): UseTodayBriefResult {
   const [sources, setSources] = useState<TodayBriefSources>(EMPTY_SOURCES);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [hydrated, setHydrated] = useState(false);
+  const [refreshFailedAt, setRefreshFailedAt] = useState<number | null>(null);
+  const [lastSyncedAt, setLastSyncedAt] = useState<number | null>(null);
+  // `sources` came from a real read — the caches or a load — rather than being
+  // the zeroed placeholder. Only then can an empty brief mean an empty farm.
+  const [hasRealData, setHasRealData] = useState(false);
   const isMountedRef = useRef(true);
+
+  // The day everything dated is derived from, and when weather staleness was
+  // last read. State rather than `new Date()` inside the memos: this screen
+  // stays mounted for the life of the process, so a memo that read the clock
+  // once kept yesterday's season day and planting windows until a restart.
+  // Both only change identity when they have gone out of date — see `briefClock`.
+  const [today, setToday] = useState(() => new Date());
+  const [staleCheckedAt, setStaleCheckedAt] = useState(() => Date.now());
+
+  const refreshClock = useCallback(() => {
+    const now = new Date();
+    setToday((prev) => advanceDay(prev, now));
+    setStaleCheckedAt((prev) => advanceStaleCheck(prev, now.getTime()));
+  }, []);
 
   const { plots: configuredWeatherPlots, loading: weatherLocationsLoading } = useWeatherLocations();
 
@@ -108,13 +187,24 @@ export function useTodayBrief(): UseTodayBriefResult {
     try {
       const next = await getTodayBriefSources();
       if (!isMountedRef.current) return;
-      setSources(next);
+      setSources((prev) => shareSources(prev, next));
       setError(null);
+      setRefreshFailedAt(null);
+      setHasRealData(true);
+      // The Care Plan's rule: only a read made online is a sync. Offline, the
+      // services answer from the local store and this succeeds without one.
+      if (isNetworkAvailable()) setLastSyncedAt(Date.now());
     } catch (err: unknown) {
       if (!isMountedRef.current) return;
       if (!options?.silent) setError(getErrorMessage(err));
+      // Silent reloads too: those are the ones that used to fail unseen.
+      setRefreshFailedAt(Date.now());
     } finally {
-      if (isMountedRef.current && !options?.silent) setLoading(false);
+      if (isMountedRef.current) {
+        if (!options?.silent) setLoading(false);
+        // Either way: a failed first load has an error to show, not a skeleton.
+        setHydrated(true);
+      }
     }
   }, []);
 
@@ -124,8 +214,10 @@ export function useTodayBrief(): UseTodayBriefResult {
     try {
       const stored = await getStoredTodayBriefSources();
       if (!isMountedRef.current || !stored) return false;
-      setSources(stored);
+      setSources((prev) => shareSources(prev, stored));
       setLoading(false);
+      setHydrated(true);
+      setHasRealData(true);
       return true;
     } catch {
       return false;
@@ -307,11 +399,14 @@ export function useTodayBrief(): UseTodayBriefResult {
           conditionLabel: description.label,
           conditionIconKey: description.iconKey,
           fetched_at: fetchedAt,
-          // Deliberately impure: staleness is a function of elapsed time, so it
-          // must be re-read rather than frozen. Freezing it at mount would leave
-          // a Today screen open past WEATHER_FRESH_MS (3h) claiming fresh data.
-          // eslint-disable-next-line react-hooks/purity
-          stale: fetchedAt ? Date.now() - new Date(fetchedAt).getTime() > WEATHER_FRESH_MS : false,
+          // Staleness is a function of elapsed time, so it is measured against
+          // a clock reading that every reload and foreground retakes. Reading
+          // the clock in here instead froze the answer for as long as the other
+          // inputs held still, leaving a screen open past WEATHER_FRESH_MS (3h)
+          // claiming fresh data.
+          stale: fetchedAt
+            ? staleCheckedAt - new Date(fetchedAt).getTime() > WEATHER_FRESH_MS
+            : false,
           // Covers revalidation, not just the cold fetch: the overlay's stale
           // banner only exists when a forecast is already painted, so gating
           // this on `forecast === null` left its Retry with no feedback at all.
@@ -325,6 +420,7 @@ export function useTodayBrief(): UseTodayBriefResult {
     fallbackWeatherPlot,
     byPlotName,
     weatherLoading,
+    staleCheckedAt,
     district,
     bedsById,
     bedNames,
@@ -334,17 +430,18 @@ export function useTodayBrief(): UseTodayBriefResult {
 
   const totals = useMemo(() => summarizeTodayTasks(tasks, logs), [tasks, logs]);
   const season = useMemo(
-    () => getSeasonProgress(new Date(), activeZone ?? TAMIL_NADU_METEOROLOGICAL_ZONE),
-    [activeZone]
+    () => getSeasonProgress(today, activeZone ?? TAMIL_NADU_METEOROLOGICAL_ZONE),
+    [today, activeZone]
   );
   const month = useMemo(
-    () => getMonthlyHighlight(new Date(), activeZone, season.seasonId),
-    [activeZone, season.seasonId]
+    () => getMonthlyHighlight(today, activeZone, season.seasonId),
+    [today, activeZone, season.seasonId]
   );
 
   const windows = useMemo(
-    () => (activeZone ? getTamilNaduPlantingWindows(activeZone.id as AgroClimaticZoneId) : null),
-    [activeZone]
+    () =>
+      activeZone ? getTamilNaduPlantingWindows(activeZone.id as AgroClimaticZoneId, today) : null,
+    [today, activeZone]
   );
 
   // Bound to the loaded profiles so `sowNowChips` stays a pure util with no
@@ -436,9 +533,14 @@ export function useTodayBrief(): UseTodayBriefResult {
 
   const brief = useMemo<TodayBrief>(
     () => ({
-      dateLabel: formatDateLabel(new Date()),
+      dateLabel: formatDateLabel(today),
       remainingTasks: countRemaining(totals),
+      completedTasks: totals.completed,
       needActionCount: needsAction.length,
+      // Not on the placeholder: a first load that failed with nothing cached
+      // would otherwise tell a grower with a full farm that it is empty.
+      isEmptyFarm:
+        hasRealData && plotBriefs.every((plot) => plot.cropCount === 0 && plot.bedCount === 0),
       plots: plotBriefs,
       needsAction,
       season,
@@ -456,7 +558,9 @@ export function useTodayBrief(): UseTodayBriefResult {
       perennialCare,
     }),
     [
+      today,
       totals,
+      hasRealData,
       needsAction,
       plotBriefs,
       season,
@@ -493,10 +597,15 @@ export function useTodayBrief(): UseTodayBriefResult {
   );
 
   const reload = useCallback(
-    async (options?: { silent?: boolean; forceWeather?: boolean }) => {
+    async (options?: { silent?: boolean; forceWeather?: boolean; fresh?: boolean }) => {
+      refreshClock();
+      if (options?.fresh) {
+        invalidate(CACHE_KEYS.TODAY_TASK_LOGS, CACHE_KEYS.TASK_TEMPLATES, CACHE_KEYS.BEDS);
+        invalidatePrefix(CACHE_KEYS.LOCATIONS);
+      }
       await Promise.all([load(options), refreshWeather({ force: options?.forceWeather })]);
     },
-    [load, refreshWeather]
+    [load, refreshClock, refreshWeather]
   );
 
   const refreshWeatherFor = useCallback(
@@ -513,5 +622,15 @@ export function useTodayBrief(): UseTodayBriefResult {
     [fallbackWeatherPlot, grouping.groups, refreshWeather, weatherPlotByKey, weatherPlots]
   );
 
-  return { brief, loading, error, reload, refreshWeatherFor, jobsByDateFor };
+  return {
+    brief,
+    loading,
+    hydrated,
+    error,
+    refreshFailedAt,
+    lastSyncedAt,
+    reload,
+    refreshWeatherFor,
+    jobsByDateFor,
+  };
 }

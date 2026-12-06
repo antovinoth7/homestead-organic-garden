@@ -31,7 +31,7 @@ import {
 import type { Bed, TaskType } from '../types/database.types';
 import type { PlotGroup } from '../utils/plotGrouping';
 
-export type CareGroupByOption = 'none' | 'location' | 'type' | 'plant';
+export type CareGroupByOption = 'time' | 'none' | 'location' | 'type' | 'plant';
 type Styles = ReturnType<typeof createStyles>;
 
 const SORT_OPTIONS: readonly {
@@ -44,6 +44,7 @@ const SORT_OPTIONS: readonly {
 ];
 
 const GROUP_OPTIONS: readonly { value: CareGroupByOption; label: string }[] = [
+  { value: 'time', label: 'Time of day' },
   { value: 'none', label: 'No Grouping' },
   { value: 'location', label: 'Location' },
   { value: 'type', label: 'Type' },
@@ -78,7 +79,7 @@ export interface CareTaskFilterSheetProps {
   sortBy: TaskSortOption;
   /** Plots that actually hold tasks, in configured order. */
   plotGroups: PlotGroup[];
-  /** Beds offered by the bed filter — empty outside the Beds segment. */
+  /** Beds offered by the bed filter — only those carrying a task. */
   beds: Bed[];
   /** False when nothing on the plan names a time, so the section is pointless. */
   showTimeFilter: boolean;
@@ -302,7 +303,7 @@ export function CareTaskFilterSheet({
             </>
           )}
 
-          {/* Bed — only supplied in the Beds segment, where every task has one. */}
+          {/* Bed — offered whenever some task sits on a bed. */}
           {beds.length > 0 && (
             <>
               <Text style={styles.sheetSectionTitle}>

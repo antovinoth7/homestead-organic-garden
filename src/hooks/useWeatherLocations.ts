@@ -1,13 +1,18 @@
 /**
- * useWeatherLocations — resolves the set of plots the WeatherCard should show a
- * forecast for. Each plot gets coordinates via `resolveWeatherCoords` (plot GPS
+ * useWeatherLocations — resolves the set of plots the Today screen and the Care
+ * Plan show a forecast for. Each plot gets coordinates via `resolveWeatherCoords` (plot GPS
  * → farm district → Kanyakumari default). With no plots configured it emits a
- * single fallback plot named after the district. Both reads are cached, so this
- * is cheap on the dashboard.
+ * single fallback plot named after the district.
+ *
+ * The plots are built from the locally stored location config first, then
+ * rebuilt from the server's copy. `getLocationConfig` goes to Firestore whenever
+ * its in-memory copy has lapsed — always, on a cold start — and every forecast
+ * request waited on that round trip before it could even begin.
  */
 
 import { useState, useEffect } from 'react';
-import { getLocationConfig } from '@/services/locations';
+import { FarmConfig, LocationConfig } from '@/types/database.types';
+import { getLocationConfig, getStoredLocationConfig } from '@/services/locations';
 import { getFarmConfig } from '@/services/farmCapacity';
 import { resolveWeatherCoords } from '@/services/weather';
 
@@ -23,6 +28,26 @@ export interface UseWeatherLocationsResult {
   loading: boolean;
 }
 
+function buildWeatherPlots(locationConfig: LocationConfig, farmConfig: FarmConfig): WeatherPlot[] {
+  const district = farmConfig.district;
+  const profiles = locationConfig.parentLocationProfiles ?? {};
+  const parents = locationConfig.parentLocations ?? [];
+
+  return parents.length > 0
+    ? parents.map((name) => ({ name, ...resolveWeatherCoords(profiles[name], district) }))
+    : [{ name: district ?? 'My Farm', ...resolveWeatherCoords(undefined, district) }];
+}
+
+const samePlot = (a: WeatherPlot, b: WeatherPlot): boolean =>
+  a.name === b.name && a.lat === b.lat && a.lng === b.lng && a.source === b.source;
+
+/** `next`, or `prev` itself when it holds the same plots — consumers memo on it. */
+function keepIfSame(prev: WeatherPlot[], next: WeatherPlot[]): WeatherPlot[] {
+  return prev.length === next.length && prev.every((plot, i) => samePlot(plot, next[i]!))
+    ? prev
+    : next;
+}
+
 export function useWeatherLocations(): UseWeatherLocationsResult {
   const [plots, setPlots] = useState<WeatherPlot[]>([]);
   const [loading, setLoading] = useState(true);
@@ -32,25 +57,24 @@ export function useWeatherLocations(): UseWeatherLocationsResult {
 
     (async () => {
       try {
-        const [locationConfig, farmConfig] = await Promise.all([
-          getLocationConfig(),
+        const [storedLocations, farmConfig] = await Promise.all([
+          getStoredLocationConfig(),
           getFarmConfig(),
         ]);
         if (!mounted) return;
+        setPlots((prev) => keepIfSame(prev, buildWeatherPlots(storedLocations, farmConfig)));
+        setLoading(false);
 
-        const district = farmConfig.district;
-        const profiles = locationConfig.parentLocationProfiles ?? {};
-        const parents = locationConfig.parentLocations ?? [];
-
-        const built: WeatherPlot[] =
-          parents.length > 0
-            ? parents.map((name) => ({ name, ...resolveWeatherCoords(profiles[name], district) }))
-            : [{ name: district ?? 'My Farm', ...resolveWeatherCoords(undefined, district) }];
-
-        setPlots(built);
+        const locationConfig = await getLocationConfig();
+        if (!mounted) return;
+        setPlots((prev) => keepIfSame(prev, buildWeatherPlots(locationConfig, farmConfig)));
       } catch {
         if (mounted) {
-          setPlots([{ name: 'My Farm', ...resolveWeatherCoords(undefined, undefined) }]);
+          setPlots((prev) =>
+            prev.length > 0
+              ? prev
+              : [{ name: 'My Farm', ...resolveWeatherCoords(undefined, undefined) }]
+          );
         }
       } finally {
         if (mounted) setLoading(false);

@@ -9,14 +9,7 @@ import { logger } from '@/utils/logger';
 import { FARM_TIMEZONE } from '@/utils/weatherWords';
 import { isValidWeatherCoordinates } from './weatherLogic';
 
-export {
-  hasRainSoon,
-  isRainPredictedOnDate,
-  isValidWeatherCoordinates,
-  resolveWeatherCoords,
-  wateringAdvice,
-} from './weatherLogic';
-export type { WeatherCoords, WateringAdvice } from './weatherLogic';
+export { resolveWeatherCoords } from './weatherLogic';
 
 export const KANYAKUMARI_LAT = 8.0883;
 export const KANYAKUMARI_LNG = 77.5385;
@@ -125,7 +118,7 @@ export function parseOpenMeteoForecast(value: unknown): WeatherForecast {
   );
   const windSpeeds =
     json.daily?.wind_speed_10m_max == null
-      ? Array<number | null>(length).fill(null)
+      ? new Array<number | null>(length).fill(null)
       : asOptionalNumberArray(json.daily.wind_speed_10m_max, length, 'wind_speed_10m_max');
 
   const daily: DailyWeather[] = times.map((date, i) => {
@@ -179,74 +172,115 @@ export function parseOpenMeteoForecast(value: unknown): WeatherForecast {
   };
 }
 
-/** Validate and upgrade cached data written by older app versions. */
-export function normalizeCachedForecast(value: unknown): WeatherForecast | null {
-  if (!value || typeof value !== 'object') return null;
-  const raw = value as Partial<WeatherForecast> & { daily?: unknown };
+type RawCachedForecast = Partial<WeatherForecast> & { daily?: unknown };
+type CheckedCachedForecast = RawCachedForecast & {
+  latitude: number;
+  longitude: number;
+  fetched_at: string;
+  daily: unknown[];
+};
+
+/** Coordinates, fetch time and a 1–7 day list are all present and valid. */
+function isValidCachedHeader(raw: RawCachedForecast): raw is CheckedCachedForecast {
+  return (
+    typeof raw.latitude === 'number' &&
+    typeof raw.longitude === 'number' &&
+    isValidWeatherCoordinates(raw.latitude, raw.longitude) &&
+    typeof raw.fetched_at === 'string' &&
+    !Number.isNaN(new Date(raw.fetched_at).getTime()) &&
+    Array.isArray(raw.daily) &&
+    raw.daily.length >= 1 &&
+    raw.daily.length <= 7
+  );
+}
+
+/** `v` when it is a finite number within [min, max], else null. */
+function numberInRange(v: unknown, min: number, max = Infinity): number | null {
+  return typeof v === 'number' && Number.isFinite(v) && v >= min && v <= max ? v : null;
+}
+
+/** `v` when it is an integer within [min, max], else null. */
+function integerInRange(v: unknown, min: number, max: number): number | null {
+  return Number.isInteger(v) ? numberInRange(v, min, max) : null;
+}
+
+/**
+ * One cached day, or null when a required field is missing or out of range.
+ * Optional fields that fail their range check are cleared to null instead.
+ */
+function normalizeCachedDay(item: unknown): DailyWeather | null {
+  if (!item || typeof item !== 'object') return null;
+  const day = item as Partial<DailyWeather>;
   if (
-    typeof raw.latitude !== 'number' ||
-    typeof raw.longitude !== 'number' ||
-    !isValidWeatherCoordinates(raw.latitude, raw.longitude) ||
-    typeof raw.fetched_at !== 'string' ||
-    Number.isNaN(new Date(raw.fetched_at).getTime()) ||
-    !Array.isArray(raw.daily) ||
-    raw.daily.length < 1 ||
-    raw.daily.length > 7
+    !isValidDate(day.date) ||
+    typeof day.tempMaxC !== 'number' ||
+    !Number.isFinite(day.tempMaxC) ||
+    typeof day.tempMinC !== 'number' ||
+    !Number.isFinite(day.tempMinC) ||
+    typeof day.precipitationMm !== 'number' ||
+    !Number.isFinite(day.precipitationMm) ||
+    day.tempMaxC < -100 ||
+    day.tempMaxC > 70 ||
+    day.tempMinC < -100 ||
+    day.tempMinC > 70 ||
+    day.tempMinC > day.tempMaxC ||
+    day.precipitationMm < 0 ||
+    day.precipitationMm > 2000
   ) {
     return null;
   }
+  return {
+    date: day.date,
+    tempMaxC: day.tempMaxC,
+    tempMinC: day.tempMinC,
+    precipitationMm: day.precipitationMm,
+    weatherCode: integerInRange(day.weatherCode, 0, 99),
+    precipitationProbabilityPct: numberInRange(day.precipitationProbabilityPct, 0, 100),
+    windSpeedMaxKph: numberInRange(day.windSpeedMaxKph, 0),
+  };
+}
+
+/**
+ * The normalized view of each cached object, so reading a cached forecast twice
+ * hands back the same instance. Normalizing builds a new object every time, and
+ * the Today brief keys its plot cards off forecast identity: before this, every
+ * focus re-read the same fresh forecast as a new object and rebuilt, and
+ * re-rendered, every plot card. Each result also maps to itself, so a
+ * normalized forecast stored back in the cache (as `dedup` does with whatever
+ * the fetch returned) keeps its identity too. A `WeakMap`, so a forecast the
+ * cache has dropped is not kept alive here.
+ */
+const normalizedForecasts = new WeakMap<object, WeatherForecast | null>();
+
+/** Validate and upgrade cached data written by older app versions. */
+export function normalizeCachedForecast(value: unknown): WeatherForecast | null {
+  if (!value || typeof value !== 'object') return null;
+  const known = normalizedForecasts.get(value);
+  if (known !== undefined) return known;
+
+  const normalized = normalizeForecastObject(value);
+  normalizedForecasts.set(value, normalized);
+  if (normalized) normalizedForecasts.set(normalized, normalized);
+  return normalized;
+}
+
+/** True when the forecast was fetched within `WEATHER_FRESH_MS` of `now`. */
+export function isForecastFresh(
+  forecast: WeatherForecast | null,
+  now: number = Date.now()
+): forecast is WeatherForecast {
+  return forecast !== null && now - new Date(forecast.fetched_at).getTime() < WEATHER_FRESH_MS;
+}
+
+function normalizeForecastObject(value: object): WeatherForecast | null {
+  const raw = value as RawCachedForecast;
+  if (!isValidCachedHeader(raw)) return null;
 
   const daily: DailyWeather[] = [];
   for (const item of raw.daily) {
-    if (!item || typeof item !== 'object') return null;
-    const day = item as Partial<DailyWeather>;
-    if (
-      !isValidDate(day.date) ||
-      typeof day.tempMaxC !== 'number' ||
-      !Number.isFinite(day.tempMaxC) ||
-      typeof day.tempMinC !== 'number' ||
-      !Number.isFinite(day.tempMinC) ||
-      typeof day.precipitationMm !== 'number' ||
-      !Number.isFinite(day.precipitationMm) ||
-      day.tempMaxC < -100 ||
-      day.tempMaxC > 70 ||
-      day.tempMinC < -100 ||
-      day.tempMinC > 70 ||
-      day.tempMinC > day.tempMaxC ||
-      day.precipitationMm < 0 ||
-      day.precipitationMm > 2000
-    ) {
-      return null;
-    }
-    const weatherCode =
-      typeof day.weatherCode === 'number' &&
-      Number.isInteger(day.weatherCode) &&
-      day.weatherCode >= 0 &&
-      day.weatherCode <= 99
-        ? day.weatherCode
-        : null;
-    const precipitationProbabilityPct =
-      typeof day.precipitationProbabilityPct === 'number' &&
-      Number.isFinite(day.precipitationProbabilityPct) &&
-      day.precipitationProbabilityPct >= 0 &&
-      day.precipitationProbabilityPct <= 100
-        ? day.precipitationProbabilityPct
-        : null;
-    const windSpeedMaxKph =
-      typeof day.windSpeedMaxKph === 'number' &&
-      Number.isFinite(day.windSpeedMaxKph) &&
-      day.windSpeedMaxKph >= 0
-        ? day.windSpeedMaxKph
-        : null;
-    daily.push({
-      date: day.date,
-      tempMaxC: day.tempMaxC,
-      tempMinC: day.tempMinC,
-      precipitationMm: day.precipitationMm,
-      weatherCode,
-      precipitationProbabilityPct,
-      windSpeedMaxKph,
-    });
+    const day = normalizeCachedDay(item);
+    if (!day) return null;
+    daily.push(day);
   }
 
   if (new Set(daily.map((day) => day.date)).size !== daily.length) return null;
@@ -268,7 +302,7 @@ function cacheKey(lat: number, lng: number): string {
 
 const STORAGE_PREFIX = `${KEYS.WEATHER}:${CACHE_KEYS.WEATHER}:`;
 /** The shape `cacheKey` writes today — anything else under the prefix is stale. */
-const CURRENT_STORAGE_KEY = new RegExp(`^${STORAGE_PREFIX}-?\\d+\\.\\d{4},-?\\d+\\.\\d{4}$`);
+const CURRENT_STORAGE_KEY = new RegExp(String.raw`^${STORAGE_PREFIX}-?\d+\.\d{4},-?\d+\.\d{4}$`);
 
 /**
  * The cache key used two decimals before this version, so every forecast a
@@ -317,6 +351,10 @@ let primaryCoords: { lat: number; lng: number } | null = null;
  * Plan already makes for its rain markers, and rain is a district-scale signal.
  * Null is a normal answer: offline, or before anything has fetched. Callers must
  * carry on without it rather than treat it as "no rain".
+ *
+ * Not called yet: it is the forecast source for the forecast-damped watering in
+ * `utils/wateringForecast.ts`, which is built but not wired — see
+ * docs/IMPLEMENTATION_ROADMAP.md §9 → Built, not wired.
  */
 export function getPrimaryForecast(): WeatherForecast | null {
   if (!primaryCoords) return null;
@@ -334,12 +372,17 @@ export async function getWeatherForecast(
   primaryCoords = { lat, lng };
   const key = cacheKey(lat, lng);
   const cached = normalizeCachedForecast(peekCached<unknown>(key));
-  if (
-    !options.force &&
-    cached &&
-    Date.now() - new Date(cached.fetched_at).getTime() < WEATHER_FRESH_MS
-  ) {
+  if (!options.force && isForecastFresh(cached)) {
     return cached;
+  }
+
+  // A cold start has nothing in memory, but the forecast persisted by the last
+  // fetch is often still fresh. Serve it rather than leave the weather pill
+  // blank until Open-Meteo answers, and spend a request on every launch. Not
+  // inside `dedup`: a forced call joining it must still reach the network.
+  if (!options.force && !cached) {
+    const stored = await readStoredForecast(key);
+    if (isForecastFresh(stored)) return remember(key, stored);
   }
 
   // Housekeeping, once per session and off the fetch path.
@@ -363,21 +406,33 @@ export async function getWeatherForecast(
         },
         { timeoutMs: WEATHER_TIMEOUT_MS }
       );
-      const forecast = parseOpenMeteoForecast(json);
-      setCached(key, forecast);
+      const forecast = remember(key, parseOpenMeteoForecast(json));
       await safeSetItem(`${KEYS.WEATHER}:${key}`, JSON.stringify(forecast));
       return forecast;
     } catch (error) {
       logger.warn('getWeatherForecast: fetch failed, using cache', error as Error);
-      const stored = await safeGetItem(`${KEYS.WEATHER}:${key}`);
-      if (!stored) return cached;
-      try {
-        const fallback = normalizeCachedForecast(JSON.parse(stored));
-        if (fallback) setCached(key, fallback);
-        return fallback ?? cached;
-      } catch {
-        return cached;
-      }
+      const fallback = await readStoredForecast(key);
+      return fallback ? remember(key, fallback) : cached;
     }
   });
+}
+
+/** The persisted forecast for a cache key, normalized, or null if absent or unreadable. */
+async function readStoredForecast(key: string): Promise<WeatherForecast | null> {
+  const stored = await safeGetItem(`${KEYS.WEATHER}:${key}`);
+  if (!stored) return null;
+  try {
+    return normalizeCachedForecast(JSON.parse(stored));
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Cache a forecast and return the instance every later read of the key sees,
+ * so the caller's copy and the cache's never differ in identity.
+ */
+function remember(key: string, forecast: WeatherForecast): WeatherForecast {
+  setCached(key, forecast);
+  return normalizeCachedForecast(forecast) ?? forecast;
 }

@@ -1,8 +1,15 @@
 import React, { useEffect, useMemo, useState, useRef } from 'react';
-import { calculateTaskPriority, getTaskTemplates, getTodayTaskLogs } from '../services/tasks';
-import { getAllPlants } from '../services/plants';
-import { getBeds } from '../services/beds';
-import { getHarvestJournalMetadata } from '../services/journal';
+import {
+  calculateTaskPriority,
+  getStoredTaskTemplates,
+  getStoredTodayTaskLogs,
+  getTaskTemplates,
+  getTodayTaskLogs,
+} from '../services/tasks';
+import { getAllPlants, getStoredPlants } from '../services/plants';
+import { getBeds, getStoredBeds } from '../services/beds';
+import { getHarvestJournalMetadata, getStoredHarvestJournalMetadata } from '../services/journal';
+import { CACHE_KEYS, invalidate } from '@/lib/dataCache';
 import { Bed, TaskTemplate, Plant, JournalEntry, TaskLog } from '../types/database.types';
 import { computeHarvestsReady, type HarvestReadyItem } from '../utils/harvestStats';
 import { calendarDaysOverdue } from '../services/taskSchedulingLogic';
@@ -11,14 +18,12 @@ import { resolveTaskBedId, isBedLevelOrphanTask } from '../utils/taskBed';
 import { logger } from '../utils/logger';
 import { addDaysToDateKey, calendarDateKey, farmDateKey, farmToday } from '@/utils/farmDate';
 import { getErrorMessage } from '@/utils/errorLogging';
-import { groupByPlot, UNASSIGNED_PLOT_NAME, type PlotResolution } from '@/utils/plotGrouping';
+import { groupByPlot, type PlotResolution } from '@/utils/plotGrouping';
+import { reuseUnchanged } from '@/utils/structuralShare';
 import {
   countCareFacets,
-  countOverdueBySegment,
   filterCareTasks,
-  matchesBedSegment,
   sortCareTasks,
-  type BedSegment,
   type CareTaskContext,
   type CareTaskFacetCounts,
   type CareTaskFilters,
@@ -26,20 +31,25 @@ import {
   type TaskSortOption,
 } from '@/utils/careTaskFilters';
 
-type GroupBy = 'none' | 'location' | 'type' | 'plant' | 'bed';
-
-export type { BedSegment };
-
-export interface BedSegmentCounts {
-  bed: number;
-  other: number;
-}
-
 // Re-exported so the Care Plan keeps importing it from the hook it renders from.
 export type { HarvestReadyItem };
 
+/** Same members, so an unchanged orphan set keeps its identity. */
+function sameMembers(a: ReadonlySet<string>, b: ReadonlySet<string>): boolean {
+  if (a.size !== b.size) return false;
+  for (const id of a) if (!b.has(id)) return false;
+  return true;
+}
+
 export interface UseCalendarDataReturn {
   tasks: TaskTemplate[];
+  /**
+   * Every template as loaded, disabled ones included — a finished one-off is
+   * disabled by its own completion, and "Done today" still has to name it.
+   */
+  templatesById: Map<string, TaskTemplate>;
+  /** Today's completion logs — the saved half of "Done today". */
+  todayLogs: TaskLog[];
   plants: Plant[];
   initialLoading: boolean;
   refreshing: boolean;
@@ -58,18 +68,9 @@ export interface UseCalendarDataReturn {
   /** Still ahead (8–30 days) — the collapsed "Harvest soon" row below Today. */
   harvestsSoon: HarvestReadyItem[];
   todayTasks: TaskTemplate[];
-  weekTasks: TaskTemplate[];
+  /** Open work from today through the next six days — the plan's rolling window. */
+  upcomingTasks: TaskTemplate[];
   tasksForDisplay: TaskTemplate[];
-  groupedTasks: Record<string, TaskTemplate[]>;
-  segmentCounts: BedSegmentCounts;
-  /**
-   * Overdue work either side of the segment split, counted before the segment
-   * is applied. `overdueTasks` only ever holds the active segment's share, so a
-   * caller that means to *show* the overdue work — the Today card's count opens
-   * the plan at it — needs this to tell "there is none" from "it is in the
-   * other segment".
-   */
-  overdueSegmentCounts: BedSegmentCounts;
   /** Chip counts for the filter sheet — each category counted against the rest. */
   facetCounts: CareTaskFacetCounts;
   /**
@@ -81,21 +82,17 @@ export interface UseCalendarDataReturn {
   getTasksForDate: (date: Date) => TaskTemplate[];
   getRawTasksForDate: (date: Date) => TaskTemplate[];
   getPlantDetails: (plantId: string | null) => { name: string; location: string; type: string };
-  groupTasks: (taskList: TaskTemplate[]) => Record<string, TaskTemplate[]>;
+  /** Effective priority, resolved once per task (care profile + growth stage). */
+  getTaskPriority: (task: TaskTemplate) => TaskPriority;
   sortTasks: (taskList: TaskTemplate[]) => TaskTemplate[];
 }
 
 interface UseCalendarDataOptions {
   normalizedSearchQuery: string;
   normalizeSearchText: (value: string) => string;
-  selectedView: 'week' | 'month';
-  currentWeekStart: Date;
-  currentMonth: Date;
   selectedDate: Date | null;
-  groupBy: GroupBy;
   sortBy?: TaskSortOption;
   filters: CareTaskFilters;
-  bedSegment?: BedSegment;
   /** Beds drive the plot join, the bed filter and the bed group labels. */
   beds?: Bed[];
   /** Configured plot names, in display order — from `useWeatherLocations`. */
@@ -107,19 +104,15 @@ interface UseCalendarDataOptions {
 export function useCalendarData({
   normalizedSearchQuery,
   normalizeSearchText,
-  selectedView,
-  currentWeekStart,
-  currentMonth,
   selectedDate,
-  groupBy,
   sortBy = 'due',
   filters,
-  bedSegment = 'other',
   beds,
   parentLocations,
   fallbackPlotName,
 }: UseCalendarDataOptions): UseCalendarDataReturn {
   const [tasks, setTasks] = useState<TaskTemplate[]>([]);
+  const [allTemplates, setAllTemplates] = useState<TaskTemplate[]>([]);
   const [plants, setPlants] = useState<Plant[]>([]);
   const [todayLogs, setTodayLogs] = useState<TaskLog[]>([]);
   const [harvestEntries, setHarvestEntries] = useState<JournalEntry[]>([]);
@@ -143,46 +136,35 @@ export function useCalendarData({
     };
   }, []);
 
-  const loadData = React.useCallback(async (options?: { force?: boolean }) => {
-    // Debounce: skip if loaded recently (within 2s) unless forced
-    const now = Date.now();
-    if (!options?.force && now - lastLoadTimeRef.current < 2000) return;
-    lastLoadTimeRef.current = now;
-
-    try {
-      // Beds ride along in the same round trip rather than waiting for the other
-      // four: nothing here depends on them, only the orphan filter below does.
-      // The catch keeps a bed failure from rejecting the whole load and blanking
-      // the task list — it degrades to "no orphan hiding", as it did when this
-      // was a separate try/catch.
-      const [tasksData, plantsData, harvestEntriesData, todayLogsData, bedsData] =
-        await Promise.all([
-          getTaskTemplates(),
-          getAllPlants(),
-          getHarvestJournalMetadata(),
-          getTodayTaskLogs(),
-          getBeds().catch((error) => {
-            logger.warn('Failed to load beds for orphan filtering', error as Error);
-            return null;
-          }),
-        ]);
-
-      if (!isMountedRef.current) return;
-
-      const plantIds = new Set(plantsData.map((plant) => plant.id));
-      const filteredTasks = tasksData.filter(
+  /**
+   * Push one consistent snapshot of the sources into state.
+   *
+   * Every load hands over new arrays even when nothing changed — the task list
+   * is re-filtered here, and the cache paint and the network read build their
+   * own objects — and these head the whole derivation chain below: the plot
+   * join, per-task priority, the six-pass facet counts, both date maps,
+   * harvests, every section list. Keeping the previous objects (and arrays)
+   * for unchanged data makes an unchanged load, including the revalidate
+   * after a cache paint, a no-op instead of a full re-derivation.
+   */
+  const applySources = React.useCallback(
+    (sources: {
+      templates: TaskTemplate[];
+      plants: Plant[];
+      harvests: JournalEntry[];
+      todayLogs: TaskLog[];
+      beds: Bed[] | null;
+    }) => {
+      const plantIds = new Set(sources.plants.map((plant) => plant.id));
+      const filteredTasks = sources.templates.filter(
         (task) => task.enabled && (!task.plant_id || plantIds.has(task.plant_id))
       );
 
-      setTasks(filteredTasks);
-      setPlants(plantsData);
-      setTodayLogs(todayLogsData);
-      setHarvestEntries(harvestEntriesData);
-      hasLoadedDataRef.current = true;
-      setError(null);
-      const loadedOffline = !isNetworkAvailable();
-      setIsStale(loadedOffline);
-      if (!loadedOffline) setLastUpdatedAt(new Date().toISOString());
+      setTasks((prev) => reuseUnchanged(prev, filteredTasks));
+      setAllTemplates((prev) => reuseUnchanged(prev, sources.templates));
+      setPlants((prev) => reuseUnchanged(prev, sources.plants));
+      setTodayLogs((prev) => reuseUnchanged(prev, sources.todayLogs));
+      setHarvestEntries((prev) => reuseUnchanged(prev, sources.harvests));
 
       // Bed-level tasks whose bed is missing from `getBeds()` are hidden, never
       // deleted. Absence from a read is not evidence the bed was deleted: a
@@ -190,27 +172,121 @@ export function useCalendarData({
       // this hook previously hard-deleted those tasks (and their logs) from
       // Firestore on nothing more than that. Real deletion belongs to the bed
       // cascade in `beds.ts`, which knows a bed was actually removed.
-      if (bedsData) {
-        const liveBedIds = new Set(bedsData.map((bed) => bed.id));
-        const orphanBedTasks = filteredTasks.filter((task) =>
-          isBedLevelOrphanTask(task, liveBedIds)
+      if (sources.beds) {
+        const liveBedIds = new Set(sources.beds.map((bed) => bed.id));
+        const orphanIds = new Set(
+          filteredTasks.filter((task) => isBedLevelOrphanTask(task, liveBedIds)).map((t) => t.id)
         );
-        setOrphanBedTaskIds(new Set(orphanBedTasks.map((task) => task.id)));
+        setOrphanBedTaskIds((prev) => (sameMembers(prev, orphanIds) ? prev : orphanIds));
       }
+    },
+    []
+  );
+
+  /**
+   * Cold-start paint from the local copies, so the Care Plan isn't a skeleton
+   * for as long as Firestore takes to answer (on a weak link, a full read
+   * timeout). Network-free readers only; `loadData` revalidates right after.
+   */
+  const hydrateFromCache = React.useCallback(async (): Promise<void> => {
+    try {
+      const [templates, storedPlants, harvests, storedTodayLogs, storedBeds] = await Promise.all([
+        getStoredTaskTemplates(),
+        getStoredPlants(),
+        getStoredHarvestJournalMetadata(),
+        getStoredTodayTaskLogs(),
+        getStoredBeds(),
+      ]);
+      if (!isMountedRef.current || hasLoadedDataRef.current) return;
+      if (templates.length === 0 && storedPlants.length === 0) return;
+
+      applySources({
+        templates,
+        plants: storedPlants,
+        harvests,
+        todayLogs: storedTodayLogs,
+        // An empty stored list is "never cached", not "no beds" — orphan
+        // hiding against it would hide every bed-level task until the network
+        // answered.
+        beds: storedBeds.length > 0 ? storedBeds : null,
+      });
+      setInitialLoading(false);
     } catch (error) {
-      if (!isMountedRef.current) return;
-      logger.error('Failed to load calendar data', error as Error);
-      setError(getErrorMessage(error));
-      setIsStale(hasLoadedDataRef.current);
-    } finally {
-      if (isMountedRef.current) {
-        setInitialLoading(false);
-      }
+      logger.warn('Care Plan cache paint failed', error as Error);
     }
-  }, []);
+  }, [applySources]);
+
+  const hasHydratedRef = useRef(false);
+
+  const loadData = React.useCallback(
+    async (options?: { force?: boolean }) => {
+      // Debounce: skip if loaded recently (within 2s) unless forced
+      const now = Date.now();
+      if (!options?.force && now - lastLoadTimeRef.current < 2000) return;
+      lastLoadTimeRef.current = now;
+
+      if (!hasHydratedRef.current && !hasLoadedDataRef.current) {
+        hasHydratedRef.current = true;
+        await hydrateFromCache();
+      }
+
+      try {
+        // Beds ride along in the same round trip rather than waiting for the other
+        // four: nothing here depends on them, only the orphan filter below does.
+        // The catch keeps a bed failure from rejecting the whole load and blanking
+        // the task list — it degrades to "no orphan hiding", as it did when this
+        // was a separate try/catch.
+        const [tasksData, plantsData, harvestEntriesData, todayLogsData, bedsData] =
+          await Promise.all([
+            getTaskTemplates(),
+            getAllPlants(),
+            getHarvestJournalMetadata(),
+            getTodayTaskLogs(),
+            getBeds().catch((error) => {
+              logger.warn('Failed to load beds for orphan filtering', error as Error);
+              return null;
+            }),
+          ]);
+
+        if (!isMountedRef.current) return;
+
+        applySources({
+          templates: tasksData,
+          plants: plantsData,
+          harvests: harvestEntriesData,
+          todayLogs: todayLogsData,
+          beds: bedsData,
+        });
+        hasLoadedDataRef.current = true;
+        setError(null);
+        const loadedOffline = !isNetworkAvailable();
+        setIsStale(loadedOffline);
+        if (!loadedOffline) setLastUpdatedAt(new Date().toISOString());
+      } catch (error) {
+        if (!isMountedRef.current) return;
+        logger.error('Failed to load calendar data', error as Error);
+        setError(getErrorMessage(error));
+        setIsStale(hasLoadedDataRef.current);
+      } finally {
+        if (isMountedRef.current) {
+          setInitialLoading(false);
+        }
+      }
+    },
+    [applySources, hydrateFromCache]
+  );
 
   const handleRefresh = React.useCallback(async () => {
     setRefreshing(true);
+    // Pull-to-refresh means "ask the server": without this, anything read in
+    // the cache window came straight back from the in-memory cache.
+    invalidate(
+      CACHE_KEYS.TASK_TEMPLATES,
+      CACHE_KEYS.TODAY_TASK_LOGS,
+      CACHE_KEYS.ALL_PLANTS,
+      CACHE_KEYS.BEDS,
+      CACHE_KEYS.JOURNAL_HARVESTS
+    );
     try {
       await loadData({ force: true });
     } finally {
@@ -219,6 +295,11 @@ export function useCalendarData({
       }
     }
   }, [loadData]);
+
+  const templatesById = useMemo(
+    () => new Map(allTemplates.map((template) => [template.id, template])),
+    [allTemplates]
+  );
 
   // O(1) plant lookup map instead of O(n) .find() per task
   const plantMap = useMemo(() => {
@@ -290,11 +371,6 @@ export function useCalendarData({
     [parentLocations, fallbackPlotName, plants, beds, visibleTasks]
   );
 
-  const plotNameById = useMemo(
-    () => new Map(plotResolution.groups.map((group) => [group.id, group.name])),
-    [plotResolution]
-  );
-
   // Resolved once per task, not inside a comparator: `calculateTaskPriority`
   // loads a care profile and computes a growth stage per call, so re-deriving it
   // on every comparison would make the priority sort O(n log n) profile lookups.
@@ -309,6 +385,14 @@ export function useCalendarData({
     }
     return map;
   }, [visibleTasks, plantMap]);
+
+  const getTaskPriority = React.useCallback(
+    (task: TaskTemplate): TaskPriority =>
+      priorityByTaskId.get(task.id) ??
+      task.priority_level ??
+      calculateTaskPriority(task, (task.plant_id ? plantMap.get(task.plant_id) : null) ?? null),
+    [priorityByTaskId, plantMap]
+  );
 
   const careCtx = useMemo<CareTaskContext>(
     () => ({
@@ -348,67 +432,6 @@ export function useCalendarData({
     [sortBy, careCtx]
   );
 
-  const groupTasks = React.useCallback(
-    (taskList: TaskTemplate[]) => {
-      const sorted = sortTasks(taskList);
-
-      if (groupBy === 'none') return { '': sorted };
-
-      // Main location only. The old key was the whole free-text
-      // "Parent - Child" string, so every direction became its own header and a
-      // farm with several sub-areas per plot fragmented into one-task sections;
-      // bed-level tasks, having no plant, all fell into a single "General".
-      // Seeded from `plotResolution.groups` so configured plots keep their
-      // configured order, unrecognised parents follow, and Unassigned is last —
-      // the same order the Today screen's plot cards use.
-      if (groupBy === 'location') {
-        const present = new Set(sorted.map((task) => plotResolution.resolveTaskPlotId(task)));
-        const acc: Record<string, TaskTemplate[]> = {};
-        for (const group of plotResolution.groups) {
-          if (present.has(group.id)) acc[group.name] = [];
-        }
-        for (const task of sorted) {
-          const name =
-            plotNameById.get(plotResolution.resolveTaskPlotId(task)) ?? UNASSIGNED_PLOT_NAME;
-          if (!acc[name]) acc[name] = [];
-          acc[name].push(task);
-        }
-        return acc;
-      }
-
-      if (groupBy === 'type') {
-        return sorted.reduce<Record<string, TaskTemplate[]>>((acc, task) => {
-          const type = task.task_type;
-          if (!acc[type]) acc[type] = [];
-          acc[type].push(task);
-          return acc;
-        }, {});
-      }
-
-      if (groupBy === 'plant') {
-        return sorted.reduce<Record<string, TaskTemplate[]>>((acc, task) => {
-          const plantName = getPlantDetails(task.plant_id).name || 'General';
-          if (!acc[plantName]) acc[plantName] = [];
-          acc[plantName].push(task);
-          return acc;
-        }, {});
-      }
-
-      if (groupBy === 'bed') {
-        return sorted.reduce<Record<string, TaskTemplate[]>>((acc, task) => {
-          const bedId = resolveBedId(task);
-          const label = bedId ? bedNames.get(bedId) ?? 'Bed' : 'Unassigned';
-          if (!acc[label]) acc[label] = [];
-          acc[label].push(task);
-          return acc;
-        }, {});
-      }
-
-      return { '': sorted };
-    },
-    [sortTasks, getPlantDetails, groupBy, resolveBedId, bedNames, plotResolution, plotNameById]
-  );
-
   const isSearching = normalizedSearchQuery.length > 0;
 
   // Tasks after search only — used for raw date lookups (ignores type/overdue filters)
@@ -417,90 +440,19 @@ export function useCalendarData({
     [visibleTasks, filterTasksBySearch]
   );
 
-  // The one segment rule, shared by the visible list and the chip counts so a
-  // chip can never promise rows the segment will not show.
-  const matchesSegment = React.useCallback(
-    (task: TaskTemplate): boolean => matchesBedSegment(resolveBedId(task), bedSegment),
-    [resolveBedId, bedSegment]
-  );
-
-  // Search + type/overdue/bed filters, before the All/Beds/Other segment is applied —
-  // drives the segment counts so they reflect the active search and filters.
-  const preSegmentTasks = useMemo(
+  // Search + every View Options filter — the one list the plan is built from.
+  const filteredTasks = useMemo(
     () => filterCareTasks(searchFilteredTasks, filters, careCtx),
     [searchFilteredTasks, filters, careCtx]
   );
 
   // Chip counts answer "how many would I get if I picked this?", so they run
   // against the search-filtered list rather than the already-filtered one — a
-  // chip must not narrow its own count to zero.
-  //
-  // The segment *is* applied, because the two segments are separate lists rather
-  // than two views of one: counting across both made a chip read "Watering (30)"
-  // in Pots & Ground and then produce 12 rows. The week/month window stays
-  // unapplied — a filter narrows the whole plan, not just the page on screen.
-  const segmentScopedTasks = useMemo(
-    () => searchFilteredTasks.filter(matchesSegment),
-    [searchFilteredTasks, matchesSegment]
-  );
-
+  // chip must not narrow its own count to zero. The week window stays
+  // unapplied: a filter narrows the whole plan, not just the page on screen.
   const facetCounts = useMemo(
-    () => countCareFacets(segmentScopedTasks, filters, careCtx),
-    [segmentScopedTasks, filters, careCtx]
-  );
-
-  // Tasks visible in the current view = overdue OR within the current week/month window
-  // (mirrors overdueTasks + weekTasks below). Drives accurate, non-misleading segment counts.
-  // When searching, the view isn't windowed, so count all matches (mirrors tasksForDisplay).
-  const windowTasks = useMemo(() => {
-    if (isSearching) return preSegmentTasks;
-    const todayKey = farmDateKey(new Date());
-    if (!todayKey) return [];
-
-    let inWindow: (dueKey: string) => boolean;
-    if (selectedView === 'week') {
-      const weekStartKey = calendarDateKey(currentWeekStart);
-      const weekEndKey = weekStartKey ? addDaysToDateKey(weekStartKey, 7) : null;
-      inWindow = (dueKey) =>
-        weekStartKey !== null &&
-        weekEndKey !== null &&
-        dueKey >= weekStartKey &&
-        dueKey < weekEndKey;
-    } else {
-      const monthPrefix = `${currentMonth.getFullYear()}-${String(
-        currentMonth.getMonth() + 1
-      ).padStart(2, '0')}`;
-      inWindow = (dueKey) => dueKey.startsWith(monthPrefix);
-    }
-
-    return preSegmentTasks.filter((t) => {
-      const dueKey = farmDateKey(t.next_due_at);
-      return dueKey !== null && (dueKey < todayKey || inWindow(dueKey));
-    });
-  }, [isSearching, preSegmentTasks, selectedView, currentWeekStart, currentMonth]);
-
-  // Templates already completed today — excluded from the segment badge so the
-  // count visibly drops the moment a task is marked done (a completed recurring
-  // task only reschedules forward and would otherwise stay inside the window).
-  const completedTodayIds = useMemo(
-    () => new Set(todayLogs.map((log) => log.template_id)),
-    [todayLogs]
-  );
-
-  const segmentCounts = useMemo<BedSegmentCounts>(() => {
-    let bed = 0;
-    let other = 0;
-    for (const t of windowTasks) {
-      if (completedTodayIds.has(t.id)) continue;
-      if (resolveBedId(t) != null) bed += 1;
-      else other += 1;
-    }
-    return { bed, other };
-  }, [windowTasks, resolveBedId, completedTodayIds]);
-
-  const filteredTasks = useMemo(
-    () => preSegmentTasks.filter(matchesSegment),
-    [preSegmentTasks, matchesSegment]
+    () => countCareFacets(searchFilteredTasks, filters, careCtx),
+    [searchFilteredTasks, filters, careCtx]
   );
 
   // Pre-build a date→tasks map so calendar cells do O(1) lookups instead of O(tasks) per cell
@@ -568,13 +520,6 @@ export function useCalendarData({
     [filteredTasks]
   );
 
-  // Counted off `preSegmentTasks` — filters applied, segment not — so this says
-  // where the farm's late work is rather than what the open segment shows.
-  const overdueSegmentCounts = useMemo<BedSegmentCounts>(
-    () => countOverdueBySegment(preSegmentTasks, resolveBedId),
-    [preSegmentTasks, resolveBedId]
-  );
-
   const filteredHarvestsReady = useMemo(
     () =>
       normalizedSearchQuery
@@ -614,50 +559,36 @@ export function useCalendarData({
     });
   }, [isSearching, filteredTasks]);
 
-  const weekTasks = useMemo(() => {
-    if (selectedView === 'week') {
-      if (!filteredTasks || filteredTasks.length === 0) return [];
-      const weekStartKey = calendarDateKey(currentWeekStart);
-      const weekEndKey = weekStartKey ? addDaysToDateKey(weekStartKey, 7) : null;
-
-      return filteredTasks.filter((task) => {
-        if (!task || !task.next_due_at) return false;
-        const dueKey = farmDateKey(task.next_due_at);
-        return (
-          dueKey !== null &&
-          weekStartKey !== null &&
-          weekEndKey !== null &&
-          dueKey >= weekStartKey &&
-          dueKey < weekEndKey
-        );
-      });
-    } else {
-      const monthPrefix = `${currentMonth.getFullYear()}-${String(
-        currentMonth.getMonth() + 1
-      ).padStart(2, '0')}`;
-
-      return filteredTasks.filter((task) => {
-        const dueKey = farmDateKey(task.next_due_at);
-        return dueKey !== null && dueKey.startsWith(monthPrefix);
-      });
-    }
-  }, [selectedView, filteredTasks, currentWeekStart, currentMonth]);
+  // A rolling seven days from today rather than a Sun–Sat week: the plan never
+  // spends its later-days rows on days already gone. Recomputed whenever the
+  // task list reloads, which the focus effect does, so it rolls over at midnight.
+  const upcomingTasks = useMemo(() => {
+    if (!filteredTasks || filteredTasks.length === 0) return [];
+    const startKey = calendarDateKey(farmToday());
+    const endKey = startKey ? addDaysToDateKey(startKey, 7) : null;
+    if (!startKey || !endKey) return [];
+    return filteredTasks.filter((task) => {
+      if (!task || !task.next_due_at) return false;
+      const dueKey = farmDateKey(task.next_due_at);
+      return dueKey !== null && dueKey >= startKey && dueKey < endKey;
+    });
+  }, [filteredTasks]);
 
   const tasksForDisplay = useMemo(() => {
     if (isSearching) return filteredTasks;
-    if (!selectedDate) return weekTasks;
+    if (!selectedDate) return upcomingTasks;
     const selectedKey = calendarDateKey(selectedDate);
-    return weekTasks.filter((t) => {
+    return upcomingTasks.filter((t) => {
       if (!t.next_due_at) return true;
       return farmDateKey(t.next_due_at) !== selectedKey;
     });
-  }, [isSearching, filteredTasks, weekTasks, selectedDate]);
-
-  const groupedTasks = useMemo(() => groupTasks(tasksForDisplay), [tasksForDisplay, groupTasks]);
+  }, [isSearching, filteredTasks, upcomingTasks, selectedDate]);
 
   return {
     // Raw state — orphaned (deleted-bed) tasks excluded so they never surface
     tasks: visibleTasks,
+    templatesById,
+    todayLogs,
     plants,
     initialLoading,
     refreshing,
@@ -676,11 +607,8 @@ export function useCalendarData({
     harvestsReadyNow,
     harvestsSoon,
     todayTasks,
-    weekTasks,
+    upcomingTasks,
     tasksForDisplay,
-    groupedTasks,
-    segmentCounts,
-    overdueSegmentCounts,
     facetCounts,
     plotResolution,
     isSearching,
@@ -688,7 +616,7 @@ export function useCalendarData({
     getTasksForDate,
     getRawTasksForDate,
     getPlantDetails,
-    groupTasks,
+    getTaskPriority,
     sortTasks,
   };
 }

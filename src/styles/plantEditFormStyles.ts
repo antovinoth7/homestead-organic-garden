@@ -1,5 +1,6 @@
 import { StyleSheet } from 'react-native';
 import type { Theme } from '../theme/colors';
+import { border, font, radius, shadow } from '@/theme/styleTokens';
 
 export const createEditStyles = (theme: Theme): ReturnType<typeof StyleSheet.create> =>
   StyleSheet.create({
@@ -42,14 +43,15 @@ export const createEditStyles = (theme: Theme): ReturnType<typeof StyleSheet.cre
     },
     editHeaderTitle: {
       fontSize: 18,
-      fontWeight: '700',
       color: theme.text,
       flexShrink: 1,
+      ...font(theme, 'title'),
     },
     editHeaderSubtitle: {
       fontSize: 12,
       color: theme.textSecondary,
       marginTop: 1,
+      ...font(theme, 'body'),
     },
     dataLoadingOverlay: {
       position: 'absolute',
@@ -58,8 +60,6 @@ export const createEditStyles = (theme: Theme): ReturnType<typeof StyleSheet.cre
       right: 0,
       bottom: 0,
       backgroundColor: theme.background,
-      alignItems: 'center' as const,
-      justifyContent: 'center' as const,
       zIndex: 10,
     },
     flexOne: {
@@ -80,98 +80,8 @@ export const createEditStyles = (theme: Theme): ReturnType<typeof StyleSheet.cre
     sectionHeaderBleed: {
       marginHorizontal: -16,
     },
-    // Circular "+" — mirrors sectionHeaderAction on the plant-catalog (care
-    // default) screen so section add controls look the same across the app.
-    sectionHeaderAction: {
-      width: 30,
-      height: 30,
-      borderRadius: 15,
-      alignItems: 'center' as const,
-      justifyContent: 'center' as const,
-      backgroundColor: theme.primaryLight,
-      borderWidth: 1,
-      borderColor: theme.primary + '30',
-    },
-    spaceTypeCardHint: {
-      fontSize: 10,
-      color: theme.textTertiary,
-      marginTop: 2,
-    },
-    spacerSmall: {
-      height: 8,
-    },
-    spacerTiny: {
-      height: 4,
-    },
     spacerMedium: {
       marginTop: 12,
-    },
-    // Compact pest/disease records: hairline-separated rows in one bordered card.
-    pestListCard: {
-      borderRadius: 10,
-      borderWidth: 1,
-      borderColor: theme.border,
-      backgroundColor: theme.backgroundSecondary,
-      overflow: 'hidden' as const,
-      marginBottom: 12,
-    },
-    pestRow: {
-      flexDirection: 'row' as const,
-      alignItems: 'center' as const,
-      gap: 10,
-      paddingHorizontal: 12,
-      paddingVertical: 10,
-      borderBottomWidth: StyleSheet.hairlineWidth,
-      borderBottomColor: theme.borderLight,
-    },
-    pestRowLast: {
-      borderBottomWidth: 0,
-    },
-    pestRowIconWrap: {
-      width: 28,
-      height: 28,
-      borderRadius: 8,
-      alignItems: 'center' as const,
-      justifyContent: 'center' as const,
-    },
-    pestRowIconWrapActive: {
-      backgroundColor: theme.errorLight,
-    },
-    pestRowIconWrapResolved: {
-      backgroundColor: theme.successLight,
-    },
-    pestRowTextBlock: {
-      flex: 1,
-    },
-    pestRowName: {
-      fontSize: 13,
-      fontWeight: '600' as const,
-      color: theme.text,
-    },
-    pestRowNameResolved: {
-      color: theme.textSecondary,
-    },
-    pestRowMeta: {
-      fontSize: 11,
-      color: theme.textTertiary,
-      marginTop: 1,
-    },
-    pestRowDelete: {
-      padding: 6,
-    },
-    pestEmpty: {
-      fontSize: 13,
-      color: theme.textTertiary,
-      textAlign: 'center' as const,
-      paddingVertical: 16,
-      fontStyle: 'italic' as const,
-    },
-    carePlanCaption: {
-      fontSize: 12,
-      color: theme.textTertiary,
-      marginTop: -8,
-      marginBottom: 12,
-      lineHeight: 16,
     },
     // Collapsed-by-default "Adjust schedule" expander inside Care & Schedule.
     adjustScheduleHeader: {
@@ -180,21 +90,23 @@ export const createEditStyles = (theme: Theme): ReturnType<typeof StyleSheet.cre
       gap: 8,
       paddingVertical: 12,
       paddingHorizontal: 12,
-      borderRadius: 10,
-      borderWidth: 1,
+      borderRadius: radius(theme, 'card'),
+      borderWidth: border(theme, 'card'),
       borderColor: theme.borderLight,
       backgroundColor: theme.backgroundSecondary,
       marginBottom: 12,
+      ...shadow(theme, 'card'),
     },
     adjustScheduleHeaderText: {
       flex: 1,
       fontSize: 14,
-      fontWeight: '600' as const,
       color: theme.text,
+      ...font(theme, 'bodyStrong'),
     },
     adjustScheduleHint: {
       fontSize: 11,
       color: theme.textTertiary,
       marginTop: 1,
+      ...font(theme, 'body'),
     },
   });

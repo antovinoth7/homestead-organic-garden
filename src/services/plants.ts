@@ -34,14 +34,15 @@ import {
 import { getData, setData, KEYS } from '../lib/storage';
 import {
   withTimeoutAndRetry,
-  FIRESTORE_WRITE_TIMEOUT_MS,
   FIRESTORE_READ_TIMEOUT_MS,
+  CACHED_READ_OPTIONS,
 } from '../utils/firestoreTimeout';
 import { logError } from '../utils/errorLogging';
 import { logger } from '../utils/logger';
 import { convertTimestamp } from '../utils/dateHelpers';
 import { resolvePhotoFilename } from '../utils/photoFilename';
-import { getCached, setCached, invalidate, dedup, CACHE_KEYS } from '../lib/dataCache';
+import { getCached, setCached, peekCached, invalidate, dedup, CACHE_KEYS } from '../lib/dataCache';
+import { reuseUnchanged } from '@/utils/structuralShare';
 import { writeOrQueue, isOfflineWriteError } from '../lib/offlineWrite';
 import { LAYER_ORDER as BED_LAYER_ORDER } from '../config/beds/layerMeta';
 
@@ -83,6 +84,12 @@ const verifyPlantOwnership = async (id: string, userUid: string, action: string)
   if (!owned) throw new Error(`Not authorized to ${action} this plant`);
 };
 
+interface PlantsPage {
+  plants: Plant[];
+  lastDoc?: QueryDocumentSnapshot;
+  fetchedCount?: number;
+}
+
 /**
  * Get all plants with offline-first approach and pagination support
  * @param pageSize - Number of plants to fetch per page (default: 50)
@@ -92,7 +99,19 @@ const verifyPlantOwnership = async (id: string, userUid: string, action: string)
 export const getPlants = async (
   pageSize: number = DEFAULT_PAGE_SIZE,
   lastDoc?: QueryDocumentSnapshot
-): Promise<{ plants: Plant[]; lastDoc?: QueryDocumentSnapshot; fetchedCount?: number }> => {
+): Promise<PlantsPage> => fetchPlantsPage(pageSize, lastDoc, true);
+
+/**
+ * One page of plants. `persistSinglePage` lets a caller that persists the
+ * assembled set itself (`getAllPlants`) skip the single-page write — otherwise
+ * a garden that fits in one page was `JSON.stringify`'d to AsyncStorage twice
+ * on every refetch.
+ */
+const fetchPlantsPage = async (
+  pageSize: number,
+  lastDoc: QueryDocumentSnapshot | undefined,
+  persistSinglePage: boolean
+): Promise<PlantsPage> => {
   const user = auth.currentUser;
   if (!user) throw new Error('Not authenticated');
 
@@ -119,9 +138,7 @@ export const getPlants = async (
     }
 
     // Wrap Firestore call with timeout
-    const snapshot = await withTimeoutAndRetry(() => getDocs(q), {
-      timeoutMs: FIRESTORE_READ_TIMEOUT_MS,
-    });
+    const snapshot = await withTimeoutAndRetry(() => getDocs(q), CACHED_READ_OPTIONS);
 
     // Batch image resolution for better performance
     const plantsData = snapshot.docs.map((doc) => {
@@ -164,13 +181,13 @@ export const getPlants = async (
     // (first page, not full). A partial page must never overwrite the store —
     // the offline copy always mirrors the complete active-plant set, which
     // getAllPlants writes after assembling every page.
-    if (!lastDoc && snapshot.docs.length < pageSize) {
+    if (persistSinglePage && !lastDoc && snapshot.docs.length < pageSize) {
       await setData(KEYS.PLANTS, activePlants);
     }
 
     return {
       plants: activePlants,
-      lastDoc: snapshot.docs[snapshot.docs.length - 1],
+      lastDoc: snapshot.docs.at(-1),
       // Raw doc count (before the is_deleted filter) so callers can paginate on
       // pages, not on the filtered active count — a full page of raw docs may
       // contain soft-deleted docs and yield fewer active plants.
@@ -205,6 +222,12 @@ export const getPlants = async (
   }
 };
 
+/**
+ * Drop the in-memory plant list so the next `getAllPlants` asks Firestore —
+ * for pull-to-refresh, which otherwise returns what was read moments ago.
+ */
+export const invalidatePlantsCache = (): void => invalidate(CACHE_KEYS.ALL_PLANTS);
+
 /** Synchronous cache read — returns the warm plant list or null if stale/absent. */
 export const getCachedPlants = (): Plant[] | null => getCached<Plant[]>(CACHE_KEYS.ALL_PLANTS);
 
@@ -221,8 +244,15 @@ export const getStoredPlants = async (): Promise<Plant[]> => {
   return getData<Plant>(KEYS.PLANTS);
 };
 
+/**
+ * The last list `getAllPlants` returned. Unlike the dataCache entry it survives
+ * `invalidate()`, so the refetch that follows a mutation can still reuse the
+ * objects that the mutation did not touch.
+ */
+let lastAllPlants: Plant[] | null = null;
+
 export const getAllPlants = async (pageSize: number = FETCH_ALL_PAGE_SIZE): Promise<Plant[]> => {
-  // Return fresh in-memory data if available (< 30s old)
+  // Return fresh in-memory data if available (< STALE_MS old)
   const cached = getCached<Plant[]>(CACHE_KEYS.ALL_PLANTS);
   if (cached) return cached;
 
@@ -234,7 +264,7 @@ export const getAllPlants = async (pageSize: number = FETCH_ALL_PAGE_SIZE): Prom
 
     while (hasMore) {
       try {
-        const response = await getPlants(pageSize, lastDoc);
+        const response = await fetchPlantsPage(pageSize, lastDoc, false);
         allPlants.push(...(response.plants ?? []));
 
         // `fetchedCount` is undefined only when getPlants served its offline
@@ -266,16 +296,36 @@ export const getAllPlants = async (pageSize: number = FETCH_ALL_PAGE_SIZE): Prom
     // stored copy, which can repeat plants from earlier pages.
     const uniquePlants = Array.from(new Map(allPlants.map((p) => [p.id, p])).values());
 
+    // Hand back the previous object for every plant that did not change (and
+    // the previous array when nothing did), so memoized rows and derived
+    // memos downstream skip work on a refetch that found the same data.
+    const shared = reuseUnchanged(
+      peekCached<Plant[]>(CACHE_KEYS.ALL_PLANTS) ?? lastAllPlants,
+      uniquePlants
+    );
+    lastAllPlants = shared;
+
     // Persist the fully-assembled set so offline cold-starts see every plant,
     // not just the newest page (pot/ground plants older than the first page
     // used to vanish from the offline copy).
     if (complete) {
-      await setData(KEYS.PLANTS, uniquePlants);
+      await setData(KEYS.PLANTS, shared);
     }
 
-    return uniquePlants;
+    return shared;
   });
 };
+
+/**
+ * One plant as the in-memory list holds it, whatever its age, or null.
+ * Synchronous and network-free: an instant first paint for the plant detail,
+ * whose list holds this very object with its photo already resolved, before
+ * `getPlant` revalidates. Falls back to the last `getAllPlants` result, which
+ * outlives `invalidate()`. Active plants only — an archived or deleted plant
+ * opened from elsewhere gets null and waits for `getPlant`.
+ */
+export const peekCachedPlant = (id: string): Plant | null =>
+  (peekCached<Plant[]>(CACHE_KEYS.ALL_PLANTS) ?? lastAllPlants)?.find((p) => p.id === id) ?? null;
 
 export const getPlant = async (id: string): Promise<Plant | null> => {
   const user = auth.currentUser;
@@ -286,9 +336,10 @@ export const getPlant = async (id: string): Promise<Plant | null> => {
   const docRef = doc(db, PLANTS_COLLECTION, id);
 
   try {
-    const docSnap = await withTimeoutAndRetry(() => getDoc(docRef), {
-      timeoutMs: FIRESTORE_READ_TIMEOUT_MS,
-    });
+    // The cached-read policy, like the list reads: a stalled link reaches the
+    // local copy below after one read timeout, not three plus backoff (~33 s
+    // of skeleton on the plant detail).
+    const docSnap = await withTimeoutAndRetry(() => getDoc(docRef), CACHED_READ_OPTIONS);
 
     if (!docSnap.exists()) return null;
 
@@ -351,9 +402,7 @@ export const getArchivedPlants = async (): Promise<Plant[]> => {
       where('is_deleted', '==', true)
     );
 
-    const snapshot = await withTimeoutAndRetry(() => getDocs(q), {
-      timeoutMs: FIRESTORE_WRITE_TIMEOUT_MS,
-    });
+    const snapshot = await withTimeoutAndRetry(() => getDocs(q), CACHED_READ_OPTIONS);
 
     const plants = snapshot.docs.map((doc) => {
       const data = doc.data();
@@ -1019,7 +1068,7 @@ export const unpinGrowthStage = async (plantId: string): Promise<void> => {
   const history = [...(existing.growth_stage_history ?? [])];
   // Mark the last pin entry as unpinned
   if (history.length > 0) {
-    const lastEntry = history[history.length - 1]!;
+    const lastEntry = history.at(-1)!;
     if (!lastEntry.unpinnedAt) {
       history[history.length - 1] = {
         ...lastEntry,

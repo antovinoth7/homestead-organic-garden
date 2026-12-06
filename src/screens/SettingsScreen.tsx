@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react';
+import React, { useState, useMemo, useRef, useCallback } from 'react';
 import { View, Text, ScrollView, TouchableOpacity, Alert, ActivityIndicator } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import {
@@ -101,11 +101,9 @@ export default function SettingsScreen(): React.JSX.Element {
     }
   }, []);
 
-  useEffect(() => {
-    loadStats();
-  }, [loadStats]);
-
-  // Reset scroll to top when screen comes into focus
+  // Reset scroll to top and refresh the stats when the screen comes into focus
+  // (that includes the first focus — a separate mount effect ran the storage
+  // scan a second time on every open).
   useFocusEffect(
     React.useCallback(() => {
       scrollViewRef.current?.scrollTo({ y: 0, animated: false });
@@ -347,10 +345,13 @@ export default function SettingsScreen(): React.JSX.Element {
       >
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>Appearance</Text>
-          <Text style={styles.sectionDescription}>Choose how the app looks on this device.</Text>
+          <Text style={styles.sectionDescription}>
+            Choose light or dark, or follow your device. It applies at once and is kept on this
+            device.
+          </Text>
 
           <View style={styles.card}>
-            <Text style={styles.themeLabel}>Theme</Text>
+            <Text style={styles.themeLabel}>Mode</Text>
             <View style={styles.themePills} accessibilityRole="radiogroup">
               {THEME_OPTIONS.map((option) => {
                 const isActive = mode === option.mode;
@@ -362,7 +363,7 @@ export default function SettingsScreen(): React.JSX.Element {
                     activeOpacity={0.7}
                     accessibilityRole="radio"
                     accessibilityState={{ selected: isActive }}
-                    accessibilityLabel={`${option.label} theme`}
+                    accessibilityLabel={`${option.label} mode`}
                     accessibilityHint={option.subtitle}
                   >
                     <Ionicons
@@ -405,7 +406,7 @@ export default function SettingsScreen(): React.JSX.Element {
               </View>
             ) : (
               <>
-                <Ionicons name="archive-outline" size={20} color="#fff" />
+                <Ionicons name="archive-outline" size={20} color={theme.textInverse} />
                 <Text style={styles.backupButtonText}>Export All Data + Photos (ZIP)</Text>
               </>
             )}
@@ -465,7 +466,7 @@ export default function SettingsScreen(): React.JSX.Element {
               </View>
             ) : (
               <>
-                <Ionicons name="images-outline" size={20} color="#fff" />
+                <Ionicons name="images-outline" size={20} color={theme.textInverse} />
                 <Text style={styles.backupButtonText}>Export Images Only (ZIP)</Text>
               </>
             )}
@@ -510,15 +511,15 @@ export default function SettingsScreen(): React.JSX.Element {
           <View style={styles.card}>
             <TouchableOpacity style={styles.infoItem} onPress={handleClearCache} disabled={loading}>
               <Ionicons name="trash-outline" size={20} color={theme.warning} />
-              <Text style={styles.infoText}>Clear App Cache</Text>
+              <Text style={styles.actionTitle}>Clear App Cache</Text>
             </TouchableOpacity>
             <Text style={styles.helpText}>
               Clears temporary data to improve performance. Your plants, tasks, and journal entries
               are not affected.
             </Text>
-          </View>
 
-          <View style={styles.card}>
+            <View style={styles.maintenanceDivider} />
+
             <TouchableOpacity
               style={styles.infoItem}
               onPress={handleRebuildCareTasks}
@@ -529,7 +530,7 @@ export default function SettingsScreen(): React.JSX.Element {
               ) : (
                 <Ionicons name="refresh-outline" size={20} color={theme.primary} />
               )}
-              <Text style={styles.infoText}>
+              <Text style={styles.actionTitle}>
                 {loadingAction === 'rebuild-tasks' && progressLabel
                   ? progressLabel
                   : 'Rebuild Care Schedule'}

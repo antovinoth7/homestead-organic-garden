@@ -1,5 +1,6 @@
 import { StyleSheet } from 'react-native';
 import type { Theme } from '../theme/colors';
+import { border, font, radius, shadow } from '@/theme/styleTokens';
 
 export const createEnrichedSectionStyles = (theme: Theme): ReturnType<typeof StyleSheet.create> =>
   StyleSheet.create({
@@ -12,10 +13,11 @@ export const createEnrichedSectionStyles = (theme: Theme): ReturnType<typeof Sty
     statGridItem: {
       width: '48%' as unknown as number,
       backgroundColor: theme.backgroundSecondary,
-      borderRadius: 12,
+      borderRadius: radius(theme, 'card'),
       padding: 12,
-      borderWidth: 1,
+      borderWidth: border(theme, 'card'),
       borderColor: theme.borderLight,
+      ...shadow(theme, 'card'),
     },
     statIconRow: {
       flexDirection: 'row',
@@ -31,36 +33,19 @@ export const createEnrichedSectionStyles = (theme: Theme): ReturnType<typeof Sty
       fontSize: 12,
       lineHeight: 16,
       color: theme.textTertiary,
-      fontWeight: '500',
+      ...font(theme, 'bodyMedium'),
     },
     statValue: {
       fontSize: 16,
       color: theme.text,
-      fontWeight: '700',
+      ...font(theme, 'bodyBold'),
     },
 
     // ─── Chip Sections (shared by Relationships, Nutrition, CareGuidance) ──────
-    chipSection: {
-      marginBottom: 12,
-    },
-    chipSectionHeader: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      gap: 6,
-      marginBottom: 8,
-    },
-    chipSectionLabel: {
-      fontSize: 14,
-      color: theme.textSecondary,
-      fontWeight: '600',
-    },
     chipRow: {
       flexDirection: 'row',
       flexWrap: 'wrap',
       gap: 8,
-    },
-    chipEmoji: {
-      fontSize: 14,
     },
 
     // ─── Companion / Incompatible Chips ────────────────────────────────────────
@@ -71,14 +56,14 @@ export const createEnrichedSectionStyles = (theme: Theme): ReturnType<typeof Sty
       backgroundColor: theme.successLight,
       paddingHorizontal: 10,
       paddingVertical: 6,
-      borderRadius: 16,
+      borderRadius: radius(theme, 'chip'),
       borderWidth: 1,
       borderColor: theme.successBorder,
     },
     companionChipText: {
       fontSize: 13,
       color: theme.successDark,
-      fontWeight: '500',
+      ...font(theme, 'bodyMedium'),
     },
     incompatibleChip: {
       flexDirection: 'row',
@@ -87,14 +72,14 @@ export const createEnrichedSectionStyles = (theme: Theme): ReturnType<typeof Sty
       backgroundColor: theme.errorLight,
       paddingHorizontal: 10,
       paddingVertical: 6,
-      borderRadius: 16,
+      borderRadius: radius(theme, 'chip'),
       borderWidth: 1,
       borderColor: theme.errorBorder,
     },
     incompatibleChipText: {
       fontSize: 13,
       color: theme.errorDark,
-      fontWeight: '500',
+      ...font(theme, 'bodyMedium'),
     },
 
     // ─── Pest / Disease Chips (tappable) ───────────────────────────────────────
@@ -105,14 +90,14 @@ export const createEnrichedSectionStyles = (theme: Theme): ReturnType<typeof Sty
       backgroundColor: theme.warningLight,
       paddingHorizontal: 10,
       paddingVertical: 6,
-      borderRadius: 16,
+      borderRadius: radius(theme, 'chip'),
       borderWidth: 1,
       borderColor: theme.warningBorder,
     },
     pestChipText: {
       fontSize: 13,
       color: theme.warningDark,
-      fontWeight: '500',
+      ...font(theme, 'bodyMedium'),
     },
     diseaseChip: {
       flexDirection: 'row',
@@ -121,59 +106,14 @@ export const createEnrichedSectionStyles = (theme: Theme): ReturnType<typeof Sty
       backgroundColor: theme.cautionLight,
       paddingHorizontal: 10,
       paddingVertical: 6,
-      borderRadius: 16,
+      borderRadius: radius(theme, 'chip'),
       borderWidth: 1,
       borderColor: theme.cautionBorder,
     },
     diseaseChipText: {
       fontSize: 13,
       color: theme.cautionDark,
-      fontWeight: '500',
-    },
-
-    // ─── Nutrition Chips ───────────────────────────────────────────────────────
-    vitaminChip: {
-      backgroundColor: theme.infoLight,
-      paddingHorizontal: 10,
-      paddingVertical: 5,
-      borderRadius: 14,
-      borderWidth: 1,
-      borderColor: theme.infoBorder,
-    },
-    vitaminChipText: {
-      fontSize: 13,
-      color: theme.infoDark,
-      fontWeight: '500',
-    },
-    mineralChip: {
-      backgroundColor: theme.purpleLight,
-      paddingHorizontal: 10,
-      paddingVertical: 5,
-      borderRadius: 14,
-      borderWidth: 1,
-      borderColor: theme.purpleBorder,
-    },
-    mineralChipText: {
-      fontSize: 13,
-      color: theme.purpleDark,
-      fontWeight: '500',
-    },
-
-    // ─── Feeding Badge ─────────────────────────────────────────────────────────
-    feedingBadge: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      gap: 6,
-      alignSelf: 'flex-start',
-      paddingHorizontal: 12,
-      paddingVertical: 6,
-      borderRadius: 16,
-      borderWidth: 1.5,
-      marginBottom: 12,
-    },
-    feedingBadgeText: {
-      fontSize: 14,
-      fontWeight: '600',
+      ...font(theme, 'bodyMedium'),
     },
 
     // ─── Safety Banner ─────────────────────────────────────────────────────────
@@ -201,14 +141,15 @@ export const createEnrichedSectionStyles = (theme: Theme): ReturnType<typeof Sty
     },
     safetyTitle: {
       fontSize: 15,
-      fontWeight: '700',
       color: theme.errorDark,
       marginBottom: 2,
+      ...font(theme, 'title'),
     },
     safetyText: {
       fontSize: 13,
       color: theme.errorDarkest,
       lineHeight: 18,
+      ...font(theme, 'body'),
     },
 
     // ─── Narrative Blocks (Care Guidance) ──────────────────────────────────────
@@ -220,21 +161,11 @@ export const createEnrichedSectionStyles = (theme: Theme): ReturnType<typeof Sty
       borderWidth: 1,
       borderColor: theme.borderLight,
     },
-    narrativeHeader: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      gap: 6,
-      marginBottom: 8,
-    },
-    narrativeTitle: {
-      fontSize: 14,
-      fontWeight: '700',
-      color: theme.text,
-    },
     narrativeText: {
       fontSize: 14,
       color: theme.textSecondary,
       lineHeight: 20,
+      ...font(theme, 'body'),
     },
     bulletRow: {
       flexDirection: 'row',
@@ -246,12 +177,14 @@ export const createEnrichedSectionStyles = (theme: Theme): ReturnType<typeof Sty
       color: theme.textTertiary,
       marginRight: 8,
       lineHeight: 20,
+      ...font(theme, 'body'),
     },
     bulletText: {
       fontSize: 14,
       color: theme.textSecondary,
       flex: 1,
       lineHeight: 20,
+      ...font(theme, 'body'),
     },
     techniqueRow: {
       flexDirection: 'row',
@@ -262,42 +195,20 @@ export const createEnrichedSectionStyles = (theme: Theme): ReturnType<typeof Sty
       borderTopWidth: 1,
       borderTopColor: theme.borderLight,
     },
-    techniqueIcon: {
-      fontSize: 16,
-      marginTop: 2,
-    },
     techniqueTitle: {
       fontSize: 14,
-      fontWeight: '600',
       color: theme.text,
       lineHeight: 20,
+      ...font(theme, 'bodyStrong'),
     },
     techniqueTiming: {
       fontSize: 12,
       color: theme.textTertiary,
       marginTop: 2,
+      ...font(theme, 'body'),
     },
     flexOne: {
       flex: 1,
-    },
-
-    // ─── Empty State (Beneficials) ─────────────────────────────────────────────
-    emptyState: {
-      alignItems: 'center',
-      paddingVertical: 20,
-      gap: 6,
-    },
-    emptyStateText: {
-      fontSize: 15,
-      color: theme.textSecondary,
-      fontWeight: '600',
-    },
-    emptyStateSubtext: {
-      fontSize: 13,
-      color: theme.textTertiary,
-      textAlign: 'center',
-      paddingHorizontal: 16,
-      lineHeight: 18,
     },
 
     // ─── Care Toggle (B.9) ────────────────────────────────────────────────────
@@ -323,23 +234,6 @@ export const createEnrichedSectionStyles = (theme: Theme): ReturnType<typeof Sty
     },
 
     // ─── Bed Context Section (B2) ─────────────────────────────────────────────
-    bedSection: {
-      marginTop: 4,
-      marginBottom: 8,
-      backgroundColor: theme.backgroundSecondary,
-      borderRadius: 12,
-      padding: 12,
-      borderWidth: 1,
-      borderColor: theme.borderLight,
-    },
-    bedSectionTitle: {
-      fontSize: 13,
-      fontWeight: '700',
-      color: theme.textSecondary,
-      textTransform: 'uppercase',
-      letterSpacing: 0.5,
-      marginBottom: 8,
-    },
     bedLink: {
       flexDirection: 'row',
       alignItems: 'center',
@@ -348,13 +242,14 @@ export const createEnrichedSectionStyles = (theme: Theme): ReturnType<typeof Sty
     },
     bedLinkText: {
       fontSize: 15,
-      fontWeight: '700',
       color: theme.primary,
+      ...font(theme, 'bodyBold'),
     },
     bedDims: {
       fontSize: 12,
       color: theme.textTertiary,
       marginLeft: 2,
+      ...font(theme, 'body'),
     },
     bedInfoRow: {
       flexDirection: 'row',
@@ -365,28 +260,11 @@ export const createEnrichedSectionStyles = (theme: Theme): ReturnType<typeof Sty
     bedInfoLabel: {
       fontSize: 12,
       color: theme.textTertiary,
+      ...font(theme, 'body'),
     },
     bedInfoValue: {
       fontSize: 12,
       color: theme.text,
-      fontWeight: '600',
-    },
-    bedMatesRow: {
-      flexDirection: 'row',
-      flexWrap: 'wrap',
-      gap: 6,
-      marginTop: 6,
-    },
-    bedMateChip: {
-      paddingHorizontal: 8,
-      paddingVertical: 3,
-      backgroundColor: theme.backgroundTertiary,
-      borderRadius: 10,
-      borderWidth: 1,
-      borderColor: theme.border,
-    },
-    bedMateChipText: {
-      fontSize: 12,
-      color: theme.text,
+      ...font(theme, 'bodyStrong'),
     },
   });

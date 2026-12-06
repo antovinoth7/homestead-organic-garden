@@ -1,51 +1,49 @@
-import { Platform, StyleSheet } from 'react-native';
-import type { Theme } from '../theme/colors';
+import { StyleSheet } from 'react-native';
+import type { Theme } from '@/theme/colors';
+import { font, radius, shadow } from '@/theme/styleTokens';
 
 const SHADOW_COLOR = '#000';
 
+/**
+ * Floating pill bar: inset from the sides and the bottom, fully rounded,
+ * lifted by its own shadow. The active tab's icon sits in a `primaryLight`
+ * pill.
+ */
 export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create> =>
   StyleSheet.create({
     container: {
       position: 'absolute',
-      left: 0,
-      right: 0,
-      bottom: 0,
+      left: theme.style.tabBar.inset,
+      right: theme.style.tabBar.inset,
       flexDirection: 'row',
       backgroundColor: theme.tabBarBackground,
-      borderTopWidth: StyleSheet.hairlineWidth,
-      borderTopColor: theme.border,
+      borderRadius: radius(theme, 'tabBar'),
       paddingTop: 8,
-      // Shadow for elevation
-      ...Platform.select({
-        ios: {
-          shadowColor: theme.shadow,
-          shadowOffset: { width: 0, height: -2 },
-          shadowOpacity: 0.08,
-          shadowRadius: 8,
-        },
-        android: {
-          elevation: 8,
-        },
-        web: {
-          boxShadow: '0 -2px 8px rgba(0, 0, 0, 0.08)',
-        } as Record<string, unknown>,
-      }),
+      paddingBottom: 9,
+      paddingHorizontal: 6,
+      ...shadow(theme, 'tabBar'),
     },
     tab: {
       flex: 1,
       alignItems: 'center',
       justifyContent: 'center',
-      paddingVertical: 4,
+    },
+    iconWrap: {
+      width: 46,
+      height: 28,
+      borderRadius: 16,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    iconWrapActive: {
+      backgroundColor: theme.primaryLight,
     },
     label: {
-      fontSize: 10,
-      fontWeight: '500',
-    },
-    labelFocused: {
-      fontWeight: '600',
+      fontSize: 10.5,
+      ...font(theme, 'bodyStrong'),
     },
     iconLabelSpacer: {
-      height: 2,
+      height: 3,
     },
   });
 

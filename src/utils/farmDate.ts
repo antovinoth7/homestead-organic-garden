@@ -1,15 +1,40 @@
 import { TASK_DUE_TIME_HOUR } from '@/utils/taskConstants';
+import { formatDate } from '@/utils/dateFormat';
 
 export const FARM_TIME_ZONE = 'Asia/Kolkata';
 export const FARM_DEFAULT_LOCALE = 'en-IN';
 
 const DATE_KEY_PATTERN = /^(\d{4})-(\d{2})-(\d{2})$/;
-const keyFormatter = new Intl.DateTimeFormat('en-CA', {
+
+/**
+ * India Standard Time has been a fixed UTC+05:30, with no daylight saving,
+ * since 15 October 1945 — `farmDateTimeFromKey` relies on the same fact in the
+ * other direction. So a farm date key is plain arithmetic: shift the instant by
+ * the offset and read the UTC calendar fields.
+ *
+ * That replaced `Intl.DateTimeFormat.formatToParts` on the hot path. The
+ * schedule helpers (`calendarDaysOverdue`, `isFutureTask`) read today's key
+ * with a fresh `Date` for every task they look at — inside the Care Plan's
+ * priority map, its due-status facet counts and its Catch up sort comparator —
+ * and a `Date` can never hit the string cache below, so each of those calls
+ * paid for a full Intl format. Under Hermes on Android Intl crosses into ICU,
+ * which made it the dominant cost of a Care Plan recompute.
+ */
+const IST_OFFSET_MS = (5 * 60 + 30) * 60_000;
+/**
+ * Before this the zone moved (+06:30 in the war years), so the arithmetic is
+ * only exact from here on; older instants still go through Intl.
+ */
+const FIXED_OFFSET_SINCE_MS = Date.UTC(1946, 0, 1);
+const historicalKeyFormatter = new Intl.DateTimeFormat('en-CA', {
   timeZone: FARM_TIME_ZONE,
   year: 'numeric',
   month: '2-digit',
   day: '2-digit',
 });
+
+const toKey = (year: number, month: number, day: number): string =>
+  `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
 
 function parseDateKey(key: string): { year: number; month: number; day: number } | null {
   const match = DATE_KEY_PATTERN.exec(key);
@@ -30,23 +55,32 @@ function partsToKey(parts: Intl.DateTimeFormatPart[]): string | null {
 
 function computeDateKey(value: Date | string | number): string | null {
   const date = value instanceof Date ? value : new Date(value);
-  if (Number.isNaN(date.getTime())) return null;
-  return partsToKey(keyFormatter.formatToParts(date));
+  const time = date.getTime();
+  if (Number.isNaN(time)) return null;
+  if (time < FIXED_OFFSET_SINCE_MS) {
+    return partsToKey(historicalKeyFormatter.formatToParts(date));
+  }
+  const farmWallClock = new Date(time + IST_OFFSET_MS);
+  return toKey(
+    farmWallClock.getUTCFullYear(),
+    farmWallClock.getUTCMonth() + 1,
+    farmWallClock.getUTCDate()
+  );
 }
 
 /**
  * Cache of already-resolved date keys, for string inputs only.
  *
- * `Intl.DateTimeFormat.formatToParts` costs microseconds — orders of magnitude
- * more than a Map lookup — and the Care Plan's memo chain calls this six to
- * eight times per task, re-running on every filter, week and segment change.
- * The dominant argument by far is a task's `next_due_at`, so caching strings
- * covers the hot path.
+ * The Care Plan's memo chain calls this six to eight times per task, re-running
+ * on every filter, week and segment change, and the dominant argument by far is
+ * a task's `next_due_at`. A Map lookup skips re-parsing the ISO string each
+ * time.
  *
- * Caching is permanently safe here: the formatter is pinned to `Asia/Kolkata`
- * and India has no DST, so a given input string maps to the same key forever.
+ * Caching is permanently safe here: the key is pinned to `Asia/Kolkata` and
+ * India has no DST, so a given input string maps to the same key forever.
  * `Date` arguments deliberately bypass the cache — "now" must stay live, and a
- * fresh Date could never hit a cache anyway.
+ * fresh Date could never hit a cache anyway; they take the arithmetic path,
+ * which is cheap.
  */
 const dateKeyCache = new Map<string, string | null>();
 const DATE_KEY_CACHE_LIMIT = 4096;
@@ -127,6 +161,12 @@ export function calendarDaysBetweenKeys(earlierKey: string, laterKey: string): n
   return Math.round((laterUtc - earlierUtc) / 86_400_000);
 }
 
+/**
+ * A farm-calendar date for display, e.g. "21 Aug". Same output as
+ * `toLocaleDateString` with the farm time zone, through a cached formatter —
+ * it runs once per Care Plan card render, where building a fresh
+ * `Intl.DateTimeFormat` on every call was the expensive part.
+ */
 export function formatFarmDate(
   value: Date | string | number,
   options: Intl.DateTimeFormatOptions,
@@ -134,5 +174,5 @@ export function formatFarmDate(
 ): string {
   const date = value instanceof Date ? value : new Date(value);
   if (Number.isNaN(date.getTime())) return '';
-  return date.toLocaleDateString(locale, { ...options, timeZone: FARM_TIME_ZONE });
+  return formatDate(date, locale, { ...options, timeZone: FARM_TIME_ZONE });
 }

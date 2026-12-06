@@ -1,11 +1,9 @@
-import React, { useCallback, useEffect, useMemo, useState, useRef } from 'react';
+import React, { useCallback, useDeferredValue, useEffect, useMemo, useState, useRef } from 'react';
 import {
   View,
   Text,
-  StyleSheet,
   SectionList,
   TouchableOpacity,
-  Pressable,
   TextInput,
   Alert,
   Animated,
@@ -14,19 +12,10 @@ import {
   RefreshControl,
   LayoutAnimation,
   UIManager,
-  LayoutChangeEvent,
-  Modal,
-  useWindowDimensions,
 } from 'react-native';
 import { useAnimatedValue } from '@/hooks/useAnimatedValue';
-import { GestureHandlerRootView, Swipeable } from 'react-native-gesture-handler';
-import {
-  markTaskDone,
-  markTasksDone,
-  skipTaskTemplate,
-  updateTaskTemplate,
-  calculateTaskPriority,
-} from '../services/tasks';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { markTaskDone, skipTaskTemplate, updateTaskTemplate } from '../services/tasks';
 import {
   calendarDaysOverdue,
   computeSkipDate,
@@ -37,22 +26,18 @@ import {
 import { JournalEntryType, TaskTemplate, TaskType, WeatherForecast } from '../types/database.types';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { GardenIcon } from '@/components/GardenIcon';
-import { TASK_ICON_KEYS } from '@/config/iconRegistry';
 import {
-  TASK_COLORS,
   TASK_LABELS,
-  TASK_PRIORITY_LABELS,
+  TASK_TYPE_ORDER,
   EARLY_COMPLETION_BLOCK_REASON,
-  taskPriorityColor,
 } from '../utils/taskConstants';
-import { useFocusEffect, useRoute, useNavigation } from '@react-navigation/native';
+import { useFocusEffect, useIsFocused, useRoute, useNavigation } from '@react-navigation/native';
 import { CalendarScreenRouteProp, CalendarScreenNavigationProp } from '../types/navigation.types';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../theme';
-import { createStyles, getStartOfWeek, COLLAPSED_STRIP_HEIGHT } from '../styles/calendarStyles';
+import { createStyles } from '../styles/calendarStyles';
 import { sanitizeAlphaNumericSpaces } from '../utils/textSanitizer';
-import { safeGetItem, safeSetItem } from '../utils/safeStorage';
-import { useCalendarData, HarvestReadyItem } from '../hooks/useCalendarData';
+import { useCalendarData } from '../hooks/useCalendarData';
 import { useTabBarScroll, TAB_BAR_HEIGHT, AnimatedFAB } from '../components/FloatingTabBar';
 import { useBedOptions } from '@/hooks/useBedOptions';
 import { useWeatherLocations } from '@/hooks/useWeatherLocations';
@@ -65,15 +50,28 @@ import CreateTaskModal from '../components/modals/CreateTaskModal';
 import TaskCompletionModal from '../components/modals/TaskCompletionModal';
 import SkipTaskModal from '../components/modals/SkipTaskModal';
 import { AlertDialog, type AlertDialogAction } from '../components/modals/AlertDialog';
-import { SheetHandle } from '@/components/SheetHandle';
-import WeekCalendarView from '../components/calendar/WeekCalendarView';
-import MonthCalendarView from '../components/calendar/MonthCalendarView';
-import { SwipeableTaskCard } from '../components/calendar/SwipeableTaskCard';
+import { MonthCalendarSheet } from '@/components/calendar/MonthCalendarSheet';
+import { CarePlanDateNav } from '@/components/calendar/CarePlanDateNav';
+import { HeaderIconButton } from '@/components/header/HeaderIconButton';
+import { HeaderSearchField } from '@/components/header/HeaderSearchField';
+import { CarePlanProgressCard } from '@/components/calendar/CarePlanProgressCard';
+import {
+  CarePlanBandFooter,
+  CarePlanBandFrame,
+} from '@/components/calendar/CarePlanBand';
+import { LiveCarePlanBandHeader } from '@/components/calendar/LiveCarePlanBandHeader';
+import { HarvestRoundRow } from '@/components/calendar/HarvestRoundRow';
+import { useMinuteValue } from '@/hooks/useMinuteClock';
+import {
+  CarePlanTaskCard,
+  type CarePlanCardDoneState,
+} from '@/components/calendar/CarePlanTaskCard';
+import { TaskDetailSheet } from '@/components/calendar/TaskDetailSheet';
+import type { HarvestReadyItem } from '@/utils/harvestStats';
+import { UndoToast } from '@/components/UndoToast';
+import { usePendingCompletions, type CompletionSaveResult } from '@/hooks/usePendingCompletions';
 import { getErrorMessage } from '../utils/errorLogging';
 import { logger } from '../utils/logger';
-import type { VisualIconKey } from '@/types/visual.types';
-import { getPlantImage } from '@/config/referenceAssets';
-import { ReferenceThumb } from '@/components/ReferenceThumb';
 import { tapFeedback } from '../utils/haptics';
 import {
   addCalendarDays,
@@ -97,6 +95,29 @@ import {
   type TaskTimeOfDay,
 } from '@/utils/careTaskFilters';
 import { getTaskWeatherAdvisory, resolveTaskForecast } from '@/utils/taskWeatherAdvisory';
+import { buildPlotRainBanner, RAIN_MOVE_DAYS, type PlotRainBanner } from '@/utils/plotRainMove';
+import { locationKey } from '@/utils/locationHelpers';
+import { createStyles as createSectionStyles } from '@/styles/carePlanSectionStyles';
+import { createStyles as createBandStyles } from '@/styles/carePlanBandStyles';
+import { Skeleton, SkeletonBlock } from '@/components/skeleton';
+import {
+  HARVEST_ROUND_KEY,
+  OVERDUE_SECTION_KEY,
+  buildCarePlanSections,
+  groupTasksBy,
+  summarizeToday,
+  type CarePlanDoneItem,
+  type CarePlanRow,
+  type CarePlanSection,
+  type CarePlanTaskGroup,
+} from '@/utils/carePlanSections';
+import {
+  TIME_BANDS,
+  TIME_BAND_ORDER,
+  currentTimeBand,
+  taskTimeBand,
+  type TimeBand,
+} from '@/utils/taskTimeWindow';
 
 if (Platform.OS === 'android' && UIManager.setLayoutAnimationEnabledExperimental) {
   UIManager.setLayoutAnimationEnabledExperimental(true);
@@ -104,46 +125,10 @@ if (Platform.OS === 'android' && UIManager.setLayoutAnimationEnabledExperimental
 
 // ─── Virtualized task list model ────────────────────────────────────────────
 // The task area renders through a SectionList so long schedules stay windowed
-// instead of mounting every SwipeableTaskCard at once.
+// instead of mounting every task card at once.
 
-type CalendarEmptyVariant =
-  | 'loadError'
-  | 'selectedDateFiltered'
-  | 'selectedDateNone'
-  | 'searchNone'
-  | 'filtersNone'
-  | 'noUpcoming';
-
-type CalendarRow =
-  | { key: string; kind: 'task'; task: TaskTemplate }
-  | { key: string; kind: 'harvest'; item: HarvestReadyItem }
-  /** Disclosure row heading the look-ahead harvests; `fromDays`/`toDays` are its span. */
-  | { key: string; kind: 'harvestSoonToggle'; count: number; fromDays: number; toDays: number }
-  | {
-      key: string;
-      kind: 'empty';
-      variant: CalendarEmptyVariant;
-      rawCount?: number;
-      isToday?: boolean;
-    };
-
-interface CalendarSectionHeader {
-  title: string;
-  iconKey?: VisualIconKey;
-  count: number;
-  /** Tasks driving the select-all checkbox; omitted for headers without one */
-  checkboxTasks?: TaskTemplate[];
-  overdue?: boolean;
-  showDoneChip?: boolean;
-  /** Title stretches to push the count right (default true) */
-  titleFlex?: boolean;
-}
-
-interface CalendarListSection {
-  key: string;
-  header: CalendarSectionHeader | null;
-  data: CalendarRow[];
-}
+type CalendarRow = CarePlanRow;
+type CalendarListSection = CarePlanSection;
 
 /**
  * A section another screen can send the plan to. The value is a section `key`
@@ -161,16 +146,13 @@ const SCROLL_TARGET_WAIT_MS = 4000;
 
 /**
  * A section scroll in flight. `attempts` counts the times React Native has told
- * us the target was past its measured window (see `handleScrollToIndexFailed`);
- * `segmentSwitched` makes following the work into the other segment a one-time
- * move, so a request can never bounce between the two.
+ * us the target was past its measured window (see `handleScrollToIndexFailed`).
  */
 interface ScrollRequest {
   target: CarePlanScrollTarget;
   /** When this was armed — the wait is bounded from here, not from each retry. */
   since: number;
   attempts: number;
-  segmentSwitched: boolean;
 }
 
 /** Retries past `scrollToLocation`'s measured window before giving up. */
@@ -181,9 +163,6 @@ const SCROLL_RETRY_DELAY_MS = 120;
 
 /** How long a scroll is given to land before the request is considered done. */
 const SCROLL_SETTLE_MS = 600;
-
-/** The scope chips sit ~28px tall to match the Plants screen — this restores a 44px tap target. */
-const SEGMENT_CHIP_HIT_SLOP = { top: 8, bottom: 8, left: 0, right: 0 };
 
 /**
  * The "Not due yet" dialog covers three situations, all sharing one surface:
@@ -202,6 +181,36 @@ type NotDueDialog = {
   completeTargets?: TaskTemplate[];
 } | null;
 
+/** How the plan is grouped until the farmer picks otherwise in View Options. */
+const DEFAULT_GROUP_BY: CareGroupByOption = 'time';
+
+/** Today's band that carries the harvest round — picking is a cool-hours job. */
+const HARVEST_HOST_BAND: TimeBand = 'morning';
+
+/** Priority order for Catch up: the band shows the head of this list folded. */
+const PRIORITY_RANK: Record<TaskPriority, number> = {
+  critical: 0,
+  high: 1,
+  medium: 2,
+  low: 3,
+};
+
+/**
+ * A finished one-off is disabled by its own completion and no longer loads, so
+ * its Done today row is drawn from the log: enough to name the job and subject.
+ */
+const doneStandIn = (item: CarePlanDoneItem): TaskTemplate => ({
+  id: item.taskId,
+  user_id: '',
+  plant_id: item.plantId,
+  task_type: item.taskType,
+  frequency_days: 0,
+  preferred_time: null,
+  enabled: false,
+  next_due_at: new Date().toISOString(),
+  created_at: '',
+});
+
 const sanitizeDecimalText = (value: string): string => {
   const cleaned = value.replace(/[^0-9.]/g, '');
   const [whole = '', ...fractionParts] = cleaned.split('.');
@@ -213,14 +222,39 @@ const optionalNumber = (value: string): number | undefined => {
   return value.trim() !== '' && Number.isFinite(parsed) && parsed >= 0 ? parsed : undefined;
 };
 
+/**
+ * Search text as the task filters compare it. Module-level so its identity is
+ * stable: as an inline function it was a new dependency of the search filter
+ * on every render, which re-ran the whole task pipeline and rebuilt every list
+ * section whenever any of this screen's state changed.
+ */
+const normalizeSearchText = (value: string): string =>
+  sanitizeAlphaNumericSpaces(value).trim().toLowerCase();
+
+/** Empties the selection, keeping the same Set when it is already empty. */
+const clearTaskIds = (ids: Set<string>): Set<string> => (ids.size === 0 ? ids : new Set());
+
+type RainMoves = Record<string, Record<string, string>>;
+
+/** Drops every rain move, keeping the same object when there are none. */
+const clearRainMoves = (moves: RainMoves): RainMoves =>
+  Object.keys(moves).length === 0 ? moves : {};
+
 export default function CalendarScreen(): React.JSX.Element {
   const route = useRoute<CalendarScreenRouteProp>();
   const navigation = useNavigation<CalendarScreenNavigationProp>();
   const theme = useTheme();
   const styles = React.useMemo(() => createStyles(theme), [theme]);
+  const sectionStyles = React.useMemo(() => createSectionStyles(theme), [theme]);
+  const bandStyles = React.useMemo(() => createBandStyles(theme), [theme]);
   const insets = useSafeAreaInsets();
-  const { width: screenWidth } = useWindowDimensions();
   const { onScroll: onTabBarScroll, resetTabBar } = useTabBarScroll();
+  // Drives the NOW marker on today's time band; idle while another tab is up.
+  const isFocused = useIsFocused();
+  // The time band shapes the Today model, so the screen tracks it — but only the
+  // band: this re-renders when the band changes, not every minute. The NOW
+  // chip's minute label lives in `LiveCarePlanBandHeader`.
+  const nowBand = useMinuteValue(isFocused, currentTimeBand);
   const scrollViewRef = useRef<SectionList<CalendarRow, CalendarListSection>>(null);
   // A section the plan was asked to open at, held until that section exists.
   // The request lives in a ref because callbacks read it (`scrollToTop` parks
@@ -234,10 +268,7 @@ export default function CalendarScreen(): React.JSX.Element {
   /** Releases the request once the scroll has settled — see `scrollToSection`. */
   const scrollSettleTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [skipBulkTasks, setSkipBulkTasks] = useState<TaskTemplate[] | null>(null);
-  const swipeableRefs = useRef<Map<string, Swipeable>>(new Map());
-  const [selectedView, setSelectedView] = useState<'week' | 'month'>('week');
-  const [currentWeekStart, setCurrentWeekStart] = useState(getStartOfWeek(farmToday()));
-  const [currentMonth, setCurrentMonth] = useState(farmToday());
+  const [showMonthSheet, setShowMonthSheet] = useState(false);
   const [showModal, setShowModal] = useState(false);
   const [createTaskInitialDate, setCreateTaskInitialDate] = useState<Date | undefined>(undefined);
   // Set when a plant deep-links here to create a task (from Plant Detail Quick Actions).
@@ -259,10 +290,8 @@ export default function CalendarScreen(): React.JSX.Element {
   const [areaUnit, setAreaUnit] = useState('');
   const [labourMinutes, setLabourMinutes] = useState('');
   const [isCompletingTask, setIsCompletingTask] = useState(false);
-  const [isCompletingAll, setIsCompletingAll] = useState(false);
-  const [completedCount, setCompletedCount] = useState(0);
   const [selectedDate, setSelectedDate] = useState<Date | null>(null);
-  const [groupBy, setGroupBy] = useState<CareGroupByOption>('none');
+  const [groupBy, setGroupBy] = useState<CareGroupByOption>(DEFAULT_GROUP_BY);
   const [sortBy, setSortBy] = useState<TaskSortOption>('due');
   const [showGroupMenu, setShowGroupMenu] = useState(false);
   // Every dimension the plan is narrowed by, in one object — the sheet and the
@@ -270,7 +299,6 @@ export default function CalendarScreen(): React.JSX.Element {
   const [filters, setFilters] = useState<CareTaskFilters>(emptyCareTaskFilters);
   const { beds: bedList } = useBedOptions();
   const bedMap = useMemo(() => new Map(bedList.map((b) => [b.id, b.name])), [bedList]);
-  const [bedSegment, setBedSegment] = useState<'bed' | 'other'>('other');
   // The calendar's rain markers have to be the farm's, not a hardcoded default.
   // `useWeatherLocations` resolves plot GPS → district → default and both of its
   // reads are cached, so this shares a cache key with the Today screen rather
@@ -278,12 +306,11 @@ export default function CalendarScreen(): React.JSX.Element {
   // with several parent locations gets its first one.
   const { plots: weatherPlots } = useWeatherLocations();
   const { byPlotName: weatherByPlotName } = useWeatherByPlot(weatherPlots);
-  // The Beds segment forces bed grouping; otherwise the View Options group menu applies.
   // Plot names for the task -> plot join. Same source the weather card uses, so
   // the Care Plan's location headers and chips name plots identically.
   const parentLocations = useMemo(() => weatherPlots.map((plot) => plot.name), [weatherPlots]);
   const fallbackPlotName = weatherPlots[0]?.name ?? 'My Farm';
-  const effectiveGroupBy = bedSegment === 'bed' ? 'bed' : groupBy;
+  const effectiveGroupBy = groupBy;
   const [searchQuery, setSearchQuery] = useState('');
   const [searchActive, setSearchActive] = useState(false);
   const [showSkipModal, setShowSkipModal] = useState(false);
@@ -291,37 +318,33 @@ export default function CalendarScreen(): React.JSX.Element {
   const [skipReason, setSkipReason] = useState('');
   const [skippingTask, setSkippingTask] = useState(false);
   const [selectedTaskIds, setSelectedTaskIds] = useState<Set<string>>(new Set());
-  const [completingTotal, setCompletingTotal] = useState(0);
-  const [showSwipeHint, setShowSwipeHint] = useState(false);
-  const [sessionCompletedCount, setSessionCompletedCount] = useState(0);
   const [skipDays, setSkipDays] = useState(1);
   const [scheduleMode, setScheduleMode] = useState<'skip' | 'reschedule'>('skip');
   // Look-ahead harvests start folded away. Deliberately not reset on focus:
   // re-collapsing it under the farmer every time they return to the tab would
   // be more surprising than remembering that they opened it.
   const [harvestSoonExpanded, setHarvestSoonExpanded] = useState(false);
+  // Later days and Done today start folded; opened ones stay open across focus.
+  const [openSections, setOpenSections] = useState<ReadonlySet<string>>(() => new Set());
+  // Per plot (by `locationKey`): the waterings moved past coming rain, with
+  // their old due dates so Undo can put them back. Session-only — cleared on focus.
+  const [rainMoves, setRainMoves] = useState<RainMoves>({});
+  const [rainMoveBusy, setRainMoveBusy] = useState<string | null>(null);
   const [showTaskDetail, setShowTaskDetail] = useState(false);
   const [detailTask, setDetailTask] = useState<TaskTemplate | null>(null);
   const [notDueDialog, setNotDueDialog] = useState<NotDueDialog>(null);
   /** Not-yet-due tasks dropped from the current skip batch, reported in the sheet. */
   const [skipExcludedCount, setSkipExcludedCount] = useState(0);
-  const completeProgress = useAnimatedValue(0); // 0→1 bulk-completion bar
   // Selection pill entrance/exit. `selectionBarMounted` outlives an empty
   // selection just long enough for the exit animation to finish — unmounting on
   // the state change alone would make the pill vanish rather than slide away.
   const [selectionBarMounted, setSelectionBarMounted] = useState(false);
   const selectionBarAnim = useAnimatedValue(0);
-  // Collapsible-header state. `scrollY` is fed straight from the list's native
-  // scroll event, so the collapse runs entirely on the UI thread.
-  const scrollY = useAnimatedValue(0);
-  const [headerHeight, setHeaderHeight] = useState(0);
   const searchInputRef = React.useRef<TextInput>(null);
-  const normalizeSearchText = (value: string): string =>
-    sanitizeAlphaNumericSpaces(value).trim().toLowerCase();
-  const normalizedSearchQuery = normalizeSearchText(searchQuery);
-
-  const taskLabel = useCallback((type: TaskType): string => TASK_LABELS[type], []);
-  const compactTodayAction = screenWidth < 390;
+  // The field shows every keystroke at once; the task pipeline and the list
+  // follow at a deferred priority, so typing never waits on a re-filter.
+  const deferredSearchQuery = useDeferredValue(searchQuery);
+  const normalizedSearchQuery = normalizeSearchText(deferredSearchQuery);
 
   const {
     tasks,
@@ -336,14 +359,10 @@ export default function CalendarScreen(): React.JSX.Element {
     handleRefresh,
     plantMap,
     filteredTasks,
-    harvestsReadyNow,
-    harvestsSoon,
+    harvestsReadyNow: allHarvestsReadyNow,
+    harvestsSoon: allHarvestsSoon,
     todayTasks,
-    weekTasks,
     tasksForDisplay,
-    groupedTasks,
-    segmentCounts,
-    overdueSegmentCounts,
     facetCounts,
     plotResolution,
     overdueTasks,
@@ -351,17 +370,16 @@ export default function CalendarScreen(): React.JSX.Element {
     getTasksForDate,
     getRawTasksForDate,
     getPlantDetails,
+    getTaskPriority,
+    sortTasks,
+    todayLogs,
+    templatesById,
   } = useCalendarData({
     normalizedSearchQuery,
     normalizeSearchText,
-    selectedView,
-    currentWeekStart,
-    currentMonth,
     selectedDate,
-    groupBy: effectiveGroupBy,
     sortBy,
     filters,
-    bedSegment,
     beds: bedList,
     parentLocations,
     fallbackPlotName,
@@ -373,32 +391,25 @@ export default function CalendarScreen(): React.JSX.Element {
     [weatherByPlotName, plotResolution]
   );
 
-  // One-shot after first load: the default "Pots & Ground" segment hides
-  // bed-plant tasks, so when it's empty but Beds has tasks, start on Beds.
-  // Never re-runs, and a manual segment tap disarms it.
-  const segmentAutoSelectDone = useRef(false);
-  const selectSegment = useCallback((value: 'bed' | 'other') => {
-    segmentAutoSelectDone.current = true;
-    setSelectedTaskIds(new Set());
-    setBedSegment(value);
-    // Bed filters only mean anything in the Beds segment: no Pots & Ground task
-    // has a bed, so carrying one over empties the list — and the chips that would
-    // clear it are hidden outside that segment, leaving Clear All (which also
-    // discards the farmer's other filters) as the only way back.
-    if (value !== 'bed') {
-      setFilters((prev) => (prev.bedIds.size > 0 ? { ...prev, bedIds: new Set() } : prev));
-    }
-  }, []);
-  useEffect(() => {
-    if (segmentAutoSelectDone.current || initialLoading) return;
-    segmentAutoSelectDone.current = true;
-    if (segmentCounts.other === 0 && segmentCounts.bed > 0) {
-      setBedSegment('bed');
-    }
-  }, [initialLoading, segmentCounts]);
-
   const activeFilterCount = countActiveCareFilters(filters);
   const isFilterActive = activeFilterCount > 0;
+  // The funnel badge also counts a non-default grouping: the button only
+  // changes colour while the sheet is open, so the badge is the one place a
+  // regrouped list can explain itself.
+  const headerFilterBadgeCount = activeFilterCount + (groupBy !== DEFAULT_GROUP_BY ? 1 : 0);
+
+  const openSearch = useCallback(() => setSearchActive(true), []);
+  const closeSearch = useCallback(() => {
+    setSearchActive(false);
+    setSearchQuery((current) => (current.trim() ? current : ''));
+  }, []);
+  const clearSearchQuery = useCallback(() => setSearchQuery(''), []);
+  const handleSearchChange = useCallback(
+    (text: string) => setSearchQuery(sanitizeAlphaNumericSpaces(text)),
+    []
+  );
+  const toggleGroupMenu = useCallback(() => setShowGroupMenu((open) => !open), []);
+  const groupMenuA11yState = useMemo(() => ({ expanded: showGroupMenu }), [showGroupMenu]);
 
   const clearFilters = useCallback(() => {
     setSelectedTaskIds(new Set());
@@ -437,19 +448,18 @@ export default function CalendarScreen(): React.JSX.Element {
   const handleClearAll = useCallback(() => {
     setSelectedTaskIds(new Set());
     setFilters(emptyCareTaskFilters());
-    setGroupBy('none');
+    setGroupBy(DEFAULT_GROUP_BY);
     setSortBy('due');
   }, []);
 
-  // Only beds that actually carry a task are worth a chip, and only in the Beds
-  // segment — the Pots & Ground segment has no bed tasks at all, so the section
-  // would be an empty promise there.
-  const bedFilterOptions = useMemo(() => {
-    if (bedSegment !== 'bed') return [];
-    return bedList
-      .filter((bed) => (facetCounts.bedIds[bed.id] ?? 0) > 0 || filters.bedIds.has(bed.id))
-      .sort((a, b) => a.name.localeCompare(b.name));
-  }, [bedSegment, bedList, facetCounts, filters.bedIds]);
+  // Only beds that actually carry a task are worth a chip.
+  const bedFilterOptions = useMemo(
+    () =>
+      bedList
+        .filter((bed) => (facetCounts.bedIds[bed.id] ?? 0) > 0 || filters.bedIds.has(bed.id))
+        .sort((a, b) => a.name.localeCompare(b.name)),
+    [bedList, facetCounts, filters.bedIds]
+  );
 
   // Every synced template is created with a null `preferred_time`, so on most
   // farms nothing names a time and the section would only ever offer "Any time".
@@ -463,97 +473,38 @@ export default function CalendarScreen(): React.JSX.Element {
     // filters object, so this runs on most renders, and an unconditional
     // `new Set()` would re-render the list every time.
     setSelectedTaskIds((previous) => (previous.size === 0 ? previous : new Set()));
-  }, [
-    selectedView,
-    currentWeekStart,
-    currentMonth,
-    selectedDate,
-    bedSegment,
-    groupBy,
-    sortBy,
-    normalizedSearchQuery,
-    filters,
-  ]);
+  }, [selectedDate, groupBy, sortBy, normalizedSearchQuery, filters]);
 
+  // Drop selected tasks that left the plan. A picked day's tasks count as
+  // visible: `tasksForDisplay` leaves them out because they head the list.
   useEffect(() => {
     const visibleIds = new Set(
-      [...tasksForDisplay, ...overdueTasks, ...todayTasks].map((task) => task.id)
+      [
+        ...tasksForDisplay,
+        ...overdueTasks,
+        ...todayTasks,
+        ...(selectedDate ? getTasksForDate(selectedDate) : []),
+      ].map((task) => task.id)
     );
     setSelectedTaskIds((previous) => {
       const next = new Set([...previous].filter((id) => visibleIds.has(id)));
       return next.size === previous.size ? previous : next;
     });
-  }, [tasksForDisplay, overdueTasks, todayTasks]);
+  }, [tasksForDisplay, overdueTasks, todayTasks, selectedDate, getTasksForDate]);
 
-  const overdueIdSet = React.useMemo(() => new Set(overdueTasks.map((t) => t.id)), [overdueTasks]);
-
-  const dayGroupedTasks = React.useMemo(() => {
-    if (effectiveGroupBy !== 'none' || isSearching || selectedView !== 'week') return null;
-    const todayKey = calendarDateKey(farmToday());
-    const grouped: Record<string, TaskTemplate[]> = {};
-    for (const task of tasksForDisplay) {
-      if (!task.next_due_at || overdueIdSet.has(task.id)) continue;
-      const key = farmDateKey(task.next_due_at);
-      if (!key) continue;
-      if (!grouped[key]) grouped[key] = [];
-      grouped[key].push(task);
-    }
-    const sortedKeys = Object.keys(grouped).sort((a, b) => a.localeCompare(b));
-    return sortedKeys.flatMap((key) => {
-      const date = calendarDateFromKey(key);
-      if (!date) return [];
-      const isToday = key === todayKey;
-      return [
-        {
-          dateKey: key,
-          label: isToday
-            ? 'Today'
-            : formatFarmDate(date, {
-                weekday: 'long',
-                month: 'short',
-                day: 'numeric',
-              }),
-          tasks: grouped[key],
-          isToday,
-        },
-      ];
-    });
-  }, [effectiveGroupBy, isSearching, selectedView, tasksForDisplay, overdueIdSet]);
-
+  // No day picked is "today": the plan is laid out band by band, which a
+  // picked "Today" would flatten into one section.
   const setTodayView = React.useCallback(() => {
-    const today = farmToday();
     setSelectedDate(null);
-    setCurrentWeekStart(getStartOfWeek(today));
-    setCurrentMonth(today);
   }, []);
 
   useEffect(() => {
     isMountedRef.current = true;
     loadData({ force: true });
-    // No setTodayView() here: `currentWeekStart`, `currentMonth` and
-    // `selectedDate` are already seeded to today above. Calling it built fresh
-    // Date objects that never compared equal, so the heaviest screen in the app
-    // re-rendered — and rebuilt every section — once more on every mount.
     return () => {
       isMountedRef.current = false;
     };
   }, [loadData, isMountedRef]);
-
-  // Show swipe hint banner for the first 3 visits, then auto-hide
-  useEffect(() => {
-    (async () => {
-      const count = parseInt((await safeGetItem('swipeHintViewCount')) || '0', 10);
-      if (count < 3) {
-        setShowSwipeHint(true);
-        await safeSetItem('swipeHintViewCount', String(count + 1));
-      }
-    })();
-  }, []);
-
-  const dismissSwipeHint = useCallback(() => {
-    setShowSwipeHint(false);
-    safeSetItem('swipeHintViewCount', '3'); // permanently dismiss
-  }, []);
 
   // Slide the selection pill in on first selection and out on the last
   // deselection. Unmount happens in the exit callback, not on the state change,
@@ -573,63 +524,15 @@ export default function CalendarScreen(): React.JSX.Element {
     return () => animation.stop();
   }, [hasSelection, selectionBarAnim]);
 
-  // How far the header travels before it is fully collapsed: everything above
-  // the strip. Guarded to ≥1 so the interpolations stay valid before measurement.
-  const collapseRange = Math.max(1, headerHeight - COLLAPSED_STRIP_HEIGHT);
-
-  // diffClamp accumulates the scroll delta and clamps it to [0, collapseRange]:
-  // scrolling down grows it (header slides away), scrolling up shrinks it
-  // immediately at any offset — so a small upward flick brings the calendar
-  // back rather than requiring a scroll all the way to the top.
-  const collapse = useMemo(
-    () => Animated.diffClamp(scrollY, 0, collapseRange),
-    [scrollY, collapseRange]
-  );
-
-  const headerTranslateY = collapse.interpolate({
-    inputRange: [0, collapseRange],
-    outputRange: [0, -collapseRange],
-    extrapolate: 'clamp',
-  });
-  const calendarOpacity = collapse.interpolate({
-    inputRange: [0, collapseRange * 0.6],
-    outputRange: [1, 0],
-    extrapolate: 'clamp',
-  });
-  // Slides the strip up from its clipped parking spot below the header, so it
-  // arrives exactly as the calendar finishes fading out.
-  const stripTranslateY = collapse.interpolate({
-    inputRange: [0, collapseRange],
-    outputRange: [COLLAPSED_STRIP_HEIGHT, 0],
-    extrapolate: 'clamp',
-  });
-
-  const handleContentScroll = useMemo(
-    () =>
-      Animated.event([{ nativeEvent: { contentOffset: { y: scrollY } } }], {
-        useNativeDriver: true,
-        // The tab bar hide/show still needs a JS callback; it drives its own
-        // native-driver translate, so no layout work happens here either.
-        listener: onTabBarScroll,
-      }),
-    [scrollY, onTabBarScroll]
-  );
-
-  const handleHeaderLayout = useCallback((event: LayoutChangeEvent) => {
-    const { height } = event.nativeEvent.layout;
-    // Ignore sub-pixel jitter so a re-measure can't loop through setState.
-    setHeaderHeight((prev) => (Math.abs(prev - height) > 1 ? height : prev));
-  }, []);
-
-  // The header floats above the list, so the list reserves room for it via
-  // padding rather than by being pushed down in layout.
   const listContentStyle = useMemo(
-    () => ({
-      paddingTop: headerHeight,
-      paddingBottom: TAB_BAR_HEIGHT + Math.max(insets.bottom, 48) + 16,
-    }),
-    [headerHeight, insets.bottom]
+    () => ({ paddingBottom: TAB_BAR_HEIGHT + Math.max(insets.bottom, 48) + 16 }),
+    [insets.bottom]
   );
+
+  // A section scroll waits for this: before the first layout nothing is
+  // measured, and `scrollToLocation` would quietly do nothing.
+  const [listLaidOut, setListLaidOut] = useState(false);
+  const handleListLayout = useCallback(() => setListLaidOut(true), []);
 
   // Parks itself while a section scroll is in flight. Arming one changes the
   // route params, which re-runs the focus effect below — and that effect opens
@@ -640,40 +543,47 @@ export default function CalendarScreen(): React.JSX.Element {
     scrollViewRef.current?.getScrollResponder()?.scrollTo({ y: 0, animated });
   }, []);
 
-  // Tapping the collapsed strip just returns to the top — `collapse` unwinds to
-  // 0 on its own as the offset drops, so there is no separate animation to run.
-  const expandCalendar = useCallback(() => {
-    scrollToTop(true);
-  }, [scrollToTop]);
-
   // Reset view and refresh data when screen comes into focus
   useFocusEffect(
     React.useCallback(() => {
       scrollToTop(false);
       resetTabBar();
-      const today = farmToday();
-      setSelectedDate(today);
-      setCurrentWeekStart(getStartOfWeek(today));
-      setCurrentMonth(today);
-      setSessionCompletedCount(0);
-      setSelectedTaskIds(new Set());
+      // Back to today with no day picked.
+      setSelectedDate(null);
+      // Guarded resets: an unconditional `{}` / `new Set()` is a new value every
+      // focus (and this effect re-runs after its own setParams), and the task
+      // ids feed every card's renderer — so each one re-rendered the whole list.
+      setRainMoves(clearRainMoves);
+      setSelectedTaskIds(clearTaskIds);
       if (route.params?.resetFilters) {
         setFilters(emptyCareTaskFilters());
-        setGroupBy('none');
+        setGroupBy(DEFAULT_GROUP_BY);
         setSortBy('due');
-      } else if (route.params?.filterOverdue) {
-        setFilters({ ...emptyCareTaskFilters(), dueStatuses: new Set(['overdue']) });
+      }
+      // Applied after the reset so it survives it, and into the same filter
+      // state the sheet edits — so the plot shows there as selected and clears
+      // like any other. `resetFilters` is consumed along with it: left set, the
+      // re-run this `setParams` causes would wipe the filter just applied.
+      if (route.params?.plotFilter) {
+        const plotId = route.params.plotFilter;
+        setFilters((prev) => ({ ...prev, plotIds: new Set([plotId]) }));
+        navigation.setParams({ plotFilter: undefined, resetFilters: undefined });
       }
       // Armed here, fired by the scroll effect once the section is in the model.
       // Consumed like the other one-shots so returning to the tab later — from
       // the tab bar, or back out of a task — does not scroll the plan again.
       if (route.params?.scrollTo) {
         const target = route.params.scrollTo;
+        // Arrive with Catch up open: the farmer came here for all of it.
+        if (target === OVERDUE_SECTION_KEY) {
+          setOpenSections((prev) =>
+            prev.has(OVERDUE_SECTION_KEY) ? prev : new Set(prev).add(OVERDUE_SECTION_KEY)
+          );
+        }
         scrollRequestRef.current = {
           target,
           since: Date.now(),
           attempts: 0,
-          segmentSwitched: false,
         };
         setScrollArm((count) => count + 1);
         navigation.setParams({ scrollTo: undefined });
@@ -695,7 +605,7 @@ export default function CalendarScreen(): React.JSX.Element {
         });
       }
       void loadData(); // debounced — skips if loaded recently
-      return () => setSelectedTaskIds(new Set());
+      return () => setSelectedTaskIds(clearTaskIds);
     }, [loadData, resetTabBar, route, navigation, scrollToTop])
   );
 
@@ -735,15 +645,59 @@ export default function CalendarScreen(): React.JSX.Element {
   );
 
   const handleBlockedComplete = useCallback((task: TaskTemplate) => {
-    swipeableRefs.current.get(task.id)?.close();
     setNotDueDialog({ kind: 'blocked', tasks: [task] });
   }, []);
 
+  // ─── One-tap completion ────────────────────────────────────────────────────
+  // A tick shows as done at once and is saved when its Undo window closes (or
+  // the farmer leaves the tab), so Undo never has to reverse a write.
+  const handleCompletionsSaved = useCallback(
+    async ({ succeeded, failed }: CompletionSaveResult): Promise<void> => {
+      await loadData({ force: true });
+      if (failed > 0 && isMountedRef.current) {
+        Alert.alert(
+          failed === 1 && succeeded === 0 ? 'Already Completed' : 'Partial Completion',
+          failed === 1 && succeeded === 0
+            ? 'This task was already marked as done for today.'
+            : `${failed} task(s) were not saved. You can retry them individually.`
+        );
+      }
+    },
+    [loadData, isMountedRef]
+  );
+
+  const handleCompletionError = useCallback(
+    (_tasks: TaskTemplate[], error: unknown) => {
+      if (isMountedRef.current) Alert.alert('Not saved', getErrorMessage(error));
+      void loadData({ force: true });
+    },
+    [loadData, isMountedRef]
+  );
+
+  const completions = usePendingCompletions({
+    onSaved: handleCompletionsSaved,
+    onError: handleCompletionError,
+  });
+  const { complete: completeNow, flush: flushCompletions } = completions;
+
+  // Ticked tasks leave the open lists straight away, saved or not.
+  const completedIds = useMemo(
+    () => new Set([...completions.pending, ...completions.saving].map((task) => task.id)),
+    [completions.pending, completions.saving]
+  );
+
+  // Leaving the tab ends the Undo window: save what is waiting.
+  useFocusEffect(
+    useCallback(
+      () => () => {
+        void flushCompletions();
+      },
+      [flushCompletions]
+    )
+  );
+
   const handleTaskComplete = useCallback(
     (task: TaskTemplate) => {
-      // Close the swipeable drawer before opening the modal
-      swipeableRefs.current.get(task.id)?.close();
-
       if (isEarlyCompletionBlocked(task)) {
         handleBlockedComplete(task);
         return;
@@ -751,14 +705,30 @@ export default function CalendarScreen(): React.JSX.Element {
 
       // For every other type, completing early is allowed — the farmer may
       // genuinely have done the work — but it reschedules the whole cycle from
-      // today, so confirm first.
+      // today and needs a field reason, so it goes through the full form.
       if (isFutureTask(task)) {
         setNotDueDialog({ kind: 'confirmEarly', tasks: [task] });
         return;
       }
-      openCompletionSheet(task);
+
+      tapFeedback();
+      completeNow([task]);
+
+      // Completing a harvest records the schedule but no yield. Save it now and
+      // hand over to the journal harvest form — the one place yield is stored.
+      if ((task.task_type === 'harvest' || task.task_type === 'harvest_leaves') && task.plant_id) {
+        const plantId = task.plant_id;
+        void flushCompletions();
+        navigation.navigate('Journal', {
+          screen: 'JournalForm',
+          params: {
+            initialEntryType: JournalEntryType.Harvest,
+            initialPlantId: plantId,
+          },
+        });
+      }
     },
-    [handleBlockedComplete, openCompletionSheet]
+    [handleBlockedComplete, completeNow, flushCompletions, navigation]
   );
 
   const confirmTaskComplete = async (): Promise<void> => {
@@ -803,7 +773,6 @@ export default function CalendarScreen(): React.JSX.Element {
       setSelectedTask(null);
       setTaskNotes('');
       setProductUsed('');
-      setSessionCompletedCount((prev) => prev + 1);
       loadData({ force: true });
       // Completing a harvest task records the schedule but no yield, so on its
       // own it loses what was actually picked. Hand straight over to the journal
@@ -834,8 +803,6 @@ export default function CalendarScreen(): React.JSX.Element {
   };
 
   const toggleTaskSelection = useCallback((taskId: string) => {
-    // Close any open swipeable to prevent gesture state conflicts
-    swipeableRefs.current.get(taskId)?.close();
     tapFeedback();
     setSelectedTaskIds((prev) => {
       const next = new Set(prev);
@@ -849,67 +816,16 @@ export default function CalendarScreen(): React.JSX.Element {
   }, []);
 
   const completeSelected = useCallback(
-    async (selected: TaskTemplate[]) => {
-      setIsCompletingAll(true);
-      setCompletedCount(0);
-      setCompletingTotal(selected.length);
-
-      // The commit is a single batch (no per-task boundary for ≤166 tasks), so the
-      // bar creeps to 90% while awaiting, then snaps to 100% on resolve.
-      completeProgress.setValue(0);
-      Animated.timing(completeProgress, {
-        toValue: 0.9,
-        duration: 1200,
-        useNativeDriver: false,
-      }).start();
-
-      try {
-        // One batched commit + single cache write — no per-task re-render storm.
-        const { succeeded, failed } = await markTasksDone(selected, {
-          onProgress: (done) => {
-            if (isMountedRef.current) setCompletedCount(done);
-          },
-        });
-
-        if (!isMountedRef.current) return;
-        setCompletedCount(succeeded);
-        completeProgress.stopAnimation();
-        Animated.timing(completeProgress, {
-          toValue: 1,
-          duration: 180,
-          useNativeDriver: false,
-        }).start();
-        // Hold the full "N/N" bar briefly so the user sees it complete.
-        await new Promise((resolve) => setTimeout(resolve, 300));
-        if (!isMountedRef.current) return;
-
-        setSelectedTaskIds(new Set());
-        setSessionCompletedCount((prev) => prev + succeeded);
-        loadData({ force: true });
-        if (failed > 0) {
-          Alert.alert(
-            'Partial Completion',
-            `${failed} task(s) failed. You can retry them individually.`
-          );
-        }
-      } catch (error) {
-        if (isMountedRef.current) Alert.alert('Error', getErrorMessage(error));
-      } finally {
-        // Always close the modal — even on throw — so it can't get stuck open.
-        if (isMountedRef.current) {
-          setIsCompletingAll(false);
-          setCompletedCount(0);
-          setCompletingTotal(0);
-        }
-        completeProgress.setValue(0);
-      }
+    (selected: TaskTemplate[]) => {
+      setSelectedTaskIds(new Set());
+      completeNow(selected);
     },
-    [loadData, completeProgress, isMountedRef]
+    [completeNow]
   );
 
   const handleCompleteSelected = useCallback(() => {
     const raw = tasks.filter((t) => selectedTaskIds.has(t.id));
-    if (raw.length === 0 || isCompletingAll) return;
+    if (raw.length === 0) return;
 
     // Backstop against stale selection state — the card and the section
     // checkbox both refuse to select these in the first place.
@@ -934,8 +850,8 @@ export default function CalendarScreen(): React.JSX.Element {
       });
       return;
     }
-    void completeSelected(selected);
-  }, [tasks, selectedTaskIds, isCompletingAll, completeSelected]);
+    completeSelected(selected);
+  }, [tasks, selectedTaskIds, completeSelected]);
 
   // Single entry point to the skip sheet — the card swipe, the bulk bar, the
   // detail sheet and the "Not due yet" dialog all land here, so a batch gets the
@@ -1039,7 +955,7 @@ export default function CalendarScreen(): React.JSX.Element {
                 label: `Complete ${completeTargets.length} due`,
                 icon: 'checkmark-circle-outline' as keyof typeof Ionicons.glyphMap,
                 variant: 'primary' as const,
-                onPress: () => closeNotDueThen(() => void completeSelected(completeTargets)),
+                onPress: () => closeNotDueThen(() => completeSelected(completeTargets)),
               },
             ]
           : [rescheduleAction]),
@@ -1127,14 +1043,11 @@ export default function CalendarScreen(): React.JSX.Element {
         >
           <Ionicons
             name={
-              state === 'all'
-                ? 'checkmark-circle'
-                : state === 'partial'
-                  ? 'remove-circle'
-                  : 'ellipse-outline'
+              // Boxes, like the cards' ticks while selecting.
+              state === 'all' ? 'checkbox' : state === 'partial' ? 'stop' : 'square-outline'
             }
-            size={20}
-            color={state === 'none' ? theme.border : theme.primary}
+            size={22}
+            color={state === 'none' ? theme.textTertiary : theme.primary}
           />
         </TouchableOpacity>
       );
@@ -1144,16 +1057,10 @@ export default function CalendarScreen(): React.JSX.Element {
 
   const handleOpenSkipModal = useCallback(
     (task: TaskTemplate) => {
-      swipeableRefs.current.get(task.id)?.close();
       openSkipForTasks([task]);
     },
     [openSkipForTasks]
   );
-
-  const handleBlockedSkip = useCallback((task: TaskTemplate) => {
-    swipeableRefs.current.get(task.id)?.close();
-    setNotDueDialog({ kind: 'skipBlocked', tasks: [task] });
-  }, []);
 
   const closeSkipModal = useCallback(() => {
     setShowSkipModal(false);
@@ -1229,6 +1136,42 @@ export default function CalendarScreen(): React.JSX.Element {
     setShowTaskDetail(true);
   }, []);
 
+  const closeTaskDetail = useCallback(() => {
+    setShowTaskDetail(false);
+    setDetailTask(null);
+  }, []);
+
+  // The full completion form — notes, product, quantity, labour — for work the
+  // farmer wants on record in more detail than a tick.
+  const handleDetailDoneWithNotes = useCallback(() => {
+    if (!detailTask) return;
+    const task = detailTask;
+    closeTaskDetail();
+    if (isFutureTask(task)) {
+      setNotDueDialog({
+        kind: isEarlyCompletionBlocked(task) ? 'blocked' : 'confirmEarly',
+        tasks: [task],
+      });
+      return;
+    }
+    openCompletionSheet(task);
+  }, [detailTask, closeTaskDetail, openCompletionSheet]);
+
+  const handleSaveAmount = useCallback(
+    async (amount: string | null): Promise<void> => {
+      if (!detailTask) return;
+      try {
+        const updated = await updateTaskTemplate(detailTask.id, { amount });
+        setDetailTask((current) => (current?.id === updated.id ? { ...current, amount } : current));
+        await loadData({ force: true });
+      } catch (error: unknown) {
+        Alert.alert('Amount not saved', getErrorMessage(error));
+        throw error;
+      }
+    },
+    [detailTask, loadData]
+  );
+
   // Estimated harvest date for harvest tasks, from enriched (A2) care data.
   //
   // Only ever states a date it can support. The farmer's own expected date wins;
@@ -1292,331 +1235,493 @@ export default function CalendarScreen(): React.JSX.Element {
     [plantMap]
   );
 
-  const renderSwipeableTask = useCallback(
-    (task: TaskTemplate): React.JSX.Element | null => (
-      <SwipeableTaskCard
-        key={task.id}
-        task={task}
-        isSelected={selectedTaskIds.has(task.id)}
-        plantMap={plantMap}
-        swipeableRefs={swipeableRefs}
-        getPlantDetails={getPlantDetails}
-        onComplete={handleTaskComplete}
-        onBlockedComplete={handleBlockedComplete}
-        onSkipOpen={handleOpenSkipModal}
-        onBlockedSkip={handleBlockedSkip}
-        onSelectToggle={toggleTaskSelection}
-        onDetail={handleShowDetail}
-        styles={styles}
-        bedMap={bedMap}
-        weatherAdvisory={getTaskWeatherAdvisory(
-          task.task_type,
-          getForecastForTask(task),
-          new Date(task.next_due_at)
-        )}
-        harvestHint={computeHarvestHint(task)}
-      />
-    ),
+  const undoMessage = useMemo(() => {
+    const [first, ...rest] = completions.pending;
+    if (!first) return '';
+    if (rest.length > 0) return `${completions.pending.length} tasks done`;
+    return `${TASK_LABELS[first.task_type]} ${taskSubjectLabel(first)} done`;
+  }, [completions.pending, taskSubjectLabel]);
+
+  const plotNameById = useMemo(
+    () => new Map(plotResolution.groups.map((group) => [group.id, group.name])),
+    [plotResolution]
+  );
+  const taskPlotName = useCallback(
+    (task: TaskTemplate): string | null =>
+      plotNameById.get(plotResolution.resolveTaskPlotId(task)) ?? null,
+    [plotNameById, plotResolution]
+  );
+
+  // ─── Card interaction ──────────────────────────────────────────────────────
+  // Tap opens details, the tick finishes, a long press starts selecting. While
+  // selecting, a tap or a tick adds the card to the selection instead.
+  const selectionMode = selectedTaskIds.size > 0;
+
+  const handleCardPress = useCallback(
+    (task: TaskTemplate) => {
+      if (!selectionMode) {
+        handleShowDetail(task);
+        return;
+      }
+      if (isEarlyCompletionBlocked(task)) handleBlockedComplete(task);
+      else toggleTaskSelection(task.id);
+    },
+    [selectionMode, handleShowDetail, handleBlockedComplete, toggleTaskSelection]
+  );
+
+  const handleCardLongPress = useCallback((task: TaskTemplate) => {
+    // Blocked tasks can't be finished, so they never join a selection.
+    if (isEarlyCompletionBlocked(task)) return;
+    tapFeedback();
+    setSelectedTaskIds((prev) => (prev.has(task.id) ? prev : new Set(prev).add(task.id)));
+  }, []);
+
+  const handleCardTick = useCallback(
+    (task: TaskTemplate) => {
+      if (selectionMode) handleCardPress(task);
+      else handleTaskComplete(task);
+    },
+    [selectionMode, handleCardPress, handleTaskComplete]
+  );
+
+  // A Done today tick takes the task back only while its save is still waiting.
+  const { undoOne: undoOneCompletion } = completions;
+  const handleDoneTick = useCallback(
+    (task: TaskTemplate) => {
+      tapFeedback();
+      undoOneCompletion(task.id);
+    },
+    [undoOneCompletion]
+  );
+
+  const renderTaskCard = useCallback(
+    (
+      task: TaskTemplate,
+      showPlot: boolean,
+      done: CarePlanCardDoneState | null = null,
+      showBestTime = true
+    ): React.JSX.Element | null => {
+      if (!task.next_due_at) return null;
+      const overdueDays = calendarDaysOverdue(task);
+      const plotName = showPlot ? taskPlotName(task) : null;
+      const bedLabel =
+        task.plant_id != null && task.bed_id != null ? (bedMap.get(task.bed_id) ?? null) : null;
+      const advisory = getTaskWeatherAdvisory(
+        task.task_type,
+        getForecastForTask(task),
+        new Date(task.next_due_at)
+      );
+      return (
+        <CarePlanTaskCard
+          task={task}
+          subject={taskSubjectLabel(task)}
+          context={`${plotName ? ` · ${plotName}` : ''}${bedLabel ? ` · ${bedLabel}` : ''}`}
+          dueText={
+            overdueDays !== null
+              ? `${overdueDays}d late`
+              : formatFarmDate(new Date(task.next_due_at), { month: 'short', day: 'numeric' })
+          }
+          overdue={overdueDays !== null}
+          priority={getTaskPriority(task)}
+          advisoryText={advisory?.label ?? null}
+          advisoryIcon={advisory?.iconKey ?? null}
+          harvestHint={computeHarvestHint(task)}
+          selectionMode={selectionMode}
+          selected={selectedTaskIds.has(task.id)}
+          blocked={done === null && isEarlyCompletionBlocked(task)}
+          done={done}
+          showBestTime={showBestTime}
+          onPress={handleCardPress}
+          onLongPress={handleCardLongPress}
+          onTick={done === null ? handleCardTick : handleDoneTick}
+        />
+      );
+    },
     [
-      selectedTaskIds,
-      plantMap,
+      handleDoneTick,
+      taskPlotName,
       bedMap,
-      styles,
-      getPlantDetails,
-      handleTaskComplete,
-      handleBlockedComplete,
-      handleOpenSkipModal,
-      handleBlockedSkip,
-      toggleTaskSelection,
-      handleShowDetail,
       getForecastForTask,
+      taskSubjectLabel,
+      getTaskPriority,
       computeHarvestHint,
+      selectionMode,
+      selectedTaskIds,
+      handleCardPress,
+      handleCardLongPress,
+      handleCardTick,
     ]
   );
 
-  // Build the virtualized section model for the task area. Mirrors the
-  // previous ScrollView layout: selected date → search empty → harvest ready
-  // → overdue → today → day-grouped week view / grouped views / empty states.
+  // ─── Section model ─────────────────────────────────────────────────────────
+  // The screen filters, sorts and windows; `buildCarePlanSections` only
+  // arranges: a picked day → Catch up → today band by band (harvest round in
+  // the morning band) → later days (folded) → done today. Ticked tasks leave
+  // the open lists at once.
+  const isOpen = useCallback((task: TaskTemplate) => !completedIds.has(task.id), [completedIds]);
+  const plotOrder = useMemo(
+    () => plotResolution.groups.map((group) => group.name),
+    [plotResolution]
+  );
+
+  // A harvest task the harvest round already shows lives only there: listing
+  // it as a card too put the same crop on screen twice. Search still finds it.
+  const roundTaskIds = useMemo(
+    () =>
+      new Set(
+        [...allHarvestsReadyNow, ...allHarvestsSoon]
+          .map((item) => item.taskId)
+          .filter((id): id is string => id !== undefined)
+      ),
+    [allHarvestsReadyNow, allHarvestsSoon]
+  );
+  // A check whose task was just logged leaves the round at once, as a ticked
+  // card leaves its band — it waits in Done today, not in the round.
+  const harvestsReadyNow = useMemo(
+    () => allHarvestsReadyNow.filter((item) => !item.taskId || !completedIds.has(item.taskId)),
+    [allHarvestsReadyNow, completedIds]
+  );
+  const harvestsSoon = useMemo(
+    () => allHarvestsSoon.filter((item) => !item.taskId || !completedIds.has(item.taskId)),
+    [allHarvestsSoon, completedIds]
+  );
+  const isListed = useCallback(
+    (task: TaskTemplate) => isOpen(task) && !roundTaskIds.has(task.id),
+    [isOpen, roundTaskIds]
+  );
+
+  const openOverdue = useMemo(
+    () => sortTasks(overdueTasks.filter(isListed)),
+    [overdueTasks, isListed, sortTasks]
+  );
+  const openToday = useMemo(
+    () => sortTasks(todayTasks.filter(isListed)),
+    [todayTasks, isListed, sortTasks]
+  );
+
+  const doneItems = useMemo((): CarePlanDoneItem[] => {
+    const items: CarePlanDoneItem[] = [];
+    const seen = new Set<string>();
+    for (const task of [...completions.pending, ...completions.saving]) {
+      if (seen.has(task.id)) continue;
+      seen.add(task.id);
+      items.push({
+        taskId: task.id,
+        taskType: task.task_type,
+        plantId: task.plant_id,
+        task,
+        pending: completions.pending.includes(task),
+      });
+    }
+    const logs = [...todayLogs].sort((a, b) => b.done_at.localeCompare(a.done_at));
+    for (const log of logs) {
+      if (seen.has(log.template_id)) continue;
+      seen.add(log.template_id);
+      items.push({
+        taskId: log.template_id,
+        taskType: log.task_type,
+        plantId: log.plant_id,
+        task: templatesById.get(log.template_id) ?? null,
+        pending: false,
+      });
+    }
+    return items;
+  }, [completions.pending, completions.saving, todayLogs, templatesById]);
+
+  const todaySummary = useMemo(() => {
+    const dueNow = [...openOverdue, ...openToday];
+    const plots = new Set(dueNow.map((task) => taskPlotName(task) ?? ''));
+    return summarizeToday(
+      dueNow,
+      openOverdue.length,
+      plots.size,
+      doneItems.length,
+      harvestsReadyNow.length
+    );
+  }, [openOverdue, openToday, taskPlotName, doneItems.length, harvestsReadyNow.length]);
+
+  // Catch up leads with what matters most: priority first, then the oldest.
+  // Stable, so equal tasks keep the farmer's chosen sort.
+  const catchUp = useMemo(() => {
+    // Read once per task, against one clock reading: the sort below calls its
+    // comparator O(n log n) times, and overdue tasks mostly tie on priority
+    // (anything over two days late is critical), so the tiebreak runs on
+    // nearly every comparison.
+    const now = new Date();
+    const lateById = new Map(
+      openOverdue.map((task) => [task.id, calendarDaysOverdue(task, now) ?? 0])
+    );
+    const daysLate = (task: TaskTemplate): number => lateById.get(task.id) ?? 0;
+    const tasksByUrgency = [...openOverdue].sort(
+      (a, b) =>
+        PRIORITY_RANK[getTaskPriority(a)] - PRIORITY_RANK[getTaskPriority(b)] ||
+        daysLate(b) - daysLate(a)
+    );
+    return {
+      tasks: tasksByUrgency,
+      oldestDays: tasksByUrgency.reduce((max, task) => Math.max(max, daysLate(task)), 0),
+      criticalCount: tasksByUrgency.filter((task) => getTaskPriority(task) === 'critical').length,
+    };
+  }, [openOverdue, getTaskPriority]);
+
+  // ─── Rain moves ────────────────────────────────────────────────────────────
+  const rainBannerByPlot = useMemo(() => {
+    const banners = new Map<string, PlotRainBanner>();
+    const at = new Date();
+    for (const [plotName, forecast] of weatherByPlotName) {
+      const key = locationKey(plotName);
+      const plotTasks = filteredTasks.filter(
+        (task) => isOpen(task) && locationKey(taskPlotName(task) ?? '') === key
+      );
+      const movedIds = Object.keys(rainMoves[key] ?? {});
+      const banner = buildPlotRainBanner(forecast, plotTasks, movedIds, at);
+      if (banner) banners.set(key, banner);
+    }
+    return banners;
+  }, [weatherByPlotName, filteredTasks, isOpen, taskPlotName, rainMoves]);
+
+  /** Plots carrying a rain banner, by display name, in the farm's plot order. */
+  const rainPlots = useMemo(
+    () => [...weatherByPlotName.keys()].filter((name) => rainBannerByPlot.has(locationKey(name))),
+    [weatherByPlotName, rainBannerByPlot]
+  );
+
+  const timeLayout = !isSearching && effectiveGroupBy === 'time';
+
   const listSections = useMemo((): CalendarListSection[] => {
-    const sections: CalendarListSection[] = [];
-    if (loadError && tasks.length === 0 && !initialLoading) {
-      return [
+    const todayKey = calendarDateKey(farmToday());
+    const tomorrowKey = todayKey ? addDaysToDateKey(todayKey, 1) : null;
+    const selectedKey = selectedDate ? calendarDateKey(selectedDate) : null;
+    const plotOf = (task: TaskTemplate): string => taskPlotName(task) ?? 'Unassigned';
+
+    let todayGroups: CarePlanTaskGroup[];
+    if (effectiveGroupBy === 'time') {
+      // Today in the order the day runs. The morning band stays even when
+      // empty if it carries rain banners; the builder keeps it for the
+      // harvest round too.
+      const byBand = new Map<TimeBand, TaskTemplate[]>(TIME_BAND_ORDER.map((band) => [band, []]));
+      for (const task of openToday) byBand.get(taskTimeBand(task))?.push(task);
+      todayGroups = TIME_BAND_ORDER.map((band) => ({
+        key: band,
+        title: TIME_BANDS[band].title,
+        subtitle: TIME_BANDS[band].subtitle,
+        tasks: byBand.get(band) ?? [],
+        isNow: band === nowBand,
+        rainPlots: band === HARVEST_HOST_BAND && rainPlots.length > 0 ? rainPlots : undefined,
+        keepWhenEmpty: band === HARVEST_HOST_BAND && rainPlots.length > 0,
+      }));
+    } else if (effectiveGroupBy === 'location') {
+      // A plot with a rain banner and nothing left today still shows, so its
+      // Undo stays in reach after every watering there was moved.
+      const groups = groupTasksBy(openToday, plotOf, plotOrder);
+      for (const plot of rainPlots) {
+        if (!groups.some((group) => group.key === plot)) groups.push({ key: plot, tasks: [] });
+      }
+      todayGroups = groups.map(({ key, tasks: plotTasks }) => ({
+        key,
+        title: `Today · ${key}`,
+        plot: key,
+        rainPlots: rainPlots.includes(key) ? [key] : undefined,
+        keepWhenEmpty: rainPlots.includes(key),
+        tasks: plotTasks,
+      }));
+    } else {
+      todayGroups = [
         {
-          key: 'load-error',
-          header: null,
-          data: [{ key: 'load-error', kind: 'empty', variant: 'loadError' }],
+          key: 'all',
+          title: 'Today',
+          tasks: openToday,
+          rainPlots: rainPlots.length > 0 ? rainPlots : undefined,
+          keepWhenEmpty: rainPlots.length > 0,
         },
       ];
     }
-    const todayKey = calendarDateKey(farmToday());
-    const selectedIsToday = !!selectedDate && calendarDateKey(selectedDate) === todayKey;
-    const taskRows = (prefix: string, sectionTasks: TaskTemplate[]): CalendarRow[] =>
-      sectionTasks.map((task) => ({ key: `${prefix}-${task.id}`, kind: 'task' as const, task }));
 
-    // Selected Date Tasks
-    if (!isSearching && selectedDate) {
-      const selectedDateTasks = getTasksForDate(selectedDate);
-      const rawSelectedDateTasks = getRawTasksForDate(selectedDate);
-      const hiddenByFilter =
-        selectedDateTasks.length === 0 && rawSelectedDateTasks.length > 0 && isFilterActive;
-      if (selectedDateTasks.length > 0) {
-        sections.push({
-          key: 'selected-date',
-          header: {
-            title: selectedIsToday
-              ? 'Today'
-              : formatFarmDate(selectedDate, {
-                  weekday: 'short',
-                  month: 'short',
-                  day: 'numeric',
-                }),
-            checkboxTasks: selectedDateTasks,
-            count: selectedDateTasks.length,
-          },
-          data: taskRows('selected', selectedDateTasks),
-        });
-      } else if (hiddenByFilter && !initialLoading) {
-        sections.push({
-          key: 'selected-date-empty',
-          header: null,
-          data: [
-            {
-              key: 'selected-date-empty',
-              kind: 'empty',
-              variant: 'selectedDateFiltered',
-              rawCount: rawSelectedDateTasks.length,
-            },
-          ],
-        });
-      } else if (!initialLoading) {
-        sections.push({
-          key: 'selected-date-empty',
-          header: null,
-          data: [
-            {
-              key: 'selected-date-empty',
-              kind: 'empty',
-              variant: 'selectedDateNone',
-              isToday: selectedIsToday,
-            },
-          ],
-        });
-      }
-    }
+    // The rest of the window: neither late, nor today, nor the picked day.
+    const overdueIds = new Set(overdueTasks.map((task) => task.id));
+    const rest = sortTasks(
+      tasksForDisplay.filter((task) => {
+        if (!isListed(task) || overdueIds.has(task.id)) return false;
+        const dueKey = farmDateKey(task.next_due_at);
+        return dueKey !== todayKey && dueKey !== selectedKey;
+      })
+    );
 
-    // Search with no results
-    if (isSearching && filteredTasks.length === 0 && !initialLoading) {
-      sections.push({
-        key: 'search-empty',
-        header: null,
-        data: [{ key: 'search-empty', kind: 'empty', variant: 'searchNone' }],
-      });
-    }
-
-    // Harvest check: only explicit farmer dates or enabled harvest tasks, and
-    // only the ones actually due or overdue. Everything still ahead moves to the
-    // "Harvest soon" disclosure below Today — a crop 12 days out has no business
-    // outranking work that is late today.
-    if (harvestsReadyNow.length > 0) {
-      sections.push({
-        key: 'harvest-ready',
-        header: {
-          title: 'Harvest Ready',
-          iconKey: 'task.harvest',
-          count: harvestsReadyNow.length,
-          titleFlex: false,
-        },
-        data: harvestsReadyNow.map((item) => ({
-          key: `harvest-${item.plant.id}`,
-          kind: 'harvest' as const,
-          item,
-        })),
-      });
-    }
-
-    // Overdue — pinned above Today
-    if (!isSearching && overdueTasks.length > 0) {
-      sections.push({
-        key: 'overdue',
-        header: {
-          title: 'Overdue',
-          iconKey: 'general.warning',
-          checkboxTasks: overdueTasks,
-          count: overdueTasks.length,
-          overdue: true,
-        },
-        data: taskRows('overdue', overdueTasks),
-      });
-    }
-
-    // Today's Tasks — hidden when today is already the selected date
-    if (todayTasks.length > 0 && !selectedIsToday) {
-      sections.push({
-        key: 'today',
-        header: {
-          title: 'Today',
-          checkboxTasks: todayTasks,
-          count: todayTasks.length,
-          showDoneChip: true,
-        },
-        data: taskRows('today', todayTasks),
-      });
-    }
-
-    // Harvest look-ahead — below the due work, folded away behind one row. The
-    // list arrives sorted, so its first and last entries are the day span.
-    if (harvestsSoon.length > 0) {
-      const first = harvestsSoon[0];
-      const last = harvestsSoon[harvestsSoon.length - 1];
-      if (first && last) {
-        sections.push({
-          key: 'harvest-soon',
-          header: null,
-          data: [
-            {
-              key: 'harvest-soon-toggle',
-              kind: 'harvestSoonToggle' as const,
-              count: harvestsSoon.length,
-              fromDays: first.daysUntil,
-              toDays: last.daysUntil,
-            },
-            // Keyed apart from the pinned section's `harvest-<id>`: a
-            // cut-and-come-again crop can legitimately appear in neither, either
-            // or — after a re-render — the other.
-            ...(harvestSoonExpanded
-              ? harvestsSoon.map((item) => ({
-                  key: `harvest-soon-${item.plant.id}`,
-                  kind: 'harvest' as const,
-                  item,
-                }))
-              : []),
-          ],
-        });
-      }
-    }
-
-    const upcomingEmpty = (): void => {
-      if (!isSearching && todayTasks.length === 0 && overdueTasks.length === 0 && !initialLoading) {
-        sections.push({
-          key: 'upcoming-empty',
-          header: null,
-          data: [
-            {
-              key: 'upcoming-empty',
-              kind: 'empty',
-              variant: isFilterActive ? 'filtersNone' : 'noUpcoming',
-            },
-          ],
-        });
-      }
-    };
-
-    // Day-by-day week view OR grouped tasks
-    if (dayGroupedTasks) {
-      if (dayGroupedTasks.length > 0) {
-        for (const { dateKey, label, tasks: dayTasks } of dayGroupedTasks) {
-          const isToday = dateKey === todayKey;
-          if (isToday && todayTasks.length > 0 && !selectedIsToday) continue;
-          sections.push({
-            key: `day-${dateKey}`,
-            header: {
-              title: label,
-              checkboxTasks: dayTasks ?? [],
-              count: (dayTasks ?? []).length,
-            },
-            data: taskRows(`day-${dateKey}`, dayTasks ?? []),
-          });
-        }
-      } else {
-        upcomingEmpty();
-      }
-    } else if (
-      Object.keys(groupedTasks).length > 0 &&
-      Object.values(groupedTasks).some((arr) => arr.length > 0)
-    ) {
-      for (const groupName of Object.keys(groupedTasks)) {
-        const nonOverdue = (groupedTasks[groupName] ?? []).filter((t) => !overdueIdSet.has(t.id));
-        if (nonOverdue.length === 0) continue;
-        const fallbackTitle = selectedView === 'month' ? 'This Month' : 'This Week';
-        const title = groupName
-          ? effectiveGroupBy === 'location'
-            ? groupName
-            : effectiveGroupBy === 'type'
-              ? taskLabel(groupName as TaskType) ||
-                groupName.charAt(0).toUpperCase() + groupName.slice(1)
-              : effectiveGroupBy === 'plant'
-                ? groupName
-                : effectiveGroupBy === 'bed'
-                  ? groupName
-                  : fallbackTitle
-          : isSearching
-            ? 'Search Results'
-            : fallbackTitle;
-        sections.push({
-          key: `group-${groupName || 'all'}`,
-          header: {
-            title,
-            iconKey:
-              effectiveGroupBy === 'location'
-                ? 'general.location'
-                : effectiveGroupBy === 'plant'
-                  ? 'general.plant'
-                  : effectiveGroupBy === 'bed'
-                    ? 'general.bed'
-                    : undefined,
-            checkboxTasks: nonOverdue,
-            count: groupName
-              ? nonOverdue.length
-              : isSearching
-                ? tasksForDisplay.length
-                : weekTasks.length,
-            showDoneChip: !groupName && !isSearching,
-          },
-          data: taskRows(`group-${groupName || 'all'}`, nonOverdue),
-        });
-      }
+    let restGroups: CarePlanTaskGroup[];
+    if (effectiveGroupBy === 'type') {
+      restGroups = groupTasksBy(rest, (task) => task.task_type, TASK_TYPE_ORDER).map(
+        ({ key, tasks: typeTasks }) => ({
+          key: `type-${key}`,
+          title: TASK_LABELS[key as TaskType] ?? key,
+          tasks: typeTasks,
+        })
+      );
+    } else if (effectiveGroupBy === 'plant') {
+      restGroups = groupTasksBy(rest, taskSubjectLabel)
+        .sort((a, b) => a.key.localeCompare(b.key))
+        .map(({ key, tasks: plantTasks }) => ({
+          key: `plant-${key}`,
+          title: key,
+          tasks: plantTasks,
+        }));
     } else {
-      upcomingEmpty();
+      // By time, by plot or none: one folded band per later day, in date order.
+      restGroups = groupTasksBy(rest, (task) => farmDateKey(task.next_due_at) ?? '')
+        .sort((a, b) => a.key.localeCompare(b.key))
+        .map(({ key, tasks: dayTasks }) => {
+          const date = calendarDateFromKey(key);
+          return {
+            key,
+            title:
+              key === tomorrowKey
+                ? 'Tomorrow'
+                : date
+                  ? formatFarmDate(date, { weekday: 'short', month: 'short', day: 'numeric' })
+                  : key,
+            collapsible: true,
+            tasks: dayTasks,
+          };
+        });
     }
 
-    // Both empty cards fire on the same condition — nothing due today — so an
-    // empty garden showed "All caught up" stacked on top of "No upcoming tasks".
-    // The full card says the same thing and carries the Create Task action, so
-    // the compact one is the one to drop. `selectedDateFiltered` is left alone:
-    // its "hidden by filters / Clear" affordance is not duplicated anywhere.
-    const hasVariant = (section: CalendarListSection, variant: CalendarEmptyVariant): boolean => {
-      const row = section.data[0];
-      return row?.kind === 'empty' && row.variant === variant;
-    };
-    if (sections.some((s) => hasVariant(s, 'noUpcoming'))) {
-      return sections.filter((s) => !hasVariant(s, 'selectedDateNone'));
-    }
-
-    return sections;
+    return buildCarePlanSections({
+      loadFailed: Boolean(loadError) && tasks.length === 0 && !initialLoading,
+      initialLoading,
+      isSearching,
+      searchResults: isSearching ? sortTasks(filteredTasks.filter(isOpen)) : [],
+      filtersActive: isFilterActive,
+      selectedDate:
+        !isSearching && selectedDate && selectedKey && selectedKey !== todayKey
+          ? {
+              key: selectedKey,
+              title: formatFarmDate(selectedDate, {
+                weekday: 'short',
+                month: 'short',
+                day: 'numeric',
+              }),
+              tasks: sortTasks(getTasksForDate(selectedDate).filter(isListed)),
+              rawCount: getRawTasksForDate(selectedDate).length,
+            }
+          : null,
+      harvestsReadyNow,
+      harvestsSoon: isSearching ? [] : harvestsSoon,
+      harvestSoonExpanded,
+      harvestHostKey: effectiveGroupBy === 'time' ? HARVEST_HOST_BAND : undefined,
+      overdue: isSearching ? [] : catchUp.tasks,
+      overdueOldestDays: catchUp.oldestDays,
+      overdueCriticalCount: catchUp.criticalCount,
+      todayGroups: isSearching ? [] : todayGroups,
+      restGroups: isSearching ? [] : restGroups,
+      done: isSearching ? [] : doneItems,
+      openSections,
+    });
   }, [
-    isSearching,
     selectedDate,
+    taskPlotName,
+    openToday,
+    catchUp,
+    effectiveGroupBy,
+    nowBand,
+    rainPlots,
+    plotOrder,
+    overdueTasks,
+    sortTasks,
+    tasksForDisplay,
+    isOpen,
+    isListed,
+    taskSubjectLabel,
+    loadError,
+    tasks.length,
+    initialLoading,
+    isSearching,
+    filteredTasks,
+    isFilterActive,
     getTasksForDate,
     getRawTasksForDate,
-    isFilterActive,
-    initialLoading,
-    filteredTasks,
     harvestsReadyNow,
     harvestsSoon,
     harvestSoonExpanded,
-    overdueTasks,
-    todayTasks,
-    dayGroupedTasks,
-    groupedTasks,
-    overdueIdSet,
-    effectiveGroupBy,
-    selectedView,
-    tasksForDisplay,
-    weekTasks,
-    loadError,
-    tasks.length,
-    taskLabel,
+    doneItems,
+    openSections,
   ]);
+
+  const handleRainMove = useCallback(
+    async (plot: string, taskIds: string[]): Promise<void> => {
+      const targets = tasks.filter((task) => taskIds.includes(task.id));
+      if (targets.length === 0 || rainMoveBusy) return;
+      setRainMoveBusy(plot);
+      try {
+        const previous: Record<string, string> = {};
+        await Promise.all(
+          targets.map((task) => {
+            previous[task.id] = task.next_due_at;
+            return updateTaskTemplate(task.id, {
+              next_due_at: computeSkipDate(task, RAIN_MOVE_DAYS).toISOString(),
+            });
+          })
+        );
+        setRainMoves((prev) => ({ ...prev, [locationKey(plot)]: previous }));
+        await loadData({ force: true });
+      } catch (error: unknown) {
+        Alert.alert('Watering not moved', getErrorMessage(error));
+        void loadData({ force: true });
+      } finally {
+        setRainMoveBusy(null);
+      }
+    },
+    [tasks, rainMoveBusy, loadData]
+  );
+
+  const handleRainUndo = useCallback(
+    async (plot: string): Promise<void> => {
+      const previous = rainMoves[locationKey(plot)];
+      if (!previous || rainMoveBusy) return;
+      setRainMoveBusy(plot);
+      try {
+        await Promise.all(
+          Object.entries(previous).map(([id, dueAt]) =>
+            updateTaskTemplate(id, { next_due_at: dueAt })
+          )
+        );
+        setRainMoves((prev) => {
+          const next = { ...prev };
+          delete next[locationKey(plot)];
+          return next;
+        });
+        await loadData({ force: true });
+      } catch (error: unknown) {
+        Alert.alert('Watering not moved back', getErrorMessage(error));
+        void loadData({ force: true });
+      } finally {
+        setRainMoveBusy(null);
+      }
+    },
+    [rainMoves, rainMoveBusy, loadData]
+  );
+
+  // Month-sheet dots: what is still to do on each day ahead. Late work counts
+  // as today's (it is due now), so past days carry no dot.
+  const getOpenTasksForDate = useCallback(
+    (date: Date): TaskTemplate[] => {
+      const key = calendarDateKey(date);
+      const todayKey = calendarDateKey(farmToday());
+      if (!key || !todayKey || key < todayKey) return [];
+      const open = getTasksForDate(date).filter(isOpen);
+      return key === todayKey ? [...openOverdue, ...open] : open;
+    },
+    [getTasksForDate, isOpen, openOverdue]
+  );
+
+  const toggleSection = useCallback((key: string) => {
+    tapFeedback();
+    LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
+    setOpenSections((prev) => {
+      const next = new Set(prev);
+      if (next.has(key)) next.delete(key);
+      else next.add(key);
+      return next;
+    });
+  }, []);
 
   // ─── Opening the plan at a section ─────────────────────────────────────────
   // Another screen can ask for one by name (the Today card's overdue count), and
@@ -1628,10 +1733,6 @@ export default function CalendarScreen(): React.JSX.Element {
   // inside a virtualized cell, so its own `onLayout` y is relative to that cell
   // and says nothing about where it sits in the list.
   //
-  // The offset is the collapsed strip, not `headerHeight`. The floating header
-  // is driven by `Animated.diffClamp` over the scroll delta, so any scroll
-  // longer than `collapseRange` folds it away entirely — reserving its full
-  // height would land the section under a header that is no longer there.
 
   // The current section model, for the scroll timers to resolve an index
   // against when they fire rather than from the render that scheduled them —
@@ -1649,7 +1750,7 @@ export default function CalendarScreen(): React.JSX.Element {
     scrollViewRef.current?.scrollToLocation({
       sectionIndex,
       itemIndex: 0, // the section header itself
-      viewOffset: COLLAPSED_STRIP_HEIGHT,
+      viewOffset: 0,
       animated: true,
     });
     // React Native reports a refusal synchronously from that call, so by now a
@@ -1678,37 +1779,11 @@ export default function CalendarScreen(): React.JSX.Element {
   // all, so a rebuild minutes later can't jump the list under the farmer.
   useEffect(() => {
     const request = scrollRequestRef.current;
-    // `headerHeight` is the list's own top padding; before it is measured there
-    // is nothing laid out to scroll to yet.
-    if (request === null || headerHeight === 0) return;
+    // Before the list has laid out there is nothing measured to scroll to yet.
+    if (request === null || !listLaidOut) return;
     const sectionIndex = listSections.findIndex((section) => section.key === request.target);
 
     if (sectionIndex < 0) {
-      // The Overdue section only ever holds the open segment's share of the late
-      // work, while the count that sent us here is the whole farm's. When the
-      // work is all on the other side of that split, follow it over rather than
-      // leaving the farmer on a plan that shows none of what they tapped.
-      // `selectSegment` disarms the auto-select and drops bed filters on the way.
-      if (
-        request.target === 'overdue' &&
-        !request.segmentSwitched &&
-        overdueSegmentCounts[bedSegment] === 0
-      ) {
-        const other = bedSegment === 'bed' ? 'other' : 'bed';
-        if (overdueSegmentCounts[other] > 0) {
-          request.segmentSwitched = true;
-          logger.debug('Care plan following overdue work into the other segment', {
-            tags: ['calendar', 'scroll'],
-            metadata: { from: bedSegment, to: other, counts: overdueSegmentCounts },
-          });
-          // `selectSegment` writes three states, but `segmentSwitched` above
-          // makes this a one-shot per armed request, so it cannot cycle with
-          // the `listSections` rebuild that re-runs this effect.
-          // eslint-disable-next-line react-hooks/set-state-in-effect
-          selectSegment(other);
-          return;
-        }
-      }
       // The deadline is from when this was armed, not from this rebuild, so a
       // run of rebuilds can't keep the wait alive indefinitely.
       const remaining = SCROLL_TARGET_WAIT_MS - (Date.now() - request.since);
@@ -1742,15 +1817,7 @@ export default function CalendarScreen(): React.JSX.Element {
       scrollTimerRef.current = null;
       attemptSectionScroll();
     }, SCROLL_RETRY_DELAY_MS);
-  }, [
-    scrollArm,
-    listSections,
-    headerHeight,
-    bedSegment,
-    overdueSegmentCounts,
-    selectSegment,
-    attemptSectionScroll,
-  ]);
+  }, [scrollArm, listSections, listLaidOut, attemptSectionScroll]);
 
   // Only the unmount case: a pending attempt must not fire into a dead list.
   useEffect(
@@ -1786,7 +1853,7 @@ export default function CalendarScreen(): React.JSX.Element {
       // Approximate on purpose: this only has to bring the target into the
       // rendered window. The retry below is what lands it exactly.
       scrollViewRef.current?.getScrollResponder()?.scrollTo({
-        y: Math.max(0, info.averageItemLength * info.index - COLLAPSED_STRIP_HEIGHT),
+        y: Math.max(0, info.averageItemLength * info.index),
         animated: false,
       });
       if (scrollTimerRef.current !== null) clearTimeout(scrollTimerRef.current);
@@ -1831,30 +1898,6 @@ export default function CalendarScreen(): React.JSX.Element {
               </TouchableOpacity>
             </View>
           );
-        case 'selectedDateNone':
-          return (
-            <View style={styles.emptyStateCompact}>
-              <Ionicons name="calendar-outline" size={28} color={theme.border} />
-              <View style={styles.emptyStateCompactBody}>
-                <Text style={styles.emptyStateCompactText}>
-                  {row.isToday ? 'All caught up' : 'No tasks scheduled'}
-                </Text>
-                <Text style={styles.emptyStateCompactSubtext}>
-                  {row.isToday ? 'Nothing left for today' : 'Nothing planned for this date'}
-                </Text>
-              </View>
-              <TouchableOpacity
-                style={styles.emptyStateCompactAction}
-                onPress={() => {
-                  setCreateTaskInitialDate(selectedDate ?? undefined);
-                  setShowModal(true);
-                }}
-              >
-                <Ionicons name="add" size={16} color={theme.primary} />
-                <Text style={styles.emptyStateCompactActionText}>Add</Text>
-              </TouchableOpacity>
-            </View>
-          );
         case 'searchNone':
           return (
             <View style={styles.emptyState}>
@@ -1892,14 +1935,9 @@ export default function CalendarScreen(): React.JSX.Element {
           return (
             <View style={styles.emptyState}>
               <Ionicons name="checkbox-outline" size={48} color={theme.border} />
-              {/* Covers today *and* the rest of the window — this card replaces
-                  the compact "All caught up" one when both would show. */}
+              {/* Covers today *and* the rest of the rolling week. */}
               <Text style={styles.emptyStateText}>All caught up</Text>
-              <Text style={styles.emptyStateSubtext}>
-                {selectedView === 'month'
-                  ? 'Nothing due today or the rest of this month'
-                  : 'Nothing due today or the rest of this week'}
-              </Text>
+              <Text style={styles.emptyStateSubtext}>Nothing due today or in the next 7 days</Text>
               <TouchableOpacity
                 style={styles.addTaskButton}
                 onPress={() => {
@@ -1914,16 +1952,7 @@ export default function CalendarScreen(): React.JSX.Element {
           );
       }
     },
-    [
-      styles,
-      theme,
-      clearFilters,
-      selectedDate,
-      selectedView,
-      tasks.length,
-      searchQuery,
-      handleRefresh,
-    ]
+    [styles, theme, clearFilters, tasks.length, searchQuery, handleRefresh]
   );
 
   const toggleHarvestSoon = useCallback(() => {
@@ -1932,128 +1961,152 @@ export default function CalendarScreen(): React.JSX.Element {
     setHarvestSoonExpanded((prev) => !prev);
   }, []);
 
+  // "+ Log" in the harvest round. A check that stands for a harvest task
+  // completes it, exactly as ticking its card did — saved, then on to the
+  // journal harvest form for the yield. A farmer's own date has no task, so it
+  // goes straight to the form.
   const handleLogHarvest = useCallback(
-    (plantId: string) => {
+    (item: HarvestReadyItem) => {
+      const task = item.taskId ? templatesById.get(item.taskId) : undefined;
+      if (task && isOpen(task)) {
+        handleTaskComplete(task);
+        return;
+      }
       navigation.navigate('Journal', {
         screen: 'JournalForm',
         params: {
           initialEntryType: JournalEntryType.Harvest,
-          initialPlantId: plantId,
+          initialPlantId: item.plant.id,
         },
       });
     },
-    [navigation]
+    [templatesById, isOpen, handleTaskComplete, navigation]
+  );
+
+  const toggleHarvestRound = useCallback(() => toggleSection(HARVEST_ROUND_KEY), [toggleSection]);
+  const toggleCatchUp = useCallback(() => toggleSection(OVERDUE_SECTION_KEY), [toggleSection]);
+
+  // "+ Add" on a picked day creates the task on that day.
+  const handleAddForPickedDay = useCallback(() => {
+    setCreateTaskInitialDate(selectedDate ?? undefined);
+    setShowModal(true);
+  }, [selectedDate]);
+
+  const renderRowContent = useCallback(
+    (item: CalendarRow, section: CalendarListSection): React.JSX.Element | null => {
+      switch (item.kind) {
+        case 'task':
+          // A plot band already names its plot; a time band already says when.
+          return renderTaskCard(
+            item.task,
+            !section.header?.plot,
+            null,
+            !(timeLayout && section.header?.tone === 'band')
+          );
+        case 'done':
+          return renderTaskCard(
+            item.item.task ?? doneStandIn(item.item),
+            true,
+            item.item.pending ? 'pending' : 'saved'
+          );
+        case 'harvestRound':
+        case 'harvest':
+        case 'harvestSoonToggle':
+          return (
+            <HarvestRoundRow
+              row={item}
+              onToggleRound={toggleHarvestRound}
+              onToggleSoon={toggleHarvestSoon}
+              onLogHarvest={handleLogHarvest}
+            />
+          );
+        case 'empty':
+          return renderEmptyRow(item);
+      }
+    },
+    [
+      renderTaskCard,
+      timeLayout,
+      toggleHarvestRound,
+      toggleHarvestSoon,
+      handleLogHarvest,
+      renderEmptyRow,
+    ]
   );
 
   const renderListItem = useCallback(
-    ({ item }: { item: CalendarRow }): React.JSX.Element | null => {
-      if (item.kind === 'task') {
-        return <View style={styles.listRow}>{renderSwipeableTask(item.task)}</View>;
-      }
-      if (item.kind === 'harvestSoonToggle') {
-        const { count, fromDays, toDays } = item;
-        const span = fromDays === toDays ? `in ${fromDays} days` : `in ${fromDays}–${toDays} days`;
-        const summary = `Harvest soon · ${count} crop${count === 1 ? '' : 's'}`;
+    ({
+      item,
+      section,
+    }: {
+      item: CalendarRow;
+      section: CalendarListSection;
+    }): React.JSX.Element | null => {
+      const content = renderRowContent(item, section);
+      if (!section.header) {
+        // No band: the harvest round standing alone, or a whole-list state card.
+        const first = !('first' in item) || item.first;
         return (
-          <View style={styles.listRow}>
-            <TouchableOpacity
-              style={styles.harvestSoonToggle}
-              onPress={toggleHarvestSoon}
-              activeOpacity={0.7}
-              accessibilityRole="button"
-              accessibilityState={{ expanded: harvestSoonExpanded }}
-              accessibilityLabel={`${summary}, ${span}`}
-              accessibilityHint={harvestSoonExpanded ? 'Hides the list' : 'Shows the list'}
-            >
-              <GardenIcon name="task.harvest" size={17} color={theme.textSecondary} />
-              <Text style={styles.harvestSoonToggleText}>{summary}</Text>
-              <Text style={styles.harvestSoonToggleMeta}>{span}</Text>
-              <Ionicons
-                name={harvestSoonExpanded ? 'chevron-up' : 'chevron-down'}
-                size={18}
-                color={theme.textTertiary}
-              />
-            </TouchableOpacity>
+          <View style={[bandStyles.standaloneRow, first && bandStyles.standaloneRowFirst]}>
+            {content}
           </View>
         );
       }
-      if (item.kind === 'harvest') {
-        const harvest = item.item;
-        const isOverdue = harvest.isReady && harvest.daysUntil < 0;
-        const overdueDays = Math.abs(harvest.daysUntil);
-        const status = harvest.isReady
-          ? isOverdue
-            ? `Overdue by ${overdueDays} day${overdueDays === 1 ? '' : 's'}`
-            : 'Ready to check'
-          : `Check in ${harvest.daysUntil} days`;
-        return (
-          <View style={styles.listRow}>
-            <View style={styles.harvestCard}>
-              <View
-                style={[
-                  styles.harvestCardBar,
-                  harvest.isReady &&
-                    (isOverdue ? styles.harvestCardBarOverdue : styles.harvestCardBarReady),
-                ]}
-              />
-              <View style={styles.harvestCardBody}>
-                <View style={styles.harvestIcon}>
-                  <ReferenceThumb
-                    source={getPlantImage(harvest.plant.name)}
-                    fallbackIcon="general.plant"
-                    variant="row"
-                    accessibilityLabel={`${harvest.plant.name} reference image`}
-                  />
-                </View>
-                <View style={styles.harvestInfo}>
-                  <Text style={styles.harvestPlant} numberOfLines={1}>
-                    {harvest.plant.name}
-                  </Text>
-                  <View style={styles.harvestStatusRow}>
-                    <Text style={styles.harvestDate} numberOfLines={1}>
-                      <Text
-                        style={
-                          harvest.isReady
-                            ? isOverdue
-                              ? styles.harvestStatusOverdue
-                              : styles.harvestStatusReady
-                            : null
-                        }
-                      >
-                        {status}
-                      </Text>
-                      <Text style={styles.harvestSource}>
-                        {harvest.source === 'farmer_date' ? ' · Your date' : ' · Scheduled'}
-                      </Text>
-                    </Text>
-                  </View>
-                </View>
-                <TouchableOpacity
-                  style={styles.harvestLogButton}
-                  onPress={() => handleLogHarvest(harvest.plant.id)}
-                  hitSlop={{ top: 6, bottom: 6, left: 4, right: 4 }}
-                  accessibilityRole="button"
-                  accessibilityLabel={`Log harvest for ${harvest.plant.name}`}
-                >
-                  <Ionicons name="add" size={15} color={theme.success} />
-                  <Text style={styles.harvestLogButtonText}>Log</Text>
-                </TouchableOpacity>
-              </View>
-            </View>
-          </View>
-        );
-      }
-      return <View style={styles.listRow}>{renderEmptyRow(item)}</View>;
+      return (
+        <CarePlanBandFrame tone={section.header.tone} part="row">
+          {content}
+        </CarePlanBandFrame>
+      );
     },
-    [
-      styles,
-      theme,
-      renderSwipeableTask,
-      renderEmptyRow,
-      handleLogHarvest,
-      harvestSoonExpanded,
-      toggleHarvestSoon,
-    ]
+    [renderRowContent, bandStyles]
+  );
+
+  const renderPlotBanner = useCallback(
+    (plot: string, showPlotName: boolean): React.JSX.Element | null => {
+      const banner = rainBannerByPlot.get(locationKey(plot));
+      if (!banner) return null;
+      const busy = rainMoveBusy === plot;
+      // A band that is not one plot's own names the plot the rain is over.
+      const head = [showPlotName ? `${plot}:` : '', banner.head].filter(Boolean).join(' ');
+      return (
+        <View key={plot} style={sectionStyles.banner} accessibilityRole="summary">
+          <GardenIcon
+            name={banner.kind === 'light' ? 'weather.showers' : 'weather.rain'}
+            size={20}
+            color={theme.infoDark}
+          />
+          <Text style={sectionStyles.bannerText}>
+            {head ? <Text style={sectionStyles.bannerHead}>{`${head} `}</Text> : null}
+            {banner.text}
+          </Text>
+          {banner.kind === 'move' && (
+            <TouchableOpacity
+              style={sectionStyles.bannerButton}
+              onPress={() => void handleRainMove(plot, banner.taskIds)}
+              disabled={busy}
+              accessibilityRole="button"
+              accessibilityLabel={`${banner.buttonLabel} waterings on ${plot} past the rain`}
+            >
+              <Text style={sectionStyles.bannerButtonText}>
+                {busy ? 'Moving…' : banner.buttonLabel}
+              </Text>
+            </TouchableOpacity>
+          )}
+          {banner.kind === 'moved' && (
+            <TouchableOpacity
+              style={sectionStyles.bannerUndo}
+              onPress={() => void handleRainUndo(plot)}
+              disabled={busy}
+              accessibilityRole="button"
+              accessibilityLabel={`Undo moving the watering on ${plot}`}
+            >
+              <Text style={sectionStyles.bannerUndoText}>Undo</Text>
+            </TouchableOpacity>
+          )}
+        </View>
+      );
+    },
+    [rainBannerByPlot, rainMoveBusy, sectionStyles, theme, handleRainMove, handleRainUndo]
   );
 
   const renderListSectionHeader = useCallback(
@@ -2061,84 +2114,154 @@ export default function CalendarScreen(): React.JSX.Element {
       const header = section.header;
       if (!header) return null;
       return (
-        <View style={styles.listSectionHeader}>
-          <View style={styles.sectionHeaderRow}>
-            {header.checkboxTasks ? renderSectionCheckbox(header.checkboxTasks) : null}
-            {header.iconKey ? (
-              <GardenIcon
-                name={header.iconKey}
-                size={17}
-                color={header.overdue ? theme.error : theme.primary}
-              />
-            ) : null}
-            <Text
-              style={[
-                styles.sectionTitle,
-                header.overdue
-                  ? styles.sectionTitleOverdue
-                  : header.titleFlex !== false
-                    ? styles.sectionTitleFlex
-                    : null,
-              ]}
-            >
-              {header.title}
-            </Text>
-            {header.showDoneChip ? (
-              <View style={styles.rowCenterGap8}>
-                {sessionCompletedCount > 0 && (
-                  <View style={styles.weekDoneChip}>
-                    <Ionicons name="checkmark" size={13} color={theme.success} />
-                    <Text style={styles.weekDoneChipText}>{sessionCompletedCount} done</Text>
-                  </View>
-                )}
-                <Text style={styles.sectionCount}>{header.count}</Text>
-              </View>
-            ) : (
-              <Text style={[styles.sectionCount, header.overdue && styles.sectionCountOverdue]}>
-                {header.count}
-              </Text>
-            )}
-          </View>
-        </View>
+        <LiveCarePlanBandHeader
+          header={header}
+          clockActive={isFocused}
+          selectBox={
+            selectionMode && header.selectableTasks
+              ? renderSectionCheckbox(header.selectableTasks)
+              : null
+          }
+          onToggle={() => toggleSection(section.key)}
+          onAdd={handleAddForPickedDay}
+          banners={header.rainPlots?.map((plot) => renderPlotBanner(plot, header.plot !== plot))}
+        />
       );
     },
-    [styles, theme, renderSectionCheckbox, sessionCompletedCount]
+    [
+      isFocused,
+      selectionMode,
+      renderSectionCheckbox,
+      toggleSection,
+      handleAddForPickedDay,
+      renderPlotBanner,
+    ]
   );
 
   const renderListSectionFooter = useCallback(
-    (): React.JSX.Element => <View style={styles.listSectionFooter} />,
-    [styles]
+    ({ section }: { section: CalendarListSection }): React.JSX.Element | null =>
+      section.header ? (
+        <CarePlanBandFooter
+          tone={section.header.tone}
+          footer={section.footer}
+          onToggle={toggleCatchUp}
+        />
+      ) : null,
+    [toggleCatchUp]
   );
 
   const listKeyExtractor = useCallback((row: CalendarRow): string => row.key, []);
 
-  // Switching week ↔ month re-anchors the incoming view on whatever day is
-  // selected. Without this, picking a late-month date then switching to week
-  // leaves the strip on today's week while the list below is still headed by a
-  // date the strip doesn't contain.
-  const toggleView = useCallback(() => {
-    LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
-    const anchor = selectedDate ?? farmToday();
-    setCurrentWeekStart(getStartOfWeek(anchor));
-    setCurrentMonth(anchor);
-    setSelectedView((prev) => (prev === 'week' ? 'month' : 'week'));
-  }, [selectedDate]);
+  // ─── Day navigation ────────────────────────────────────────────────────────
+  // No day picked means today. Picking today is the same as picking nothing,
+  // so today always keeps its band-by-band layout.
+  const today = farmToday();
+  const isViewingToday = selectedDate === null;
 
-  // "Today" is an escape hatch, so it has to appear whenever the farmer is
-  // looking at anything else — a selected day other than today counts, even
-  // when the surrounding week or month happens to be the current one.
-  const isViewingToday = React.useMemo(() => {
-    const today = farmToday();
-    if (selectedDate && calendarDateKey(selectedDate) !== calendarDateKey(today)) return false;
-    if (selectedView === 'week') {
-      const todayWeekStart = getStartOfWeek(today);
-      return calendarDateKey(currentWeekStart) === calendarDateKey(todayWeekStart);
-    }
-    return (
-      currentMonth.getMonth() === today.getMonth() &&
-      currentMonth.getFullYear() === today.getFullYear()
-    );
-  }, [selectedView, currentWeekStart, currentMonth, selectedDate]);
+  const handleSelectDate = useCallback(
+    (date: Date) => {
+      const isToday = calendarDateKey(date) === calendarDateKey(farmToday());
+      setSelectedDate(isToday ? null : date);
+      scrollToTop(true);
+    },
+    [scrollToTop]
+  );
+
+  // There is no stepping into the past: late work already sits under Catch up.
+  const handlePreviousDay = useCallback(() => {
+    if (selectedDate) handleSelectDate(addCalendarDays(selectedDate, -1));
+  }, [selectedDate, handleSelectDate]);
+
+  const handleNextDay = useCallback(() => {
+    handleSelectDate(addCalendarDays(selectedDate ?? farmToday(), 1));
+  }, [selectedDate, handleSelectDate]);
+
+  const handleGoToToday = useCallback(() => {
+    setTodayView();
+    scrollToTop(true);
+  }, [setTodayView, scrollToTop]);
+
+  const openMonthSheet = useCallback(() => setShowMonthSheet(true), []);
+  const closeMonthSheet = useCallback(() => setShowMonthSheet(false), []);
+
+  const handlePickMonthDate = useCallback(
+    (date: Date) => {
+      setShowMonthSheet(false);
+      handleSelectDate(date);
+    },
+    [handleSelectDate]
+  );
+
+  const openCreateTaskFromFab = useCallback(() => {
+    setCreateTaskInitialDate(undefined);
+    setShowModal(true);
+  }, []);
+
+  // Memoized (with the refresh control below): inline, each was a new element on
+  // every render, which re-rendered the SectionList and re-ran every task card.
+  const listHeader = useMemo(
+    () => (
+      <>
+        {(isStale || (loadError && tasks.length > 0)) && (
+          <View style={styles.staleBanner} accessibilityRole="alert">
+            <Ionicons name="cloud-offline-outline" size={18} color={theme.warning} />
+            <View style={styles.staleBannerBody}>
+              <Text style={styles.staleBannerTitle}>Showing saved care-plan data</Text>
+              <Text style={styles.staleBannerText}>
+                {lastUpdatedAt
+                  ? `Last updated ${formatFarmDate(new Date(lastUpdatedAt), {
+                      day: 'numeric',
+                      month: 'short',
+                      hour: 'numeric',
+                      minute: '2-digit',
+                    })}`
+                  : 'Live data is temporarily unavailable'}
+              </Text>
+            </View>
+            <TouchableOpacity
+              style={styles.staleBannerRetry}
+              onPress={handleRefresh}
+              accessibilityRole="button"
+              accessibilityLabel="Retry care plan refresh"
+            >
+              <Text style={styles.staleBannerRetryText}>Retry</Text>
+            </TouchableOpacity>
+          </View>
+        )}
+        {initialLoading && tasks.length === 0 && (
+          <Skeleton style={bandStyles.skeleton} label="Loading the care plan">
+            <SkeletonBlock style={[bandStyles.skeletonBlock, bandStyles.skeletonSummary]} />
+            <SkeletonBlock style={[bandStyles.skeletonBlock, bandStyles.skeletonBand]} />
+            <SkeletonBlock style={[bandStyles.skeletonBlock, bandStyles.skeletonCard]} />
+            <View style={bandStyles.skeletonFaded}>
+              <SkeletonBlock style={[bandStyles.skeletonBlock, bandStyles.skeletonCard]} />
+            </View>
+          </Skeleton>
+        )}
+        {!isSearching && !initialLoading && !(loadError && tasks.length === 0) && (
+          <CarePlanProgressCard summary={todaySummary} />
+        )}
+      </>
+    ),
+    [
+      isStale,
+      loadError,
+      tasks.length,
+      styles,
+      theme.warning,
+      lastUpdatedAt,
+      handleRefresh,
+      initialLoading,
+      bandStyles,
+      isSearching,
+      todaySummary,
+    ]
+  );
+
+  const listRefreshControl = useMemo(
+    () => <RefreshControl refreshing={refreshing} onRefresh={handleRefresh} />,
+    [refreshing, handleRefresh]
+  );
 
   return (
     <GestureHandlerRootView style={styles.flexOne}>
@@ -2146,125 +2269,64 @@ export default function CalendarScreen(): React.JSX.Element {
         <View style={styles.header}>
           <View style={[styles.headerTop, { paddingTop: insets.top + 12 }]}>
             {searchActive ? (
-              <View style={styles.searchExpandedRow}>
-                <TouchableOpacity
-                  style={styles.searchBackBtn}
-                  onPress={() => {
-                    setSearchActive(false);
-                    if (!searchQuery.trim()) setSearchQuery('');
-                  }}
-                >
-                  <Ionicons name="chevron-back" size={22} color={theme.textInverse} />
-                </TouchableOpacity>
-                <View style={styles.searchExpandedWrapper}>
-                  <Ionicons name="search" size={16} color={theme.textSecondary} />
-                  <TextInput
-                    ref={searchInputRef}
-                    style={styles.searchExpandedInput}
-                    placeholder="Search tasks..."
-                    value={searchQuery}
-                    onChangeText={(text) => setSearchQuery(sanitizeAlphaNumericSpaces(text))}
-                    placeholderTextColor={theme.inputPlaceholder}
-                    autoFocus
-                    returnKeyType="search"
-                  />
-                  {searchQuery.trim() !== '' && (
-                    <TouchableOpacity onPress={() => setSearchQuery('')}>
-                      <Ionicons name="close-circle" size={18} color={theme.textTertiary} />
-                    </TouchableOpacity>
-                  )}
-                </View>
-              </View>
+              <HeaderSearchField
+                inputRef={searchInputRef}
+                value={searchQuery}
+                onChangeText={handleSearchChange}
+                onClear={clearSearchQuery}
+                onClose={closeSearch}
+                placeholder="Search tasks..."
+                accessibilityLabel="Search care-plan tasks"
+              />
             ) : (
               <>
-                <Text
-                  style={styles.headerTitle}
-                  numberOfLines={1}
-                  ellipsizeMode="tail"
-                  adjustsFontSizeToFit
-                  minimumFontScale={0.82}
-                >
-                  Care Plan
-                </Text>
+                <View style={bandStyles.headerTitleBlock}>
+                  <Text style={bandStyles.headerTitle} numberOfLines={1} ellipsizeMode="tail">
+                    Care Plan
+                  </Text>
+                  <CarePlanDateNav
+                    selectedDate={selectedDate}
+                    today={today}
+                    onPrevious={handlePreviousDay}
+                    onNext={handleNextDay}
+                    onOpenMonth={openMonthSheet}
+                  />
+                </View>
                 <View style={styles.headerActions}>
-                  <TouchableOpacity
-                    style={styles.searchIconBtn}
-                    onPress={() => setSearchActive(true)}
-                    accessibilityRole="button"
-                    accessibilityLabel="Search care-plan tasks"
-                  >
-                    <Ionicons name="search" size={20} color={theme.textInverse} />
-                    {searchQuery.trim() !== '' && <View style={styles.searchActiveDot} />}
-                  </TouchableOpacity>
                   {!isViewingToday && (
                     <TouchableOpacity
-                      style={compactTodayAction ? styles.todayIconButton : styles.todayButton}
-                      onPress={setTodayView}
+                      style={bandStyles.todayPill}
+                      onPress={handleGoToToday}
                       accessibilityRole="button"
-                      accessibilityLabel="Today"
+                      accessibilityLabel="Back to today"
                     >
-                      {compactTodayAction ? (
-                        <Ionicons name="today-outline" size={20} color={theme.warning} />
-                      ) : (
-                        <Text style={styles.todayButtonText}>Today</Text>
-                      )}
+                      <Text style={bandStyles.todayPillText}>Today</Text>
                     </TouchableOpacity>
                   )}
-                  <TouchableOpacity
-                    style={styles.viewToggleHitTarget}
-                    onPress={toggleView}
-                    hitSlop={{ top: 4, bottom: 4, left: 2, right: 2 }}
-                    accessibilityRole="button"
-                    accessibilityLabel={
-                      selectedView === 'week'
-                        ? 'Week view. Switch to Month'
-                        : 'Month view. Switch to Week'
-                    }
-                  >
-                    <View style={styles.viewToggle}>
-                      <Ionicons
-                        name={selectedView === 'week' ? 'list' : 'calendar'}
-                        size={18}
-                        color={theme.textInverse}
-                      />
-                      <Text style={styles.viewToggleText} numberOfLines={1}>
-                        {selectedView === 'week' ? 'Week' : 'Month'}
-                      </Text>
-                    </View>
-                  </TouchableOpacity>
-                  <TouchableOpacity
-                    style={[
-                      styles.groupMenuButton,
-                      (showGroupMenu || isFilterActive || groupBy !== 'none') &&
-                        styles.groupMenuButtonActive,
-                    ]}
-                    onPress={() => setShowGroupMenu(!showGroupMenu)}
-                    accessibilityRole="button"
+                  <HeaderIconButton
+                    icon="search"
+                    onPress={openSearch}
+                    accessibilityLabel="Search care-plan tasks"
+                    showDot={searchQuery.trim() !== ''}
+                  />
+                  <HeaderIconButton
+                    icon="funnel"
+                    onPress={toggleGroupMenu}
                     accessibilityLabel="Care-plan filters"
-                    accessibilityState={{ expanded: showGroupMenu }}
-                  >
-                    <Ionicons
-                      name="funnel"
-                      size={20}
-                      color={isFilterActive ? theme.primary : theme.textInverse}
-                    />
-                    {activeFilterCount > 0 && !showGroupMenu && (
-                      <View style={styles.filterBadge}>
-                        <Text style={styles.filterBadgeText}>{activeFilterCount}</Text>
-                      </View>
-                    )}
-                  </TouchableOpacity>
+                    accessibilityState={groupMenuA11yState}
+                    active={showGroupMenu}
+                    badgeCount={headerFilterBadgeCount}
+                  />
                 </View>
               </>
             )}
           </View>
         </View>
 
-        {/* The list fills this area; the calendar header floats above it and
-            slides away on a pure GPU transform, so scrolling never triggers a
-            layout pass on the list below. */}
+        {/* No week row: the date line in the header reaches any day, so the
+            list starts right under it and keeps that height for task cards. */}
         <View style={styles.listArea}>
-          <Animated.SectionList
+          <SectionList
             ref={scrollViewRef}
             style={styles.content}
             sections={listSections}
@@ -2274,191 +2336,21 @@ export default function CalendarScreen(): React.JSX.Element {
             renderSectionFooter={renderListSectionFooter}
             stickySectionHeadersEnabled={false}
             onScrollToIndexFailed={handleScrollToIndexFailed}
+            onLayout={handleListLayout}
             contentContainerStyle={listContentStyle}
-            onScroll={handleContentScroll}
+            onScroll={onTabBarScroll}
             scrollEventThrottle={16}
             nestedScrollEnabled
             keyboardShouldPersistTaps="handled"
             showsVerticalScrollIndicator={false}
-            refreshControl={
-              <RefreshControl
-                refreshing={initialLoading || refreshing}
-                onRefresh={handleRefresh}
-                progressViewOffset={headerHeight}
-              />
-            }
+            refreshControl={listRefreshControl}
             initialNumToRender={12}
             maxToRenderPerBatch={10}
             windowSize={7}
             removeClippedSubviews={true}
             updateCellsBatchingPeriod={50}
-            ListHeaderComponent={
-              <>
-                {(isStale || (loadError && tasks.length > 0)) && (
-                  <View style={styles.staleBanner} accessibilityRole="alert">
-                    <Ionicons name="cloud-offline-outline" size={18} color={theme.warning} />
-                    <View style={styles.staleBannerBody}>
-                      <Text style={styles.staleBannerTitle}>Showing saved care-plan data</Text>
-                      <Text style={styles.staleBannerText}>
-                        {lastUpdatedAt
-                          ? `Last updated ${formatFarmDate(new Date(lastUpdatedAt), {
-                              day: 'numeric',
-                              month: 'short',
-                              hour: 'numeric',
-                              minute: '2-digit',
-                            })}`
-                          : 'Live data is temporarily unavailable'}
-                      </Text>
-                    </View>
-                    <TouchableOpacity
-                      style={styles.staleBannerRetry}
-                      onPress={handleRefresh}
-                      accessibilityRole="button"
-                      accessibilityLabel="Retry care plan refresh"
-                    >
-                      <Text style={styles.staleBannerRetryText}>Retry</Text>
-                    </TouchableOpacity>
-                  </View>
-                )}
-                {/* Swipe Hint Banner */}
-                {showSwipeHint && (
-                  <View style={styles.swipeHintBanner}>
-                    <View style={styles.swipeHintBannerContent}>
-                      <Ionicons name="swap-horizontal-outline" size={18} color={theme.primary} />
-                      <Text style={styles.swipeHintBannerText}>
-                        Swipe cards left to skip, right to complete
-                      </Text>
-                    </View>
-                    <TouchableOpacity
-                      onPress={dismissSwipeHint}
-                      hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-                    >
-                      <Ionicons name="close" size={18} color={theme.textTertiary} />
-                    </TouchableOpacity>
-                  </View>
-                )}
-
-                {/* All / Beds / Pots & Ground segmented control */}
-                <View style={styles.segmentRow}>
-                  {(
-                    [
-                      ['other', 'Pots & Ground', 'cube-outline', segmentCounts.other],
-                      ['bed', 'Beds', 'grid-outline', segmentCounts.bed],
-                    ] as const
-                  ).map(([value, label, icon, count]) => {
-                    const active = bedSegment === value;
-                    return (
-                      <TouchableOpacity
-                        key={value}
-                        style={[styles.segmentChip, active && styles.segmentChipActive]}
-                        onPress={() => selectSegment(value)}
-                        hitSlop={SEGMENT_CHIP_HIT_SLOP}
-                        accessibilityRole="button"
-                        accessibilityState={{ selected: active }}
-                        accessibilityLabel={`${label} tasks, ${count}`}
-                      >
-                        <Ionicons
-                          name={icon}
-                          size={14}
-                          color={active ? theme.primary : theme.textSecondary}
-                        />
-                        <Text
-                          style={[styles.segmentChipText, active && styles.segmentChipTextActive]}
-                        >
-                          {label}
-                        </Text>
-                        <View style={[styles.segmentBadge, active && styles.segmentBadgeActive]}>
-                          <Text
-                            style={[
-                              styles.segmentBadgeText,
-                              active && styles.segmentBadgeTextActive,
-                            ]}
-                          >
-                            {count}
-                          </Text>
-                        </View>
-                      </TouchableOpacity>
-                    );
-                  })}
-                </View>
-              </>
-            }
+            ListHeaderComponent={listHeader}
           />
-
-          {/* Collapsible calendar header. The strip is anchored to this block's
-              bottom edge, so once the block has slid up by (height − strip
-              height) the strip lands flush under the app bar. */}
-          <Animated.View
-            style={[styles.collapsibleHeader, { transform: [{ translateY: headerTranslateY }] }]}
-            onLayout={handleHeaderLayout}
-          >
-            <Animated.View style={{ opacity: calendarOpacity }}>
-              {selectedView === 'week' ? (
-                <WeekCalendarView
-                  currentWeekStart={currentWeekStart}
-                  selectedDate={selectedDate}
-                  taskColors={TASK_COLORS}
-                  getTasksForDate={getTasksForDate}
-                  onSelectDate={setSelectedDate}
-                  onNavigateWeek={(newStart) => {
-                    setSelectedDate(null);
-                    setCurrentWeekStart(newStart);
-                  }}
-                />
-              ) : (
-                <MonthCalendarView
-                  currentMonth={currentMonth}
-                  selectedDate={selectedDate}
-                  taskColors={TASK_COLORS}
-                  getTasksForDate={getTasksForDate}
-                  onSelectDate={setSelectedDate}
-                  onNavigateMonth={(newMonth) => {
-                    setSelectedDate(null);
-                    setCurrentMonth(newMonth);
-                  }}
-                />
-              )}
-            </Animated.View>
-
-            <Animated.View
-              style={[
-                styles.collapsedStripOverlay,
-                { transform: [{ translateY: stripTranslateY }] },
-              ]}
-            >
-              <TouchableOpacity
-                style={styles.collapsedStrip}
-                onPress={expandCalendar}
-                activeOpacity={0.7}
-                accessibilityRole="button"
-                accessibilityLabel="Show calendar"
-              >
-                <Text style={styles.collapsedStripText}>
-                  {selectedDate
-                    ? formatFarmDate(selectedDate, {
-                        weekday: 'short',
-                        month: 'short',
-                        day: 'numeric',
-                      })
-                    : selectedView === 'week'
-                      ? `${formatFarmDate(currentWeekStart, {
-                          month: 'short',
-                          day: 'numeric',
-                        })} – ${formatFarmDate(addCalendarDays(currentWeekStart, 6), {
-                          month: 'short',
-                          day: 'numeric',
-                        })}`
-                      : formatFarmDate(currentMonth, { month: 'long', year: 'numeric' })}
-                </Text>
-                {selectedDate && (
-                  <Text style={styles.collapsedStripCount}>
-                    {getTasksForDate(selectedDate).length}
-                  </Text>
-                )}
-                <Ionicons name="chevron-down" size={16} color={theme.textSecondary} />
-              </TouchableOpacity>
-            </Animated.View>
-          </Animated.View>
         </View>
 
         {/* Floating selection pill — sits at the same height as the FAB */}
@@ -2494,7 +2386,6 @@ export default function CalendarScreen(): React.JSX.Element {
               <TouchableOpacity
                 style={[styles.selectionBarSecondaryBtn, { backgroundColor: `${theme.warning}20` }]}
                 onPress={handleBulkSkip}
-                disabled={isCompletingAll}
                 activeOpacity={0.7}
               >
                 <Ionicons name="play-skip-forward" size={15} color={theme.warning} />
@@ -2503,32 +2394,38 @@ export default function CalendarScreen(): React.JSX.Element {
                 </Text>
               </TouchableOpacity>
               <TouchableOpacity
-                style={[styles.selectionBarBtn, isCompletingAll && styles.selectionBarBtnDisabled]}
+                style={styles.selectionBarBtn}
                 onPress={handleCompleteSelected}
-                disabled={isCompletingAll}
                 activeOpacity={0.7}
               >
-                {isCompletingAll ? (
-                  <Text style={styles.selectionBarBtnText}>
-                    {completedCount}/{completingTotal}
-                  </Text>
-                ) : (
-                  <>
-                    <Ionicons name="checkmark-done" size={18} color={theme.textInverse} />
-                    <Text style={styles.selectionBarBtnText}>Done ({selectedTaskIds.size})</Text>
-                  </>
-                )}
+                <Ionicons name="checkmark-done" size={18} color={theme.textInverse} />
+                <Text style={styles.selectionBarBtnText}>Done ({selectedTaskIds.size})</Text>
               </TouchableOpacity>
             </View>
           </Animated.View>
         )}
 
+        {/* Undo bar for the latest tick — above the FAB so neither hides the other. */}
+        <UndoToast
+          visible={completions.pending.length > 0 && !selectionMode}
+          message={undoMessage}
+          onUndo={completions.undo}
+          progress={completions.progress}
+          bottomOffset={Math.max(insets.bottom, 8) + TAB_BAR_HEIGHT + 16 + 56 + 12}
+          icon="checkmark-circle"
+        />
+
         {/* Floating Action Button */}
-        <AnimatedFAB
-          onPress={() => {
-            setCreateTaskInitialDate(undefined);
-            setShowModal(true);
-          }}
+        <AnimatedFAB onPress={openCreateTaskFromFab} />
+
+        <MonthCalendarSheet
+          visible={showMonthSheet}
+          selectedDate={selectedDate}
+          getTasksForDate={getOpenTasksForDate}
+          todayHasOverdue={openOverdue.length > 0}
+          onSelectDate={handlePickMonthDate}
+          onClose={closeMonthSheet}
+          bottomInset={insets.bottom}
         />
 
         {/* View Options Bottom Sheet */}
@@ -2541,7 +2438,7 @@ export default function CalendarScreen(): React.JSX.Element {
             plotGroups={plotResolution.groups}
             beds={bedFilterOptions}
             showTimeFilter={showTimeFilter}
-            hasActiveFilters={isFilterActive || groupBy !== 'none' || sortBy !== 'due'}
+            hasActiveFilters={isFilterActive || groupBy !== DEFAULT_GROUP_BY || sortBy !== 'due'}
             onToggleTaskType={handleToggleTaskType}
             onToggleDueStatus={handleToggleDueStatus}
             onTogglePlot={handleTogglePlot}
@@ -2581,42 +2478,6 @@ export default function CalendarScreen(): React.JSX.Element {
           }}
         />
 
-        {/* Completion Progress Modal */}
-        <Modal
-          visible={isCompletingAll}
-          animationType="fade"
-          transparent={true}
-          onRequestClose={() => {}}
-          statusBarTranslucent
-          navigationBarTranslucent
-        >
-          <View style={styles.completeAllOverlay}>
-            <View style={styles.completeAllCard}>
-              <View style={styles.completeAllIconRow}>
-                <View style={styles.completeAllIconCircle}>
-                  <Ionicons name="hourglass" size={28} color={theme.textInverse} />
-                </View>
-              </View>
-              <Text style={styles.completeAllTitle}>
-                {`Completing... ${completedCount}/${completingTotal}`}
-              </Text>
-              <View style={styles.progressBarOuter}>
-                <Animated.View
-                  style={[
-                    styles.progressBarInner,
-                    {
-                      width: completeProgress.interpolate({
-                        inputRange: [0, 1],
-                        outputRange: ['0%', '100%'],
-                      }),
-                    },
-                  ]}
-                />
-              </View>
-            </View>
-          </View>
-        </Modal>
-
         {/* Task Notes Modal */}
         <TaskCompletionModal
           visible={showNotesModal}
@@ -2651,183 +2512,35 @@ export default function CalendarScreen(): React.JSX.Element {
         />
 
         {/* Task Detail Bottom Sheet */}
-        {showTaskDetail &&
-          detailTask &&
-          (() => {
-            const dp = getPlantDetails(detailTask.plant_id);
-            const dueDateObj = new Date(detailTask.next_due_at);
-            const daysOverdue = calendarDaysOverdue(detailTask);
-            const isOverdueDetail = daysOverdue !== null;
-            const plantObj = detailTask.plant_id ? plantMap.get(detailTask.plant_id) : undefined;
-            const effPriority =
-              detailTask.priority_level || calculateTaskPriority(detailTask, plantObj || null);
-            const detailBlocked = isEarlyCompletionBlocked(detailTask);
-            const detailSkipBlocked = isSkipBlocked(detailTask);
-            const wateringCycle = describeWateringCycle(
-              plantObj,
+        {showTaskDetail && detailTask && (
+          <TaskDetailSheet
+            task={detailTask}
+            subject={taskSubjectLabel(detailTask)}
+            plotName={taskPlotName(detailTask)}
+            priority={getTaskPriority(detailTask)}
+            overdueDays={calendarDaysOverdue(detailTask)}
+            wateringCycle={describeWateringCycle(
+              detailTask.plant_id ? plantMap.get(detailTask.plant_id) : undefined,
               detailTask.task_type,
               detailTask.frequency_days
-            );
-            const closeDetail = (): void => {
-              setShowTaskDetail(false);
-              setDetailTask(null);
-            };
-            return (
-              <View style={[StyleSheet.absoluteFill, styles.sheetOverlay]}>
-                <Pressable style={StyleSheet.absoluteFill} onPress={closeDetail} />
-                <View
-                  style={[
-                    styles.taskDetailSheet,
-                    { paddingBottom: TAB_BAR_HEIGHT + Math.max(insets.bottom, 16) },
-                  ]}
-                >
-                  <SheetHandle onClose={closeDetail} />
-                  <View style={styles.taskDetailHeader}>
-                    <View
-                      style={[
-                        styles.taskDetailEmoji,
-                        { backgroundColor: TASK_COLORS[detailTask.task_type] + '18' },
-                      ]}
-                    >
-                      <GardenIcon
-                        name={TASK_ICON_KEYS[detailTask.task_type]}
-                        size={30}
-                        color={TASK_COLORS[detailTask.task_type]}
-                      />
-                    </View>
-                    <View style={styles.taskDetailTitleBlock}>
-                      <Text style={styles.taskDetailTitle}>
-                        {TASK_LABELS[detailTask.task_type]}
-                      </Text>
-                      <Text style={styles.taskDetailSubtitle}>
-                        {taskSubjectLabel(detailTask)}
-                        {dp.location ? ` · ${dp.location}` : ''}
-                      </Text>
-                    </View>
-                  </View>
-                  <View style={styles.taskDetailBody}>
-                    <View style={styles.taskDetailRow}>
-                      <Text style={styles.taskDetailLabel}>Frequency</Text>
-                      <View style={styles.taskDetailValueBlock}>
-                        <Text style={styles.taskDetailValueInline}>
-                          Every {detailTask.frequency_days} day
-                          {detailTask.frequency_days !== 1 ? 's' : ''}
-                        </Text>
-                        {/* Water tasks rarely run at the bare base interval — the
-                            season and the forecast stretch or shorten it — so
-                            print what this cycle actually is and why. */}
-                        {wateringCycle && (
-                          <View style={styles.taskMetaLine}>
-                            <GardenIcon
-                              name={wateringCycle.iconKey}
-                              size={12}
-                              color={theme.textTertiary}
-                            />
-                            <Text style={styles.taskDetailValueNote}>{wateringCycle.text}</Text>
-                          </View>
-                        )}
-                      </View>
-                    </View>
-                    {detailTask.preferred_time && (
-                      <View style={styles.taskDetailRow}>
-                        <Text style={styles.taskDetailLabel}>Preferred Time</Text>
-                        <View style={styles.taskDetailValueRow}>
-                          <Ionicons
-                            name={
-                              detailTask.preferred_time === 'morning'
-                                ? 'sunny-outline'
-                                : detailTask.preferred_time === 'afternoon'
-                                  ? 'sunny'
-                                  : 'moon-outline'
-                            }
-                            size={15}
-                            color={theme.textSecondary}
-                          />
-                          <Text style={styles.taskDetailValueInline}>
-                            {detailTask.preferred_time === 'morning'
-                              ? 'Morning'
-                              : detailTask.preferred_time === 'afternoon'
-                                ? 'Afternoon'
-                                : 'Evening'}
-                          </Text>
-                        </View>
-                      </View>
-                    )}
-                    <View style={styles.taskDetailRow}>
-                      <Text style={styles.taskDetailLabel}>Due</Text>
-                      <Text
-                        style={[styles.taskDetailValue, isOverdueDetail && { color: theme.error }]}
-                      >
-                        {daysOverdue !== null
-                          ? `${daysOverdue}d overdue`
-                          : formatFarmDate(dueDateObj, {
-                              weekday: 'short',
-                              month: 'short',
-                              day: 'numeric',
-                            })}
-                      </Text>
-                    </View>
-                    <View style={styles.taskDetailRow}>
-                      <Text style={styles.taskDetailLabel}>Priority</Text>
-                      <Text
-                        style={[
-                          styles.taskDetailValue,
-                          { color: taskPriorityColor(theme, effPriority) },
-                        ]}
-                      >
-                        {TASK_PRIORITY_LABELS[effPriority]}
-                      </Text>
-                    </View>
-                    {detailTask.last_skipped_at && (
-                      <View style={styles.taskDetailRow}>
-                        <Text style={styles.taskDetailLabel}>
-                          Skipped
-                          {(detailTask.skip_count ?? 0) > 1 ? ` ×${detailTask.skip_count}` : ''}
-                        </Text>
-                        <Text style={[styles.taskDetailValue, styles.taskDetailValueSkip]}>
-                          {formatFarmDate(new Date(detailTask.last_skipped_at), {
-                            month: 'short',
-                            day: 'numeric',
-                          })}
-                          {detailTask.last_skip_reason ? ` · ${detailTask.last_skip_reason}` : ''}
-                        </Text>
-                      </View>
-                    )}
-                    {detailBlocked && (
-                      <View style={styles.taskDetailRow}>
-                        <Text style={styles.taskDetailLabel}>Not due yet</Text>
-                        <Text style={[styles.taskDetailValue, styles.taskDetailValueSkip]}>
-                          {EARLY_COMPLETION_BLOCK_REASON[detailTask.task_type]}
-                        </Text>
-                      </View>
-                    )}
-                  </View>
-                  <View style={styles.taskDetailActions}>
-                    <TouchableOpacity
-                      style={[styles.taskDetailActionBtn, { backgroundColor: theme.success }]}
-                      onPress={handleDetailComplete}
-                    >
-                      <Ionicons name="checkmark" size={16} color={theme.textInverse} />
-                      <Text style={styles.taskDetailActionBtnText}>Done</Text>
-                    </TouchableOpacity>
-                    <TouchableOpacity
-                      style={[styles.taskDetailActionBtn, { backgroundColor: theme.warning }]}
-                      onPress={handleDetailSkip}
-                    >
-                      <Ionicons
-                        name={detailSkipBlocked ? 'calendar-outline' : 'play-skip-forward'}
-                        size={16}
-                        color={theme.textInverse}
-                      />
-                      <Text style={styles.taskDetailActionBtnText}>
-                        {detailSkipBlocked ? 'Reschedule' : 'Skip'}
-                      </Text>
-                    </TouchableOpacity>
-                  </View>
-                </View>
-              </View>
-            );
-          })()}
+            )}
+            weatherNote={
+              getTaskWeatherAdvisory(
+                detailTask.task_type,
+                getForecastForTask(detailTask),
+                new Date(detailTask.next_due_at)
+              )?.text ?? null
+            }
+            blocked={isEarlyCompletionBlocked(detailTask)}
+            future={isSkipBlocked(detailTask)}
+            bottomPadding={TAB_BAR_HEIGHT + Math.max(insets.bottom, 16)}
+            onClose={closeTaskDetail}
+            onDone={handleDetailComplete}
+            onDoneWithNotes={handleDetailDoneWithNotes}
+            onSkip={handleDetailSkip}
+            onSaveAmount={handleSaveAmount}
+          />
+        )}
 
         <SkipTaskModal
           visible={showSkipModal}
@@ -2846,13 +2559,6 @@ export default function CalendarScreen(): React.JSX.Element {
           onConfirm={handleConfirmSkip}
         />
 
-        {/*
-          `notDueDialogProps` closes over `completeSelected`, which reads
-          `isMountedRef.current` inside an async callback. That marks the memo's
-          result as ref-carrying, so reading it here counts as a render-time ref
-          access; the ref is only ever read after an await, never during render.
-        */}
-        {/* eslint-disable-next-line react-hooks/refs */}
         {notDueDialogProps && (
           <AlertDialog
             visible

@@ -98,8 +98,8 @@ export function MyComponent({ value, onPress }: Props) {
 - Use React Native `StyleSheet` exclusively. No inline style objects in JSX.
 - Every component has a colocated `*Styles.ts` file that exports `createStyles(theme: Theme)`.
 - Spacing values: multiples of 4 or 8 (`4, 8, 12, 16, 20, 24`).
-- Border radius: `8` for cards/inputs, `12` for modals/large surfaces, `999` for pills/badges.
-- Typography: define font sizes from the theme (`theme.typography` or explicit values: `12, 14, 16, 18, 20, 24`).
+- Border radius, border widths, shadows and type faces go through the theme tokens in `@/theme/styleTokens` (`radius(theme, 'card')`, `border`, `shadow`, `font`, `typeSize`, `eyebrow`) — no fallback argument; see `docs/COMPONENTS.md` → Theme.
+- Typography: explicit font sizes (`12, 14, 16, 18, 20, 24`); faces via `font(theme, role, fallbackWeight)`, never a bare `fontFamily` string.
 - Never use platform-specific style hacks unless required; prefer cross-platform abstractions.
 
 ### Absolute fill — `absoluteFill` yes, `absoluteFillObject` never
@@ -160,7 +160,9 @@ removed from the codebase — do not add them back. Pad for system bars with
 - Memoize `renderItem` and `keyExtractor` with `useCallback`.
 - Image rendering: use `expo-image` with `cachePolicy="memory-disk"`.
 - Avoid anonymous functions in JSX props — extract to `useCallback`.
-- Add `removeClippedSubviews` on long flat lists.
+- `removeClippedSubviews`: FlatList already defaults it on for Android. When rows wrap a legacy gesture-handler `Swipeable` (Plants, Beds), pass `removeClippedSubviews={false}` explicitly, since that combination blanks or sticks cells.
+- Keep list props stable: memoize `contentContainerStyle`, `refreshControl` and header/empty elements. Pass `strictMode` to FlatList once `renderItem` is a correctly-keyed `useCallback`; otherwise every parent render re-runs every mounted cell.
+- Focus reloads are silent (spinner on the first load only) and keep unchanged data (`reuseUnchanged` from `@/utils/structuralShare`), so an unchanged reload renders nothing.
 - Debounce user search input (minimum 300ms).
 
 ---
@@ -180,7 +182,7 @@ removed from the codebase — do not add them back. Pad for system bars with
 - No `console.log` in committed code. Use `src/utils/logger.ts` or remove.
 - No commented-out code blocks. Delete dead code; git history preserves it.
 - No TODO comments without an associated issue number.
-- ESLint must pass with zero errors (`npm run lint`). **54 warnings are the accepted baseline**, all `react-hooks/set-state-in-effect` and demoted in `eslint.config.cjs`. The other five `eslint-plugin-react-hooks` v7 rules (`refs`, `preserve-manual-memoization`, `globals`, `immutability`, `purity`) were triaged to zero and are back at `error`, so they now fail the build. A *new* warning is a regression; the remaining ones are tracked in `docs/IMPLEMENTATION_ROADMAP.md` → Post-Upgrade Backlog.
+- ESLint must pass with zero errors (`npm run lint`). **45 warnings are the accepted baseline**, all `react-hooks/set-state-in-effect` and demoted in `eslint.config.cjs`. The other five `eslint-plugin-react-hooks` v7 rules (`refs`, `preserve-manual-memoization`, `globals`, `immutability`, `purity`) were triaged to zero and are back at `error`, so they now fail the build. A *new* warning is a regression; the remaining ones are tracked in `docs/IMPLEMENTATION_ROADMAP.md` → Post-Upgrade Backlog.
 - Keep functions ≤ 50 lines; extract helpers when exceeded.
 - Magic numbers must be named constants.
 - No docstrings, comments, or type annotations added to code that was not changed.
@@ -216,6 +218,30 @@ Follow [Conventional Commits](https://www.conventionalcommits.org/): `type(scope
 **Scope** = affected module: `plants`, `tasks`, `journal`, `auth`, `calendar`, `theme`, `nav`
 
 This is a convention, not a hook — there is no `commitlint` in the toolchain, so nothing rejects a malformed message. Follow it anyway; `CHANGELOG.md` maps commit types to its sections.
+
+---
+
+## SonarQube Check
+
+Feature and code changes get a SonarQube for IDE pass on their changed files before the task is reported finished. Run it after `npm run lint` and `npm test` pass.
+
+SonarQube for IDE (`sonarsource.sonarlint-vscode`) analyses open files only — there is no whole-project scan and no CLI command.
+
+**Procedure**
+
+1. List the changed files: `git diff --name-only` plus untracked files, filtered to `src/**/*.{ts,tsx}`.
+2. Open each one with `code -r <file>` — **one file per call**. Several paths in one call only analyse the first; background tabs are not analysed until shown.
+3. Read the results with the `mcp__claude-vscode__getDiagnostics` tool. Sonar entries have `source: "sonarqube"` and `code: "typescript:Sxxxx"`. Line ranges are 0-based. Analysis takes a few seconds after the file opens — a result with no `sonarqube` entries right after opening means "not analysed yet", so read it again before calling the file clean.
+
+**What to fix**
+
+- **New findings — fix.** A finding is new if it sits on lines in the diff, or did not exist before the change (e.g. an edit that pushes a function over the S3776 cognitive-complexity limit).
+- **Pre-existing findings in the same files — report, do not fix.** List them in the task summary. Same stance as the expected `set-state-in-effect` lint warnings.
+- Known accepted findings (report-only): `await` in loops in the sync/queue code, cognitive complexity in the Firestore orchestrators, project-internal `@deprecated` types.
+- Never edit `src/lib/imageStorage.ts`, `src/services/backup.ts`, or `src/utils/zipHelper.ts` to clear a finding — they have no test coverage.
+- A fix must not change behaviour without a test covering it. Re-run the scoped lint and tests afterwards.
+
+If the diagnostics tool is unavailable (CLI session, VS Code closed), say the scan was skipped — never report it as clean.
 
 ---
 
@@ -259,7 +285,8 @@ Before generating any code for this project, verify:
 - No TODO comments without an issue number
 - Functions are ≤ 50 lines; helpers extracted if exceeded
 - Magic numbers are named `UPPER_SNAKE_CASE` constants
-- `npm run lint` passes with zero errors after code generation (54 pre-existing `set-state-in-effect` warnings are expected — do not "fix" them as a side task)
+- `npm run lint` passes with zero errors after code generation (45 pre-existing `set-state-in-effect` warnings are expected — do not "fix" them as a side task)
+- SonarQube for IDE shows no new findings on changed files (see SonarQube Check)
 
 ---
 

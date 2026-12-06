@@ -14,28 +14,52 @@
  * Its day and week counts sit beneath it rather than inside it, because a 8pt
  * bar cannot hold type and a bar with a number in it is a gauge, not a rule.
  *
- * Each crop tile is a card of its own: photo flush to its top edge, then the
- * name and one line of figures on the card's own ground. The edge is what makes
- * the pair read as one crop — without it, two columns of photo-name-figures run
- * together into a single column of loose text at the seam.
- *
- * They are a two-column wrap sized by `TILE_BASIS` rather than `flex: 1`, so a
- * lone tile in a group keeps the column width instead of stretching across the
- * card and reading as a banner.
+ * Each crop tile is a square photo with its name and one line of figures laid
+ * over a gradient at its foot, the same tile the journal's new-entry form uses
+ * for pest suggestions. A group is one horizontal row of them, bleeding past
+ * the card's padding so the tiles scroll off its edge. Their width follows the
+ * screen so that the row always ends part-way through a tile — see
+ * `cropTileWidth`.
  */
 
 import { StyleSheet } from 'react-native';
 import type { Theme } from '../theme/colors';
+import { border, eyebrow, font, radius, shadow } from '@/theme/styleTokens';
 import { CARD_GUTTER } from './todayScreenStyles';
 
+/** The card's side padding, which a tile row bleeds back out through. */
+const CARD_PADDING = 15;
+
+/** Between two tiles in a row. */
+const TILE_GAP = 12;
+
+/** As wide as a tile gets — the size it was when the width was a constant. */
+const TILE_MAX = 148;
+
 /**
- * Two columns with one `tileGrid` gap between them. Read together with that
- * gap: the pair only fits while `gap ≤ (1 - 2 × basis) × innerWidth`, and the
- * card's inner width is `screenWidth - 62` (gutter 16 ×2 + padding 15 ×2). At
- * 47% a 12px gap clears every phone size; at 48% it would collapse a 320pt
- * screen to a single column.
+ * Tiles on screen before the row scrolls: two whole and a third of the next.
+ * The cut-off third is the cue that the row scrolls, so it has to be there at
+ * every width.
  */
-const TILE_BASIS = '47%';
+const TILES_VISIBLE = 2.33;
+
+/**
+ * A crop tile's width at this screen width.
+ *
+ * It was a fixed 148, which left the cue to chance: from the first tile's left
+ * edge to the card's right edge there is `screenWidth − 47`pt, two tiles and
+ * their gaps took 320 of it, and so a 390pt phone showed 23pt of the third tile,
+ * the 377pt one 10, and a 360dp Android none at all. Dividing the space instead
+ * shows the same share of the next tile everywhere.
+ *
+ * Capped at the old size: past about 416pt the tiles stop growing and the row
+ * simply shows more of them.
+ */
+export function cropTileWidth(screenWidth: number): number {
+  const visible = screenWidth - CARD_GUTTER * 2 - CARD_PADDING;
+  const tile = (visible - TILE_GAP * Math.floor(TILES_VISIBLE)) / TILES_VISIBLE;
+  return Math.min(TILE_MAX, Math.floor(tile));
+}
 
 export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create> =>
   StyleSheet.create({
@@ -44,11 +68,12 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       marginTop: 18,
       marginBottom: 22,
       backgroundColor: theme.card,
-      borderWidth: StyleSheet.hairlineWidth,
+      borderWidth: border(theme, 'card'),
       borderColor: theme.border,
-      borderRadius: 18,
-      paddingHorizontal: 15,
+      borderRadius: radius(theme, 'card'),
+      paddingHorizontal: CARD_PADDING,
       paddingVertical: 14,
+      ...shadow(theme, 'card'),
     },
 
     // ─── Header band ─────────────────────────────────────────────────────────
@@ -65,7 +90,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     iconBadge: {
       width: 36,
       height: 36,
-      borderRadius: 18,
+      borderRadius: radius(theme, 'chip'),
       alignItems: 'center',
       justifyContent: 'center',
       backgroundColor: theme.primaryLight,
@@ -77,27 +102,28 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     title: {
       fontSize: 17,
       lineHeight: 22,
-      fontWeight: '700',
       color: theme.text,
+      ...font(theme, 'title'),
     },
     subtitle: {
       fontSize: 12.5,
       lineHeight: 17,
       color: theme.textTertiary,
+      ...font(theme, 'body'),
     },
     // `primaryDark` rather than `primary` for the text: it is the token that
-    // stays legible on `primaryLight` in both palettes, which invert it.
+    // stays legible on `primaryLight` in both modes, which invert it.
     daysLeftPill: {
       paddingHorizontal: 10,
       paddingVertical: 5,
-      borderRadius: 999,
+      borderRadius: radius(theme, 'chip'),
       backgroundColor: theme.primaryLight,
     },
     daysLeftText: {
       fontSize: 12,
-      fontWeight: '700',
       letterSpacing: 0.2,
       color: theme.primaryDark,
+      ...font(theme, 'bodyBold'),
     },
 
     // ─── Progress bar ────────────────────────────────────────────────────────
@@ -124,9 +150,9 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     },
     barLabel: {
       fontSize: 11.5,
-      fontWeight: '600',
       letterSpacing: 0.3,
       color: theme.textTertiary,
+      ...font(theme, 'bodyStrong'),
     },
 
     note: {
@@ -134,6 +160,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       lineHeight: 21,
       color: theme.textSecondary,
       marginTop: 10,
+      ...font(theme, 'body'),
     },
 
     // Splits the card into bands so the suggestions do not run on from the note.
@@ -145,21 +172,32 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
 
     // ─── Plant now ───────────────────────────────────────────────────────────
     sowTitle: {
-      fontSize: 11,
-      fontWeight: '600',
-      letterSpacing: 1.1,
-      textTransform: 'uppercase',
       color: theme.textTertiary,
       marginTop: 13,
+      ...eyebrow(theme),
     },
 
     plantGroup: {
       marginTop: 12,
     },
+    // The action and, when the row runs off screen, how many crops are in it.
+    plantActionRow: {
+      flexDirection: 'row',
+      alignItems: 'baseline',
+      justifyContent: 'space-between',
+      gap: 8,
+    },
     plantAction: {
       fontSize: 13,
-      fontWeight: '700',
       color: theme.text,
+      ...font(theme, 'bodyBold'),
+    },
+    // The cut-off tile says the row scrolls; this says how far. A caption —
+    // there is no list of its own for it to open.
+    plantActionCount: {
+      fontSize: 12,
+      color: theme.textTertiary,
+      ...font(theme, 'body'),
     },
     // What the action actually asks of the grower. "Transplant" without this
     // silently assumes a nursery sown weeks ago.
@@ -168,34 +206,48 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       lineHeight: 17,
       color: theme.textTertiary,
       marginTop: 2,
+      ...font(theme, 'body'),
     },
-    tileGrid: {
-      flexDirection: 'row',
-      flexWrap: 'wrap',
-      gap: 12,
+    // Bleeds past the card's padding; the content padding puts the first tile
+    // back in line with the text above it.
+    tileRow: {
+      marginHorizontal: -CARD_PADDING,
       marginTop: 11,
     },
-    // `overflow: 'hidden'` is what lets the photo meet the card's top edge: the
-    // image rounds its own top corners, and this clips anything the radius
-    // leaves over.
+    tileRowContent: {
+      paddingHorizontal: CARD_PADDING,
+      gap: TILE_GAP,
+    },
+    // `overflow: 'hidden'` gives the unrounded square photo the tile's corners.
+    // The width is not here: it depends on the screen, so the component merges
+    // `cropTileWidth` over this.
     tile: {
-      flexBasis: TILE_BASIS,
-      flexGrow: 0,
-      backgroundColor: theme.card,
-      borderWidth: StyleSheet.hairlineWidth,
-      borderColor: theme.borderLight,
+      aspectRatio: 1,
+      backgroundColor: theme.backgroundTertiary,
       borderRadius: 14,
       overflow: 'hidden',
       elevation: 1,
+    },
+    // Lower part of the tile: the gradient's clear top keeps the subject
+    // visible while its foot carries the name and figures.
+    tileScrim: {
+      position: 'absolute',
+      left: 0,
+      right: 0,
+      bottom: 0,
+      height: '55%',
     },
     // Tighter than a flat inset: with a square photo above it, the padding
     // should not compete with the picture for the tile's height. The extra
     // point at the foot keeps the meta line off the card's bottom radius.
     tileBody: {
+      position: 'absolute',
+      left: 0,
+      right: 0,
+      bottom: 0,
       gap: 2,
       paddingHorizontal: 10,
-      paddingTop: 9,
-      paddingBottom: 11,
+      paddingBottom: 9,
     },
     // One line: with only two lines of type under the photo, a name that
     // wrapped on one card and not its neighbour would leave the row ragged.
@@ -203,7 +255,10 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       fontSize: 13,
       lineHeight: 18,
       fontWeight: '600',
-      color: theme.text,
+      color: theme.textInverse,
+      textShadowColor: theme.shadow,
+      textShadowOffset: { width: 0, height: 1 },
+      textShadowRadius: 3,
     },
     // Days to harvest and spacing on one line. At the narrowest phone the body
     // is about 101pt wide — `(320 − 62) × 47% − 20` — which "25–40 days · 15 cm"
@@ -211,7 +266,10 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     tileMeta: {
       fontSize: 11.5,
       lineHeight: 16,
-      color: theme.textSecondary,
+      color: theme.textInverse,
+      textShadowColor: theme.shadow,
+      textShadowOffset: { width: 0, height: 1 },
+      textShadowRadius: 3,
     },
 
     // Next month is context, not work, so it takes the same shape as perennial
@@ -225,17 +283,15 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       borderTopColor: theme.borderLight,
     },
     openingNextTitle: {
-      fontSize: 11,
-      fontWeight: '600',
-      letterSpacing: 1.1,
-      textTransform: 'uppercase',
       color: theme.textTertiary,
+      ...eyebrow(theme),
     },
     openingNextCrops: {
       fontSize: 13.5,
       lineHeight: 20,
       color: theme.textSecondary,
       marginTop: 5,
+      ...font(theme, 'body'),
     },
 
     // ─── Empty state ─────────────────────────────────────────────────────────
@@ -244,12 +300,13 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       lineHeight: 20,
       color: theme.textSecondary,
       marginTop: 10,
+      ...font(theme, 'body'),
     },
     emptyLink: {
       fontSize: 13.5,
-      fontWeight: '600',
       color: theme.primary,
       marginTop: 6,
+      ...font(theme, 'bodyStrong'),
     },
 
     // ─── Seasonal risk ───────────────────────────────────────────────────────
@@ -272,16 +329,14 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       gap: 3,
     },
     riskTitle: {
-      fontSize: 11,
-      fontWeight: '700',
-      letterSpacing: 0.9,
-      textTransform: 'uppercase',
       color: theme.warningDark,
+      ...eyebrow(theme),
     },
     riskText: {
       fontSize: 13.5,
       lineHeight: 20,
       color: theme.text,
+      ...font(theme, 'body'),
     },
 
     // ─── Perennial care ──────────────────────────────────────────────────────
@@ -292,16 +347,14 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       borderTopColor: theme.successBorder,
     },
     perennialTitle: {
-      fontSize: 11,
-      fontWeight: '600',
-      letterSpacing: 1.1,
-      textTransform: 'uppercase',
       color: theme.textTertiary,
+      ...eyebrow(theme),
     },
     perennialText: {
       fontSize: 13.5,
       lineHeight: 20,
       color: theme.textSecondary,
       marginTop: 5,
+      ...font(theme, 'body'),
     },
   });

@@ -4,7 +4,7 @@ The Today seasonal experience supports all 38 Tamil Nadu districts. Other older 
 
 ## Agro-Climatic Zone System
 
-Season logic, watering multipliers, and pest alerts are parameterized by zone config rather than hardcoded.
+Season logic and watering multipliers are parameterized by zone config rather than hardcoded. Zones no longer carry seasonal pest tips: Today's seasonal guidance comes from the reviewed `config/todaySeasonalAdvisories.ts`, and the unreviewed per-zone `seasonalPestAlerts` (read only by the retired `getSeasonalPestAlerts`) were removed.
 
 - **Zone definitions**: `src/config/zones/` — each zone exports an `AgroClimaticZone` object.
 - **Legacy default zone**: `HIGH_RAINFALL_ZONE` (Kanyakumari) remains for backward compatibility outside Today.
@@ -112,7 +112,7 @@ task, so the distinction is not cosmetic: a banana stand and a mango tree are bo
 
 `src/utils/seasonHelpers.ts` functions accept an optional `zone?: AgroClimaticZone` param. They default to `DEFAULT_ZONE` for backward compatibility.
 
-Watering frequencies, seasonal pest alerts, and reminders are all zone-aware.
+Season resolution, season labels and watering frequencies are all zone-aware.
 
 ---
 
@@ -183,3 +183,100 @@ carried the 180–270 day spike-to-ripe-berry window and was corrected on
 (900–1095). The season-length figure belongs in `growthStageDurations.fruiting`.
 `yearsToFirstHarvest` is set alongside it, but is read only for fruit and
 coconut trees, so on a herb it is display-only.
+
+## Care Plan field timing
+
+### Best-time windows
+
+`TASK_BEST_TIME` in `src/utils/taskTimeWindow.ts` is the one table behind the
+small clock chip on each Care Plan card and the "Best time" row of the task
+detail sheet. It is general organic-gardening field practice for hot, humid
+Tamil Nadu conditions — not a sourced agronomy claim, and not zone- or
+crop-parameterised:
+
+| Task | Window | Why (shown in the detail sheet) |
+|---|---|---|
+| Water | Before 10 AM | Less water is lost to heat and wind in the cool morning |
+| Water set for evening | After 4 PM | Suits plants that wilt in the afternoon heat |
+| Spray | After 4 PM | Organic sprays such as neem break down in strong sun; bees are less active |
+| Fertilise | After watering | Feed on moist soil so roots take it up and do not burn |
+| Harvest / Harvest Leaves | Before 9 AM | Produce stays fresh; leaves are crisp before the sun wilts them |
+| Transplanting | After 4 PM | Seedlings settle overnight with less wilting |
+| Prune | Dry weather | Cuts heal faster and fungus spreads less |
+
+Repot, mulch, weeding and cultivating carry no window. The farmer's own
+`preferred_time` wins: a clock window that clashes with it (a harvest set for the
+evening) is dropped and the card names the farmer's time instead. Condition
+windows (`slot: 'any'`) never clash.
+
+### Time bands (the Care Plan's default layout)
+
+With Group by set to **Time of day** (the default), today's open work is laid
+out in three bands. Each task goes into the band of its window
+(`taskTimeBand`):
+
+| Band | Holds | Subtitle |
+|---|---|---|
+| Before 10 AM | `slot: 'morning'` — water, harvest | Water while it is cool… |
+| Any time | `slot: 'any'`, no window, or an afternoon preference | Fertilise after watering… |
+| After 4 PM | `slot: 'evening'` — spray, transplanting, evening watering | Neem breaks down in strong sun… |
+
+- **NOW marker.** The band holding the farm clock carries a "NOW · h:mm" chip
+  (`currentTimeBand`). The clock is IST: before 10:00 is morning, 10:00–15:59 is
+  "any", and from 16:00 is evening. The device timezone is ignored.
+- **Inside the morning band.** It holds the plots' rain banners, each prefixed
+  with its plot name, and the folded **Harvest round** card: "N ready · Pick
+  before 9 AM · K are N days late". Opened, the round lists each crop with
+  **+ Log**, then **Harvest soon** (upcoming checks), which folds behind its own
+  row.
+- **Card chips.** Cards in a time band drop their best-time chip, because the
+  band already says when.
+- **Harvest appears once.** A `harvest` / `harvest_leaves` task that the round
+  shows (`HarvestReadyItem.taskId`) is left out of Catch up, the time bands,
+  later days and a picked day; search still finds it. Its **+ Log** completes
+  the task, as ticking its card used to, and opens the journal harvest form for
+  the yield. A crop with only a farmer-set date has no task, so **+ Log** just
+  opens the form. The progress card counts these crops as "N to harvest", not
+  as tasks.
+
+The bands sit in this order:
+
+1. A **picked day**, when there is one, with **+ Add**.
+2. **Catch up** (overdue), ordered by priority (critical → low) and then by days
+   late. With more than two tasks it folds to the two most urgent, with a
+   **+N more overdue** row (or a tap on the header) to open the rest.
+3. Today's three time bands.
+4. Later days, folded one per day.
+5. **Done today**.
+
+Later days come from a rolling window of today and the next six days
+(`upcomingTasks` in `useCalendarData`), not a Sun–Sat week. Past days cannot be
+picked: late work is already under Catch up.
+
+### Rain-moved watering
+
+Each plot section on the Care Plan shows that plot's own forecast
+(`buildPlotRainBanner` in `src/utils/plotRainMove.ts`), because rain is local. It
+looks at today and the next two days for the first day with at least showers
+(`SHOWERS_MM`, 2 mm):
+
+- under `RAIN_MOVE_MIN_MM` (10 mm) the banner says the rain is too light and
+  watering stays as planned;
+- at 10 mm or more, the plot's water tasks due on that day can be moved — the
+  farmer taps **Move N**, nothing moves on its own — to the rain day plus
+  `RAIN_MOVE_DAYS` (2), through the same `computeSkipDate` rule as a reschedule;
+- **Undo** puts the moved tasks back on their previous due dates for the rest of
+  the session.
+
+In the time layout, every plot's banner sits in the Before 10 AM band and is
+prefixed with the plot's name. Grouped by plot, it sits on that plot's
+`Today · <plot>` section. In either layout the band stays visible while it has
+a banner, even with nothing left due, so **Undo** stays in reach. There is no covered/protected-pot flag yet: a potted
+plant under a roof is moved like any other — exclude it by leaving it unmoved
+(reschedule the others individually) until such a field exists.
+
+### Planned amounts
+
+`TaskTemplate.amount` is optional free text the farmer writes ("2 kg compost",
+"Neem oil 5 ml/L"). Nothing derives or validates a dose — the app does not hold
+per-plant dose data — so a card without one simply omits it.

@@ -4,7 +4,6 @@ import {
   Text,
   TextInput,
   FlatList,
-  ActivityIndicator,
   TouchableOpacity,
   Animated,
   Alert,
@@ -24,7 +23,10 @@ import { BedFilterSheet, BedCounts } from '@/components/BedFilterSheet';
 import { ConfirmDeleteModal } from '@/components/modals/ConfirmDeleteModal';
 import { AnimatedFAB, useTabBarScroll, TAB_BAR_HEIGHT } from '@/components/FloatingTabBar';
 import { ScreenHeader } from '@/components/ScreenHeader';
+import { HeaderIconButton } from '@/components/header/HeaderIconButton';
+import { HeaderSearchField } from '@/components/header/HeaderSearchField';
 import { UndoToast } from '@/components/UndoToast';
+import { SkeletonCards, type SkeletonCardSize } from '@/components/skeleton';
 import { createStyles } from '@/styles/bedListStyles';
 import {
   filterAndSortBeds,
@@ -41,6 +43,11 @@ const bedDeleteMessage = (activePlantCount: number): string => {
     activePlantCount === 1 ? 'it' : 'them'
   } too. This can't be undone after the toast disappears.`;
 };
+
+const bedKey = (bed: BedWithCoverage): string => bed.id;
+
+/** First-load placeholder: one block per bed card. */
+const BED_SKELETON_CARDS: readonly SkeletonCardSize[] = ['medium', 'medium', 'medium', 'medium'];
 
 export default function BedListScreen(): React.JSX.Element {
   const theme = useTheme();
@@ -90,7 +97,34 @@ export default function BedListScreen(): React.JSX.Element {
     }, 200);
   }, []);
 
-  const beds = useMemo(() => bedsData.filter((b) => !deletedIds.has(b.id)), [bedsData, deletedIds]);
+  const openSearch = useCallback(() => {
+    LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
+    setSearchActive(true);
+  }, []);
+
+  // Collapsing keeps a real query in force (the magnifier's dot says so) and
+  // drops one that is only whitespace.
+  const closeSearch = useCallback(() => {
+    LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
+    setSearchActive(false);
+    if (!searchInput.trim()) {
+      setSearchInput('');
+      setSearchQuery('');
+    }
+  }, [searchInput]);
+
+  const clearSearch = useCallback(() => {
+    if (searchDebounceRef.current) clearTimeout(searchDebounceRef.current);
+    setSearchInput('');
+    setSearchQuery('');
+  }, []);
+
+  const submitSearch = useCallback(() => {
+    if (searchDebounceRef.current) clearTimeout(searchDebounceRef.current);
+    setSearchQuery(searchInput);
+  }, [searchInput]);
+
+  const beds =useMemo(() => bedsData.filter((b) => !deletedIds.has(b.id)), [bedsData, deletedIds]);
 
   const visibleBeds = useMemo(
     () => filterAndSortBeds(beds, filters, sortBy, searchQuery),
@@ -261,7 +295,7 @@ export default function BedListScreen(): React.JSX.Element {
       Animated.timing(undoProgress, {
         toValue: 0,
         duration: 4000,
-        useNativeDriver: false,
+        useNativeDriver: true,
       }).start();
 
       undoTimerRef.current = setTimeout(() => {
@@ -336,6 +370,16 @@ export default function BedListScreen(): React.JSX.Element {
     [navigateToBed, requestDelete, handleEdit, handleRotation, handleSwipeableOpen]
   );
 
+  const openBedWizard = useCallback(
+    () => navigation.navigate('BedCreationWizard', undefined),
+    [navigation]
+  );
+
+  const listContentStyle = useMemo(
+    () => [styles.list, { paddingBottom: TAB_BAR_HEIGHT + Math.max(insets.bottom, 48) + 16 }],
+    [styles.list, insets.bottom]
+  );
+
   const renderUndoToast = (): React.JSX.Element => (
     <UndoToast
       visible={pendingDelete !== null}
@@ -346,15 +390,10 @@ export default function BedListScreen(): React.JSX.Element {
     />
   );
 
-  if (loading && beds.length === 0) {
-    return (
-      <View style={styles.centered}>
-        <ActivityIndicator size="large" color={theme.primary} />
-      </View>
-    );
-  }
+  // First load: the header stays and placeholder cards stand in for the list.
+  const firstLoad = loading && beds.length === 0;
 
-  if (error && beds.length === 0) {
+  if (!firstLoad && error && beds.length === 0) {
     return (
       <View style={styles.centered}>
         <Text style={styles.errorText}>{error}</Text>
@@ -369,80 +408,35 @@ export default function BedListScreen(): React.JSX.Element {
     <View style={styles.container}>
       {searchActive ? (
         <View style={[styles.header, { paddingTop: insets.top + 12 }]}>
-          <View style={styles.searchExpandedRow}>
-            <TouchableOpacity
-              style={styles.searchBackBtn}
-              onPress={() => {
-                LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
-                setSearchActive(false);
-                if (!searchInput.trim()) {
-                  setSearchInput('');
-                  setSearchQuery('');
-                }
-              }}
-            >
-              <Ionicons name="chevron-back" size={22} color={theme.textInverse} />
-            </TouchableOpacity>
-            <View style={styles.searchExpandedWrapper}>
-              <Ionicons name="search" size={16} color={theme.textSecondary} />
-              <TextInput
-                ref={searchInputRef}
-                style={styles.searchExpandedInput}
-                placeholder="Search beds..."
-                value={searchInput}
-                onChangeText={handleSearchChange}
-                placeholderTextColor={theme.inputPlaceholder}
-                autoFocus
-                returnKeyType="search"
-                onSubmitEditing={() => {
-                  if (searchDebounceRef.current) clearTimeout(searchDebounceRef.current);
-                  setSearchQuery(searchInput);
-                }}
-              />
-              {searchInput.trim() !== '' && (
-                <TouchableOpacity
-                  onPress={() => {
-                    setSearchInput('');
-                    setSearchQuery('');
-                  }}
-                >
-                  <Ionicons name="close-circle" size={18} color={theme.textTertiary} />
-                </TouchableOpacity>
-              )}
-            </View>
-          </View>
+          <HeaderSearchField
+            inputRef={searchInputRef}
+            value={searchInput}
+            onChangeText={handleSearchChange}
+            onClear={clearSearch}
+            onClose={closeSearch}
+            onSubmitEditing={submitSearch}
+            placeholder="Search beds..."
+            accessibilityLabel="Search beds"
+          />
         </View>
       ) : (
         <ScreenHeader
           title="Beds"
           right={
             <>
-              <TouchableOpacity
-                style={styles.headerIconBtn}
-                onPress={() => {
-                  LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
-                  setSearchActive(true);
-                }}
-              >
-                <Ionicons name="search" size={20} color={theme.textInverse} />
-                {searchInput.trim() !== '' && <View style={styles.searchActiveDot} />}
-              </TouchableOpacity>
-              <TouchableOpacity
-                style={[styles.headerIconBtn, showFilters && styles.headerIconBtnActive]}
+              <HeaderIconButton
+                icon="search"
+                onPress={openSearch}
+                accessibilityLabel="Search beds"
+                showDot={searchInput.trim() !== ''}
+              />
+              <HeaderIconButton
+                icon="funnel"
                 onPress={toggleFilters}
                 accessibilityLabel="Sort and filter beds"
-              >
-                <Ionicons
-                  name="funnel"
-                  size={20}
-                  color={showFilters ? theme.primary : theme.textInverse}
-                />
-                {activeFilterCount > 0 && !showFilters && (
-                  <View style={styles.filterBadge}>
-                    <Text style={styles.filterBadgeText}>{activeFilterCount}</Text>
-                  </View>
-                )}
-              </TouchableOpacity>
+                active={showFilters}
+                badgeCount={activeFilterCount}
+              />
             </>
           }
         />
@@ -462,7 +456,9 @@ export default function BedListScreen(): React.JSX.Element {
         </View>
       )}
 
-      {beds.length === 0 ? (
+      {firstLoad ? (
+        <SkeletonCards label="Loading beds" cards={BED_SKELETON_CARDS} style={styles.list} />
+      ) : beds.length === 0 ? (
         <View style={styles.emptyState}>
           <Ionicons name="grid-outline" size={56} color={theme.textSecondary} />
           <Text style={styles.emptyTitle}>No beds yet</Text>
@@ -483,12 +479,9 @@ export default function BedListScreen(): React.JSX.Element {
       ) : (
         <FlatList
           data={visibleBeds}
-          keyExtractor={(item) => item.id}
+          keyExtractor={bedKey}
           renderItem={renderItem}
-          contentContainerStyle={[
-            styles.list,
-            { paddingBottom: TAB_BAR_HEIGHT + Math.max(insets.bottom, 48) + 16 },
-          ]}
+          contentContainerStyle={listContentStyle}
           onScroll={handleScroll}
           scrollEventThrottle={16}
           onRefresh={refresh}
@@ -496,16 +489,19 @@ export default function BedListScreen(): React.JSX.Element {
           initialNumToRender={8}
           maxToRenderPerBatch={8}
           windowSize={7}
-          removeClippedSubviews
+          // Memoizes the cell renderer: a screen render (search typing, the undo
+          // toast) no longer re-runs every bed card.
+          strictMode
+          // OFF, as on Plants: removeClippedSubviews with a legacy gesture-handler
+          // Swipeable per row (BedCard) causes blank/stuck cells under the New
+          // Architecture. Windowing (windowSize) bounds the cost.
+          removeClippedSubviews={false}
         />
       )}
 
       {renderUndoToast()}
 
-      <AnimatedFAB
-        onPress={() => navigation.navigate('BedCreationWizard', undefined)}
-        iconName="add"
-      />
+      <AnimatedFAB onPress={openBedWizard} iconName="add" />
 
       <ConfirmDeleteModal
         visible={deleteTarget !== null}

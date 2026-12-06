@@ -11,6 +11,7 @@ import { createStyles } from '../styles/moreStyles';
 import { useNavigation, NavigationProp, ParamListBase } from '@react-navigation/native';
 import { getErrorMessage } from '../utils/errorLogging';
 import { useOwnerName } from '@/hooks/useOwnerName';
+import { HeroBackdrop } from '@/components/HeroBackdrop';
 
 export default function MoreScreen(): React.JSX.Element {
   const navigation = useNavigation<NavigationProp<ParamListBase>>();
@@ -42,10 +43,11 @@ export default function MoreScreen(): React.JSX.Element {
   return (
     <View style={styles.container}>
       <View style={[styles.header, { paddingTop: insets.top + 12 }]}>
+        <HeroBackdrop />
         <View style={styles.accountHeader}>
           <TouchableOpacity style={styles.avatarWrap} onPress={goToProfile} activeOpacity={0.85}>
             <View style={styles.avatarCircle}>
-              <Ionicons name="person" size={38} color={theme.primary} />
+              <Ionicons name="person" size={38} color={theme.heroText} />
             </View>
             <View style={styles.avatarBadge}>
               <Ionicons name="pencil" size={11} color={theme.primary} />

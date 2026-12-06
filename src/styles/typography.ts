@@ -1,23 +1,21 @@
 /**
  * Shared type tokens.
  *
- * The Today screen sets its meta lines — dates, counts, plot facts, forecast
- * figures — in a monospace face so numbers align down the column. `'monospace'`
- * is an Android-only family name: on iOS it is not a registered face and the
- * text silently falls back to the proportional system font, so the face has to
- * be resolved per platform rather than hardcoded.
+ * Numbers shown as readings — dates, counts, plot facts, forecast figures — use
+ * the theme's `readout` face (Outfit 600) with tabular figures, so they align
+ * down a column. (The `mono` names predate the readout face, when these lines
+ * were set in the platform monospace.)
  */
 
-import { Platform, TextStyle } from 'react-native';
+import type { TextStyle } from 'react-native';
+import type { Theme } from '@/theme/colors';
 
-export const MONO_FONT: string = Platform.select({
-  ios: 'Menlo',
-  android: 'monospace',
-  default: 'monospace',
+/** Face for numbers shown as readings (counts, dates, temperatures). */
+export const mono = (theme: Theme): TextStyle => ({
+  fontFamily: theme.style.fonts.readout,
+  fontWeight: 'normal',
+  fontVariant: ['tabular-nums'],
 });
 
-/** Spread into a mono meta line's style; pair with a colour and size. */
-export const MONO_META: TextStyle = {
-  fontFamily: MONO_FONT,
-  letterSpacing: 0.4,
-};
+/** `mono` for a meta line, with no extra tracking; pair with a colour and size. */
+export const monoMeta = (theme: Theme): TextStyle => ({ ...mono(theme), letterSpacing: 0 });

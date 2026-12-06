@@ -1,7 +1,5 @@
 import {
   summarizeHarvests,
-  groupHarvestsBySeason,
-  groupHarvestsByTree,
   computeHarvestsReady,
   isHarvestJournalEntry,
   isHarvestSatisfied,
@@ -139,60 +137,6 @@ describe('harvestStats', () => {
     });
   });
 
-  describe('groupHarvestsBySeason', () => {
-    it('buckets quantity by season in calendar order, omitting empty seasons', () => {
-      const entries = [
-        makeJournalEntry({ id: '1', harvest_quantity: 2, created_at: '2026-04-15T12:00:00.000Z' }), // summer
-        makeJournalEntry({ id: '2', harvest_quantity: 3, created_at: '2026-07-15T12:00:00.000Z' }), // sw_monsoon
-        makeJournalEntry({ id: '3', harvest_quantity: 1, created_at: '2026-07-20T12:00:00.000Z' }), // sw_monsoon
-      ];
-      const buckets = groupHarvestsBySeason(entries);
-      expect(buckets.map((b) => b.key)).toEqual(['summer', 'sw_monsoon']);
-      expect(buckets.find((b) => b.key === 'sw_monsoon')?.total).toBe(4);
-    });
-
-    it('returns no buckets for no entries', () => {
-      expect(groupHarvestsBySeason([])).toEqual([]);
-    });
-  });
-
-  describe('groupHarvestsByTree', () => {
-    it('groups by tree number, ignores entries without one, sorts ascending', () => {
-      const entries = [
-        makeJournalEntry({ id: '1', harvest_quantity: 5, harvest_tree_number: 2 }),
-        makeJournalEntry({ id: '2', harvest_quantity: 3, harvest_tree_number: 1 }),
-        makeJournalEntry({ id: '3', harvest_quantity: 4, harvest_tree_number: 1 }),
-        makeJournalEntry({ id: '4', harvest_quantity: 9 }), // no tree number → ignored
-      ];
-      const trees = groupHarvestsByTree(entries);
-      expect(trees.map((t) => t.treeNumber)).toEqual([1, 2]);
-      expect(trees[0]).toEqual({ treeNumber: 1, total: 7, count: 2 });
-      expect(trees[1]).toEqual({ treeNumber: 2, total: 5, count: 1 });
-    });
-
-    it('returns empty when no entries carry a tree number', () => {
-      expect(groupHarvestsByTree([makeJournalEntry({ harvest_quantity: 1 })])).toEqual([]);
-    });
-
-    it('ignores entries off the chosen basis so nuts and kilograms never mix', () => {
-      const trees = groupHarvestsByTree([
-        makeJournalEntry({
-          id: '1',
-          harvest_quantity: 2,
-          harvest_unit: 'kg',
-          harvest_tree_number: 1,
-        }),
-        makeJournalEntry({
-          id: '2',
-          harvest_quantity: 9,
-          harvest_unit: 'pcs',
-          harvest_tree_number: 1,
-        }),
-      ]);
-      expect(trees).toEqual([{ treeNumber: 1, total: 2, count: 1 }]);
-    });
-  });
-
   describe('computeHarvestsReady', () => {
     const NOW = new Date('2026-08-22T06:30:00.000Z'); // 22 Aug 2026, noon IST
     const coconut = makePlant({ id: 'coco-1', plant_type: 'coconut_tree', name: 'Coconut A' });
@@ -212,6 +156,7 @@ describe('harvestStats', () => {
       expect(items[0]?.isReady).toBe(true);
       expect(items[0]?.daysUntil).toBe(3);
       expect(items[0]?.source).toBe('farmer_date');
+      expect(items[0]?.taskId).toBeUndefined();
     });
 
     it('uses an enabled harvest task ahead of the plant estimate', () => {
@@ -229,6 +174,8 @@ describe('harvestStats', () => {
       const items = computeHarvestsReady([plant], [], NOW, [task]);
       expect(items[0]?.daysUntil).toBe(2);
       expect(items[0]?.source).toBe('scheduled_task');
+      // The Care Plan's harvest round completes this task from its + Log.
+      expect(items[0]?.taskId).toBe('harvest-task');
     });
 
     it('keeps a supported harvest date that is approaching but not yet ready', () => {
@@ -255,8 +202,16 @@ describe('harvestStats', () => {
       const items = computeHarvestsReady(
         [
           makePlant({ id: 'far', name: 'Far', expected_harvest_date: '2026-09-19T12:30:00.000Z' }),
-          makePlant({ id: 'late', name: 'Late', expected_harvest_date: '2026-08-19T12:30:00.000Z' }),
-          makePlant({ id: 'soon', name: 'Soon', expected_harvest_date: '2026-08-27T12:30:00.000Z' }),
+          makePlant({
+            id: 'late',
+            name: 'Late',
+            expected_harvest_date: '2026-08-19T12:30:00.000Z',
+          }),
+          makePlant({
+            id: 'soon',
+            name: 'Soon',
+            expected_harvest_date: '2026-08-27T12:30:00.000Z',
+          }),
         ],
         [],
         NOW

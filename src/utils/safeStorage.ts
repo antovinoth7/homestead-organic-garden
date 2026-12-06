@@ -17,7 +17,7 @@ interface QueueItem {
 const MAX_QUEUE_SIZE = 100; // Prevent memory overflow
 
 class StorageQueue {
-  private queue: QueueItem[] = [];
+  private readonly queue: QueueItem[] = [];
   private isProcessing = false;
 
   async add<T>(operation: () => Promise<T>): Promise<T> {
@@ -30,12 +30,9 @@ class StorageQueue {
       }
 
       this.queue.push({ operation, resolve, reject });
-      this.process();
+      // Fire-and-forget: process() settles every item itself and never rejects.
+      void this.process();
     });
-  }
-
-  getQueueSize(): number {
-    return this.queue.length;
   }
 
   private async process(): Promise<void> {
@@ -60,11 +57,6 @@ class StorageQueue {
 }
 
 const storageQueue = new StorageQueue();
-
-/**
- * Get current storage queue size for monitoring
- */
-const _getStorageQueueSize = (): number => storageQueue.getQueueSize();
 
 /**
  * Outcome of a strict read. `ok: false` distinguishes "the read failed" from

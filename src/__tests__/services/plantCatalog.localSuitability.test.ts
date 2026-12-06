@@ -1,5 +1,5 @@
 import { DEFAULT_PLANT_CATALOG } from '@/services/plantCatalog';
-import { KANYAKUMARI_PLANTING_CALENDAR } from '@/config/kanyakumariPlantingCalendar';
+import { TAMIL_NADU_PLANTING_RULES } from '@/config/tamilNaduPlantingCalendar';
 import { DEFAULT_PLANT_PROFILES, toPlantCatalogShape } from '@/services/plantProfiles';
 import { sortPlantNames } from '@/utils/plantSort';
 import { PLANT_CARE_OVERRIDES } from '@/utils/plantCareDefaults/overrides';
@@ -51,9 +51,12 @@ describe('Tamil Nadu and Kanyakumari default plant catalog', () => {
 
   it('points cool-season spinach prompts to the selectable Palak crop', () => {
     for (const month of [9, 10]) {
-      expect(KANYAKUMARI_PLANTING_CALENDAR[month]).toContainEqual({
+      const kanyakumariRules = TAMIL_NADU_PLANTING_RULES.filter(
+        (rule) => rule.zones.includes('high_rainfall') && rule.months.includes(month)
+      ).map(({ plantType, plantName, action }) => ({ plantType, plantName, action }));
+      expect(kanyakumariRules).toContainEqual({
         plantType: 'spinach',
-        variety: 'Palak',
+        plantName: 'Palak',
         action: 'sow',
       });
     }
@@ -161,8 +164,8 @@ describe('Tamil Nadu and Kanyakumari default plant catalog', () => {
 
   // An override whose (type, name) is not a catalog row still lands in
   // `PLANT_CARE_PROFILES` via Object.assign, and `getPlantingCandidates()`
-  // enumerates every key — so a leftover key has the dashboard suggesting you
-  // plant something the catalog no longer offers.
+  // enumerates every key — so a leftover key is dead data for a plant the
+  // catalog no longer offers.
   it('has no care-override key without a matching catalog plant', () => {
     const known = new Set<string>();
     for (const [type, category] of Object.entries(DEFAULT_PLANT_CATALOG.categories)) {

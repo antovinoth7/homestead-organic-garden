@@ -15,6 +15,13 @@ version heading with the release date.
 
 ### Added
 
+- **Meadow theme** — sage and leaf greens with a sky accent, Outfit titles
+  and Figtree body text, round soft-lit cards, a floating pill tab bar and
+  gradient hero headers, in light and dark. It replaces the original Garden
+  look (see **Removed**). Style factories read shape, type and shadow values
+  through `src/theme/styleTokens.ts`. Task colours now come from the theme
+  (`taskColor(theme, type)`).
+
 - **Offline write queue with auto-sync** — creating, updating, and deleting
   data now works offline. Failed-due-to-offline writes are saved to an
   AsyncStorage mutation queue (`src/lib/offlineQueue.ts`, `writeOrQueue()` in
@@ -95,6 +102,20 @@ version heading with the release date.
   read and token refresh on every launch once up to date.
 - `deleteJournalEntry` now wraps its Firestore delete with timeout/retry
   (previously a bare `deleteDoc`).
+
+### Removed
+
+- **Garden palette and the palette picker** — Meadow is the only theme.
+  Settings → Appearance keeps the Light / Dark / Auto control; the palette
+  cards (`ThemePaletteCard`), `usePalette()`, `src/theme/themes.ts` and the
+  Garden-only code paths (docked tab bar, flat More header, system-font
+  fallbacks) are gone. `lightTheme` / `darkTheme` in `src/theme/colors.ts` now
+  hold the Meadow values. A stored `@garden_theme_palette` choice is ignored.
+  The style-token helpers no longer take the Garden fallback argument
+  (`radius(theme, 'card')`, `font(theme, 'bodyStrong')`, `eyebrow(theme)`),
+  `labelCase()` / `MONO_FONT` / `MONO_META` are gone, and the legacy
+  `shadow*` / uppercase props that the theme tokens overrode were deleted
+  from the style factories.
 
 ### Planned (Phase 1)
 

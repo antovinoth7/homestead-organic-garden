@@ -1,5 +1,6 @@
 import { StyleSheet } from 'react-native';
 import type { Theme } from '@/theme/colors';
+import { radius } from '@/theme/styleTokens';
 
 export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create> =>
   StyleSheet.create({
@@ -11,10 +12,10 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       paddingTop: 12,
     },
     handle: {
-      width: 40,
-      height: 4,
-      borderRadius: 2,
-      backgroundColor: theme.border,
+      width: 44,
+      height: 5,
+      borderRadius: radius(theme, 'bar'),
+      backgroundColor: theme.borderDark,
       alignSelf: 'center' as const,
       marginBottom: 4,
     },

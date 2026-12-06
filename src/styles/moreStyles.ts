@@ -1,6 +1,11 @@
 import { StyleSheet } from 'react-native';
 import type { Theme } from '../theme/colors';
+import { border, font, radius, shadow } from '@/theme/styleTokens';
 
+/**
+ * The account header is a gradient hero (`HeroBackdrop` draws the ground), so
+ * its own text and avatar use the `hero*` colours.
+ */
 export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create> =>
   StyleSheet.create({
     container: {
@@ -9,11 +14,12 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     },
     header: {
       paddingHorizontal: 20,
-      paddingBottom: 20,
+      paddingBottom: 28,
       paddingTop: 12,
-      backgroundColor: theme.tabBarBackground,
-      borderBottomWidth: 1,
-      borderBottomColor: theme.border,
+      backgroundColor: theme.heroGradientStart,
+      borderBottomLeftRadius: radius(theme, 'hero'),
+      borderBottomRightRadius: radius(theme, 'hero'),
+      overflow: 'hidden',
     },
     accountHeader: {
       flexDirection: 'row',
@@ -28,7 +34,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       width: 72,
       height: 72,
       borderRadius: 36,
-      backgroundColor: theme.backgroundTertiary,
+      backgroundColor: theme.heroSurface,
       alignItems: 'center',
       justifyContent: 'center',
     },
@@ -38,9 +44,9 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       bottom: -2,
       width: 24,
       height: 24,
-      borderRadius: 12,
+      borderRadius: radius(theme, 'chip'),
       backgroundColor: theme.backgroundSecondary,
-      borderWidth: 1,
+      borderWidth: border(theme, 'chip'),
       borderColor: theme.border,
       alignItems: 'center',
       justifyContent: 'center',
@@ -51,17 +57,15 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       justifyContent: 'center',
     },
     accountName: {
-      fontSize: 17,
-      fontWeight: '800',
-      color: theme.text,
-      textTransform: 'uppercase',
-      letterSpacing: 0.3,
+      fontSize: 24,
+      color: theme.heroText,
+      ...font(theme, 'display'),
     },
     accountEmail: {
       fontSize: 13,
-      fontWeight: '500',
-      color: theme.textSecondary,
+      color: theme.heroTextMuted,
       marginTop: 2,
+      ...font(theme, 'bodyMedium'),
     },
     signOutPill: {
       flexDirection: 'row',
@@ -71,15 +75,15 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       backgroundColor: theme.error,
       paddingVertical: 8,
       paddingHorizontal: 16,
-      borderRadius: 22,
+      borderRadius: radius(theme, 'chip'),
     },
     signOutPillText: {
       fontSize: 12,
-      fontWeight: '700',
       color: theme.textInverse,
       marginLeft: 6,
       textTransform: 'uppercase',
       letterSpacing: 0.5,
+      ...font(theme, 'bodyBold'),
     },
     content: {
       padding: 16,
@@ -89,10 +93,11 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       alignItems: 'center',
       padding: 16,
       backgroundColor: theme.backgroundSecondary,
-      borderRadius: 12,
-      borderWidth: 1,
+      borderRadius: radius(theme, 'card'),
+      borderWidth: border(theme, 'card'),
       borderColor: theme.border,
       marginBottom: 12,
+      ...shadow(theme, 'card'),
     },
     menuIcon: {
       width: 32,
@@ -106,7 +111,7 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     menuText: {
       flex: 1,
       fontSize: 16,
-      fontWeight: '600',
       color: theme.text,
+      ...font(theme, 'bodyStrong'),
     },
   });

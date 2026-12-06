@@ -1,8 +1,8 @@
 import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import { useColorScheme } from 'react-native';
-import { lightTheme, darkTheme, Theme } from './colors';
-import { safeGetItem, safeSetItem } from '../utils/safeStorage';
-import { logStorageError } from '../utils/errorLogging';
+import { darkTheme, lightTheme, Theme } from '@/theme/colors';
+import { safeGetItem, safeSetItem } from '@/utils/safeStorage';
+import { logStorageError } from '@/utils/errorLogging';
 
 type ThemeMode = 'light' | 'dark' | 'system';
 
@@ -13,7 +13,7 @@ interface ThemeContextValue {
   theme: Theme;
 }
 
-const THEME_STORAGE_KEY = '@garden_theme_mode';
+export const THEME_STORAGE_KEY = '@garden_theme_mode';
 
 const ThemeContext = createContext<ThemeContextValue>({
   mode: 'system',
@@ -24,6 +24,9 @@ const ThemeContext = createContext<ThemeContextValue>({
 
 export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [mode, setMode] = useState<ThemeMode>('system');
+  // Writes wait until the stored mode is read, so the default never
+  // overwrites a saved choice during the first render.
+  const [hydrated, setHydrated] = useState(false);
   const systemScheme = useColorScheme();
   const resolvedMode: 'light' | 'dark' =
     mode === 'system' ? (systemScheme === 'dark' ? 'dark' : 'light') : mode;
@@ -32,14 +35,15 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     let isMounted = true;
     const loadTheme = async (): Promise<void> => {
       try {
-        const stored = await safeGetItem(THEME_STORAGE_KEY);
-        if (stored === 'light' || stored === 'dark' || stored === 'system') {
-          if (isMounted) setMode(stored);
+        const storedMode = await safeGetItem(THEME_STORAGE_KEY);
+        if (!isMounted) return;
+        if (storedMode === 'light' || storedMode === 'dark' || storedMode === 'system') {
+          setMode(storedMode);
         }
       } catch (error) {
         logStorageError('Error loading theme preference', error as Error);
-        // Use default theme on error
-        if (isMounted) setMode('system');
+      } finally {
+        if (isMounted) setHydrated(true);
       }
     };
     loadTheme();
@@ -49,6 +53,7 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   }, []);
 
   useEffect(() => {
+    if (!hydrated) return;
     const saveTheme = async (): Promise<void> => {
       try {
         await safeSetItem(THEME_STORAGE_KEY, mode);
@@ -57,9 +62,9 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       }
     };
     saveTheme();
-  }, [mode]);
+  }, [hydrated, mode]);
 
-  const theme = useMemo(() => (resolvedMode === 'dark' ? darkTheme : lightTheme), [resolvedMode]);
+  const theme = resolvedMode === 'dark' ? darkTheme : lightTheme;
 
   const value = useMemo(
     () => ({

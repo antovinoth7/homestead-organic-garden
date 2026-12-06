@@ -11,6 +11,7 @@ import {
   SpaceType,
 } from '../types/database.types';
 import type { PickerOption } from '@/components/OptionPickerSheet';
+import { formatDate, formatTime } from '@/utils/dateFormat';
 import { locationKey, parseLocation } from '@/utils/locationHelpers';
 
 type IoniconName = ComponentProps<typeof Ionicons>['name'];
@@ -59,14 +60,6 @@ export function normalizeHarvestUnit(unit: string | null | undefined): string {
   if (unit === 'pieces') return 'pcs';
   return unit;
 }
-
-/**
- * Unit conversion lives in `harvestStats.ts`, which is contractually free of
- * React-Native imports so `alertsLogic.ts` can share its harvest rules. This
- * module imports `@expo/vector-icons`, so the dependency can only run one way —
- * re-exported here for the call sites that already reach for it.
- */
-export { isWeightUnit, harvestWeightKg } from './harvestStats';
 
 // ─── Pest / disease ──────────────────────────────────────────────────────────
 export const AFFECTED_PARTS: readonly string[] = [
@@ -678,18 +671,24 @@ const isSameDay = (a: Date, b: Date): boolean =>
   a.getMonth() === b.getMonth() &&
   a.getDate() === b.getDate();
 
+const CARD_TIME_FORMAT: Intl.DateTimeFormatOptions = { hour: 'numeric', minute: '2-digit' };
+const CARD_DAY_MONTH_FORMAT: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short' };
+
 /**
  * Compact entry time for the journal card: "Today · 7:30 AM",
  * "Yesterday · 7:30 AM", "12 Sep · 7:30 AM", or "12 Sep 2025" for past years.
+ *
+ * Runs once per card render, so it formats through the cached formatters in
+ * `dateFormat` rather than `toLocale*`, which build a new one on every call.
  */
 export function formatJournalTimestamp(isoDate: string, now: Date = new Date()): string {
   const date = new Date(isoDate);
   if (Number.isNaN(date.getTime())) return '';
-  const time = date.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+  const time = formatTime(date, 'en-US', CARD_TIME_FORMAT);
   const yesterday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
   if (isSameDay(date, now)) return `Today · ${time}`;
   if (isSameDay(date, yesterday)) return `Yesterday · ${time}`;
-  const dayMonth = date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+  const dayMonth = formatDate(date, 'en-GB', CARD_DAY_MONTH_FORMAT);
   if (date.getFullYear() === now.getFullYear()) return `${dayMonth} · ${time}`;
   return `${dayMonth} ${date.getFullYear()}`;
 }

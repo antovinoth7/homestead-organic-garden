@@ -56,39 +56,11 @@ export const TASK_TYPE_ORDER: readonly TaskType[] = [
   'cultivating',
 ];
 
-export const TASK_COLORS: Record<TaskType, string> = {
-  water: '#2196F3',
-  fertilise: '#FF9800',
-  prune: '#9C27B0',
-  repot: '#4CAF50',
-  spray: '#00BCD4',
-  mulch: '#795548',
-  harvest: '#8BC34A',
-  harvest_leaves: '#66BB6A',
-  weeding: '#7CB342',
-  transplanting: '#26A69A',
-  cultivating: '#8D6E63',
-};
-
 /**
- * Lightened variants of TASK_COLORS for use on the dark-green dashboard hero.
- * The base palette is tuned for white cards — `mulch` (#795548) and
- * `cultivating` (#8D6E63) in particular disappear against deep green — so the
- * hero uses these instead. Hues are kept, only lightness is raised.
+ * One colour per task type, tuned to the active mode (Care Plan task bars,
+ * task detail); see `Theme.taskColors`.
  */
-export const TASK_COLORS_ON_DARK: Record<TaskType, string> = {
-  water: '#90CAF9',
-  fertilise: '#FFCC80',
-  prune: '#CE93D8',
-  repot: '#81C784',
-  spray: '#80DEEA',
-  mulch: '#BCAAA4',
-  harvest: '#DCE775',
-  harvest_leaves: '#A5D6A7',
-  weeding: '#C5E1A5',
-  transplanting: '#80CBC4',
-  cultivating: '#D7CCC8',
-};
+export const taskColor = (theme: Theme, type: TaskType): string => theme.taskColors[type];
 
 /**
  * The same work named as an activity rather than a command. `TASK_LABELS` is

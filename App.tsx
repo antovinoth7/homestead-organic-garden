@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { StatusBar } from 'expo-status-bar';
-import * as NavigationBar from 'expo-navigation-bar';
+import { NavigationBar } from 'expo-navigation-bar';
 import { auth } from './src/lib/firebase';
 import { onAuthStateChanged, User } from '@firebase/auth';
 import { ThemeProvider, useTheme, useThemeMode } from './src/theme';
@@ -15,11 +15,11 @@ import Constants from 'expo-constants';
 import * as Sentry from '@sentry/react-native';
 import { migrateImagesToMediaLibrary } from './src/lib/imageStorage';
 import { runPendingMigrations } from './src/migrations';
-import { subscribeToNetworkChanges } from './src/utils/networkState';
+import { isNetworkAvailable, subscribeToNetworkChanges } from './src/utils/networkState';
 import { flushOfflineQueue } from './src/services/offlineSync';
 import { getFarmConfig } from './src/services/farmCapacity';
 import { clearAllData } from './src/lib/storage';
-import { setQueueOwner } from './src/lib/offlineQueue';
+import { setQueueOwner, subscribeQueueCount } from './src/lib/offlineQueue';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
   SafeAreaProvider,
@@ -28,6 +28,13 @@ import {
 } from 'react-native-safe-area-context';
 import { useOfflineStatus } from './src/hooks/useOfflineStatus';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { useFonts } from 'expo-font';
+import { Outfit_500Medium } from '@expo-google-fonts/outfit/500Medium';
+import { Outfit_600SemiBold } from '@expo-google-fonts/outfit/600SemiBold';
+import { Figtree_400Regular } from '@expo-google-fonts/figtree/400Regular';
+import { Figtree_500Medium } from '@expo-google-fonts/figtree/500Medium';
+import { Figtree_600SemiBold } from '@expo-google-fonts/figtree/600SemiBold';
+import { Figtree_700Bold } from '@expo-google-fonts/figtree/700Bold';
 
 // Screens & Navigation
 import AuthScreen from './src/screens/AuthScreen';
@@ -46,6 +53,9 @@ const isDev = __DEV__;
 
 /** Last signed-in uid, used to detect an account switch on a shared device. */
 const LAST_UID_KEY = '@garden_last_uid';
+
+/** How often to retry replaying queued writes while some are pending and we look online. */
+const PENDING_FLUSH_RETRY_MS = 60_000;
 
 // Only log Sentry config in development
 if (isDev) {
@@ -81,9 +91,13 @@ Sentry.init({
       delete event.request.headers['Cookie'];
     }
 
-    // Filter out sensitive user data
+    // Filter out sensitive user data: keep the first two characters and the
+    // domain. Same result as the former /(.{2}).*@/ replace, without its
+    // super-linear backtracking.
     if (event.user?.email) {
-      event.user.email = event.user.email.replace(/(.{2}).*@/, '$1***@');
+      const email = event.user.email;
+      const at = email.lastIndexOf('@');
+      if (at >= 2) event.user.email = `${email.slice(0, 2)}***${email.slice(at)}`;
     }
 
     // Add image-related context for debugging native crashes
@@ -195,6 +209,17 @@ const AppRoot = (): React.JSX.Element | null => {
   const [loading, setLoading] = useState(true);
   const theme = useTheme();
   const { resolvedMode } = useThemeMode();
+  // Meadow's faces. A load error falls back to the system face rather than
+  // holding the splash forever.
+  const [fontsLoaded, fontError] = useFonts({
+    Outfit_500Medium,
+    Outfit_600SemiBold,
+    Figtree_400Regular,
+    Figtree_500Medium,
+    Figtree_600SemiBold,
+    Figtree_700Bold,
+  });
+  const fontsReady = fontsLoaded || fontError !== null;
   const insets = useSafeAreaInsets();
   const { isOnline, pendingCount } = useOfflineStatus();
 
@@ -213,36 +238,29 @@ const AppRoot = (): React.JSX.Element | null => {
     }
   }, [resolvedMode]);
 
-  // Configure navigation theme
-  const navigationTheme = {
-    dark: resolvedMode === 'dark',
-    colors: {
-      primary: theme.primary,
-      background: theme.background,
-      card: theme.backgroundSecondary,
-      text: theme.text,
-      border: theme.border,
-      notification: theme.primary,
-    },
-    fonts: {
-      regular: {
-        fontFamily: 'System',
-        fontWeight: '400' as const,
+  // Configure navigation theme. Memoized: AppRoot re-renders on every offline
+  // queue change, and a fresh theme object re-rendered the navigators each time.
+  const navigationTheme = useMemo(
+    () => ({
+      dark: resolvedMode === 'dark',
+      colors: {
+        primary: theme.primary,
+        background: theme.background,
+        card: theme.backgroundSecondary,
+        text: theme.text,
+        border: theme.border,
+        notification: theme.primary,
       },
-      medium: {
-        fontFamily: 'System',
-        fontWeight: '500' as const,
+      // The theme names one family per weight, so the weight resets to normal.
+      fonts: {
+        regular: navFont(theme.style.fonts.body),
+        medium: navFont(theme.style.fonts.bodyMedium),
+        bold: navFont(theme.style.fonts.bodyBold),
+        heavy: navFont(theme.style.fonts.bodyBold),
       },
-      bold: {
-        fontFamily: 'System',
-        fontWeight: '700' as const,
-      },
-      heavy: {
-        fontFamily: 'System',
-        fontWeight: '900' as const,
-      },
-    },
-  };
+    }),
+    [resolvedMode, theme]
+  );
 
   useEffect(() => {
     let isMounted = true;
@@ -340,7 +358,8 @@ const AppRoot = (): React.JSX.Element | null => {
         if (!isMounted) return;
 
         if (isDev) {
-          logger.debug(`Auth state changed: ${user ? `Logged in as ${user.uid}` : 'Logged out'}`);
+          const authState = user ? `Logged in as ${user.uid}` : 'Logged out';
+          logger.debug(`Auth state changed: ${authState}`);
         }
 
         // Update error logging context
@@ -372,7 +391,8 @@ const AppRoot = (): React.JSX.Element | null => {
                 error instanceof Error ? error : new Error(String(error))
               );
             });
-            runImageMigration();
+            // Catches and logs its own errors.
+            void runImageMigration();
             // Resolve the farm's agro-climatic zone up front: watering cadence
             // is computed synchronously deep in the scheduling helpers, and the
             // Care Plan can be the first screen opened, so waiting for Today to
@@ -427,41 +447,57 @@ const AppRoot = (): React.JSX.Element | null => {
     if (!user) return;
 
     let flushTimer: ReturnType<typeof setTimeout> | null = null;
+    let pendingCount = 0;
+
+    const runFlush = (): void => {
+      flushOfflineQueue()
+        .then((result) => {
+          // A drop means a user's edit was given up on after repeated replay
+          // failures. It is parked in the dead-letter store, but it must not
+          // pass silently: logger is disabled outside development.
+          if (result.dropped > 0) {
+            logError(
+              'storage',
+              `Offline sync gave up on ${result.dropped} queued write(s); parked for recovery`,
+              undefined,
+              { dropped: result.dropped, remaining: result.remaining }
+            );
+          }
+        })
+        .catch((error) => {
+          logger.warn(
+            'Offline queue flush failed',
+            error instanceof Error ? error : new Error(String(error))
+          );
+        });
+    };
+
     const unsubscribeNetwork = subscribeToNetworkChanges((online) => {
       if (!online) return;
       // Short debounce so connectivity settles before replaying
       if (flushTimer) clearTimeout(flushTimer);
-      flushTimer = setTimeout(() => {
-        flushOfflineQueue()
-          .then((result) => {
-            // A drop means a user's edit was given up on after repeated replay
-            // failures. It is parked in the dead-letter store, but it must not
-            // pass silently: logger is disabled outside development.
-            if (result.dropped > 0) {
-              logError(
-                'storage',
-                `Offline sync gave up on ${result.dropped} queued write(s); parked for recovery`,
-                undefined,
-                { dropped: result.dropped, remaining: result.remaining }
-              );
-            }
-          })
-          .catch((error) => {
-            logger.warn(
-              'Offline queue flush failed',
-              error instanceof Error ? error : new Error(String(error))
-            );
-          });
-      }, 2000);
+      flushTimer = setTimeout(runFlush, 2000);
     });
+
+    // A write that timed out on a connected-but-stalled link is queued without
+    // any offline→online flip, so the listener above may never fire for it.
+    // Keep retrying while anything is pending; concurrent flushes share one run.
+    const unsubscribeQueue = subscribeQueueCount((count) => {
+      pendingCount = count;
+    });
+    const retryInterval = setInterval(() => {
+      if (pendingCount > 0 && isNetworkAvailable()) runFlush();
+    }, PENDING_FLUSH_RETRY_MS);
 
     return () => {
       if (flushTimer) clearTimeout(flushTimer);
+      clearInterval(retryInterval);
+      unsubscribeQueue();
       unsubscribeNetwork();
     };
   }, [user]);
 
-  if (loading) return null; // Show splash screen
+  if (loading || !fontsReady) return null; // Show splash screen
 
   return (
     <>
@@ -469,7 +505,7 @@ const AppRoot = (): React.JSX.Element | null => {
       {user && <OfflineBanner />}
       <SafeAreaInsetsContext.Provider value={contentInsets}>
         <NavigationContainer theme={navigationTheme}>
-          <RootStack.Navigator screenOptions={{ headerShown: false }}>
+          <RootStack.Navigator screenOptions={ROOT_SCREEN_OPTIONS}>
             {user ? (
               <RootStack.Screen name="Main" component={AuthedNavigator} />
             ) : (
@@ -495,6 +531,13 @@ function App(): React.JSX.Element {
     </GestureHandlerRootView>
   );
 }
+
+const navFont = (fontFamily: string): { fontFamily: string; fontWeight: 'normal' } => ({
+  fontFamily,
+  fontWeight: 'normal',
+});
+
+const ROOT_SCREEN_OPTIONS = { headerShown: false } as const;
 
 const rootStyles = StyleSheet.create({
   flex: { flex: 1 },
