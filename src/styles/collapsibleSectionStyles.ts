@@ -92,21 +92,6 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     headerTitleError: {
       color: theme.error,
     },
-    autoFilledBadge: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      gap: 3,
-      backgroundColor: theme.success + '20',
-      paddingHorizontal: 8,
-      paddingVertical: 2,
-      borderRadius: radius(theme, 'chip'),
-      marginLeft: 8,
-    },
-    autoFilledText: {
-      fontSize: 11,
-      color: theme.success,
-      ...font(theme, 'bodyStrong'),
-    },
     errorDot: {
       width: 8,
       height: 8,
@@ -117,50 +102,5 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     content: {
       padding: 16,
       paddingTop: 0,
-    },
-    // --- #5 Section Status Indicators ---
-    statusCompleteBadge: {
-      width: 22,
-      height: 22,
-      borderRadius: radius(theme, 'chip'),
-      backgroundColor: theme.success,
-      alignItems: 'center' as const,
-      justifyContent: 'center' as const,
-      marginLeft: 8,
-    },
-    statusRequired: {
-      flexDirection: 'row' as const,
-      alignItems: 'center',
-      gap: 4,
-      marginLeft: 8,
-      backgroundColor: theme.errorLight,
-      paddingHorizontal: 8,
-      paddingVertical: 3,
-      borderRadius: 10,
-    },
-    statusRequiredDot: {
-      width: 6,
-      height: 6,
-      borderRadius: 3,
-      backgroundColor: theme.error,
-    },
-    statusRequiredText: {
-      fontSize: 11,
-      color: theme.error,
-      ...font(theme, 'bodyBold'),
-    },
-    statusOptionalBadge: {
-      marginLeft: 8,
-      backgroundColor: theme.background,
-      paddingHorizontal: 8,
-      paddingVertical: 3,
-      borderRadius: radius(theme, 'chip'),
-      borderWidth: border(theme, 'chip'),
-      borderColor: theme.borderLight,
-    },
-    statusOptionalText: {
-      fontSize: 11,
-      color: theme.textTertiary,
-      ...font(theme, 'bodyStrong'),
     },
   });

@@ -17,33 +17,6 @@ export const createCarePlanSummaryStyles = (theme: Theme): ReturnType<typeof Sty
       padding: 12,
       marginBottom: 12,
     },
-    header: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      marginBottom: 4,
-    },
-    headerIconWrap: {
-      width: 28,
-      height: 28,
-      borderRadius: 8,
-      alignItems: 'center',
-      justifyContent: 'center',
-      backgroundColor: theme.primaryLight,
-      marginRight: 10,
-    },
-    title: {
-      flex: 1,
-      fontSize: 15,
-      color: theme.text,
-      ...font(theme, 'title'),
-    },
-    subtitle: {
-      fontSize: 13,
-      color: theme.textSecondary,
-      marginBottom: 4,
-      lineHeight: 18,
-      ...font(theme, 'body'),
-    },
     row: {
       flexDirection: 'row',
       alignItems: 'center',

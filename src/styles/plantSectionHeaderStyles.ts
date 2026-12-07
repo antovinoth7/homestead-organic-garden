@@ -68,8 +68,4 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       color: theme.error,
       ...font(theme, 'bodyBold'),
     },
-    /** Pushes the action slot to the trailing edge. */
-    action: {
-      marginLeft: 'auto',
-    },
   });

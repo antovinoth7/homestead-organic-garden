@@ -48,40 +48,6 @@ export const createEnrichedSectionStyles = (theme: Theme): ReturnType<typeof Sty
       gap: 8,
     },
 
-    // ─── Companion / Incompatible Chips ────────────────────────────────────────
-    companionChip: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      gap: 4,
-      backgroundColor: theme.successLight,
-      paddingHorizontal: 10,
-      paddingVertical: 6,
-      borderRadius: radius(theme, 'chip'),
-      borderWidth: 1,
-      borderColor: theme.successBorder,
-    },
-    companionChipText: {
-      fontSize: 13,
-      color: theme.successDark,
-      ...font(theme, 'bodyMedium'),
-    },
-    incompatibleChip: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      gap: 4,
-      backgroundColor: theme.errorLight,
-      paddingHorizontal: 10,
-      paddingVertical: 6,
-      borderRadius: radius(theme, 'chip'),
-      borderWidth: 1,
-      borderColor: theme.errorBorder,
-    },
-    incompatibleChipText: {
-      fontSize: 13,
-      color: theme.errorDark,
-      ...font(theme, 'bodyMedium'),
-    },
-
     // ─── Pest / Disease Chips (tappable) ───────────────────────────────────────
     pestChip: {
       flexDirection: 'row',

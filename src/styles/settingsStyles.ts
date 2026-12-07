@@ -85,13 +85,6 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       alignItems: 'center',
       paddingVertical: 8,
     },
-    infoText: {
-      fontSize: 14,
-      color: theme.text,
-      marginLeft: 12,
-      flex: 1,
-      ...font(theme, 'body'),
-    },
     actionTitle: {
       fontSize: 15,
       color: theme.text,

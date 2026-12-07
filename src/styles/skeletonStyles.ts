@@ -26,7 +26,6 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     // ── Shared text lines ─────────────────────────────────────────────────
     lineWide: { height: 13, width: '62%', borderRadius: 6 },
     lineNarrow: { height: 11, width: '38%', borderRadius: 6 },
-    lineFull: { height: 11, width: '92%', borderRadius: 6 },
     lineTitle: { height: 20, width: '55%', borderRadius: 8 },
 
     // ── SkeletonList: card rows, thumb + two lines ────────────────────────
