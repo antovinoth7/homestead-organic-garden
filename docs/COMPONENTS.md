@@ -60,7 +60,7 @@
   - The list model is the pure `utils/carePlanSections.ts`. Its order is: a picked day → Catch up (folded to the 2 most urgent) → today's time bands (Before 10 AM, with the rain banners and the harvest round; Any time; After 4 PM) → later days in the rolling 7-day window, folded one per day → collapsed Done today.
     - Group by Plot / Type / Plant / None swaps the time bands for the older grouped sections, and the harvest round then stands at the top.
   - `CalendarScreen` renders the list through a virtualized `SectionList`. Add new rows as section data, not with `.map()` in a ScrollView.
-  - `useMinuteClock` ticks the NOW marker while the tab is focused.
+  - `useMinuteValue` re-derives the current time band each minute while the tab is focused.
   - Styles live in `carePlanBandStyles`, `carePlanCalendarStyles`, `carePlanTaskCardStyles`, `carePlanSectionStyles` (rain banner) and `taskDetailSheetStyles`.
 - **Lists/cards**: `PlantCard`, `JournalEntryCard`, `PlantFilterSheet`. `JournalEntryCard` leads with a headline built from structured fields (`journalEntryHeadline`: "Harvested 12 pcs", "Aphids on leaf") and renders notes only when present; its place chip names the linked plant, else the linked bed (`locationName`/`locationKind`), and an open problem's status chip reads "Active · 6 days" (`daysOpen`). It swipes to Edit/Delete, plus **Resolved** on an unresolved pest/disease entry (`onResolve`) — with a treatment on record, `JournalScreen` first asks "what worked?" and saves `pest_treatment_effectiveness`. A device-local photo that fails to load renders a small square placeholder instead of an empty panel. The filter sheet adds **Plant / Bed** (only places with entries — `collectUsedLocations`; a bed also matches entries on plants growing in it) and, under Pest/Disease, **Open only**; the Open issues tile applies both. `JournalPestFollowUp` (forms) is the entry form's inline "After saving" block for a new unresolved pest entry — mark the plant's health and/or a spray reminder whose interval defaults from the chosen treatment's reference `frequency` (`recheckIntervalDays`) — replacing the post-save Alerts. `JournalFormScreen` guards unsaved input with a `beforeRemove` discard prompt and defaults a new harvest's unit to the plant's last one (`lastHarvestUnit`). `JournalScreen` interleaves day headings (Today / Yesterday / Earlier this week / month) as rows from `utils/journalSections.ts`, keeping one `FlatList`.
 - **Locations**: `LocationProfileEditor`
@@ -68,9 +68,9 @@
 ## Custom Hooks (`src/hooks/`)
 
 - Plants list: `usePlantList`. It owns the list's plants and filter locations, revalidates silently on focus and keeps unchanged data. Pull-to-refresh goes past the 30 s cache.
-- Plant form: `usePlantFormState` (large — 120+ returned properties), `usePlantFormData`, `usePlantDetail`, `usePlantCatalogManager`
+- Plant form: `usePlantFormState` (large — about 110 returned properties), `usePlantFormData`, `usePlantDetail`, `usePlantCatalogManager`
 - Beds: `useBedCreationWizard` (+ `bedWizardValidation` helpers), `useBedData`, `useBedDetail`, `useBedOptions`, `useCrossBedStatus`
-- Dashboard/calendar: `useTodayBrief` (everything the Today screen shows), `useCalendarData`, `usePendingCompletions` (Care Plan one-tap completion with a delayed save), `useWeatherLocations` + `useWeatherByPlot` (per-plot forecasts), `useFarmCapacity` (the Profile screen's farm-capacity figures)
+- Dashboard/calendar: `useTodayBrief` (everything the Today screen shows), `useCalendarData`, `usePendingCompletions` (Care Plan one-tap completion with a delayed save), `useWeatherLocations` + `useWeatherByPlot` (per-plot forecasts), `useFarmCapacity` (the Profile screen's farm config — family count and land, saved through `save`)
 - Reference browse: `useReferenceBrowse` (pests + diseases), `useOrganicInputBrowse` — header modes, filter facets and the sectioned list, over the pure utils in `utils/referenceFilters.ts` and `utils/organicInputFilters.ts`
 - Misc: `useLocationManager`, `useOnboardingStatus`, `useVoiceInput`, `usePinchZoom`, `useOfflineStatus` (connectivity + pending offline-write count)
 

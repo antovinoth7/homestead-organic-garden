@@ -21,6 +21,7 @@
 > - **Today**: a cold start read every brief source three times and every focus rebuilt all plot cards twice; `useWeatherByPlot.refresh` is identity-stable, an unchanged weather refresh changes no state, and cached forecasts keep their identity. A fresh persisted forecast now paints on cold start.
 > - **Care Plan**: an unchanged reload re-ran the whole derivation chain; `useCalendarData` and `getTaskTemplates` now keep unchanged objects.
 > Lint baseline 47 → 45 (removed mount loads); tests 201 / 2547. Follow-ups (per-key AsyncStorage queue, collection growth) are in `docs/BEST_PRACTICES.md` P-10–P-12.
+> **2026-12-08 — Stale-code pass 3 (no product scope, no schema changes).** Import-graph, declaration, style-key, theme-token and props sweeps over what landed since 2026-10-13. Removed: the unused `useMinuteClock` (file renamed `useMinuteValue.ts`); three re-export shims nothing imported; the `coconut` colour token; `toPlantCatalogShape` (the PlantCatalog bridge, whose last reader was an unread memo); work behind hook outputs nobody read — the add-plant wizard's phase/section-status/section-expanded state and `useWindowDimensions` in `usePlantFormState`, the bed fetch and capacity metrics in `useFarmCapacity`, `harvestEntries`, `transcript`, `hasViolations`, `isDone`, the wizard's `reset`; 28 optional props no caller or test passed (e.g. `CollapsibleSection` `sectionStatus`/`autoFilled`, the `helpText` options on `FloatingLabelInput`/`ThemedDropdown`); 25 unused style keys. The capacity engine stays, now listed under §9 "Built, not wired". Lint baseline 45 unchanged; tests 201 / 2538.
 > Older "Previous:" reconciliation notes: `docs/archive/ROADMAP_ARCHIVE.md`.
 > Status: Phase 0 / A / A2 / B / B2 / B3 / B4 / C / D / E / F shipped (Phase B with deliberate deferrals); Phase G–H planned
 > Scope: Solo developer, iterative build, Firebase free-tier
@@ -157,8 +158,8 @@
 | G30 | Per-Variety Custom Pests/Diseases/Beneficials                   | Static lists only, no user customisation per variety           | High-Value           | S      | Medium    | Phase A3 (deferred)                 |
 | G31 | Bed Management                                                  | Free-text `bed_name` on Plant, no bed entity or rotation       | High-Value           | XL     | High      | Phase B2 ✅                         |
 | G32 | Farm Setup Screen (cents, trees, families, goals)               | Shipped in `MyFarmScreen` + `FarmConfig`                       | High-Value           | S      | High      | Phase B3 ✅                         |
-| G33 | Land Capacity Engine (usable sqm, max beds, food category bars) | `farmCapacity.ts` engine + `useFarmCapacity`                   | High-Value           | M      | High      | Phase B3 ✅                         |
-| G34 | Full-Year Harvest Guarantee Grid (category × season)            | `calcCategoryPct` + `getPhase3YearPlan` shipped               | High-Value           | M      | High      | Phase B3 ✅                         |
+| G33 | Land Capacity Engine (usable sqm, max beds, food category bars) | `farmCapacity.ts` engine; no screen since 2026-07-26 (§9)      | High-Value           | M      | High      | Built, not wired                    |
+| G34 | Full-Year Harvest Guarantee Grid (category × season)            | `calcCategoryPct` + `getPhase3YearPlan`; never shown (§9)      | High-Value           | M      | High      | Built, not wired                    |
 | G35 | Organic Input Recipes (personalized by farm size)               | `InputRecipesScreen` + recipe engine + config                 | High-Value           | M      | High      | Phase B4 ✅                         |
 | G36 | Seasonal Adaptation + Pre-Monsoon Batch                         | ✅ Done — standalone screen cut; surfaced as TodayScreen cards | High-Value           | M      | Medium    | Phase B4 ✅ (re-homed to Today)     |
 | G37 | Dynamic Accumulators (chop-drop tracking, 4 plants)             | None — Agathi, Moringa, Comfrey, Banana with intervals         | High-Value           | S      | High      | Phase B2 ✅                         |
@@ -687,6 +688,14 @@ wiring one in is a product decision, not a cleanup.
 - **Offline-queue dead letters** — `getDeadLetters` / `clearDeadLetters`
   (`lib/offlineQueue.ts`). Failed writes are parked, but no screen shows or clears
   them.
+- **Land capacity engine and 3-year plan** — `calcUsableSqm`, `calcMaxBeds`,
+  `calcCategoryPct`, `getPhase3YearPlan` (`services/farmCapacity.ts`, untested).
+  Today's FarmHealthCard showed the capacity bars (`0cf6cac`, 2026-06-20) until the
+  dashboard consolidation (`fe0c93b`, 2026-07-26) removed the card; the year plan
+  was never shown. Until 2026-12-08 `useFarmCapacity` still fetched every bed and
+  computed these on each Profile focus for nothing. Rows G33 / G34 above.
+
+Re-checked 2026-12-08: every item above is still unwired.
 
 ### Documentation debt (pre-existing)
 
@@ -750,6 +759,9 @@ Still to do against the design handoff (`design_handoff_meadow_theme`):
   sheet colours its chip icons with `theme.primary` in the component.
 - **Photo "soft wash"**: `theme.photoWash` and `shadows.photo` exist but no
   image applies the bottom fade yet.
+- **Token roles nothing uses yet** (kept for the recipes above): type `hero`,
+  `cardTitle`, `sheetTitle`, `modalTitle`; radius `photo`; border `rule`;
+  shadow `sheet` (`src/theme/themeStyle.ts`).
 - **Title tracking**: Outfit titles at -0.015em are not applied.
 - **Pill segments / track control and the 46×28 switch** from the recipes.
 - **Clear-bed and already-scheduled alerts** are still system `Alert`s; the

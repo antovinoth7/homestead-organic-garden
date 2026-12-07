@@ -1,7 +1,7 @@
 # Codemap
 
 > **Generated file — do not edit.** Regenerate with `npm run codemap`.
-> Snapshot: 2026-12-04 — src/: 788 files, 143,015 lines.
+> Snapshot: 2026-12-07 — src/: 788 files, 142,392 lines.
 >
 > Files marked ⚠️ exceed 800 lines: search inside them (Grep) instead of reading them whole.
 
@@ -11,24 +11,24 @@
 - src/utils/plantHelpers.ts (1853)
 - src/styles/bedCreationWizardStyles.ts (1652)
 - src/services/tasks.ts (1513)
-- src/hooks/usePlantFormState.ts (1200)
 - src/services/plants.ts (1189)
-- src/types/database.types.ts (1168)
+- src/types/database.types.ts (1162)
 - src/screens/JournalFormScreen.tsx (1092)
+- src/hooks/usePlantFormState.ts (1083)
 - src/screens/CatalogPlantDetailScreen.tsx (1064)
-- src/hooks/useBedCreationWizard.ts (937)
-- src/components/BedRowLayout.tsx (932)
+- src/components/BedRowLayout.tsx (928)
+- src/hooks/useBedCreationWizard.ts (912)
 - src/styles/plantFormStyles.ts (845)
 - src/screens/BedWizardSteps/GuildTemplateStep.tsx (839)
 - src/utils/plantCareDefaults/overrides/fruitTrees.ts (812)
 
 ## src/
 
-### src/__tests__/components/ — 28 files, 5,411 lines
+### src/__tests__/components/ — 28 files, 5,410 lines
 
 - SeasonBlock.test.tsx (594)
 - PlotCard.test.tsx (351)
-- VoiceDictation.test.tsx (339)
+- VoiceDictation.test.tsx (338)
 - CarePlanBand.test.tsx (292)
 - CareTaskFilterSheet.test.tsx (289)
 - CatalogFilterSheet.test.tsx (275)
@@ -86,10 +86,10 @@
 - bed.fixtures.ts (23)
 - journal.fixtures.ts (16)
 
-### src/__tests__/hooks/ — 13 files, 2,272 lines
+### src/__tests__/hooks/ — 13 files, 2,271 lines
 
 - usePlantCatalogManager.test.tsx (315)
-- usePlantDetail.test.tsx (229)
+- usePlantDetail.test.tsx (228)
 - useCatalogEntryForm.varieties.test.tsx (219)
 - useCalendarData.test.tsx (199)
 - journalFormValidation.test.ts (196)
@@ -138,15 +138,15 @@
 - noFunctionalEmoji.test.ts (54)
 - agronomyEvidenceDocs.test.ts (44)
 
-### src/__tests__/services/ — 18 files, 3,666 lines
+### src/__tests__/services/ — 18 files, 3,611 lines
 
 - alerts.test.ts (674)
 - weatherResponse.test.ts (393)
-- plantProfilesNormalize.test.ts (321)
 - manualTaskScheduling.test.ts (317)
 - careTaskSync.test.ts (284)
 - offlineSync.test.ts (264)
-- plantCatalog.localSuitability.test.ts (188)
+- plantProfilesNormalize.test.ts (254)
+- plantCatalog.localSuitability.test.ts (200)
 - plantProfilesTombstone.test.ts (166)
 - taskSkip.test.ts (154)
 - careTaskScheduling.test.ts (152)
@@ -270,9 +270,9 @@
 - plantCapacity.test.ts (21)
 - withLinkedNames.test.ts (20)
 
-### src/components/ — 56 files, 10,432 lines
+### src/components/ — 56 files, 10,340 lines
 
-- BedRowLayout.tsx (932) ⚠️ large — Grep/search inside, do not read whole
+- BedRowLayout.tsx (928) ⚠️ large — Grep/search inside, do not read whole
 - BedTopDownMap.tsx (786)
 - PlantFilterSheet.tsx (531)
 - BedPlantPickerSheet.tsx (487)
@@ -282,7 +282,7 @@
 - JournalEntryCard.tsx (338)
 - FloatingTabBar.tsx (328)
 - PlantCard.tsx (308)
-- OptionPickerSheet.tsx (269)
+- OptionPickerSheet.tsx (268)
 - PlantEntryResolverSheet.tsx (254)
 - BedCard.tsx (247)
 - DetailCareGuidanceSection.tsx (236)
@@ -294,33 +294,33 @@
 - FieldHelp.tsx (172)
 - BedRotationView.tsx (169)
 - CoconutSection.tsx (168)
-- FloatingLabelInput.tsx (166)
 - LocationPickerSheet.tsx (152)
-- CollapsibleSection.tsx (149)
+- FloatingLabelInput.tsx (140)
 - PlantKeyInfoSection.tsx (133)
 - StagePickerSheet.tsx (127)
-- ThemedDropdown.tsx (127)
 - ImageZoomModal.tsx (124)
 - DetailQuickInfoSection.tsx (123)
+- CollapsibleSection.tsx (121)
 - SegmentedTabs.tsx (119)
+- ThemedDropdown.tsx (111)
 - CareScheduleSection.tsx (109)
 - GrowthStageSection.tsx (108)
-- ErrorBoundary.tsx (100)
 - BottomSheetModal.tsx (98)
 - PickerField.tsx (95)
 - ZoomableImagePage.tsx (95)
 - ShowMoreFooter.tsx (91)
+- ErrorBoundary.tsx (89)
 - ReferenceThumb.tsx (87)
 - RotationStatusCard.tsx (87)
 - BedContextSection.tsx (71)
 - PinGrowthStageModal.tsx (71)
 - UndoToast.tsx (70)
-- StatusToast.tsx (65)
+- StatusToast.tsx (63)
 - ClearBedCta.tsx (60)
 - VoiceInputButton.tsx (60)
 - OfflineBanner.tsx (57)
-- ScreenHeader.tsx (56)
 - HarvestInfoSection.tsx (52)
+- ScreenHeader.tsx (52)
 - CompanionPlantingSection.tsx (51)
 - HeroBackdrop.tsx (45)
 - PlantInfoRow.tsx (40)
@@ -341,7 +341,7 @@
 - CarePlanProgressCard.tsx (43)
 - LiveCarePlanBandHeader.tsx (27)
 
-### src/components/catalog/ — 19 files, 2,156 lines
+### src/components/catalog/ — 19 files, 2,150 lines
 
 - CatalogFilterSheet.tsx (253)
 - VarietyDetailModal.tsx (206)
@@ -352,14 +352,14 @@
 - ReassignPlantsModal.tsx (123)
 - HiddenPlantsSection.tsx (112)
 - CatalogChipList.tsx (110)
-- CatalogRangeRow.tsx (107)
+- CatalogRangeRow.tsx (105)
 - CatalogTextEditSheet.tsx (104)
 - CatalogRangeEditSheet.tsx (99)
 - CatalogDangerFooter.tsx (76)
-- CatalogTextBlock.tsx (70)
+- CatalogTextBlock.tsx (68)
 - RecentSearchChips.tsx (68)
 - catalogEditor.ts (65)
-- CatalogSkeletonRows.tsx (54)
+- CatalogSkeletonRows.tsx (52)
 - CatalogSectionHeader.tsx (48)
 - catalogGroupModes.ts (31)
 
@@ -371,7 +371,7 @@
 - PruningSection.tsx (129)
 - TolerancesSection.tsx (77)
 
-### src/components/forms/ — 17 files, 3,351 lines
+### src/components/forms/ — 17 files, 3,330 lines
 
 - EditCareScheduleSection.tsx (485)
 - JournalPestDiseaseSection.tsx (484)
@@ -387,13 +387,13 @@
 - AddPlantCarePlanSection.tsx (142)
 - PlantAddForm.tsx (114)
 - JournalMilestoneSection.tsx (59)
-- CarePlanSummary.tsx (57)
 - JournalMoreDetails.tsx (52)
 - FormSectionCard.tsx (49)
+- CarePlanSummary.tsx (36)
 
-### src/components/header/ — 2 files, 146 lines
+### src/components/header/ — 2 files, 144 lines
 
-- HeaderSearchField.tsx (82)
+- HeaderSearchField.tsx (80)
 - HeaderIconButton.tsx (64)
 
 ### src/components/journal/ — 5 files, 742 lines
@@ -426,19 +426,19 @@
 - RecipeScaler.tsx (61)
 - InputStatStrip.tsx (45)
 
-### src/components/plantDetail/ — 11 files, 893 lines
+### src/components/plantDetail/ — 11 files, 880 lines
 
 - PlantHistorySection.tsx (220)
 - PlantPicturesSection.tsx (109)
-- ExpandableBlock.tsx (96)
 - PlantDetailCareSection.tsx (96)
-- ExpandableText.tsx (66)
+- ExpandableBlock.tsx (94)
+- ExpandableText.tsx (63)
 - PlantQuickActions.tsx (58)
-- PlantSectionHeader.tsx (58)
 - PlantDetailInfoSection.tsx (56)
+- PlantSectionHeader.tsx (53)
 - PlantDetailGuideSection.tsx (51)
 - PlantDetailHero.tsx (50)
-- DetailCard.tsx (33)
+- DetailCard.tsx (30)
 
 ### src/components/reference/ — 10 files, 1,212 lines
 
@@ -453,9 +453,9 @@
 - ReferenceSectionHeader.tsx (34)
 - types.ts (30)
 
-### src/components/skeleton/ — 4 files, 353 lines
+### src/components/skeleton/ — 4 files, 347 lines
 
-- SkeletonLayouts.tsx (258)
+- SkeletonLayouts.tsx (252)
 - Skeleton.tsx (49)
 - SkeletonBlock.tsx (34)
 - index.ts (12)
@@ -562,29 +562,28 @@
 - types.ts (33)
 - activeZone.ts (26)
 
-### src/hooks/ — 40 files, 8,186 lines
+### src/hooks/ — 40 files, 7,947 lines
 
-- usePlantFormState.ts (1200) ⚠️ large — Grep/search inside, do not read whole
-- useBedCreationWizard.ts (937) ⚠️ large — Grep/search inside, do not read whole
+- usePlantFormState.ts (1083) ⚠️ large — Grep/search inside, do not read whole
+- useBedCreationWizard.ts (912) ⚠️ large — Grep/search inside, do not read whole
 - useCatalogEntryForm.ts (736)
 - useTodayBrief.ts (637)
-- useCalendarData.ts (623)
-- useLocationManager.ts (567)
+- useCalendarData.ts (618)
+- useLocationManager.ts (560)
 - usePlantCatalogManager.ts (356)
-- useVoiceInput.ts (221)
+- useVoiceInput.ts (216)
 - usePinchZoom.ts (192)
-- usePlantFormData.ts (180)
 - useReferenceBrowse.ts (177)
 - useOrganicInputBrowse.ts (171)
+- usePlantFormData.ts (164)
 - useVoiceLocale.ts (149)
-- usePlantDetail.ts (148)
-- usePendingCompletions.ts (140)
+- usePlantDetail.ts (144)
+- usePendingCompletions.ts (136)
 - useCatalogSearch.ts (125)
 - useWeatherByPlot.ts (113)
 - useSectionScrollSpy.ts (110)
 - usePlantList.ts (101)
 - useBedData.ts (96)
-- useFarmCapacity.ts (96)
 - journalFormValidation.ts (94)
 - useWeatherLocations.ts (91)
 - useBedDetail.ts (89)
@@ -593,13 +592,14 @@
 - useOnboardingStatus.ts (68)
 - bedWizardValidation.ts (65)
 - useSkeletonPulse.ts (65)
-- useCrossBedStatus.ts (58)
 - useBedOptions.ts (57)
+- useFarmCapacity.ts (57)
+- useCrossBedStatus.ts (53)
 - useLandCents.ts (53)
 - useUserCareProfiles.ts (53)
-- useMinuteClock.ts (48)
 - useOwnerName.ts (44)
 - plantFormValidation.ts (40)
+- useMinuteValue.ts (36)
 - useAnimatedValue.ts (33)
 - useKeyboardHeight.ts (31)
 - useOfflineStatus.ts (31)
@@ -695,11 +695,11 @@
 - BedConfirmStep.tsx (226)
 - BedTypeStep.tsx (154)
 
-### src/services/ — 18 files, 7,544 lines
+### src/services/ — 18 files, 7,515 lines
 
 - tasks.ts (1513) ⚠️ large — Grep/search inside, do not read whole
 - plants.ts (1189) ⚠️ large — Grep/search inside, do not read whole
-- plantProfiles.ts (692)
+- plantProfiles.ts (663)
 - backup.ts (617)
 - journal.ts (607)
 - taskSchedulingLogic.ts (518)
@@ -716,7 +716,7 @@
 - weatherLogic.ts (65)
 - alerts.ts (11)
 
-### src/styles/ — 98 files, 17,969 lines
+### src/styles/ — 98 files, 17,826 lines
 
 - bedCreationWizardStyles.ts (1652) ⚠️ large — Grep/search inside, do not read whole
 - plantFormStyles.ts (845) ⚠️ large — Grep/search inside, do not read whole
@@ -738,22 +738,21 @@
 - catalogPlantDetailStyles.ts (287)
 - inputRecipesStyles.ts (279)
 - bedListStyles.ts (271)
-- enrichedSectionStyles.ts (271)
 - bedPlantPickerStyles.ts (270)
 - myFarmStyles.ts (249)
 - catalogRowStyles.ts (248)
+- enrichedSectionStyles.ts (237)
 - bedDetailStyles.ts (230)
 - plantCardStyles.ts (218)
 - bedSuccessionTimelineStyles.ts (216)
 - carePlanTaskCardStyles.ts (206)
+- settingsStyles.ts (204)
 - archivedPlantsStyles.ts (201)
 - onboardingStyles.ts (201)
-- settingsStyles.ts (198)
 - organicInputListStyles.ts (183)
 - plantEntryResolverStyles.ts (183)
 - taskDetailSheetStyles.ts (181)
 - referenceBrowseStyles.ts (176)
-- collapsibleSectionStyles.ts (167)
 - todayScreenStyles.ts (159)
 - bedRotationStyles.ts (149)
 - optionPickerSheetStyles.ts (148)
@@ -765,41 +764,42 @@
 - headerActionStyles.ts (117)
 - carePlanCalendarStyles.ts (116)
 - growthStageTimelineStyles.ts (115)
-- skeletonStyles.ts (115)
+- skeletonStyles.ts (114)
 - locationPickerSheetStyles.ts (113)
 - plantEditFormStyles.ts (113)
 - plantPickerSheetStyles.ts (112)
 - plantAddFormStyles.ts (109)
 - profileStyles.ts (108)
+- collapsibleSectionStyles.ts (107)
 - referenceThumbStyles.ts (102)
-- carePlanSummaryStyles.ts (91)
 - locationModalStyles.ts (89)
 - bedCapacityModalStyles.ts (85)
 - confirmDeleteModalStyles.ts (85)
 - alertDialogStyles.ts (84)
 - stagePickerSheetStyles.ts (82)
 - errorBoundaryStyles.ts (76)
-- plantSectionHeaderStyles.ts (76)
 - pickerFieldStyles.ts (75)
 - floatingTabBarStyles.ts (74)
 - catalogMetrics.ts (72)
+- plantSectionHeaderStyles.ts (72)
 - plotCarouselStyles.ts (72)
 - expandableBlockStyles.ts (71)
 - imageZoomModalStyles.ts (71)
 - journalStatTilesStyles.ts (70)
 - firstPlantCardStyles.ts (68)
-- floatingLabelInputStyles.ts (68)
 - needsActionListStyles.ts (68)
 - plantHistoryTabStyles.ts (67)
-- themedDropdownStyles.ts (67)
 - carePlanSectionStyles.ts (64)
+- carePlanSummaryStyles.ts (64)
 - hiddenPlantsStyles.ts (64)
+- themedDropdownStyles.ts (64)
 - catalogSheetStyles.ts (62)
 - authStyles.ts (61)
 - fieldHelpStyles.ts (59)
 - refreshNoticeStyles.ts (58)
 - catalogDangerStyles.ts (56)
 - photoSourceModalStyles.ts (50)
+- floatingLabelInputStyles.ts (48)
 - undoToastStyles.ts (48)
 - plantPicturesTabStyles.ts (45)
 - segmentedTabsStyles.ts (44)
@@ -817,23 +817,23 @@
 - fieldLabelWithHelpStyles.ts (17)
 - heroBackdropStyles.ts (14)
 
-### src/theme/ — 5 files, 642 lines
+### src/theme/ — 5 files, 640 lines
 
-- colors.ts (312)
+- colors.ts (310)
 - themeStyle.ts (152)
 - index.tsx (94)
 - styleTokens.ts (61)
 - styleCache.ts (23)
 
-### src/types/ — 5 files, 1,603 lines
+### src/types/ — 5 files, 1,597 lines
 
-- database.types.ts (1168) ⚠️ large — Grep/search inside, do not read whole
+- database.types.ts (1162) ⚠️ large — Grep/search inside, do not read whole
 - navigation.types.ts (280)
 - visual.types.ts (86)
 - offline.types.ts (49)
 - react-native-extensions.d.ts (20)
 
-### src/utils/ — 99 files, 15,517 lines
+### src/utils/ — 99 files, 15,510 lines
 
 - plantHelpers.ts (1853) ⚠️ large — Grep/search inside, do not read whole
 - journalEntryOptions.ts (756)
@@ -857,12 +857,12 @@
 - organicInputFilters.ts (210)
 - taskTimeWindow.ts (194)
 - journalListHelpers.ts (188)
-- errorTracker.ts (187)
+- errorTracker.ts (186)
 - catalogSummaries.ts (183)
 - quickStartPlanner.ts (180)
 - farmDate.ts (179)
 - plantWatering.ts (176)
-- logger.ts (163)
+- logger.ts (162)
 - plotRainMove.ts (160)
 - taskSummary.ts (157)
 - bedStatus.ts (156)
@@ -912,7 +912,6 @@
 - plantCapacity.ts (51)
 - pestDiseasePickerRows.ts (49)
 - farmRotationSummary.ts (48)
-- plantFormConstants.ts (47)
 - photoFilename.ts (46)
 - locationHelpers.ts (45)
 - perennialCare.ts (45)
@@ -920,6 +919,7 @@
 - textSanitizer.ts (45)
 - appLifecycle.ts (44)
 - voiceInput.ts (44)
+- plantFormConstants.ts (42)
 - refreshNoticeDetail.ts (38)
 - weatherTone.ts (38)
 - briefClock.ts (36)
@@ -974,7 +974,7 @@
 - DOMAIN_LOGIC.md (283)
 - ENTERPRISE_AUDIT.md (444)
 - IMAGE_STORAGE.md (55)
-- IMPLEMENTATION_ROADMAP.md (757)
+- IMPLEMENTATION_ROADMAP.md (769)
 - REFERENCE_IMAGES.md (81)
 - SCHEMA_MIGRATIONS.md (63)
 - SERVICES.md (238)
