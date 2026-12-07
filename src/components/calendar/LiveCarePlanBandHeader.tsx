@@ -3,7 +3,7 @@ import {
   CarePlanBandHeader,
   type CarePlanBandHeaderProps,
 } from '@/components/calendar/CarePlanBand';
-import { useMinuteValue } from '@/hooks/useMinuteClock';
+import { useMinuteValue } from '@/hooks/useMinuteValue';
 import { farmClockLabel } from '@/utils/taskTimeWindow';
 
 interface Props extends Omit<CarePlanBandHeaderProps, 'nowLabel'> {

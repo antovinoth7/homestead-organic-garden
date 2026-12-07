@@ -18,7 +18,6 @@ import { useKeyboardHeight } from '@/hooks/useKeyboardHeight';
 export interface PickerOption {
   label: string;
   value: string;
-  color?: string;
   /** Secondary line under the label (e.g. a lifecycle explanation). */
   description?: string;
   /**

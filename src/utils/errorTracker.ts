@@ -17,7 +17,6 @@ export interface ErrorLog {
   error?: string;
   stack?: string;
   context?: Record<string, unknown>;
-  userAgent?: string;
   appVersion?: string;
 }
 

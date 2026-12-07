@@ -61,7 +61,7 @@ import {
 } from '@/components/calendar/CarePlanBand';
 import { LiveCarePlanBandHeader } from '@/components/calendar/LiveCarePlanBandHeader';
 import { HarvestRoundRow } from '@/components/calendar/HarvestRoundRow';
-import { useMinuteValue } from '@/hooks/useMinuteClock';
+import { useMinuteValue } from '@/hooks/useMinuteValue';
 import {
   CarePlanTaskCard,
   type CarePlanCardDoneState,

@@ -9,10 +9,8 @@
 import {
   createEmptyProfiles,
   getPlantProfiles,
-  toPlantCatalogShape,
 } from '@/services/plantProfiles';
-import { PLANT_CATEGORIES } from '@/utils/plantCategories';
-import type { PlantProfile, PlantProfiles } from '@/types/database.types';
+import type { PlantProfile } from '@/types/database.types';
 
 const mockMemoryStore = new Map<string, unknown[]>();
 
@@ -251,70 +249,5 @@ describe('profile normaliser', () => {
 
   it('keeps a true pet-toxicity flag', async () => {
     expect((await roundTrip({ petToxicity: true }))?.petToxicity).toBe(true);
-  });
-});
-
-describe('toPlantCatalogShape', () => {
-  const withHerbs = (herbs: Record<string, PlantProfile>): PlantProfiles => {
-    const profiles = createEmptyProfiles();
-    profiles.herb = herbs;
-    return profiles;
-  };
-
-  it('builds one category per plant type', () => {
-    const shape = toPlantCatalogShape(createEmptyProfiles());
-    expect(Object.keys(shape.categories)).toEqual(PLANT_CATEGORIES);
-  });
-
-  it('fills all four maps for a fully described entry', () => {
-    const shape = toPlantCatalogShape(
-      withHerbs({
-        [NAME]: {
-          plantType: 'herb',
-          name: NAME,
-          isUserAdded: true,
-          varieties: ['Local'],
-          tamilName: 'திப்பிலி',
-          description: 'Climbing spice',
-          varietyDetails: { Local: {} },
-        },
-      })
-    );
-    const herb = shape.categories.herb;
-    expect(herb.plants).toContain(NAME);
-    expect(herb.varieties[NAME]).toEqual(['Local']);
-    expect(herb.tamilNames?.[NAME]).toBe('திப்பிலி');
-    expect(herb.descriptions?.[NAME]).toBe('Climbing spice');
-    expect(herb.varietyDetails?.[NAME]).toEqual({ Local: {} });
-  });
-
-  it('lists a bare entry without adding it to any map', () => {
-    const shape = toPlantCatalogShape(
-      withHerbs({
-        [NAME]: { plantType: 'herb', name: NAME, isUserAdded: true, varieties: [] },
-      })
-    );
-    const herb = shape.categories.herb;
-    expect(herb.plants).toContain(NAME);
-    expect(herb.varieties).not.toHaveProperty(NAME);
-    expect(herb.tamilNames).not.toHaveProperty(NAME);
-    expect(herb.descriptions).not.toHaveProperty(NAME);
-    expect(herb.varietyDetails).not.toHaveProperty(NAME);
-  });
-
-  it('leaves a deleted entry out entirely', () => {
-    const shape = toPlantCatalogShape(
-      withHerbs({
-        [NAME]: {
-          plantType: 'herb',
-          name: NAME,
-          isUserAdded: true,
-          isDeleted: true,
-          tamilName: 'திப்பிலி',
-        },
-      })
-    );
-    expect(shape.categories.herb.plants).not.toContain(NAME);
-    expect(shape.categories.herb.tamilNames).not.toHaveProperty(NAME);
   });
 });

@@ -265,11 +265,6 @@ export type NutrientLevel = 'low' | 'medium' | 'high';
 export type WindExposure = 'sheltered' | 'moderate' | 'exposed';
 export type WaterSource = 'rain_fed' | 'borewell' | 'tap' | 'pond_canal' | 'drip' | 'mixed';
 
-export interface BedPosition {
-  x: number; // 0–1 normalized (fraction of bed width)
-  y: number; // 0–1 normalized (fraction of bed length)
-}
-
 /**
  * How a wizard PlantEntry should be turned into a real Plant record on bed save.
  *  - placeholder: create a generic Plant with no variety (default when omitted)
@@ -961,7 +956,6 @@ export interface Plant {
   crop_family?: CropFamily | null;
   spacing_cm?: number | null;
   sort_order?: number | null; // per-bed-layer display order; null for plants not in a bed
-  position_in_bed?: BedPosition | null;
   light_requirement?: SunlightLevel | null;
   season_suitability?: string[] | null;
   // Recurring Care Schedule (for auto-generating tasks)

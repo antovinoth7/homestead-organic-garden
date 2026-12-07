@@ -97,7 +97,6 @@ export const lightTheme = {
   info: '#1a6bad',
   warningLight: '#fdf0d8',
   errorLight: '#fde8e6',
-  coconut: '#85603f',
 
   // Semantic chip colors
   successLight: '#e1f3e5',
@@ -228,7 +227,6 @@ export const darkTheme: Theme = {
   info: '#7cc6f5',
   warningLight: '#3a2d12',
   errorLight: '#411d1b',
-  coconut: '#c49a74',
 
   // Semantic chip colors
   successLight: '#173626',

@@ -33,15 +33,3 @@ export function useMinuteValue<T>(active: boolean, compute: (now: Date) => T): T
 
   return value;
 }
-
-const currentDate = (now: Date): Date => now;
-
-/**
- * The current time, refreshed on each minute boundary while `active` — enough
- * for a "NOW · 6:23" marker without re-rendering a screen every second. Every
- * tick is a new `Date`, so this re-renders its caller once a minute; prefer
- * `useMinuteValue` with a coarser `compute` when only part of the time matters.
- */
-export function useMinuteClock(active: boolean): Date {
-  return useMinuteValue(active, currentDate);
-}

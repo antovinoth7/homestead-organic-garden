@@ -113,8 +113,8 @@ export function createEmptyProfiles(): PlantProfiles {
  * Unsorted this returned object-key insertion order — the array-literal order of
  * `DEFAULT_PLANT_CATALOG`, which is a curated top 25 followed by append batches
  * and reads as random past the first screenful. Every list surface reads through
- * here (catalog browse, add-plant dropdown via `toPlantCatalogShape`, picker
- * sheet), so sorting once here is what keeps them in agreement.
+ * here (catalog browse, the add-plant picker items, the catalog manager), so
+ * sorting once here is what keeps them in agreement.
  */
 /**
  * Memo for the above, keyed on the profiles object itself. Every write replaces
@@ -197,36 +197,7 @@ export function getHiddenPlantNames(profiles: PlantProfiles): Record<PlantType, 
   );
 }
 
-// ─── Bridge helpers for unmigrated callers ────────────────────────────────────
-
-export function toPlantCatalogShape(profiles: PlantProfiles): PlantCatalog {
-  const categories = {} as PlantCatalog['categories'];
-  for (const type of PLANT_CATEGORIES) {
-    categories[type] = catalogCategory(profiles, type);
-  }
-  return { categories };
-}
-
-/** One plant type's slice of the legacy catalog shape. */
-function catalogCategory(
-  profiles: PlantProfiles,
-  type: PlantType
-): PlantCatalog['categories'][PlantType] {
-  const plants: string[] = getPlantNamesForType(profiles, type);
-  const varieties: Record<string, string[]> = {};
-  const tamilNames: Record<string, string> = {};
-  const descriptions: Record<string, string> = {};
-  const varietyDetails: Record<string, Record<string, VarietyDetail>> = {};
-  for (const name of plants) {
-    const p = getProfileEntry(profiles, type, name);
-    if (!p) continue;
-    if (p.varieties?.length) varieties[name] = p.varieties;
-    if (p.tamilName) tamilNames[name] = p.tamilName;
-    if (p.description) descriptions[name] = p.description;
-    if (p.varietyDetails) varietyDetails[name] = p.varietyDetails;
-  }
-  return { plants, varieties, tamilNames, descriptions, varietyDetails };
-}
+// ─── Bridge helper for unmigrated callers ─────────────────────────────────────
 
 /**
  * Copies an object without the keys whose value is `undefined`.

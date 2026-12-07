@@ -2,14 +2,9 @@
  * Constants and pure helpers shared between PlantAddForm, PlantEditForm,
  * and usePlantFormState.
  *
- * Note: CATEGORY_OPTIONS is generated from CATEGORY_LABELS in plantLabels.ts to
- * maintain a single source of truth. Health and growth-stage labels live there
- * too (HEALTH_STATUS_LABELS / GROWTH_STAGE_LABELS).
+ * Category, health and growth-stage labels live in plantLabels.ts
+ * (CATEGORY_OPTIONS / HEALTH_STATUS_LABELS / GROWTH_STAGE_LABELS).
  */
-
-import { CATEGORY_OPTIONS } from './plantLabels';
-
-export { CATEGORY_OPTIONS };
 
 export const NOTES_MAX_LENGTH = 500;
 

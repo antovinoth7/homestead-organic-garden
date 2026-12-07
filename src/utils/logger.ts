@@ -18,7 +18,6 @@ enum LogLevel {
 }
 
 interface LogOptions {
-  level?: LogLevel;
   tags?: string[];
   metadata?: Record<string, unknown>;
 }
