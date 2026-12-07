@@ -82,7 +82,6 @@ const stop = jest.fn();
 
 const voiceState = (overrides: Partial<UseVoiceInputResult> = {}): UseVoiceInputResult => ({
   isListening: false,
-  transcript: '',
   partialTranscript: '',
   error: null,
   isAvailable: true,

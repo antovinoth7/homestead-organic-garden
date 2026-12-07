@@ -188,7 +188,6 @@ describe('usePlantDetail', () => {
 
     expect(latest.tasks).toEqual([mine]);
     expect(latest.journalEntries).toEqual([harvest]);
-    expect(latest.harvestEntries).toEqual([harvest]);
     tree.unmount();
   });
 

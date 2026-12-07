@@ -9,9 +9,9 @@ export interface UseOwnerNameResult {
 }
 
 /**
- * Display name from the farm config, refreshed on screen focus.
- * Lighter than useFarmCapacity — it skips the bed fetch and the capacity
- * metrics, which the account header has no use for.
+ * Display name from the farm config, refreshed on screen focus. Read-only —
+ * the account header needs neither the full config nor `save`
+ * (see useFarmCapacity for those).
  */
 export function useOwnerName(): UseOwnerNameResult {
   const [ownerName, setOwnerName] = useState('');

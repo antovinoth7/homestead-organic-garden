@@ -7,12 +7,9 @@ import { parseLocation, buildLocation, sanitizeLocationName } from '@/utils/loca
 import { getErrorMessage } from '@/utils/errorLogging';
 import { logger } from '@/utils/logger';
 
-// ─── Pure helpers (exported so modal components can reuse them) ───────────────
-
-// The location-string helpers moved to `@/utils/locationHelpers` so the data
+// ─── Pure helpers ─────────────────────────────────────────────────────────────
+// The location-string helpers live in `@/utils/locationHelpers` so the data
 // layer can use them without importing this hook (which pulls in RN + Firebase).
-// Re-exported here so existing call sites are unaffected.
-export { parseLocation, buildLocation, sanitizeLocationName };
 
 export const isDuplicate = (list: string[], value: string, ignore?: string): boolean => {
   const needle = value.toLowerCase();
@@ -89,7 +86,6 @@ export interface LocationManagerState {
   childLocations: string[];
   shortNames: Record<string, string>;
   locationProfiles: Record<string, LocationProfile>;
-  plants: Plant[];
   loading: boolean;
   plantsLoading: boolean;
   saving: boolean;
@@ -99,7 +95,6 @@ export interface LocationManagerState {
 }
 
 export interface LocationManagerActions {
-  loadData: () => Promise<void>;
   setEditModal: React.Dispatch<React.SetStateAction<EditModalState | null>>;
   setReassignModal: React.Dispatch<React.SetStateAction<ReassignModalState | null>>;
   setDeleteConfirm: React.Dispatch<React.SetStateAction<DeleteConfirmState | null>>;
@@ -536,7 +531,6 @@ export function useLocationManager(): UseLocationManagerReturn {
       childLocations,
       shortNames,
       locationProfiles,
-      plants,
       loading,
       plantsLoading,
       saving,
@@ -545,7 +539,6 @@ export function useLocationManager(): UseLocationManagerReturn {
       deleteConfirm,
     },
     actions: {
-      loadData,
       setEditModal,
       setReassignModal,
       setDeleteConfirm,

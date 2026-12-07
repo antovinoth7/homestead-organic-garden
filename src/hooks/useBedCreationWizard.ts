@@ -374,7 +374,6 @@ export interface UseBedCreationWizardOptions {
 }
 
 export interface UseBedCreationWizardResult {
-  mode: 'create' | 'edit';
   /** True while an edit-mode bed + its plants are loading. */
   initializing: boolean;
   currentStep: WizardStep;
@@ -383,14 +382,12 @@ export interface UseBedCreationWizardResult {
   /** Human-readable reason the current step can't advance, or null when valid. */
   blockReason: string | null;
   solanaceaeBlocked: boolean;
-  directionMissing: boolean;
   existingBeds: Bed[];
   isDirty: boolean;
   submitting: boolean;
   error: string | null;
   locationConfig: LocationConfig;
   locationLoading: boolean;
-  persistedBedId: string | null;
   setStep1: (data: Partial<Step1Data>) => void;
   setStep2: (data: Partial<Step2Data>) => void;
   setStep3: (data: Partial<Step3Data>) => void;
@@ -399,7 +396,6 @@ export interface UseBedCreationWizardResult {
   goNext: () => void;
   goBack: () => void;
   submit: () => Promise<string | null>;
-  reset: () => void;
   ensureBedSaved: () => Promise<string>;
   applyResolvedEntry: (entryId: string, plantId: string) => void;
   discardDraft: () => Promise<void>;
@@ -410,7 +406,6 @@ export function useBedCreationWizard(
 ): UseBedCreationWizardResult {
   const { prefillType, editBedId } = options;
   const isEditMode = !!editBedId;
-  const mode: 'create' | 'edit' = isEditMode ? 'edit' : 'create';
   const [currentStep, setCurrentStep] = useState<WizardStep>(1);
   const [stepData, setStepData] = useState<Partial<WizardStepData>>({
     1: { bed_type: prefillType ?? null },
@@ -888,38 +883,19 @@ export function useBedCreationWizard(
     }
   }, [stepData, ensureBedSaved]);
 
-  const reset = useCallback(() => {
-    setCurrentStep(1);
-    setStepData({
-      1: { bed_type: prefillType ?? null },
-      2: prefillType
-        ? { ...DEFAULT_STEP2, sunlight: GUILD_TEMPLATES[prefillType].sunlight_requirement }
-        : DEFAULT_STEP2,
-      3: DEFAULT_STEP3,
-    });
-    setPersistedBedId(null);
-    createdPlantIdsRef.current = new Set();
-    finalizedRef.current = false;
-    setUserTouched(false);
-    setError(null);
-  }, [prefillType]);
-
   return {
-    mode,
     initializing,
     currentStep,
     stepData,
     canProceed,
     blockReason,
     solanaceaeBlocked,
-    directionMissing,
     existingBeds,
     isDirty,
     submitting,
     error,
     locationConfig,
     locationLoading,
-    persistedBedId,
     setStep1,
     setStep2,
     setStep3,
@@ -928,7 +904,6 @@ export function useBedCreationWizard(
     goNext,
     goBack,
     submit,
-    reset,
     ensureBedSaved,
     applyResolvedEntry,
     discardDraft,

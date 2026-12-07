@@ -31,9 +31,6 @@ import {
   type TaskSortOption,
 } from '@/utils/careTaskFilters';
 
-// Re-exported so the Care Plan keeps importing it from the hook it renders from.
-export type { HarvestReadyItem };
-
 /** Same members, so an unchanged orphan set keeps its identity. */
 function sameMembers(a: ReadonlySet<string>, b: ReadonlySet<string>): boolean {
   if (a.size !== b.size) return false;
@@ -68,8 +65,6 @@ export interface UseCalendarDataReturn {
   /** Still ahead (8–30 days) — the collapsed "Harvest soon" row below Today. */
   harvestsSoon: HarvestReadyItem[];
   todayTasks: TaskTemplate[];
-  /** Open work from today through the next six days — the plan's rolling window. */
-  upcomingTasks: TaskTemplate[];
   tasksForDisplay: TaskTemplate[];
   /** Chip counts for the filter sheet — each category counted against the rest. */
   facetCounts: CareTaskFacetCounts;
@@ -562,6 +557,7 @@ export function useCalendarData({
   // A rolling seven days from today rather than a Sun–Sat week: the plan never
   // spends its later-days rows on days already gone. Recomputed whenever the
   // task list reloads, which the focus effect does, so it rolls over at midnight.
+  // Open work from today through the next six days — the plan's rolling window.
   const upcomingTasks = useMemo(() => {
     if (!filteredTasks || filteredTasks.length === 0) return [];
     const startKey = calendarDateKey(farmToday());
@@ -607,7 +603,6 @@ export function useCalendarData({
     harvestsReadyNow,
     harvestsSoon,
     todayTasks,
-    upcomingTasks,
     tasksForDisplay,
     facetCounts,
     plotResolution,

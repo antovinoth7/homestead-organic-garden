@@ -4,7 +4,7 @@ import { useFocusEffect } from '@react-navigation/native';
 import { getPlant, peekCachedPlant, updatePlant } from '@/services/plants';
 import { getTaskTemplates } from '@/services/tasks';
 import { getJournalMetadata } from '@/services/journal';
-import { Plant, TaskTemplate, JournalEntry, JournalEntryType } from '@/types/database.types';
+import { Plant, TaskTemplate, JournalEntry } from '@/types/database.types';
 import { checkAndAdvanceStage, isPlantArchived } from '@/utils/plantHelpers';
 import { getPlantCareProfile } from '@/utils/plantCareDefaults';
 import { getErrorMessage } from '@/utils/errorLogging';
@@ -13,13 +13,12 @@ interface PlantDetailData {
   plant: Plant | null;
   tasks: TaskTemplate[];
   journalEntries: JournalEntry[];
-  harvestEntries: JournalEntry[];
   loading: boolean;
   reload: (options?: { silent?: boolean }) => Promise<void>;
 }
 
 /**
- * Loads a plant with its tasks and harvest journal entries, auto-advancing the
+ * Loads a plant with its tasks and journal entries, auto-advancing the
  * growth stage when the computed stage differs from what is stored.
  *
  * Opening a plant paints at once from the in-memory plant list it was opened
@@ -38,7 +37,6 @@ export function usePlantDetail(plantId: string | undefined): PlantDetailData {
   );
   const [tasks, setTasks] = useState<TaskTemplate[]>([]);
   const [journalEntries, setJournalEntries] = useState<JournalEntry[]>([]);
-  const [harvestEntries, setHarvestEntries] = useState<JournalEntry[]>([]);
   const [loading, setLoading] = useState(plant === null);
   const isMountedRef = useRef(true);
   /**
@@ -100,7 +98,6 @@ export function usePlantDetail(plantId: string | undefined): PlantDetailData {
           .filter((e) => e.plant_id === plantId)
           .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
         setJournalEntries(plantEntries);
-        setHarvestEntries(plantEntries.filter((e) => e.entry_type === JournalEntryType.Harvest));
       };
 
       try {
@@ -137,11 +134,10 @@ export function usePlantDetail(plantId: string | undefined): PlantDetailData {
       if (switching) {
         setTasks([]);
         setJournalEntries([]);
-        setHarvestEntries([]);
       }
       void reload({ silent: cached !== null });
     }, [plantId, reload])
   );
 
-  return { plant, tasks, journalEntries, harvestEntries, loading, reload };
+  return { plant, tasks, journalEntries, loading, reload };
 }

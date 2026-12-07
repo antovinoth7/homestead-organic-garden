@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect, useMemo, useCallback } from 'react';
-import { BackHandler, Alert, Platform, ScrollView, useWindowDimensions } from 'react-native';
+import { BackHandler, Alert, Platform, ScrollView } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useNavigation, useRoute, StackActions } from '@react-navigation/native';
@@ -56,7 +56,6 @@ import {
   NOTES_MAX_LENGTH,
   sanitizeNumberText,
   type FormSectionKey,
-  CATEGORY_OPTIONS,
   getFrequencyLabel,
   adjustFrequency,
 } from '../utils/plantFormConstants';
@@ -66,7 +65,6 @@ export {
   NOTES_MAX_LENGTH,
   sanitizeNumberText,
   type FormSectionKey,
-  CATEGORY_OPTIONS,
   getFrequencyLabel,
   adjustFrequency,
 };
@@ -75,30 +73,21 @@ export {
 
 export interface PlantFormStateReturn {
   plantId: string | undefined;
-  returnTo: { wizardEntryId: string } | undefined;
   theme: Theme;
   insets: EdgeInsets;
-  isCompactScreen: boolean;
   scrollViewRef: React.RefObject<ScrollView | null>;
   isSaving: React.MutableRefObject<boolean>;
-  isDiscarding: React.MutableRefObject<boolean>;
 
-  existingPlants: Plant[];
-  setExistingPlants: React.Dispatch<React.SetStateAction<Plant[]>>;
   plantCareProfiles: Partial<PlantCareProfiles>;
-  careProfilesLoaded: boolean;
   locationShortNames: Record<string, string>;
   parentLocationOptions: string[];
   childLocationOptions: string[];
-  specificPlantOptions: string[];
   plantPickerItems: PlantPickerItem[];
   varietySuggestions: string[];
   harvestSeasonOptions: string[];
 
   name: string;
   setName: (v: string) => void;
-  loadedGeneratedName: string;
-  setLoadedGeneratedName: (v: string) => void;
   plantType: PlantType;
   setPlantType: (v: PlantType) => void;
   plantVariety: string;
@@ -129,9 +118,6 @@ export interface PlantFormStateReturn {
   notes: string;
   setNotes: (v: string) => void;
   photoUri: string | null;
-  setPhotoUri: (v: string | null) => void;
-  photoFilename: string | null;
-  setPhotoFilename: (v: string | null) => void;
   // Sunlight and water needs are read-only in the UI (no exported setters);
   // they are still set internally by profile seeding and edit-mode hydration.
   sunlight: SunlightLevel;
@@ -157,8 +143,6 @@ export interface PlantFormStateReturn {
   setPinnedStage: (v: GrowthStage | null) => void;
   pruningFrequency: string;
   setPruningFrequency: (v: string) => void;
-  pruningNotes: string;
-  setPruningNotes: (v: string) => void;
   wateringEnabled: boolean;
   setWateringEnabled: (v: boolean) => void;
   fertilisingEnabled: boolean;
@@ -191,7 +175,6 @@ export interface PlantFormStateReturn {
   setShowCustomNameInput: (v: boolean) => void;
   autoSuggestFired: boolean;
   locationDefaultsFired: boolean;
-  sectionExpanded: Record<FormSectionKey, boolean>;
   showPlantingDatePicker: boolean;
   setShowPlantingDatePicker: (v: boolean) => void;
   showClimbingDatePicker: boolean;
@@ -201,19 +184,13 @@ export interface PlantFormStateReturn {
 
   generatedPlantName: string;
   validationErrors: Record<FormSectionKey, string[]>;
-  totalErrorCount: number;
-  sectionStatuses: Record<FormSectionKey, 'required_incomplete' | 'complete' | 'optional'>;
-  phase2Unlocked: boolean;
-  phase3Unlocked: boolean;
 
   handleSave: (onSuccessOverride?: () => void) => Promise<void>;
   handleBackPress: () => void;
   handleDiscard: () => void;
-  setSectionExpandedState: (section: FormSectionKey, expanded: boolean) => void;
   openCamera: () => Promise<void>;
   openImageLibrary: () => Promise<void>;
   pickImage: () => void;
-  navigateToPlantsAfterSave: (savedPlant?: Plant) => void;
 }
 
 // ─── Hook ─────────────────────────────────────────────────────────────────────
@@ -224,8 +201,6 @@ export function usePlantFormState(): PlantFormStateReturn {
   const { plantId, prefill, returnTo } = route.params ?? {};
   const theme = useTheme();
   const insets = useSafeAreaInsets();
-  const { width: screenWidth } = useWindowDimensions();
-  const isCompactScreen = screenWidth <= 380;
 
   // ── Field state ────────────────────────────────────────────────────────────
   // Prefill seed for "Create new" flow from BedCreationWizard
@@ -308,18 +283,6 @@ export function usePlantFormState(): PlantFormStateReturn {
   const [showCustomNameInput, setShowCustomNameInput] = useState(false);
   const [autoSuggestFired, setAutoSuggestFired] = useState(false);
   const [locationDefaultsFired, setLocationDefaultsFired] = useState(false);
-  const [sectionExpanded, setSectionExpanded] = useState<Record<FormSectionKey, boolean>>({
-    basic: true,
-    location: true,
-    care: true,
-    // Expanded so each tab's section is tall enough for the scroll-spy to
-    // resolve it; the niche harvest/coconut blocks stay collapsed.
-    health: true,
-    harvest: false,
-    coconut: false,
-    notesHistory: false,
-    pestDisease: false,
-  });
   const [showPlantingDatePicker, setShowPlantingDatePicker] = useState(false);
   const [showClimbingDatePicker, setShowClimbingDatePicker] = useState(false);
   const [showNutFallDatePicker, setShowNutFallDatePicker] = useState(false);
@@ -345,7 +308,6 @@ export function usePlantFormState(): PlantFormStateReturn {
     locationProfiles,
     parentLocationOptions,
     childLocationOptions,
-    specificPlantOptions,
     plantPickerItems,
     varietySuggestions,
     harvestSeasonOptions,
@@ -375,15 +337,6 @@ export function usePlantFormState(): PlantFormStateReturn {
     () =>
       buildGeneratedPlantName(generatedPlantNameBase, existingPlants, plantId, loadedGeneratedName),
     [existingPlants, generatedPlantNameBase, loadedGeneratedName, plantId]
-  );
-
-  const phase2Unlocked = useMemo(
-    () => !!plantId || (!!plantVariety && !!plantType),
-    [plantId, plantVariety, plantType]
-  );
-  const phase3Unlocked = useMemo(
-    () => !!plantId || (phase2Unlocked && !!parentLocation),
-    [plantId, phase2Unlocked, parentLocation]
   );
 
   const validationErrors = useMemo(() => {
@@ -423,38 +376,6 @@ export function usePlantFormState(): PlantFormStateReturn {
     pruningFrequency,
     notes,
   ]);
-
-  const totalErrorCount = useMemo(
-    () => Object.values(validationErrors).reduce((sum, arr) => sum + arr.length, 0),
-    [validationErrors]
-  );
-
-  const sectionStatuses = useMemo(
-    () =>
-      ({
-        basic: plantVariety && plantType ? 'complete' : 'required_incomplete',
-        location: parentLocation && childLocation ? 'complete' : 'required_incomplete',
-        care:
-          (!wateringEnabled || wateringFrequency) && (!fertilisingEnabled || fertilisingFrequency)
-            ? 'complete'
-            : 'required_incomplete',
-        health: 'optional',
-        harvest: 'optional',
-        coconut: 'optional',
-        notesHistory: 'optional',
-        pestDisease: 'optional',
-      }) as const,
-    [
-      plantVariety,
-      plantType,
-      parentLocation,
-      childLocation,
-      wateringEnabled,
-      wateringFrequency,
-      fertilisingEnabled,
-      fertilisingFrequency,
-    ]
-  );
 
   const loadPlant = async (): Promise<void> => {
     if (!plantId) return;
@@ -548,15 +469,6 @@ export function usePlantFormState(): PlantFormStateReturn {
         setNutFallCount(plant.nut_fall_count?.toString() || '');
         setLastNutFallDate(plant.last_nut_fall_date || '');
 
-        setSectionExpanded((prev) => ({
-          ...prev,
-          health:
-            prev.health || (plant.health_status !== undefined && plant.health_status !== 'healthy'),
-          coconut: plant.plant_type === 'coconut_tree',
-          notesHistory:
-            prev.notesHistory || !!plant.notes || (plant.pest_disease_history?.length ?? 0) > 0,
-          pestDisease: prev.pestDisease || (plant.pest_disease_history?.length ?? 0) > 0,
-        }));
 
         setTimeout(() => {
           initialDataLoaded.current = true;
@@ -813,10 +725,6 @@ export function usePlantFormState(): PlantFormStateReturn {
 
   // ── Handlers ───────────────────────────────────────────────────────────────
 
-  const setSectionExpandedState = useCallback((section: FormSectionKey, expanded: boolean) => {
-    setSectionExpanded((prev) => ({ ...prev, [section]: expanded }));
-  }, []);
-
   const handleDiscard = useCallback(() => {
     setShowDiscardModal(false);
     isDiscarding.current = true;
@@ -901,12 +809,8 @@ export function usePlantFormState(): PlantFormStateReturn {
       'notesHistory',
     ];
     const firstErrorSection = sectionOrder.find((s) => validationErrors[s].length > 0);
-    if (firstErrorSection) {
-      // Both flows surface errors inline under each field (PickerField errorText);
-      // expanding the errored section is all that's needed here.
-      setSectionExpandedState(firstErrorSection, true);
-      return;
-    }
+    // Both flows surface errors inline under each field (PickerField errorText).
+    if (firstErrorSection) return;
 
     if (loading || isSaving.current) return;
 
@@ -1067,25 +971,17 @@ export function usePlantFormState(): PlantFormStateReturn {
     plantId,
     theme,
     insets,
-    isCompactScreen,
     scrollViewRef,
     isSaving,
-    isDiscarding,
-    existingPlants,
-    setExistingPlants,
     plantCareProfiles,
-    careProfilesLoaded,
     locationShortNames,
     parentLocationOptions,
     childLocationOptions,
-    specificPlantOptions,
     plantPickerItems,
     varietySuggestions,
     harvestSeasonOptions,
     name,
     setName,
-    loadedGeneratedName,
-    setLoadedGeneratedName,
     plantType,
     setPlantType,
     plantVariety,
@@ -1116,9 +1012,6 @@ export function usePlantFormState(): PlantFormStateReturn {
     notes,
     setNotes,
     photoUri,
-    setPhotoUri,
-    photoFilename,
-    setPhotoFilename,
     sunlight,
     waterRequirement,
     soilType,
@@ -1140,8 +1033,6 @@ export function usePlantFormState(): PlantFormStateReturn {
     setPinnedStage,
     pruningFrequency,
     setPruningFrequency,
-    pruningNotes,
-    setPruningNotes,
     wateringEnabled,
     setWateringEnabled,
     fertilisingEnabled,
@@ -1173,7 +1064,6 @@ export function usePlantFormState(): PlantFormStateReturn {
     setShowCustomNameInput,
     autoSuggestFired,
     locationDefaultsFired,
-    sectionExpanded,
     showPlantingDatePicker,
     setShowPlantingDatePicker,
     showClimbingDatePicker,
@@ -1182,18 +1072,11 @@ export function usePlantFormState(): PlantFormStateReturn {
     setShowNutFallDatePicker,
     generatedPlantName,
     validationErrors,
-    totalErrorCount,
-    sectionStatuses,
-    phase2Unlocked,
-    phase3Unlocked,
-    returnTo,
     handleSave,
     handleBackPress,
     handleDiscard,
-    setSectionExpandedState,
     openCamera,
     openImageLibrary,
     pickImage,
-    navigateToPlantsAfterSave,
   };
 }

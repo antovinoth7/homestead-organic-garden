@@ -1,32 +1,17 @@
 import { useState, useCallback } from 'react';
 import { useFocusEffect } from '@react-navigation/native';
-import { FarmConfig, Bed } from '@/types/database.types';
-import {
-  getFarmConfig,
-  saveFarmConfig,
-  calcUsableSqm,
-  calcMaxBeds,
-  calcWeeklyVegNeed,
-  calcCategoryPct,
-  getPhase3YearPlan,
-  YearPlan,
-} from '@/services/farmCapacity';
-import { getBeds } from '@/services/beds';
+import { FarmConfig } from '@/types/database.types';
+import { getFarmConfig, saveFarmConfig } from '@/services/farmCapacity';
 import { logError } from '@/utils/errorLogging';
 
-export interface CapacityMetrics {
-  usableSqm: number;
-  maxBeds: number;
-  currentBedCount: number;
-  weeklyVegNeedKg: number;
-  categoryBreakdown: Record<string, number>;
-  yearPlan: YearPlan[];
-}
-
+/**
+ * The farm config the Profile screen edits. The land-capacity engine in
+ * `services/farmCapacity.ts` (usable area, bed count, category mix, year plan)
+ * has no screen since the Today dashboard dropped its capacity card — see
+ * IMPLEMENTATION_ROADMAP §9, "Built, not wired".
+ */
 export interface UseFarmCapacityResult {
   config: FarmConfig | null;
-  metrics: CapacityMetrics | null;
-  beds: Bed[];
   loading: boolean;
   error: string | null;
   save: (config: FarmConfig) => Promise<void>;
@@ -35,7 +20,6 @@ export interface UseFarmCapacityResult {
 
 export function useFarmCapacity(): UseFarmCapacityResult {
   const [config, setConfig] = useState<FarmConfig | null>(null);
-  const [beds, setBeds] = useState<Bed[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -43,9 +27,7 @@ export function useFarmCapacity(): UseFarmCapacityResult {
     setLoading(true);
     setError(null);
     try {
-      const [fetchedConfig, fetchedBeds] = await Promise.all([getFarmConfig(), getBeds()]);
-      setConfig(fetchedConfig);
-      setBeds(fetchedBeds);
+      setConfig(await getFarmConfig());
     } catch (err) {
       logError('network', 'useFarmCapacity: failed to load', err as Error);
       setError('Failed to load farm configuration');
@@ -60,27 +42,6 @@ export function useFarmCapacity(): UseFarmCapacityResult {
     }, [load])
   );
 
-  const metrics: CapacityMetrics | null = config
-    ? (() => {
-        const usableSqm = calcUsableSqm(config.land_cents ?? 0);
-        const maxBeds = calcMaxBeds(usableSqm);
-        return {
-          usableSqm,
-          maxBeds,
-          currentBedCount: beds.length,
-          weeklyVegNeedKg: calcWeeklyVegNeed(config.families_count),
-          categoryBreakdown: {
-            leafy: calcCategoryPct(beds, 'leafy'),
-            fruiting: calcCategoryPct(beds, 'fruiting'),
-            root_legume: calcCategoryPct(beds, 'root_legume'),
-            spice: calcCategoryPct(beds, 'spice'),
-            climber: calcCategoryPct(beds, 'climber'),
-          },
-          yearPlan: getPhase3YearPlan(config),
-        };
-      })()
-    : null;
-
   const save = useCallback(async (newConfig: FarmConfig) => {
     try {
       const saved = await saveFarmConfig(newConfig);
@@ -91,5 +52,5 @@ export function useFarmCapacity(): UseFarmCapacityResult {
     }
   }, []);
 
-  return { config, metrics, beds, loading, error, save, refresh: load };
+  return { config, loading, error, save, refresh: load };
 }

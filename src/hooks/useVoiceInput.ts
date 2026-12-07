@@ -64,8 +64,6 @@ export interface UseVoiceInputOptions {
 
 export interface UseVoiceInputResult {
   isListening: boolean;
-  /** Last finalized transcript (also delivered via `onResult`). */
-  transcript: string;
   /** Live interim text while the user is speaking. */
   partialTranscript: string;
   error: string | null;
@@ -79,7 +77,6 @@ export interface UseVoiceInputResult {
 
 export function useVoiceInput({ locale, onResult }: UseVoiceInputOptions): UseVoiceInputResult {
   const [isListening, setIsListening] = useState(false);
-  const [transcript, setTranscript] = useState('');
   const [partialTranscript, setPartialTranscript] = useState('');
   const [error, setError] = useState<string | null>(null);
   /**
@@ -134,7 +131,6 @@ export function useVoiceInput({ locale, onResult }: UseVoiceInputOptions): UseVo
         if (event.isFinal) {
           setPartialTranscript('');
           if (text) {
-            setTranscript(text);
             onResultRef.current?.(text);
           }
         } else {
@@ -209,7 +205,6 @@ export function useVoiceInput({ locale, onResult }: UseVoiceInputOptions): UseVo
 
   return {
     isListening,
-    transcript,
     partialTranscript,
     error,
     isAvailable,

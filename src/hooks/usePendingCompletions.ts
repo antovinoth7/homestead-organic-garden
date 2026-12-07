@@ -30,8 +30,6 @@ export interface UsePendingCompletionsReturn {
   pending: readonly TaskTemplate[];
   /** Being saved; shown as done but no longer undoable. */
   saving: readonly TaskTemplate[];
-  /** True while a task is waiting or saving — hide it from the open lists. */
-  isDone: (taskId: string) => boolean;
   /** Ticks `tasks` and opens a fresh Undo window. */
   complete: (tasks: TaskTemplate[]) => void;
   /** Takes back the whole waiting batch. */
@@ -113,7 +111,6 @@ export function usePendingCompletions({ onSaved, onError }: Options): UsePending
     return () => animation.stop();
   }, [snapshot.pending, pendingCount, progress]);
 
-  const isDone = useCallback((taskId: string) => queue.isDone(taskId), [queue]);
   const complete = useCallback((tasks: TaskTemplate[]) => queue.add(tasks), [queue]);
   const undo = useCallback(() => {
     queue.undo();
@@ -129,7 +126,6 @@ export function usePendingCompletions({ onSaved, onError }: Options): UsePending
   return {
     pending: snapshot.pending,
     saving: snapshot.saving,
-    isDone,
     complete,
     undo,
     undoOne,

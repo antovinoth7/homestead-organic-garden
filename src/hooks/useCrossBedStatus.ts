@@ -7,7 +7,6 @@ import { logError } from '@/utils/errorLogging';
 
 interface UseCrossBedStatusResult {
   rotationStatuses: RotationStatus[];
-  hasViolations: boolean;
   loading: boolean;
 }
 
@@ -49,9 +48,5 @@ export function useCrossBedStatus(beds: BedWithCoverage[]): UseCrossBedStatusRes
     };
   }, [beds]);
 
-  const hasViolations = rotationStatuses.some(
-    (s) => s.has_solanaceae_violation || s.coordinator_checklist.some((r) => !r.passed)
-  );
-
-  return { rotationStatuses, hasViolations, loading };
+  return { rotationStatuses, loading };
 }

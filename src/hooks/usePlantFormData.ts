@@ -5,15 +5,12 @@ import { getLocationConfig } from '@/services/locations';
 import {
   DEFAULT_PLANT_PROFILES,
   getPlantProfiles,
-  getPlantNamesForType,
-  toPlantCatalogShape,
   toPlantCareProfilesShape,
 } from '@/services/plantProfiles';
 import {
   LocationProfile,
   Plant,
   PlantType,
-  PlantCatalog,
   PlantCareProfiles,
   PlantProfiles,
 } from '@/types/database.types';
@@ -23,14 +20,12 @@ import { buildPlantPickerItems, PlantPickerItem } from '@/utils/plantPickerItems
 export interface UsePlantFormDataReturn {
   existingPlants: Plant[];
   setExistingPlants: React.Dispatch<React.SetStateAction<Plant[]>>;
-  plantCatalog: PlantCatalog;
   plantCareProfiles: Partial<PlantCareProfiles>;
   careProfilesLoaded: boolean;
   locationShortNames: Record<string, string>;
   locationProfiles: Record<string, LocationProfile>;
   parentLocationOptions: string[];
   childLocationOptions: string[];
-  specificPlantOptions: string[];
   plantPickerItems: PlantPickerItem[];
   varietySuggestions: string[];
   harvestSeasonOptions: string[];
@@ -117,8 +112,7 @@ export function usePlantFormData({
     }, [loadLocations, loadPlantProfiles, loadExistingPlants])
   );
 
-  // Bridge shapes for callers that still read PlantCatalog / PlantCareProfiles
-  const plantCatalog = React.useMemo(() => toPlantCatalogShape(plantProfiles), [plantProfiles]);
+  // Bridge shape for callers that still read PlantCareProfiles
   const plantCareProfiles = React.useMemo(
     () => toPlantCareProfilesShape(plantProfiles),
     [plantProfiles]
@@ -138,14 +132,6 @@ export function usePlantFormData({
     return childLocations;
   }, [childLocations, childLocation]);
 
-  const specificPlantOptions = React.useMemo(() => {
-    const plants = getPlantNamesForType(plantProfiles, plantType as PlantType);
-    if (plantVariety && !plants.includes(plantVariety)) {
-      return [plantVariety, ...plants];
-    }
-    return plants;
-  }, [plantProfiles, plantType, plantVariety]);
-
   const plantPickerItems = React.useMemo(() => buildPlantPickerItems(plantProfiles), [plantProfiles]);
 
   const varietySuggestions = React.useMemo(() => {
@@ -164,14 +150,12 @@ export function usePlantFormData({
   return {
     existingPlants,
     setExistingPlants,
-    plantCatalog,
     plantCareProfiles,
     careProfilesLoaded,
     locationShortNames,
     locationProfiles,
     parentLocationOptions,
     childLocationOptions,
-    specificPlantOptions,
     plantPickerItems,
     varietySuggestions,
     harvestSeasonOptions,
