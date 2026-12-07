@@ -10,15 +10,10 @@ import {
 import { useAnimatedValue } from '@/hooks/useAnimatedValue';
 import { useTheme } from '../theme';
 import { createStyles } from '../styles/floatingLabelInputStyles';
-import FieldHelp from './FieldHelp';
 import FieldErrorText from './FieldErrorText';
 
 interface FloatingLabelInputProps extends TextInputProps {
   label: string;
-  /** Whether the border turns green on focus (default true) */
-  accentBorder?: boolean;
-  helpText?: string;
-  helpLabel?: string;
   /** Inline validation message shown below the field; also reddens the border. */
   errorText?: string;
 }
@@ -26,9 +21,6 @@ interface FloatingLabelInputProps extends TextInputProps {
 export default function FloatingLabelInput({
   label,
   value,
-  accentBorder = true,
-  helpText,
-  helpLabel,
   errorText,
   style,
   onFocus,
@@ -41,7 +33,6 @@ export default function FloatingLabelInput({
 
   const [isFocused, setIsFocused] = useState(false);
   const anim = useAnimatedValue(value ? 1 : 0);
-  const hasHelp = !!helpText?.trim();
 
   const isFloated = isFocused || !!value;
 
@@ -86,12 +77,10 @@ export default function FloatingLabelInput({
 
   const hasError = !!errorText;
 
-  // An error outranks focus/accent so the field stays visibly invalid.
-  const borderColor = hasError
-    ? theme.error
-    : isFocused && accentBorder
-      ? theme.primary
-      : theme.inputBorder;
+  // An error outranks focus so the field stays visibly invalid.
+  let borderColor = theme.inputBorder;
+  if (hasError) borderColor = theme.error;
+  else if (isFocused) borderColor = theme.primary;
 
   const labelColor = hasError
     ? theme.error
@@ -104,16 +93,14 @@ export default function FloatingLabelInput({
       style={[
         s.container,
         multiline && s.containerMultiline,
-        hasHelp && s.containerWithHelp,
         { borderColor },
-        isFocused && accentBorder && s.containerFocused,
+        isFocused && s.containerFocused,
         hasError && s.containerFlush,
       ]}
     >
       <Animated.Text
         style={[
           s.label,
-          hasHelp && s.labelWithHelp,
           {
             top: labelTop,
             fontSize: labelFontSize,
@@ -132,7 +119,6 @@ export default function FloatingLabelInput({
         style={[
           s.input,
           multiline && s.inputMultiline,
-          hasHelp && s.inputWithHelp,
           { color: theme.inputText },
           style,
         ]}
@@ -141,16 +127,6 @@ export default function FloatingLabelInput({
         onBlur={handleBlur}
         placeholderTextColor="transparent"
       />
-      {hasHelp ? (
-        <View style={[s.helpSlot, multiline ? s.helpSlotMultiline : s.helpSlotSingle]}>
-          <FieldHelp
-            accessibilityLabel={`More information about ${helpLabel ?? label}`}
-            compact
-            description={helpText!}
-            title={helpLabel ?? label}
-          />
-        </View>
-      ) : null}
     </View>
   );
 

@@ -2,10 +2,7 @@ import { StyleSheet } from 'react-native';
 import type { Theme } from '../theme/colors';
 import { font, radius, shadow } from '@/theme/styleTokens';
 
-export const createStyles = (
-  theme: Theme,
-  compact: boolean
-): ReturnType<typeof StyleSheet.create> =>
+export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create> =>
   StyleSheet.create({
     // Option A: iOS Settings row — label left, value right
     trigger: {
@@ -16,8 +13,8 @@ export const createStyles = (
       borderWidth: 1,
       borderColor: theme.pickerBorder,
       paddingHorizontal: 16,
-      minHeight: compact ? 40 : 44,
-      marginBottom: compact ? 8 : 10,
+      minHeight: 44,
+      marginBottom: 10,
       ...shadow(theme, 'card'),
     },
     triggerDisabled: {

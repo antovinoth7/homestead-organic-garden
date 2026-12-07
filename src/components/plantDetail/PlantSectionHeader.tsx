@@ -13,8 +13,6 @@ interface Props {
   hasError?: boolean;
   /** Completion badge. Suppressed while `hasError` is set. */
   status?: SectionStatus;
-  /** Right-aligned slot, e.g. an "Add" button. */
-  action?: React.ReactNode;
 }
 
 /** Labelled title row marking the top of a plant section on the one-page layout. */
@@ -23,7 +21,6 @@ export function PlantSectionHeader({
   icon,
   hasError = false,
   status,
-  action,
 }: Props): React.JSX.Element {
   const theme = useTheme();
   const styles = useMemo(() => createStyles(theme), [theme]);
@@ -50,8 +47,6 @@ export function PlantSectionHeader({
           <Text style={styles.statusRequiredText}>Required</Text>
         </View>
       )}
-
-      {action ? <View style={styles.action}>{action}</View> : null}
     </View>
   );
 }

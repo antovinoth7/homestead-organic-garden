@@ -11,7 +11,6 @@ interface Props {
   onChangeText: (next: string) => void;
   placeholder?: string;
   helpText?: string;
-  helpTitle?: string;
   /** Renders the split mic/language dictation pill at the end of the label row. */
   dictation?: boolean;
   numberOfLines?: number;
@@ -29,7 +28,6 @@ export function CatalogTextBlock({
   onChangeText,
   placeholder,
   helpText,
-  helpTitle,
   dictation = false,
   numberOfLines = 3,
   isLast = false,
@@ -46,10 +44,10 @@ export function CatalogTextBlock({
           </Text>
           {helpText ? (
             <FieldHelp
-              accessibilityLabel={`More information about ${helpTitle ?? label}`}
+              accessibilityLabel={`More information about ${label}`}
               compact
               description={helpText}
-              title={helpTitle ?? label}
+              title={label}
             />
           ) : null}
         </View>

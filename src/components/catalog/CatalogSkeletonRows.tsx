@@ -4,10 +4,8 @@ import { useTheme } from '@/theme';
 import { createStyles } from '@/styles/managePlantCatalogStyles';
 import { Skeleton, SkeletonBlock } from '@/components/skeleton';
 
-interface Props {
-  /** How many placeholder rows to draw — roughly one screenful. */
-  count?: number;
-}
+/** How many placeholder rows to draw — roughly one screenful. */
+const ROW_COUNT = 8;
 
 /**
  * Placeholder rows shown while the catalog loads.
@@ -17,12 +15,12 @@ interface Props {
  * metrics, so the list does not jump when the data lands. The pulse comes from
  * the shared `Skeleton`, so it matches every other loading screen.
  */
-function CatalogSkeletonRowsComponent({ count = 8 }: Readonly<Props>): React.JSX.Element {
+function CatalogSkeletonRowsComponent(): React.JSX.Element {
   const theme = useTheme();
   const { fontScale } = useWindowDimensions();
   const styles = useMemo(() => createStyles(theme, fontScale), [theme, fontScale]);
 
-  const rows = useMemo(() => Array.from({ length: count }, (_, i) => i), [count]);
+  const rows = useMemo(() => Array.from({ length: ROW_COUNT }, (_, i) => i), []);
 
   return (
     <Skeleton style={styles.listContent} label="Loading catalog">

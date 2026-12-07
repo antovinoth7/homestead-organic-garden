@@ -9,12 +9,10 @@ interface Props {
   title: string;
   /** When provided, a circular back button is rendered on the left. */
   onBack?: () => void;
-  backIcon?: keyof typeof Ionicons.glyphMap;
   /** Overrides "Go back" where the destination is worth naming. */
   backAccessibilityLabel?: string;
   /** Action node rendered on the right (icons, badges, edit button…). */
   right?: React.ReactNode;
-  titleNumberOfLines?: number;
 }
 
 /**
@@ -25,10 +23,8 @@ interface Props {
 export function ScreenHeader({
   title,
   onBack,
-  backIcon = 'chevron-back',
   backAccessibilityLabel = 'Go back',
   right,
-  titleNumberOfLines = 1,
 }: Props): React.JSX.Element {
   const theme = useTheme();
   const styles = useMemo(() => createStyles(theme), [theme]);
@@ -43,10 +39,10 @@ export function ScreenHeader({
           accessibilityRole="button"
           accessibilityLabel={backAccessibilityLabel}
         >
-          <Ionicons name={backIcon} size={22} color={theme.textInverse} />
+          <Ionicons name="chevron-back" size={22} color={theme.textInverse} />
         </TouchableOpacity>
       )}
-      <Text style={styles.title} numberOfLines={titleNumberOfLines}>
+      <Text style={styles.title} numberOfLines={1}>
         {title}
       </Text>
       {right !== undefined && <View style={styles.right}>{right}</View>}

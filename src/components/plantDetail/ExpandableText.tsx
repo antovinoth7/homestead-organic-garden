@@ -4,10 +4,11 @@ import { View, Text, TouchableOpacity } from 'react-native';
 import { useTheme } from '@/theme';
 import { createStyles } from '@/styles/expandableBlockStyles';
 
+/** Lines shown while clamped. */
+const CLAMPED_LINES = 3;
+
 interface Props {
   children: string;
-  /** Lines shown while clamped. */
-  numberOfLines?: number;
   textStyle?: StyleProp<TextStyle>;
 }
 
@@ -17,11 +18,7 @@ interface Props {
  * hidden one-shot copy measures the unclamped line count so the visible
  * text never flashes fully expanded.
  */
-export function ExpandableText({
-  children,
-  numberOfLines = 3,
-  textStyle,
-}: Props): React.JSX.Element {
+export function ExpandableText({ children, textStyle }: Props): React.JSX.Element {
   const theme = useTheme();
   const styles = useMemo(() => createStyles(theme), [theme]);
   const [expanded, setExpanded] = useState(false);
@@ -30,15 +27,15 @@ export function ExpandableText({
 
   const onMeasureLayout = useCallback(
     (event: NativeSyntheticEvent<TextLayoutEventData>) => {
-      setOverflows(event.nativeEvent.lines.length > numberOfLines);
+      setOverflows(event.nativeEvent.lines.length > CLAMPED_LINES);
       setMeasured(true);
     },
-    [numberOfLines]
+    []
   );
 
   return (
     <View>
-      <Text style={textStyle} numberOfLines={expanded ? undefined : numberOfLines}>
+      <Text style={textStyle} numberOfLines={expanded ? undefined : CLAMPED_LINES}>
         {children}
       </Text>
       {!measured && (

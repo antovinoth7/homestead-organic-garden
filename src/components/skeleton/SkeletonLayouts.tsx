@@ -123,7 +123,6 @@ interface DetailProps {
   hero?: 'photo' | 'compact' | 'none';
   /** Section cards below the title. */
   sections?: number;
-  style?: StyleProp<ViewStyle>;
 }
 
 /** A detail screen: hero, title and subtitle, a chip row, section cards. */
@@ -131,13 +130,12 @@ function SkeletonDetailComponent({
   label,
   hero = 'photo',
   sections = 2,
-  style,
 }: Readonly<DetailProps>): React.JSX.Element {
   const styles = useSkeletonStyles();
   const sectionIndexes = useIndexes(sections);
 
   return (
-    <Skeleton label={label} style={[styles.detail, style]}>
+    <Skeleton label={label} style={styles.detail}>
       {hero !== 'none' && (
         <SkeletonBlock style={hero === 'photo' ? styles.hero : styles.heroCompact} tone="soft" />
       )}
@@ -167,20 +165,18 @@ interface FormProps {
   label: string;
   /** Label + field pairs to draw. */
   fields?: number;
-  style?: StyleProp<ViewStyle>;
 }
 
 /** A form being filled from saved data: label lines over input blocks. */
 function SkeletonFormComponent({
   label,
   fields = 5,
-  style,
 }: Readonly<FormProps>): React.JSX.Element {
   const styles = useSkeletonStyles();
   const fieldIndexes = useIndexes(fields);
 
   return (
-    <Skeleton label={label} style={[styles.form, style]}>
+    <Skeleton label={label} style={styles.form}>
       {fieldIndexes.map((index) => (
         <View key={index} style={index === fields - 1 && fields > 1 && styles.faded}>
           <SkeletonBlock style={styles.fieldLabel} tone="soft" />
@@ -199,20 +195,18 @@ interface GridProps {
   label: string;
   /** Square tiles to draw, three to a row. */
   count?: number;
-  style?: StyleProp<ViewStyle>;
 }
 
 /** A three-column photo grid. */
 function SkeletonGridComponent({
   label,
   count = 6,
-  style,
 }: Readonly<GridProps>): React.JSX.Element {
   const styles = useSkeletonStyles();
   const cells = useIndexes(count);
 
   return (
-    <Skeleton label={label} style={[styles.grid, style]}>
+    <Skeleton label={label} style={styles.grid}>
       {cells.map((index) => (
         <View key={index} style={styles.gridCell}>
           <SkeletonBlock style={styles.gridTile} />

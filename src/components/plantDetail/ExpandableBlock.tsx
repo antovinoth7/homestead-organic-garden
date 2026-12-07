@@ -27,7 +27,6 @@ interface Props {
   icon?: React.ComponentProps<typeof Ionicons>['name'];
   /** Urgency dot shown instead of the icon (error/warning/success tones). */
   accent?: ExpandableAccent;
-  defaultExpanded?: boolean;
   children: React.ReactNode;
 }
 
@@ -41,12 +40,11 @@ export function ExpandableBlock({
   summary,
   icon,
   accent,
-  defaultExpanded = false,
   children,
 }: Props): React.JSX.Element {
   const theme = useTheme();
   const styles = useMemo(() => createStyles(theme), [theme]);
-  const [expanded, setExpanded] = useState(defaultExpanded);
+  const [expanded, setExpanded] = useState(false);
 
   const toggle = (): void => {
     LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);

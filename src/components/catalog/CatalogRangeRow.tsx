@@ -13,7 +13,6 @@ interface Props {
   /** Trailing unit shown after the max chip, e.g. 'days', 'cm', '°C'. */
   unit?: string;
   helpText?: string;
-  helpTitle?: string;
   onPress: () => void;
   errorText?: string;
   isLast?: boolean;
@@ -28,7 +27,6 @@ export function CatalogRangeRow({
   max,
   unit,
   helpText,
-  helpTitle,
   onPress,
   errorText,
   isLast = false,
@@ -60,10 +58,10 @@ export function CatalogRangeRow({
           </Text>
           {helpText ? (
             <FieldHelp
-              accessibilityLabel={`More information about ${helpTitle ?? label}`}
+              accessibilityLabel={`More information about ${label}`}
               compact
               description={helpText}
-              title={helpTitle ?? label}
+              title={label}
             />
           ) : null}
         </View>

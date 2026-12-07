@@ -3,7 +3,6 @@ import { View, Text, Pressable } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useTheme } from '../theme';
 import { createStyles } from '../styles/themedDropdownStyles';
-import FieldHelp from './FieldHelp';
 import { OptionPickerSheet } from './OptionPickerSheet';
 import type { PickerOption } from './OptionPickerSheet';
 
@@ -16,12 +15,8 @@ interface ThemedDropdownProps {
   /** Floating label displayed on the trigger (Material Design style) */
   label?: string;
   enabled?: boolean;
-  /** Compact mode uses a shorter height (44px vs 52px) */
-  compact?: boolean;
   /** Show a search input at the top of the dropdown sheet */
   searchable?: boolean;
-  helpText?: string;
-  helpLabel?: string;
 }
 
 export default function ThemedDropdown({
@@ -31,13 +26,10 @@ export default function ThemedDropdown({
   placeholder = 'Select...',
   label,
   enabled = true,
-  compact = false,
   searchable = false,
-  helpText,
-  helpLabel,
 }: ThemedDropdownProps): React.JSX.Element {
   const theme = useTheme();
-  const styles = useMemo(() => createStyles(theme, compact), [theme, compact]);
+  const styles = useMemo(() => createStyles(theme), [theme]);
   const [visible, setVisible] = useState(false);
 
   const selectedItem = useMemo(
@@ -72,14 +64,6 @@ export default function ThemedDropdown({
               >
                 {label}
               </Text>
-              {helpText ? (
-                <FieldHelp
-                  accessibilityLabel={`More information about ${helpLabel ?? label}`}
-                  compact
-                  description={helpText}
-                  title={helpLabel ?? label}
-                />
-              ) : null}
             </View>
             <Text
               style={[

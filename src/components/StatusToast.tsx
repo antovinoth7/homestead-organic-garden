@@ -12,7 +12,6 @@ interface Props {
   onHide: () => void;
   /** Distance from the bottom of the screen, in px. */
   bottomOffset: number;
-  icon?: keyof typeof Ionicons.glyphMap;
 }
 
 const VISIBLE_MS = 3200;
@@ -28,7 +27,6 @@ export function StatusToast({
   message,
   onHide,
   bottomOffset,
-  icon = 'checkmark',
 }: Props): React.JSX.Element | null {
   const theme = useTheme();
   const styles = useMemo(() => createStyles(theme), [theme]);
@@ -57,7 +55,7 @@ export function StatusToast({
       accessibilityLiveRegion="polite"
       accessibilityRole="alert"
     >
-      <Ionicons name={icon} size={20} color={theme.heroRingFill} />
+      <Ionicons name="checkmark" size={20} color={theme.heroRingFill} />
       <Text style={styles.text}>{message}</Text>
     </Animated.View>
   );

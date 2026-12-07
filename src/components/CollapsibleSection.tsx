@@ -22,14 +22,11 @@ interface CollapsibleSectionProps {
   title: string;
   icon?: React.ComponentProps<typeof Ionicons>['name'];
   children: React.ReactNode;
-  defaultExpanded?: boolean;
   expanded?: boolean;
   onExpandedChange?: (expanded: boolean) => void;
   hasError?: boolean;
-  autoFilled?: boolean;
   summary?: string;
   headerAction?: React.ReactNode;
-  sectionStatus?: 'required_incomplete' | 'complete' | 'optional';
   /** Renders the icon inside a tinted circle; pass a theme token, not a literal. */
   iconTint?: string;
   /** Keeps the summary visible while expanded, so the card stays scannable. */
@@ -40,18 +37,15 @@ export default function CollapsibleSection({
   title,
   icon,
   children,
-  defaultExpanded = true,
   expanded,
   onExpandedChange,
   hasError = false,
-  autoFilled = false,
   summary,
   headerAction,
-  sectionStatus,
   iconTint,
   alwaysShowSummary = false,
 }: CollapsibleSectionProps): React.JSX.Element {
-  const [internalExpanded, setInternalExpanded] = useState(defaultExpanded);
+  const [internalExpanded, setInternalExpanded] = useState(true);
   const theme = useTheme();
   const styles = React.useMemo(() => createStyles(theme), [theme]);
   const isControlled = typeof expanded === 'boolean';
@@ -92,28 +86,6 @@ export default function CollapsibleSection({
                 >
                   {title}
                 </Text>
-                {autoFilled && (
-                  <View style={styles.autoFilledBadge}>
-                    <Ionicons name="sparkles" size={12} color={theme.primary} />
-                    <Text style={styles.autoFilledText}>Auto</Text>
-                  </View>
-                )}
-                {!hasError && sectionStatus === 'complete' && (
-                  <View style={styles.statusCompleteBadge}>
-                    <Ionicons name="checkmark-circle" size={14} color={theme.textInverse} />
-                  </View>
-                )}
-                {!hasError && sectionStatus === 'optional' && (
-                  <View style={styles.statusOptionalBadge}>
-                    <Text style={styles.statusOptionalText}>Optional</Text>
-                  </View>
-                )}
-                {!hasError && sectionStatus === 'required_incomplete' && (
-                  <View style={styles.statusRequired}>
-                    <View style={styles.statusRequiredDot} />
-                    <Text style={styles.statusRequiredText}>Required</Text>
-                  </View>
-                )}
                 {hasError && <View style={styles.errorDot} />}
               </View>
               {(alwaysShowSummary || !isExpanded) && summary ? (

@@ -51,7 +51,6 @@ export interface GhostRow {
 
 interface Props {
   result: RowLayoutResult;
-  locationName?: string;
   solanaceaeBlocked: boolean;
   onAddToRow?: (layer: BedLayer) => void;
   onRemovePlant?: (id: string) => void;
@@ -816,7 +815,6 @@ function BedInsightsAccordion({
 
 export function BedRowLayout({
   result,
-  locationName,
   solanaceaeBlocked,
   onAddToRow,
   onRemovePlant,
@@ -848,9 +846,7 @@ export function BedRowLayout({
     : getRowDisplayName(ghostRows![0]!.layer, false);
   const widthM = (result.bedWidthCm / 100).toFixed(1);
   const lengthM = (result.bedLengthCm / 100).toFixed(1);
-  const dimLabel = locationName
-    ? `${locationName} · ${widthM}×${lengthM}m`
-    : `${widthM} × ${lengthM}m`;
+  const dimLabel = `${widthM} × ${lengthM}m`;
   const spareCm = result.bedLengthCm - result.usedLengthCm;
   const extraRowsFit = result.totalRowsFit;
 

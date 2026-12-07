@@ -16,7 +16,6 @@ interface Props {
   /** Spoken label for the field, e.g. "Search journal". */
   accessibilityLabel: string;
   inputRef?: React.Ref<TextInput>;
-  autoFocus?: boolean;
 }
 
 /**
@@ -32,7 +31,6 @@ function HeaderSearchFieldComponent({
   placeholder,
   accessibilityLabel,
   inputRef,
-  autoFocus = true,
 }: Props): React.JSX.Element {
   const theme = useTheme();
   const styles = useMemo(() => createStyles(theme), [theme]);
@@ -51,7 +49,7 @@ function HeaderSearchFieldComponent({
         <Ionicons name="search" size={16} color={theme.textSecondary} />
         <TextInput
           ref={inputRef}
-          autoFocus={autoFocus}
+          autoFocus
           style={styles.searchInput}
           value={value}
           onChangeText={onChangeText}

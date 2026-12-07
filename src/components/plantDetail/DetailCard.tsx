@@ -7,13 +7,11 @@ import { createStyles } from '@/styles/detailCardStyles';
 interface Props {
   title: string;
   icon: React.ComponentProps<typeof Ionicons>['name'];
-  /** Optional right-aligned header content (e.g. a pin or record button). */
-  action?: React.ReactNode;
   children: React.ReactNode;
 }
 
 /** Consistent card wrapper for a plant-detail subsection: icon + title header. */
-export function DetailCard({ title, icon, action, children }: Props): React.JSX.Element {
+export function DetailCard({ title, icon, children }: Props): React.JSX.Element {
   const theme = useTheme();
   const styles = useMemo(() => createStyles(theme), [theme]);
 
@@ -24,7 +22,6 @@ export function DetailCard({ title, icon, action, children }: Props): React.JSX.
           <Ionicons name={icon} size={16} color={theme.primary} />
         </View>
         <Text style={styles.title}>{title}</Text>
-        {action}
       </View>
       {children}
     </View>
