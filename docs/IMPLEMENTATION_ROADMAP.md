@@ -647,6 +647,32 @@ these block anything; they are recorded so they are not rediscovered as surprise
   support Expo has had since SDK 50. Low reward, touches module resolution for all
   715 source files — do it in isolation.
 - Raise the `eas.json` `cli.version` floor.
+- ✅ **Done — `npm audit` high findings cleared** (2026-12-09). All 4 were one
+  advisory chain: `@grpc/grpc-js` < 1.13.6 (GHSA-m9gg-hp2v-232j, plus the low
+  GHSA-f596-whhp-79r4) under `firebase` → `@firebase/firestore`. Every
+  Firestore release through 4.20.0 (`firebase` 13.4.0) still pins `~1.9.0`, so
+  `package.json` → `overrides` forces `~1.13.7`: the first patched minor, and it
+  dedupes with the `@grpc/proto-loader` 0.7 Firestore already uses (1.14 would
+  pull in a second copy). Real exposure was nil. Firestore uses grpc-js only as a
+  client — it never calls `getAuthContext` (the high advisory) and never runs a
+  gRPC server (the low one) — and only its Node build loads grpc-js at all: the
+  React Native build has no reference to it, so it loads under Jest and never
+  reaches the app bundle. **Drop the override** once
+  `npm view @firebase/firestore dependencies` shows a grpc-js range at or above
+  1.13.6. **Never run `npm audit fix --force`**: it "fixes" this by downgrading
+  `firebase` to 9.14.0.
+- **Accepted: the 23 moderate `glob` / `minimatch` findings**
+  (GHSA-c6wh-w8c3-cv3g, GHSA-3g3m-2fjr-6pw4, GHSA-g3hv-75wg-m249,
+  GHSA-c859-jr93-m5j4). All sit in dev and build tooling — jest 29's `glob@7`,
+  `babel-plugin-module-resolver`'s `glob@9` / `minimatch@8`, and
+  `@expo/fingerprint`'s `minimatch@10` — and only ever see this repo's own paths
+  and patterns. Three of them show under `npm audit --omit=dev` only because
+  `expo` depends on `@expo/fingerprint`, which runs at build time and is not
+  bundled. No upstream release fixes them: glob is patched only from 14.0.6
+  (jest 30.5 still uses `^13`) and minimatch only from 11.0.8
+  (`@expo/fingerprint` 0.22 still uses `^10.2.6`). Cross-major overrides inside
+  jest and Expo's build tooling would risk the test run and `expo prebuild` for
+  no real gain. The `babel-plugin-module-resolver` removal above clears its share.
 
 ### Deprecated APIs still in use
 
