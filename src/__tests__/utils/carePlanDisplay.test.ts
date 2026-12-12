@@ -1,5 +1,6 @@
-import { buildCarePlanRows } from '@/utils/carePlanDisplay';
+import { buildCarePlanRows, scheduledPruningDays } from '@/utils/carePlanDisplay';
 import type { CarePlanInput, CarePlanRow } from '@/utils/carePlanDisplay';
+import { getPlantCareProfile } from '@/utils/plantCareDefaults';
 
 const baseInput: CarePlanInput = {
   sunlight: 'full_sun',
@@ -85,5 +86,51 @@ describe('buildCarePlanRows', () => {
     });
     expect(enriched.find((r) => r.key === 'growthStage')?.value).toBe('Seedling');
     expect(enriched.find((r) => r.key === 'lifecycle')?.value).toBe('Perennial');
+  });
+});
+
+describe('pruning row', () => {
+  it('says no task is scheduled when pruning is on but there is no interval', () => {
+    // Not "Not set": with no interval sync creates no prune task at all.
+    expect(
+      rowByKey({ ...baseInput, pruningEnabled: true, pruningFrequency: '' }, 'pruning').value
+    ).toBe('No pruning task scheduled');
+  });
+});
+
+/**
+ * Must mirror `resolveCareInterval`: an empty field saves null, and sync then
+ * schedules the built-in profile's interval for the variety or plant type.
+ */
+describe('scheduledPruningDays', () => {
+  it('uses the interval the farmer entered', () => {
+    expect(scheduledPruningDays(true, '45', 'Tomato', 'vegetable')).toBe(45);
+  });
+
+  it('falls back to the variety profile when the field is empty', () => {
+    expect(scheduledPruningDays(true, '', 'Tomato', 'vegetable')).toBe(21);
+    expect(scheduledPruningDays(true, '', 'Mango', 'fruit_tree')).toBe(
+      getPlantCareProfile('Mango', 'fruit_tree')?.pruningFrequencyDays
+    );
+  });
+
+  it('falls back to the plant-type default with no variety chosen', () => {
+    // The case that silently created a 21-day prune task behind "Not set".
+    expect(scheduledPruningDays(true, '', '', 'herb')).toBe(21);
+    expect(scheduledPruningDays(true, '', null, 'vegetable')).toBe(21);
+  });
+
+  it('is null for a variety whose profile carries no pruning interval', () => {
+    // Turmeric's tips say "No pruning", and its profile omits the interval.
+    expect(scheduledPruningDays(true, '', 'Turmeric', 'herb')).toBeNull();
+  });
+
+  it('is null when pruning is switched off, whatever the interval', () => {
+    expect(scheduledPruningDays(false, '30', 'Tomato', 'vegetable')).toBeNull();
+    expect(scheduledPruningDays(false, '', 'Tomato', 'vegetable')).toBeNull();
+  });
+
+  it('ignores an unusable entry and falls back', () => {
+    expect(scheduledPruningDays(true, '0', 'Tomato', 'vegetable')).toBe(21);
   });
 });

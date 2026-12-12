@@ -114,6 +114,11 @@ export const resolveCareInterval = (plant: Plant, field: CareIntervalField): num
  * `dueHour` is the farm wall-clock hour the due date is stamped at. Pass
  * `dueHourForTemplate` when re-dating an existing template so the farmer's
  * `preferred_time` survives; the default is for a template being created.
+ *
+ * Known gap: a prune task recurs on its bare interval from the last pruning
+ * (or planting), not in the months its pruning guidance names — a Mango's
+ * "shape in Jan–Feb" prune can fall due in the monsoon. See
+ * `docs/DOMAIN_LOGIC.md` → Care schedules.
  */
 export const computeNextDueAt = (
   plant: Plant,

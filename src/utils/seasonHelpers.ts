@@ -8,6 +8,7 @@
 
 import { SpaceType } from '@/types/database.types';
 import { AgroClimaticZone, DEFAULT_ZONE, getActiveZone } from '@/config/zones';
+import { farmToday } from '@/utils/farmDate';
 
 export function getCurrentSeason(date?: Date, zone?: AgroClimaticZone): string {
   const z = zone ?? DEFAULT_ZONE;
@@ -57,6 +58,12 @@ export function shortenSeasonLabel(label: string): string {
  * `date` selects the season to read. Callers that ask about a plant's existing
  * schedule must pass the date that schedule was set on, not today — evaluating
  * "now" is what made every plant flip overdue at a season boundary.
+ *
+ * `date` is an instant (a completion time, a stored ISO stamp), so its season
+ * is read on the farm's calendar, not the device's. Due dates are farm date
+ * keys; a phone set to another timezone used to pick the neighbouring season
+ * for a watering done in the hours either side of midnight on a boundary day,
+ * and then stretch the next due date by the wrong multiplier.
  */
 export function getWateringFrequencyMultiplier(
   spaceType: SpaceType,
@@ -64,7 +71,7 @@ export function getWateringFrequencyMultiplier(
   date?: Date
 ): number {
   const z = zone ?? getActiveZone() ?? DEFAULT_ZONE;
-  const seasonId = getCurrentSeason(date, z);
+  const seasonId = getCurrentSeason(farmToday(date ?? new Date()), z);
   const multipliers = z.wateringMultipliers[seasonId];
   if (!multipliers) return 1.0;
   return multipliers[spaceType] ?? 1.0;

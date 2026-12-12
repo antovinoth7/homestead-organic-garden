@@ -13,7 +13,8 @@ import { createEnrichedSectionStyles } from '../../styles/enrichedSectionStyles'
 import { FormSectionCard } from './FormSectionCard';
 import ThemedDropdown from '../ThemedDropdown';
 import { CarePlanSummary } from './CarePlanSummary';
-import { buildCarePlanRows } from '../../utils/carePlanDisplay';
+import { buildCarePlanRows, scheduledPruningDays } from '@/utils/carePlanDisplay';
+import type { PlantType } from '@/types/database.types';
 
 interface Props {
   formState: PlantFormStateReturn;
@@ -49,12 +50,29 @@ const FERTILISER_ITEMS = [
   { label: 'Other', value: 'other' },
 ];
 
+/**
+ * The line under the pruning stepper: the friendly name of the interval the
+ * farmer entered, or — when the field is empty — the default sync will fall
+ * back to. An empty field is not "no pruning", so a bare dash would mislead.
+ */
+function pruningHintText(
+  enabled: boolean,
+  frequency: string,
+  plantVariety: string,
+  plantType: PlantType
+): string | null {
+  if (frequency) return getFrequencyLabel(frequency);
+  const defaultDays = scheduledPruningDays(enabled, '', plantVariety, plantType);
+  return defaultDays === null ? null : `Default: every ${defaultDays} days`;
+}
+
 export function EditCareScheduleSection({ formState }: Props): React.JSX.Element {
   const {
     theme,
     showValidationErrors,
     validationErrors,
     plantType,
+    plantVariety,
     sunlight,
     waterRequirement,
     soilType,
@@ -86,6 +104,7 @@ export function EditCareScheduleSection({ formState }: Props): React.JSX.Element
   const enrichedStyles = useMemo(() => createEnrichedSectionStyles(theme), [theme]);
 
   const [adjustExpanded, setAdjustExpanded] = useState(false);
+  const pruningHint = pruningHintText(pruningEnabled, pruningFrequency, plantVariety, plantType);
   const hasCareErrors = showValidationErrors && validationErrors.care.length > 0;
 
   // Validation errors live inside the expander — never leave them hidden.
@@ -366,86 +385,86 @@ export function EditCareScheduleSection({ formState }: Props): React.JSX.Element
               )}
             </View>
 
-            {['fruit_tree', 'shrub', 'herb'].includes(plantType) && (
-              <View
-                style={[styles.stepperCard, !pruningEnabled && enrichedStyles.stepperCardDisabled]}
-              >
-                <View style={enrichedStyles.toggleHeader}>
-                  <View style={enrichedStyles.toggleHeaderLeft}>
-                    <View style={[styles.stepperIconWrap, { backgroundColor: theme.warningLight }]}>
-                      <Ionicons
-                        name="cut"
-                        size={18}
-                        color={pruningEnabled ? theme.warning : theme.textTertiary}
-                      />
-                    </View>
-                    <Text style={styles.stepperLabel}>Prune every</Text>
+            {/* Shown for every type: each has a pruning default, so each can get a
+                prune task, and the farmer must be able to see and switch it off. */}
+            <View
+              style={[styles.stepperCard, !pruningEnabled && enrichedStyles.stepperCardDisabled]}
+            >
+              <View style={enrichedStyles.toggleHeader}>
+                <View style={enrichedStyles.toggleHeaderLeft}>
+                  <View style={[styles.stepperIconWrap, { backgroundColor: theme.warningLight }]}>
+                    <Ionicons
+                      name="cut"
+                      size={18}
+                      color={pruningEnabled ? theme.warning : theme.textTertiary}
+                    />
                   </View>
-                  <TouchableOpacity
-                    onPress={() => setPruningEnabled(!pruningEnabled)}
-                    activeOpacity={0.85}
-                    accessibilityRole="switch"
-                    accessibilityState={{ checked: pruningEnabled }}
+                  <Text style={styles.stepperLabel}>Prune every</Text>
+                </View>
+                <TouchableOpacity
+                  onPress={() => setPruningEnabled(!pruningEnabled)}
+                  activeOpacity={0.85}
+                  accessibilityRole="switch"
+                  accessibilityState={{ checked: pruningEnabled }}
+                >
+                  <View
+                    style={[
+                      styles.settingSwitchTrack,
+                      pruningEnabled && styles.settingSwitchTrackActive,
+                    ]}
                   >
                     <View
                       style={[
-                        styles.settingSwitchTrack,
-                        pruningEnabled && styles.settingSwitchTrackActive,
+                        styles.settingSwitchThumb,
+                        pruningEnabled && styles.settingSwitchThumbActive,
                       ]}
-                    >
-                      <View
-                        style={[
-                          styles.settingSwitchThumb,
-                          pruningEnabled && styles.settingSwitchThumbActive,
-                        ]}
-                      />
-                    </View>
-                  </TouchableOpacity>
-                </View>
-                {pruningEnabled ? (
-                  <>
-                    <View style={styles.stepperRow}>
-                      <TouchableOpacity
-                        style={[styles.stepperButton, { borderColor: theme.warning }]}
-                        onPress={() => adjustFrequency(pruningFrequency, -1, setPruningFrequency)}
-                        activeOpacity={0.6}
-                        accessibilityLabel="Decrease pruning frequency"
-                      >
-                        <Ionicons name="remove" size={20} color={theme.warning} />
-                      </TouchableOpacity>
-                      <View style={styles.stepperValueWrap}>
-                        <TextInput
-                          style={styles.stepperValueInput}
-                          value={pruningFrequency}
-                          onChangeText={(text) => setPruningFrequency(sanitizeNumberText(text))}
-                          keyboardType="numeric"
-                          placeholder="—"
-                          placeholderTextColor={theme.inputPlaceholder}
-                          maxLength={3}
-                          textAlign="center"
-                        />
-                        <Text style={styles.stepperUnit}>days</Text>
-                      </View>
-                      <TouchableOpacity
-                        style={[styles.stepperButton, { borderColor: theme.warning }]}
-                        onPress={() => adjustFrequency(pruningFrequency, 1, setPruningFrequency)}
-                        activeOpacity={0.6}
-                        accessibilityLabel="Increase pruning frequency"
-                      >
-                        <Ionicons name="add" size={20} color={theme.warning} />
-                      </TouchableOpacity>
-                    </View>
-                    {pruningFrequency ? (
-                      <Text style={[styles.stepperHint, { color: theme.warning }]}>
-                        {getFrequencyLabel(pruningFrequency)}
-                      </Text>
-                    ) : null}
-                  </>
-                ) : (
-                  <Text style={enrichedStyles.toggleDisabledText}>No pruning task scheduled</Text>
-                )}
+                    />
+                  </View>
+                </TouchableOpacity>
               </View>
-            )}
+              {pruningEnabled ? (
+                <>
+                  <View style={styles.stepperRow}>
+                    <TouchableOpacity
+                      style={[styles.stepperButton, { borderColor: theme.warning }]}
+                      onPress={() => adjustFrequency(pruningFrequency, -1, setPruningFrequency)}
+                      activeOpacity={0.6}
+                      accessibilityLabel="Decrease pruning frequency"
+                    >
+                      <Ionicons name="remove" size={20} color={theme.warning} />
+                    </TouchableOpacity>
+                    <View style={styles.stepperValueWrap}>
+                      <TextInput
+                        style={styles.stepperValueInput}
+                        value={pruningFrequency}
+                        onChangeText={(text) => setPruningFrequency(sanitizeNumberText(text))}
+                        keyboardType="numeric"
+                        placeholder="—"
+                        placeholderTextColor={theme.inputPlaceholder}
+                        maxLength={3}
+                        textAlign="center"
+                      />
+                      <Text style={styles.stepperUnit}>days</Text>
+                    </View>
+                    <TouchableOpacity
+                      style={[styles.stepperButton, { borderColor: theme.warning }]}
+                      onPress={() => adjustFrequency(pruningFrequency, 1, setPruningFrequency)}
+                      activeOpacity={0.6}
+                      accessibilityLabel="Increase pruning frequency"
+                    >
+                      <Ionicons name="add" size={20} color={theme.warning} />
+                    </TouchableOpacity>
+                  </View>
+                  {pruningHint ? (
+                    <Text style={[styles.stepperHint, { color: theme.warning }]}>
+                      {pruningHint}
+                    </Text>
+                  ) : null}
+                </>
+              ) : (
+                <Text style={enrichedStyles.toggleDisabledText}>No pruning task scheduled</Text>
+              )}
+            </View>
           </>
         )}
       </FormSectionCard>

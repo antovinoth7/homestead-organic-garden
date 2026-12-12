@@ -25,6 +25,12 @@ const IMD_SEASONS: SeasonDefinition[] = [
   },
 ];
 
+/**
+ * Known gap: no reviewed watering scaling exists for these zones yet, so their
+ * water tasks run at the bare base interval all year — a Coimbatore summer is
+ * not shortened, and a delta monsoon is not stretched. Deliberately 1.0 rather
+ * than borrowed from Kanyakumari (see `docs/DOMAIN_LOGIC.md` → Care schedules).
+ */
 const neutralWatering = (): AgroClimaticZone['wateringMultipliers'] => ({
   summer: { pot: 1, bed: 1, ground: 1 },
   sw_monsoon: { pot: 1, bed: 1, ground: 1 },

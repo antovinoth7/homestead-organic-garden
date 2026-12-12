@@ -7,6 +7,7 @@ import {
   shortenSeasonLabel,
 } from '@/utils/seasonHelpers';
 import { getSeasonIconKey } from '@/config/iconRegistry';
+import { calendarDaysBetweenKeys, farmDateKey, farmToday } from '@/utils/farmDate';
 
 /**
  * Whether a plant is due/overdue for watering, and why. Single source of truth
@@ -21,18 +22,20 @@ export interface PlantWaterStatus {
   reason: 'overdue' | 'due_today' | 'no_history' | 'none';
 }
 
-const MS_PER_DAY = 1000 * 60 * 60 * 24;
-
-/** Whole calendar days between `dateValue` and `now` (both floored to local midnight). */
+/**
+ * Whole farm-calendar days between `dateValue` and `now`.
+ *
+ * Counted on farm date keys, the same calendar `computeNextDueAt` dates the
+ * water task on. Flooring to *device* midnight disagreed with it whenever the
+ * phone was not on IST: a plant watered late one farm evening still read "not
+ * due" the next farm morning while its Care Plan task already showed due today.
+ */
 function calendarDaysSince(dateValue: string | null | undefined, now: number): number | null {
   if (!dateValue) return null;
-  const date = new Date(dateValue);
-  if (Number.isNaN(date.getTime())) return null;
-  const start = new Date(date);
-  start.setHours(0, 0, 0, 0);
-  const today = new Date(now);
-  today.setHours(0, 0, 0, 0);
-  return Math.floor((today.getTime() - start.getTime()) / MS_PER_DAY);
+  const startKey = farmDateKey(dateValue);
+  const todayKey = farmDateKey(now);
+  if (!startKey || !todayKey) return null;
+  return calendarDaysBetweenKeys(startKey, todayKey);
 }
 
 /**
@@ -156,7 +159,9 @@ export function describeWateringCycle(
     case 'dry':
       return { iconKey: 'weather.clear', text: `${cycle} — little rain forecast` };
     default: {
-      const reference = scheduleReferenceDate(plant, now);
+      // Read on the farm calendar, as the multiplier itself is, so the label
+      // never names a different season from the one that set the cycle.
+      const reference = farmToday(scheduleReferenceDate(plant, now));
       return {
         iconKey: getSeasonIconKey(getCurrentSeason(reference)),
         text: `${cycle} — ${shortenSeasonLabel(getSeasonLabel(reference))}`,

@@ -116,6 +116,45 @@ Season resolution, season labels and watering frequencies are all zone-aware.
 
 ---
 
+## Care schedules (water and prune)
+
+Each plant's recurring water and prune tasks start from the base interval in its
+care profile (`wateringFrequencyDays`, `pruningFrequencyDays` in
+`plantCareDefaults/`). The plant document stores the interval the farmer chose;
+when it stores none, `resolveCareInterval` falls back to the built-in profile for
+the variety, then the plant type.
+
+- **Watering** is the base interval × the zone's season multiplier for the plant's
+  space type (`wateringMultipliers`), rounded, minimum 1 day. The multiplier
+  applied at a completion is stored on the plant (`last_watering_multiplier`), so
+  a cycle keeps the length it was given when the calendar crosses a season.
+- **Pruning** is the bare interval: no season multiplier.
+- **One calendar.** Due dates are farm (IST) date keys. The season a watering
+  falls in and the "days since watered" count behind Today's status are both read
+  on that calendar too, never the device's, so a phone set to another timezone
+  agrees with the Care Plan around midnight and on season-boundary days.
+- **Every plant type can get a prune task**, so both plant forms show the pruning
+  control for every type, with the interval sync will actually use
+  (`scheduledPruningDays` in `utils/carePlanDisplay.ts`). A profile without
+  `pruningFrequencyDays` gets no prune task. Root crops, Turmeric, Ginger and
+  Sesame are among them.
+- `careScheduleIntegrity.test.ts` checks every built-in profile: watering 1–30
+  days, pruning 7–365 days or none, no prune interval beside a "No pruning" tip,
+  and only real months in the pruning windows.
+
+### Known gaps
+
+- **Prune tasks ignore the pruning months.** A prune recurs on its interval from
+  the last pruning (or planting), not in the window its guidance names, so a
+  Mango's "Jan–Feb" shaping prune can fall due in the monsoon. Anchoring prune
+  tasks to the named months would be a scheduling feature, not a fix.
+- **Only Kanyakumari has watering multipliers.** Every other Tamil Nadu zone uses
+  a neutral 1.0 all year (`tamilNaduZones.ts`). A Coimbatore summer is not
+  shortened and a delta monsoon is not stretched. No reviewed figures exist yet,
+  and Kanyakumari's are not borrowed.
+
+---
+
 ## Harvest Readiness
 
 Two surfaces prompt a harvest, and they now share one rule. `isHarvestSatisfied`

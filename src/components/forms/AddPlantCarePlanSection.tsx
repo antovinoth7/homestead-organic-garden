@@ -4,7 +4,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { PlantFormStateReturn } from '@/hooks/usePlantFormState';
 import { createAddFormStyles } from '@/styles/plantAddFormStyles';
 import { CarePlanSummary } from './CarePlanSummary';
-import { buildCarePlanRows } from '@/utils/carePlanDisplay';
+import { buildCarePlanRows, scheduledPruningDays } from '@/utils/carePlanDisplay';
 import { getPlantCareProfile } from '@/utils/plantCareDefaults';
 import { CATEGORY_FULL_LABELS } from '@/utils/plantLabels';
 
@@ -13,8 +13,6 @@ interface Props {
   expanded: boolean;
   onToggle: () => void;
 }
-
-const PRUNABLE_TYPES = ['fruit_tree', 'shrub', 'herb'];
 
 /** Auto-seeded care plan, shown as a collapsible card on the single add screen. */
 export function AddPlantCarePlanSection({
@@ -45,15 +43,23 @@ export function AddPlantCarePlanSection({
 
   const categoryLabel = CATEGORY_FULL_LABELS[plantType] ?? 'plant';
   const profile = getPlantCareProfile(plantVariety, plantType, plantCareProfiles);
-  const showPruning = PRUNABLE_TYPES.includes(plantType);
+  // Every plant type has a pruning default, so every type can get a prune task —
+  // the row is always shown, with the interval sync will actually use.
+  const pruningDays = scheduledPruningDays(
+    pruningEnabled,
+    pruningFrequency,
+    plantVariety,
+    plantType
+  );
 
   const collapsedSummary = useMemo(() => {
     const parts: string[] = [];
     if (wateringEnabled && wateringFrequency) parts.push(`Water every ${wateringFrequency}d`);
     if (fertilisingEnabled && fertilisingFrequency)
       parts.push(`Feed every ${fertilisingFrequency}d`);
+    if (pruningDays !== null) parts.push(`Prune every ${pruningDays}d`);
     return parts.length > 0 ? parts.join(' · ') : 'Care tasks will be set up automatically';
-  }, [wateringEnabled, wateringFrequency, fertilisingEnabled, fertilisingFrequency]);
+  }, [wateringEnabled, wateringFrequency, fertilisingEnabled, fertilisingFrequency, pruningDays]);
 
   const rows = useMemo(
     () =>
@@ -66,7 +72,8 @@ export function AddPlantCarePlanSection({
         wateringFrequency,
         fertilisingEnabled,
         fertilisingFrequency,
-        ...(showPruning ? { pruningEnabled, pruningFrequency } : {}),
+        pruningEnabled,
+        pruningFrequency: pruningDays === null ? '' : String(pruningDays),
         ...(growthStage ? { growthStage } : {}),
         ...(profile?.lifecycle ? { lifecycle: profile.lifecycle } : {}),
       }),
@@ -79,9 +86,8 @@ export function AddPlantCarePlanSection({
       wateringFrequency,
       fertilisingEnabled,
       fertilisingFrequency,
-      showPruning,
       pruningEnabled,
-      pruningFrequency,
+      pruningDays,
       growthStage,
       profile,
     ]
@@ -131,7 +137,7 @@ export function AddPlantCarePlanSection({
           <View style={addFormStyles.reviewFooterHint}>
             <Ionicons name="create-outline" size={14} color={theme.textTertiary} />
             <Text style={addFormStyles.reviewFooterHintText}>
-              You can adjust watering and feeding schedules later from Edit Plant.
+              You can adjust watering, feeding and pruning schedules later from Edit Plant.
             </Text>
           </View>
         </View>
