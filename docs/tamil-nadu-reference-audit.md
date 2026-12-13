@@ -861,3 +861,40 @@ Watermelon, Muskmelon and Ivy Gourd were already on 3, which matches the cucurbi
   tips and their intervals. The drumstick and gourd intervals have no source either way.
 - **Taro's `waterRequirement: 'high'`** now sits beside a 20-day interval. The label was not
   part of this audit.
+
+## Watering and pruning schedules: greens, 13 December 2026
+
+Batch 2 of the schedule audit. Same source and conversion rule as the vegetable batch above.
+Where TNAU's organic package is silent and only a *conventional* TNAU page gives an interval,
+the user chose to record that figure here as a gap and keep the app value. Conventional figures
+are for field furrow irrigation (TNAU puts tomato at weekly there, against the organic package's
+2–3 days), so applying them to hand-watered beds would under-water.
+
+### Changed
+
+| Plant | Old → new base | Summer / Winter | TNAU wording |
+| --- | --- | --- | --- |
+| Amaranthus | 1 → 3 | 2 / 3 days | Organic POP: "During summer, irrigate at intervals of 2 to 3 days" |
+
+Amaranthus had been watered daily all year.
+
+### Gaps (left unchanged)
+
+- **Fenugreek** (base 1, daily): only TNAU's conventional
+  [fenugreek page](https://agritech.tnau.ac.in/horticulture/horti_spice%20crops_fenugreek.html)
+  gives an interval: "First irrigation is given immediately after sowing, second on the third day
+  and subsequently at 7 - 10 days intervals." By the rule above it is not applied. Daily watering
+  is still more often than any TNAU figure.
+- **Pasalai Keerai** (Basella): the 2020 crop production guide's Basella entry sits near a line on
+  "protective irrigation in basins during December - May at 10 days interval", but the PDF's
+  layout does not show which crop that line belongs to, and the guide is conventional anyway.
+- **Agathi**: TNAU mentions it only as a living standard for betel vine, "topped off" at 4 m. That
+  does not bear on pollarding it for keerai, so its pruning entry stands.
+- **No TNAU source at all**: Palak, Water Spinach, Ponnanganni Keerai, Manathakkali Keerai,
+  Mustard Greens, Vallarai Keerai, Purslane, Roselle, False Daisy, Madras Pea Pumpkin. Their
+  watering, and the recurring cut-back intervals on Palak (14), Water Spinach (25), Ponnanganni
+  (30) and Vallarai (60), have no source either way.
+- **Pruning tips**: the shared greens tips ("pinch flowering tips to extend leaf harvest") were
+  checked against each crop and left. Nothing in the sources contradicts them for leaf-harvested
+  greens. Roselle grown for its calyces is the exception: there, pinching flowers costs the crop.
+  The catalog files it as a leaf green, so the tip stands.

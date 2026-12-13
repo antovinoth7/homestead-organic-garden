@@ -4670,7 +4670,7 @@ exports[`data registry snapshots care profiles and pruning defaults for every va
       "tamilName": "அரைக்கீரை",
       "taxonomicFamily": "Amaranthaceae",
       "waterRequirement": "high",
-      "wateringFrequencyDays": 1,
+      "wateringFrequencyDays": 3,
       "waterloggingTolerance": "low",
     },
     "pruning": {

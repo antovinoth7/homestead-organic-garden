@@ -181,7 +181,8 @@ export const VEGETABLE_OVERRIDES_1: Record<string, PlantCareProfile> = {
   },
   [buildProfileKey('spinach', 'Amaranthus')]: {
     waterRequirement: 'high',
-    wateringFrequencyDays: 1,
+    // TNAU Organic POP (amaranth): "During summer, irrigate at intervals of 2 to 3 days" → 2 days in summer.
+    wateringFrequencyDays: 3,
     fertilisingFrequencyDays: 10,
     sunlight: 'partial_sun',
     soilType: 'garden_soil',
