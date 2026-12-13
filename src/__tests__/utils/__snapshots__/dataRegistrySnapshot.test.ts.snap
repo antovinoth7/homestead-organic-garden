@@ -1873,6 +1873,8 @@ exports[`data registry snapshots care profiles and pruning defaults for every va
       },
       "description": "King of fruits — long-lived tropical tree bearing sweet, aromatic drupes. Grafted saplings fruit in 3–5 years; withhold water before flowering for better yields in Kanyakumari.",
       "droughtTolerance": "medium",
+      "establishmentWateringFrequencyDays": 1,
+      "establishmentYears": 2,
       "feedingIntensity": "heavy",
       "fertilisingFrequencyDays": 60,
       "floweringStartMonth": 12,

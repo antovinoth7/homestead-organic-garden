@@ -128,6 +128,15 @@ the variety, then the plant type.
   space type (`wateringMultipliers`), rounded, minimum 1 day. The multiplier
   applied at a completion is stored on the plant (`last_watering_multiplier`), so
   a cycle keeps the length it was given when the calendar crosses a season.
+- **Young trees** water on their profile's establishment schedule
+  (`establishmentWateringFrequencyDays` for `establishmentYears` from planting)
+  before the bearing interval applies. `wateringBaseForAge` in
+  `utils/plantWatering.ts` is the one place that decides: the Care Plan due date,
+  Today's status and the completion schedule all read the base through it, and the
+  season multiplier then applies as usual. It only ever shortens the interval. A
+  farmer's own shorter interval is kept, and `frequency_days` keeps the bearing
+  figure. Mango is the first profile with one (TNAU: grafts "every day" for two
+  years, bearing trees every 10 days after fruit set).
 - **Pruning** is the bare interval: no season multiplier.
 - **One calendar.** Due dates are farm (IST) date keys. The season a watering
   falls in and the "days since watered" count behind Today's status are both read

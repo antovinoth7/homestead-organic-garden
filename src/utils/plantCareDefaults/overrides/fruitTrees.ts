@@ -36,6 +36,11 @@ export const FRUIT_TREE_OVERRIDES: Record<string, PlantCareProfile> = {
   [buildProfileKey('fruit_tree', 'Mango')]: {
     waterRequirement: 'medium',
     wateringFrequencyDays: 7,
+    // TNAU Organic POP: "young plants upto 2 years should be watered regularly. The
+    // newly planted grafts need about 25-30 l of water every day." Daily is the only
+    // figure given.
+    establishmentWateringFrequencyDays: 1,
+    establishmentYears: 2,
     fertilisingFrequencyDays: 60,
     pruningFrequencyDays: 365,
     sunlight: 'full_sun',

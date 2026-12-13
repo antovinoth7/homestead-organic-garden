@@ -1,4 +1,8 @@
-import { buildCarePlanRows, scheduledPruningDays } from '@/utils/carePlanDisplay';
+import {
+  buildCarePlanRows,
+  establishmentSchedule,
+  scheduledPruningDays,
+} from '@/utils/carePlanDisplay';
 import type { CarePlanInput, CarePlanRow } from '@/utils/carePlanDisplay';
 import { getPlantCareProfile } from '@/utils/plantCareDefaults';
 
@@ -132,5 +136,37 @@ describe('scheduledPruningDays', () => {
 
   it('ignores an unusable entry and falls back', () => {
     expect(scheduledPruningDays(true, '0', 'Tomato', 'vegetable')).toBe(21);
+  });
+});
+
+describe('watering row for a tree with an establishment schedule', () => {
+  it('says how a young tree is watered instead of repeating the bearing interval', () => {
+    const row = rowByKey(
+      { ...baseInput, wateringFrequency: '17', establishment: { days: 1, years: 2 } },
+      'watering'
+    );
+    expect(row.value).toBe('Every 17 days');
+    expect(row.detail).toBe('Young trees: every day for the first 2 years');
+    expect(
+      rowByKey({ ...baseInput, establishment: { days: 3, years: 1 } }, 'watering').detail
+    ).toBe('Young trees: every 3 days for the first year');
+  });
+
+  it('says nothing about young trees when watering is off', () => {
+    const row = rowByKey(
+      { ...baseInput, wateringEnabled: false, establishment: { days: 1, years: 2 } },
+      'watering'
+    );
+    expect(row.detail).toBeUndefined();
+  });
+
+  it('reads the schedule off a profile only when both fields are set', () => {
+    expect(establishmentSchedule(getPlantCareProfile('Mango', 'fruit_tree'))).toEqual({
+      days: 1,
+      years: 2,
+    });
+    expect(establishmentSchedule(getPlantCareProfile('Tomato', 'vegetable'))).toBeUndefined();
+    expect(establishmentSchedule({ establishmentWateringFrequencyDays: 1 })).toBeUndefined();
+    expect(establishmentSchedule(null)).toBeUndefined();
   });
 });

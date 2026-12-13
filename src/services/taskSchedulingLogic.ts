@@ -10,7 +10,7 @@ import {
 } from '@/utils/farmDate';
 import { HARVEST_TASK_TYPES } from '@/utils/harvestStats';
 import { getCoconutAgeInfo, isPlantArchived } from '@/utils/plantHelpers';
-import { getEffectiveWateringIntervalDays } from '@/utils/plantWatering';
+import { getEffectiveWateringIntervalDays, wateringBaseForAge } from '@/utils/plantWatering';
 
 /**
  * Pure care-task scheduling logic (no Firestore) — extracted from `tasks.ts`
@@ -206,8 +206,11 @@ export const computeScheduleAfterCompletion = (
     // raw interval — there is no growing space to season-adjust for.
     const spaceType = plant?.space_type ?? (template.bed_id ? 'bed' : null);
     if (spaceType) {
+      // A young tree waters on its establishment interval (see wateringBaseForAge);
+      // frequency_days keeps the bearing figure the farmer set.
+      const base = plant ? wateringBaseForAge(plant, frequencyDays, doneAt) : frequencyDays;
       wateringMultiplier = getWateringFrequencyMultiplier(spaceType, undefined, doneAt);
-      effectiveDays = Math.max(1, Math.round(frequencyDays * wateringMultiplier));
+      effectiveDays = Math.max(1, Math.round(base * wateringMultiplier));
     }
   }
 

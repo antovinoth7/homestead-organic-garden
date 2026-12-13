@@ -8,6 +8,7 @@ import {
 } from '@/utils/seasonHelpers';
 import { getSeasonIconKey } from '@/config/iconRegistry';
 import { calendarDaysBetweenKeys, farmDateKey, farmToday } from '@/utils/farmDate';
+import { getPlantCareProfile } from '@/utils/plantCareDefaults';
 
 /**
  * Whether a plant is due/overdue for watering, and why. Single source of truth
@@ -52,6 +53,50 @@ function scheduleReferenceDate(plant: Plant, now: number): Date {
   return new Date(now);
 }
 
+/** Days in a year, for counting an establishment period in whole days. */
+const DAYS_PER_YEAR = 365.25;
+
+/**
+ * Whether `plant` is still inside its profile's establishment period at `at`,
+ * and if so the establishment interval. Null when the profile has no
+ * establishment schedule, the plant has no usable planting (or creation) date,
+ * or the period has passed.
+ */
+export function establishmentWateringDays(plant: Plant, at: Date): number | null {
+  const profile = getPlantCareProfile(plant.plant_variety ?? '', plant.plant_type);
+  const days = profile?.establishmentWateringFrequencyDays;
+  const years = profile?.establishmentYears;
+  if (!days || days <= 0 || !years || years <= 0) return null;
+
+  const plantedKey = farmDateKey(plant.planting_date ?? plant.created_at ?? '');
+  const atKey = farmDateKey(at);
+  if (!plantedKey || !atKey) return null;
+  const ageDays = calendarDaysBetweenKeys(plantedKey, atKey);
+  if (ageDays === null || ageDays < 0 || ageDays >= Math.round(years * DAYS_PER_YEAR)) {
+    return null;
+  }
+  return days;
+}
+
+/**
+ * The base watering interval for this plant's age at `at`.
+ *
+ * TNAU waters young trees far more often than bearing ones (mango: grafts
+ * "every day" for the first two years, grown trees every 10 days after fruit
+ * set). The plant stores one interval, the bearing figure, so while a tree is
+ * inside its profile's establishment period the base drops to the
+ * establishment interval. It never rises: a farmer who set a shorter interval
+ * keeps it, and switching watering off is `watering_enabled`'s job.
+ *
+ * Every watering schedule reads its base through here (the Care Plan due date,
+ * Today's status, and the completion schedule), so all three agree on a young
+ * tree's cycle.
+ */
+export function wateringBaseForAge(plant: Plant, baseDays: number, at: Date): number {
+  const young = establishmentWateringDays(plant, at);
+  return young === null ? baseDays : Math.min(baseDays, young);
+}
+
 /**
  * Effective days between waterings: the user-configured base interval scaled by
  * the multiplier in force when the plant was last watered.
@@ -71,6 +116,9 @@ function scheduleReferenceDate(plant: Plant, now: number): Date {
  * `baseDays` overrides the plant's own interval. Care-task sync passes the
  * interval it resolved, which may be a plant-type default the plant document
  * does not store.
+ *
+ * A young tree's base is read for its age on the day the cycle was set, the
+ * same day the multiplier is read for (see `wateringBaseForAge`).
  */
 export function getEffectiveWateringIntervalDays(
   plant: Plant,
@@ -78,18 +126,16 @@ export function getEffectiveWateringIntervalDays(
   baseDays?: number
 ): number | null {
   if (plant.watering_enabled === false) return null;
-  const base = Number(baseDays ?? plant.watering_frequency_days);
-  if (!Number.isFinite(base) || base <= 0) return null;
+  const configured = Number(baseDays ?? plant.watering_frequency_days);
+  if (!Number.isFinite(configured) || configured <= 0) return null;
 
+  const reference = scheduleReferenceDate(plant, now);
+  const base = wateringBaseForAge(plant, configured, reference);
   const recorded = plant.last_watering_multiplier;
   const multiplier =
     typeof recorded === 'number' && Number.isFinite(recorded) && recorded > 0
       ? recorded
-      : getWateringFrequencyMultiplier(
-          plant.space_type,
-          undefined,
-          scheduleReferenceDate(plant, now)
-        );
+      : getWateringFrequencyMultiplier(plant.space_type, undefined, reference);
 
   return Math.max(1, Math.round(base * multiplier));
 }
@@ -159,9 +205,14 @@ export function describeWateringCycle(
     case 'dry':
       return { iconKey: 'weather.clear', text: `${cycle} — little rain forecast` };
     default: {
+      const setOn = scheduleReferenceDate(plant, now);
+      const young = establishmentWateringDays(plant, setOn);
+      if (young !== null && young < base) {
+        return { iconKey: 'growth.seedling', text: `${cycle} — young tree` };
+      }
       // Read on the farm calendar, as the multiplier itself is, so the label
       // never names a different season from the one that set the cycle.
-      const reference = farmToday(scheduleReferenceDate(plant, now));
+      const reference = farmToday(setOn);
       return {
         iconKey: getSeasonIconKey(getCurrentSeason(reference)),
         text: `${cycle} — ${shortenSeasonLabel(getSeasonLabel(reference))}`,

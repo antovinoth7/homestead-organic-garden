@@ -43,6 +43,20 @@ describe.each(plants)('$label', ({ profile, pruning }) => {
     expect(days).toBeLessThanOrEqual(30);
   });
 
+  it('gives a young-tree watering schedule whole, and more often than the bearing one', () => {
+    // Both fields or neither: `wateringBaseForAge` ignores half a schedule, so a
+    // lone field would be a silent no-op.
+    const days = profile?.establishmentWateringFrequencyDays;
+    const years = profile?.establishmentYears;
+    expect(days === undefined).toBe(years === undefined);
+    if (days === undefined || years === undefined) return;
+    expect(Number.isInteger(days)).toBe(true);
+    expect(days).toBeGreaterThanOrEqual(1);
+    expect(days).toBeLessThan(profile?.wateringFrequencyDays ?? 0);
+    expect(years).toBeGreaterThan(0);
+    expect(years).toBeLessThanOrEqual(10);
+  });
+
   it('prunes on a whole-day interval of 7–365 days, or not at all', () => {
     const days = profile?.pruningFrequencyDays;
     if (days === undefined) return;

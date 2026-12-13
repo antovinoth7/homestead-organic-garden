@@ -12,6 +12,8 @@ import {
   getEffectiveWateringIntervalDays,
   getPlantWaterStatus,
   describeWateringCycle,
+  establishmentWateringDays,
+  wateringBaseForAge,
 } from '@/utils/plantWatering';
 import { computeScheduleAfterCompletion } from '@/services/taskSchedulingLogic';
 import { setActiveZone } from '@/config/zones';
@@ -225,5 +227,103 @@ describe('farm calendar, whatever the device timezone', () => {
     });
     expect(getEffectiveWateringIntervalDays(plant, JAN_01)).toBe(3);
     expect(describeWateringCycle(plant, 'water', 3, JAN_01)).toBeNull();
+  });
+});
+
+/**
+ * Young trees water on their profile's establishment schedule. Mango: base 17
+ * (bearing trees every 10 days in summer), and "every day" for the first two
+ * years after planting. Every case below is a ground plant on Kanyakumari's
+ * Winter (1.0×) multiplier unless it says otherwise, so the base is the cycle.
+ */
+describe('establishment watering for young trees', () => {
+  const mango = (overrides: Partial<Plant> = {}): Plant =>
+    makePlant({
+      plant_type: 'fruit_tree',
+      plant_variety: 'Mango',
+      space_type: 'ground',
+      watering_frequency_days: 17,
+      planting_date: '2026-01-10T08:00:00+05:30',
+      ...overrides,
+    });
+  const at = (iso: string): Date => new Date(`${iso}T12:00:00+05:30`);
+
+  it('uses the establishment interval inside the period', () => {
+    expect(establishmentWateringDays(mango(), at('2027-01-15'))).toBe(1);
+    expect(wateringBaseForAge(mango(), 17, at('2027-01-15'))).toBe(1);
+  });
+
+  it('switches to the bearing interval once the period is over', () => {
+    // Planted 10 Jan 2026; two years is 731 days on, 11 Jan 2028.
+    expect(wateringBaseForAge(mango(), 17, at('2028-01-10'))).toBe(1);
+    expect(wateringBaseForAge(mango(), 17, at('2028-01-11'))).toBe(17);
+  });
+
+  it('never lengthens an interval the farmer set shorter', () => {
+    expect(wateringBaseForAge(mango(), 1, at('2028-06-01'))).toBe(1);
+  });
+
+  it('falls back to the creation date with no planting date', () => {
+    const noPlantingDate = mango({ planting_date: null, created_at: '2026-01-10T08:00:00Z' });
+    expect(wateringBaseForAge(noPlantingDate, 17, at('2027-01-15'))).toBe(1);
+  });
+
+  it('leaves plants without an establishment schedule alone', () => {
+    const tomato = makePlant({ plant_variety: 'Tomato', planting_date: '2026-12-01' });
+    expect(establishmentWateringDays(tomato, at('2026-12-10'))).toBeNull();
+    expect(wateringBaseForAge(tomato, 3, at('2026-12-10'))).toBe(3);
+  });
+
+  it('feeds the Care Plan interval and Today status alike', () => {
+    // Watered 13 Jan 2027 in Winter; checked two days later.
+    const watered = mango({ last_watered_date: '2027-01-13T07:00:00+05:30' });
+    expect(getEffectiveWateringIntervalDays(watered, Date.parse('2027-01-15T12:00:00+05:30'))).toBe(
+      1
+    );
+    expect(getPlantWaterStatus(watered, Date.parse('2027-01-15T12:00:00+05:30')).reason).toBe(
+      'overdue'
+    );
+    // The same watering on a bearing tree is nowhere near due.
+    const bearing = mango({
+      planting_date: '2020-01-10T08:00:00+05:30',
+      last_watered_date: '2027-01-13T07:00:00+05:30',
+    });
+    expect(getEffectiveWateringIntervalDays(bearing, Date.parse('2027-01-15T12:00:00+05:30'))).toBe(
+      17
+    );
+    expect(getPlantWaterStatus(bearing, Date.parse('2027-01-15T12:00:00+05:30')).overdue).toBe(
+      false
+    );
+  });
+
+  it('schedules the next watering on the establishment interval at completion', () => {
+    const template = makeTaskTemplate({ task_type: 'water', frequency_days: 17 });
+    const young = computeScheduleAfterCompletion(template, mango(), at('2027-01-15'));
+    expect(young.effectiveDays).toBe(1);
+    expect(young.nextDueAt && farmDateKey(young.nextDueAt)).toBe('2027-01-16');
+
+    // NE monsoon stretches it (ground ×3) exactly as it does any other cycle.
+    expect(computeScheduleAfterCompletion(template, mango(), at('2026-11-15')).effectiveDays).toBe(
+      3
+    );
+
+    // A bearing tree in summer: 17 × 0.6 = 10.2 → TNAU's 10 days after fruit set.
+    const bearing = mango({ planting_date: '2020-01-10T08:00:00+05:30' });
+    expect(computeScheduleAfterCompletion(template, bearing, at('2026-04-15')).effectiveDays).toBe(
+      10
+    );
+  });
+
+  it('explains a young tree’s short cycle on the Care Plan card', () => {
+    const watered = mango({
+      last_watered_date: '2027-01-13T07:00:00+05:30',
+      last_watering_multiplier: 1,
+    });
+    expect(
+      describeWateringCycle(watered, 'water', 17, Date.parse('2027-01-14T12:00:00+05:30'))
+    ).toEqual({
+      iconKey: 'growth.seedling',
+      text: '1 day this cycle — young tree',
+    });
   });
 });

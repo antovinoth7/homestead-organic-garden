@@ -29,6 +29,8 @@ jest.mock('@/utils/firestoreTimeout', () => ({
 const EVERY_CARE_FIELD: Required<PlantCareProfile> = {
   waterRequirement: 'high',
   wateringFrequencyDays: 3,
+  establishmentWateringFrequencyDays: 1,
+  establishmentYears: 2,
   wateringEnabled: true,
   fertilisingFrequencyDays: 14,
   fertilisingEnabled: false,

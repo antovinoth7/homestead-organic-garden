@@ -3,6 +3,7 @@ import type { Ionicons } from '@expo/vector-icons';
 import type {
   FertiliserType,
   GrowthStage,
+  PlantCareProfile,
   PlantLifecycle,
   PlantType,
   SoilType,
@@ -68,6 +69,8 @@ export interface CarePlanInput {
   fertilisingFrequency: string;
   pruningEnabled?: boolean;
   pruningFrequency?: string;
+  /** A young tree's schedule (`establishmentWateringFrequencyDays` / `establishmentYears`). */
+  establishment?: { days: number; years: number };
   growthStage?: GrowthStage;
   lifecycle?: PlantLifecycle;
 }
@@ -84,6 +87,33 @@ const scheduleDetail = (enabled: boolean, frequency: string): string | undefined
   const label = getFrequencyLabel(frequency);
   // "Every N days" would duplicate the value line; only surface friendly names.
   return label && !label.startsWith('Every') ? label : undefined;
+};
+
+/** A profile's young-tree watering schedule, or undefined when it has none (needs both fields). */
+export function establishmentSchedule(
+  profile: Pick<
+    PlantCareProfile,
+    'establishmentWateringFrequencyDays' | 'establishmentYears'
+  > | null
+): CarePlanInput['establishment'] {
+  const days = profile?.establishmentWateringFrequencyDays;
+  const years = profile?.establishmentYears;
+  return days && years ? { days, years } : undefined;
+}
+
+/**
+ * The watering row's second line. A tree with an establishment schedule is
+ * watered on that for its first years, not the interval on the value line,
+ * which is the bearing figure — so say so instead of naming the interval again.
+ */
+const wateringDetail = (input: CarePlanInput): string | undefined => {
+  const young = input.establishment;
+  if (input.wateringEnabled && young) {
+    const cadence = young.days === 1 ? 'every day' : `every ${young.days} days`;
+    const period = young.years === 1 ? 'year' : `${young.years} years`;
+    return `Young trees: ${cadence} for the first ${period}`;
+  }
+  return scheduleDetail(input.wateringEnabled, input.wateringFrequency);
 };
 
 /** Builds the read-only care-plan rows shown in the wizard Review step and the edit form. */
@@ -110,7 +140,7 @@ export function buildCarePlanRows(input: CarePlanInput): CarePlanRow[] {
         input.wateringFrequency,
         'No task · rain-fed or manual'
       ),
-      detail: scheduleDetail(input.wateringEnabled, input.wateringFrequency),
+      detail: wateringDetail(input),
     },
     {
       key: 'feeding',

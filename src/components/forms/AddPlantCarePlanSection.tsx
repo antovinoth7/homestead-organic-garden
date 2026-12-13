@@ -4,7 +4,11 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { PlantFormStateReturn } from '@/hooks/usePlantFormState';
 import { createAddFormStyles } from '@/styles/plantAddFormStyles';
 import { CarePlanSummary } from './CarePlanSummary';
-import { buildCarePlanRows, scheduledPruningDays } from '@/utils/carePlanDisplay';
+import {
+  buildCarePlanRows,
+  establishmentSchedule,
+  scheduledPruningDays,
+} from '@/utils/carePlanDisplay';
 import { getPlantCareProfile } from '@/utils/plantCareDefaults';
 import { CATEGORY_FULL_LABELS } from '@/utils/plantLabels';
 
@@ -74,6 +78,7 @@ export function AddPlantCarePlanSection({
         fertilisingFrequency,
         pruningEnabled,
         pruningFrequency: pruningDays === null ? '' : String(pruningDays),
+        establishment: establishmentSchedule(profile),
         ...(growthStage ? { growthStage } : {}),
         ...(profile?.lifecycle ? { lifecycle: profile.lifecycle } : {}),
       }),

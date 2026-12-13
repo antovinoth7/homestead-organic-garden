@@ -750,6 +750,16 @@ export interface PlantCatalog {
 export interface PlantCareProfile {
   waterRequirement: WaterRequirement;
   wateringFrequencyDays?: number;
+  /**
+   * Watering interval for a young tree, used until it is `establishmentYears`
+   * old (counted from planting). TNAU waters many trees on two schedules —
+   * mango grafts "every day" for the first two years, bearing trees every 10
+   * days — and `wateringFrequencyDays` is the bearing figure. Both or neither.
+   * See `wateringBaseForAge` in `utils/plantWatering.ts`.
+   */
+  establishmentWateringFrequencyDays?: number;
+  /** Years from planting that `establishmentWateringFrequencyDays` applies for. */
+  establishmentYears?: number;
   wateringEnabled?: boolean;
   fertilisingFrequencyDays?: number;
   fertilisingEnabled?: boolean;
