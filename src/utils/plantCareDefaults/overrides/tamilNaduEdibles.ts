@@ -535,7 +535,8 @@ export const TAMIL_NADU_EDIBLE_FRUIT_TREE_OVERRIDES: Record<string, PlantCarePro
     waterRequirement: 'medium',
     wateringFrequencyDays: 4,
     fertilisingFrequencyDays: 45,
-    pruningFrequencyDays: 180,
+    // TNAU Organic POP (citrus): "a yearly pruning is essential to maintain light and air penetration".
+    pruningFrequencyDays: 365,
     sunlight: 'full_sun',
     soilType: 'sandy_loam',
     preferredFertiliser: 'vermicompost',

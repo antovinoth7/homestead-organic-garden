@@ -979,3 +979,42 @@ winter (6) fall inside TNAU's range.
   unchanged.
 - **No source**: Crossandra (the FAQ covers yield and nematodes only), Ixora ("stands frequent
   pruning", no schedule), Aavaram, and watering for every flower except Jasmine and Marigold.
+
+## Watering and pruning schedules: fruit trees, 13 December 2026
+
+Batch 5 of the schedule audit. The organic package covers Mango, Banana, Pineapple, Citrus,
+Cashew and Cocoa. Its mango guidance is age-dependent, and the user chose to build age-aware
+watering rather than pick one age: see `docs/DOMAIN_LOGIC.md` → Care schedules → Young trees.
+
+### Changed
+
+| Plant | Field | Old → new | TNAU Organic POP wording |
+| --- | --- | --- | --- |
+| Mango | watering base | 7 → 17 (summer 10) | "Irrigating the grown up trees after fruit set at 10-days interval increases their yield" |
+| Mango | young-tree watering | none → every day for 2 years | "young plants upto 2 years should be watered regularly. The newly planted grafts need about 25-30 l of water every day" |
+| Mango | pruning window; tips | Jan–Feb → Aug–Sep | "weak shoots are trimmed to retain two healthy shoots during August- September annually"; internal branches "once in three years"; "Flowering should not be allowed upto three years"; remove rootstock sprouts and low branches |
+| Banana | watering base | 2 → 5 (summer 3) | "During summer months, irrigate once in three days" |
+| Pineapple | watering base | 7 → 23 (summer 14) | "providing irrigation in summer months at two weeks intervals" |
+| Pineapple | tips | fruit-tree default → ratoon practice | "chopping the side leaves of the mother plant … suckers retained should be limited to one or two per mother plant. Excess suckers … should be removed" |
+| Lemon, Sweet Lime, Citron | pruning interval | 180 → 365 | Citrus: "a yearly pruning is essential to maintain light and air penetration"; height "no more than twice the planting distance in the row" (added as a Lemon tip) |
+| Cashew | shaping; window | three or four limbs, Jun–Jul → single stem to 0.75–1 m, May–Jun | "maintaining a single stem up to 0.75-1.00 m"; general pruning "at least once in 2-3 years … during May / June"; panicles removed in years 1–2 |
+| Cocoa | tips | fruit-tree default → single-tier chupon control | one tier at a convenient height, then "further vertical growth is arrested through periodical removal of chupons" |
+
+"Daily" is the only figure TNAU gives for young mango; "regularly" for the rest of the first two
+years has no number, so the daily figure covers the whole period. The season multiplier still
+applies to it (three days in a ground bed in the NE monsoon).
+
+Cashew's "once in 2–3 years" is longer than the integrity limit of 365 days, and "at least" makes
+yearly acceptable, so its interval stays at 365.
+
+### Gaps (left unchanged)
+
+- **Watering, no organic figure**: every other fruit tree, including Citrus ("regular, moderate
+  irrigation"), Cashew, Cocoa, Nutmeg and Arecanut. Guava, Papaya, Jackfruit, Sapota, Jamun,
+  Tamarind and the rest have no organic-package section at all.
+- **Young-tree schedules for other trees**: only mango has a TNAU establishment figure here, so
+  no other profile carries one yet.
+- **Pruning, no source**: Guava, Papaya ("no branch pruning" with a 180-day interval for dried
+  leaves), Jackfruit, Amla, Pomegranate and the other trees without a section.
+- **The edit form** shows only the bearing interval in its watering stepper. The add form's care
+  plan and the Care Plan card both show the young-tree schedule.

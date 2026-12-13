@@ -469,9 +469,22 @@ const PRUNING_INFO_BY_VARIETY: Record<string, PruningInfo> = {
   },
 
   // Fruit trees
+  // TNAU Organic POP: remove rootstock sprouts and low-lying branches; "for
+  // internal branches, pruning may be done during August- September, once in
+  // three years"; "weak shoots are trimmed to retain two healthy shoots during
+  // August- September annually"; "Flowering should not be allowed upto three
+  // years." The old Jan–Feb shaping window had no source.
   [buildProfileKey('fruit_tree', 'Mango')]: {
-    tips: ['Remove water sprouts and dead wood', 'Tip-prune after harvest for new flush'],
-    shapePruning: { tip: 'Shape young tree to 3–4 main branches', months: 'Jan–Feb' },
+    tips: [
+      'Remove rootstock sprouts and low-lying branches',
+      'Thin the internal branches once every three years',
+      'Remove overlapping, crossing, diseased and dried branches',
+      'Remove all flowers for the first three years',
+    ],
+    shapePruning: {
+      tip: 'Trim crowded terminal shoots, keeping two healthy ones',
+      months: 'Aug–Sep',
+    },
     flowerPruning: { tip: 'Thin excess flower panicles for bigger fruits', months: 'Jan–Mar' },
   },
   [buildProfileKey('fruit_tree', 'Guava')]: {
@@ -494,8 +507,15 @@ const PRUNING_INFO_BY_VARIETY: Record<string, PruningInfo> = {
     tips: ['Remove dried outer leaf sheaths', 'Cut off suckers — keep only 1 follower'],
     flowerPruning: { tip: 'Remove male flower bud after last hand opens', months: 'When fruiting' },
   },
+  // Citrus — TNAU Organic POP: "a yearly pruning is essential to maintain light
+  // and air penetration … maintain the tree height at no more than twice the
+  // planting distance in the row."
   [buildProfileKey('fruit_tree', 'Lemon')]: {
-    tips: ['Remove thorny water sprouts', 'Thin dense inner canopy for sunlight'],
+    tips: [
+      'Remove thorny water sprouts',
+      'Thin dense inner canopy for sunlight',
+      'Keep the tree no taller than twice the in-row spacing',
+    ],
     shapePruning: { tip: 'Shape after main harvest', months: 'Feb–Mar' },
     flowerPruning: { tip: 'Thin excess blooms for larger fruits', months: 'Mar–Apr' },
   },
@@ -698,13 +718,24 @@ const PRUNING_INFO_BY_VARIETY: Record<string, PruningInfo> = {
     ],
     shapePruning: { tip: 'Open the centre once the framework is set', months: 'Aug–Sep' },
   },
+  // TNAU Organic POP: train "a single stem up to 0.75-1.00 m from ground level"
+  // by removing side shoots from the second year; remove the panicles in years
+  // 1–2 ("deblossoming"); in older trees remove "dried or dead wood, criss-cross
+  // branches, water shoots etc. … at least once in 2-3 years … during May / June".
   [buildProfileKey('fruit_tree', 'Cashew')]: {
     tips: [
-      'Remove dead wood and criss-crossing branches after harvest',
-      'Cut out shoots growing into the centre of the canopy',
+      'Remove rootstock sprouts below the graft joint through the first year',
+      'Remove dead wood, criss-cross branches and water shoots',
       'Keep the trunk clear to about a metre',
     ],
-    shapePruning: { tip: 'Shape to three or four main limbs while young', months: 'Jun–Jul' },
+    shapePruning: {
+      tip: 'Keep a single stem to 0.75–1 m, removing side shoots from the second year',
+      months: 'May–Jun',
+    },
+    flowerPruning: {
+      tip: 'Remove flower panicles so the young graft grows',
+      months: 'Years 1–2 only',
+    },
   },
   [buildProfileKey('fruit_tree', 'Wood Apple')]: {
     tips: [
@@ -726,6 +757,27 @@ const PRUNING_INFO_BY_VARIETY: Record<string, PruningInfo> = {
       'Remove only fully dried fronds — never cut green ones',
       'Never top a palm: the single growing point does not regrow',
       'Leave the crown alone entirely during tapping season',
+    ],
+  },
+  // TNAU Organic POP (pineapple ratoon): "chopping the side leaves of the mother
+  // plant … The suckers retained should be limited to one or two per mother
+  // plant. Excess suckers if any should be removed." No branches to thin, so
+  // the fruit-tree default did not apply.
+  [buildProfileKey('fruit_tree', 'Pineapple')]: {
+    tips: [
+      'After harvest, chop the side leaves of the mother plant',
+      'Keep one or two suckers per mother plant for the ratoon crop',
+      'Remove the excess suckers, then earth up',
+    ],
+  },
+  // TNAU Organic POP: keep one tier at a convenient height by nipping the fan
+  // branches and letting one chupon grow on; then "further vertical growth is
+  // arrested through periodical removal of chupons".
+  [buildProfileKey('fruit_tree', 'Cocoa')]: {
+    tips: [
+      'Keep a single tier of fan branches just above head height',
+      'Remove new upright shoots (chupons) regularly to stop it growing taller',
+      'Shape fan-shoot plants slowly — drastic early pruning checks growth',
     ],
   },
   [buildProfileKey('fruit_tree', 'Sweet Lime')]: {

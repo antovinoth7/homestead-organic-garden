@@ -5,7 +5,8 @@ export const FRUIT_TREE_OVERRIDES: Record<string, PlantCareProfile> = {
   // ── Fruit Trees (23) ─────────────────────────────────────────────────
   [buildProfileKey('fruit_tree', 'Banana')]: {
     waterRequirement: 'high',
-    wateringFrequencyDays: 2,
+    // TNAU Organic POP: "During summer months, irrigate once in three days" → 3 days in summer.
+    wateringFrequencyDays: 5,
     fertilisingFrequencyDays: 30,
     pruningFrequencyDays: 90,
     sunlight: 'full_sun',
@@ -35,7 +36,8 @@ export const FRUIT_TREE_OVERRIDES: Record<string, PlantCareProfile> = {
   },
   [buildProfileKey('fruit_tree', 'Mango')]: {
     waterRequirement: 'medium',
-    wateringFrequencyDays: 7,
+    // TNAU Organic POP: grown trees "after fruit set at 10-days interval" → 10 days in summer.
+    wateringFrequencyDays: 17,
     // TNAU Organic POP: "young plants upto 2 years should be watered regularly. The
     // newly planted grafts need about 25-30 l of water every day." Daily is the only
     // figure given.
@@ -138,7 +140,8 @@ export const FRUIT_TREE_OVERRIDES: Record<string, PlantCareProfile> = {
     waterRequirement: 'medium',
     wateringFrequencyDays: 4,
     fertilisingFrequencyDays: 45,
-    pruningFrequencyDays: 180,
+    // TNAU Organic POP (citrus): "a yearly pruning is essential to maintain light and air penetration".
+    pruningFrequencyDays: 365,
     sunlight: 'full_sun',
     soilType: 'garden_soil',
     preferredFertiliser: 'neem_cake',
@@ -584,7 +587,8 @@ export const FRUIT_TREE_OVERRIDES: Record<string, PlantCareProfile> = {
   },
   [buildProfileKey('fruit_tree', 'Pineapple')]: {
     waterRequirement: 'low',
-    wateringFrequencyDays: 7,
+    // TNAU Organic POP: "providing irrigation in summer months at two weeks intervals" → 14 days in summer.
+    wateringFrequencyDays: 23,
     fertilisingFrequencyDays: 30,
     pruningFrequencyDays: 180,
     sunlight: 'full_sun',
@@ -752,7 +756,8 @@ export const FRUIT_TREE_OVERRIDES: Record<string, PlantCareProfile> = {
     waterRequirement: 'medium',
     wateringFrequencyDays: 4,
     fertilisingFrequencyDays: 45,
-    pruningFrequencyDays: 180,
+    // TNAU Organic POP (citrus): "a yearly pruning is essential to maintain light and air penetration".
+    pruningFrequencyDays: 365,
     sunlight: 'full_sun',
     soilType: 'garden_soil',
     preferredFertiliser: 'vermicompost',

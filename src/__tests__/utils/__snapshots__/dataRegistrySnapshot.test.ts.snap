@@ -956,7 +956,7 @@ exports[`data registry snapshots care profiles and pruning defaults for every va
       "tamilName": "வாழை",
       "taxonomicFamily": "Musaceae",
       "waterRequirement": "high",
-      "wateringFrequencyDays": 2,
+      "wateringFrequencyDays": 5,
       "yearsToFirstHarvest": 1,
     },
     "pruning": {
@@ -1148,13 +1148,17 @@ exports[`data registry snapshots care profiles and pruning defaults for every va
       "yearsToFirstHarvest": 3,
     },
     "pruning": {
+      "flowerPruning": {
+        "months": "Years 1–2 only",
+        "tip": "Remove flower panicles so the young graft grows",
+      },
       "shapePruning": {
-        "months": "Jun–Jul",
-        "tip": "Shape to three or four main limbs while young",
+        "months": "May–Jun",
+        "tip": "Keep a single stem to 0.75–1 m, removing side shoots from the second year",
       },
       "tips": [
-        "Remove dead wood and criss-crossing branches after harvest",
-        "Cut out shoots growing into the centre of the canopy",
+        "Remove rootstock sprouts below the graft joint through the first year",
+        "Remove dead wood, criss-cross branches and water shoots",
         "Keep the trunk clear to about a metre",
       ],
     },
@@ -1259,7 +1263,7 @@ exports[`data registry snapshots care profiles and pruning defaults for every va
       "petToxicity": true,
       "plantingDepthCm": 25,
       "preferredFertiliser": "vermicompost",
-      "pruningFrequencyDays": 180,
+      "pruningFrequencyDays": 365,
       "scientificName": "Citrus medica",
       "soilPhRange": {
         "max": 7.5,
@@ -1334,8 +1338,9 @@ exports[`data registry snapshots care profiles and pruning defaults for every va
     },
     "pruning": {
       "tips": [
-        "Thin crowded inner branches",
-        "Remove dead or crossing wood",
+        "Keep a single tier of fan branches just above head height",
+        "Remove new upright shoots (chupons) regularly to stop it growing taller",
+        "Shape fan-shoot plants slowly — drastic early pruning checks growth",
       ],
     },
   },
@@ -1768,7 +1773,7 @@ exports[`data registry snapshots care profiles and pruning defaults for every va
       "petToxicity": true,
       "plantingDepthCm": 15,
       "preferredFertiliser": "neem_cake",
-      "pruningFrequencyDays": 180,
+      "pruningFrequencyDays": 365,
       "scientificName": "Citrus × limon",
       "soilPhRange": {
         "max": 6.5,
@@ -1795,6 +1800,7 @@ exports[`data registry snapshots care profiles and pruning defaults for every va
       "tips": [
         "Remove thorny water sprouts",
         "Thin dense inner canopy for sunlight",
+        "Keep the tree no taller than twice the in-row spacing",
       ],
     },
   },
@@ -1913,7 +1919,7 @@ exports[`data registry snapshots care profiles and pruning defaults for every va
       "tamilName": "மாம்பழம்",
       "taxonomicFamily": "Anacardiaceae",
       "waterRequirement": "medium",
-      "wateringFrequencyDays": 7,
+      "wateringFrequencyDays": 17,
       "yearsToFirstHarvest": 5,
     },
     "pruning": {
@@ -1922,12 +1928,14 @@ exports[`data registry snapshots care profiles and pruning defaults for every va
         "tip": "Thin excess flower panicles for bigger fruits",
       },
       "shapePruning": {
-        "months": "Jan–Feb",
-        "tip": "Shape young tree to 3–4 main branches",
+        "months": "Aug–Sep",
+        "tip": "Trim crowded terminal shoots, keeping two healthy ones",
       },
       "tips": [
-        "Remove water sprouts and dead wood",
-        "Tip-prune after harvest for new flush",
+        "Remove rootstock sprouts and low-lying branches",
+        "Thin the internal branches once every three years",
+        "Remove overlapping, crossing, diseased and dried branches",
+        "Remove all flowers for the first three years",
       ],
     },
   },
@@ -2351,13 +2359,14 @@ exports[`data registry snapshots care profiles and pruning defaults for every va
       "tamilName": "அன்னாசி",
       "taxonomicFamily": "Bromeliaceae",
       "waterRequirement": "low",
-      "wateringFrequencyDays": 7,
+      "wateringFrequencyDays": 23,
       "yearsToFirstHarvest": 2,
     },
     "pruning": {
       "tips": [
-        "Thin crowded inner branches",
-        "Remove dead or crossing wood",
+        "After harvest, chop the side leaves of the mother plant",
+        "Keep one or two suckers per mother plant for the ratoon crop",
+        "Remove the excess suckers, then earth up",
       ],
     },
   },
@@ -2653,7 +2662,7 @@ exports[`data registry snapshots care profiles and pruning defaults for every va
       "petToxicity": false,
       "plantingDepthCm": 25,
       "preferredFertiliser": "vermicompost",
-      "pruningFrequencyDays": 180,
+      "pruningFrequencyDays": 365,
       "scientificName": "Citrus limetta",
       "soilPhRange": {
         "max": 7.5,
