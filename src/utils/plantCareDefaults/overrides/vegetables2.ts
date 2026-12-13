@@ -4,7 +4,8 @@ import { buildProfileKey } from '@/utils/plantCareDefaults/profileKey';
 export const VEGETABLE_OVERRIDES_2: Record<string, PlantCareProfile> = {
   [buildProfileKey('vegetable', 'Cucumber')]: {
     waterRequirement: 'medium',
-    wateringFrequencyDays: 2,
+    // TNAU Organic POP: 2–3 days early, alternate days at flowering; ~3 days "more economical" → 2 days in summer.
+    wateringFrequencyDays: 3,
     fertilisingFrequencyDays: 14,
     sunlight: 'full_sun',
     soilType: 'garden_soil',
@@ -315,7 +316,8 @@ export const VEGETABLE_OVERRIDES_2: Record<string, PlantCareProfile> = {
   },
   [buildProfileKey('vegetable', 'Taro')]: {
     waterRequirement: 'high',
-    wateringFrequencyDays: 1,
+    // TNAU Organic POP (colocasia): "Subsequent irrigation may be given at 12-15 days intervals" → 12 days in summer.
+    wateringFrequencyDays: 20,
     fertilisingFrequencyDays: 30,
     sunlight: 'partial_sun',
     soilType: 'garden_soil',
@@ -371,7 +373,8 @@ export const VEGETABLE_OVERRIDES_2: Record<string, PlantCareProfile> = {
   },
   [buildProfileKey('vegetable', 'Sweet Potato')]: {
     waterRequirement: 'medium',
-    wateringFrequencyDays: 3,
+    // TNAU Organic POP: "once in 2 days for … 10 days after planting and thereafter once in 7-10 days" → 7 days in summer.
+    wateringFrequencyDays: 12,
     fertilisingFrequencyDays: 30,
     sunlight: 'full_sun',
     soilType: 'garden_soil',

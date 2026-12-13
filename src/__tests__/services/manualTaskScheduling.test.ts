@@ -7,6 +7,7 @@ import {
   resolveCareInterval,
 } from '@/services/taskSchedulingLogic';
 import { DEFAULT_PROFILES_BY_TYPE } from '@/utils/plantCareDefaults/typeDefaults';
+import { getPlantCareProfile } from '@/utils/plantCareDefaults';
 import type { PlantType } from '@/types/database.types';
 import { TASK_DUE_TIME_HOUR } from '@/utils/taskConstants';
 import { farmDateKey } from '@/utils/farmDate';
@@ -307,10 +308,12 @@ describe('resolveCareInterval', () => {
     }
   );
 
-  it('resolves for a known variety, which inherits its type defaults', () => {
+  it("resolves a known variety from its own profile, not the type's default", () => {
+    // Tomato carries its own (TNAU-sourced) interval, so a plant with no stored
+    // interval must get that, exactly as the add-plant form would have prefilled.
     const plant = makePlant({ plant_type: 'vegetable', plant_variety: 'Tomato' });
     expect(resolveCareInterval(plant, 'watering')).toBe(
-      DEFAULT_PROFILES_BY_TYPE.vegetable.wateringFrequencyDays
+      getPlantCareProfile('Tomato', 'vegetable')?.wateringFrequencyDays
     );
   });
 });

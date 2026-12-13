@@ -86,7 +86,8 @@ export const BED_VEGETABLE_OVERRIDES: Record<string, PlantCareProfile> = {
   },
   [buildProfileKey('vegetable', 'Ladies Finger')]: {
     waterRequirement: 'medium',
-    wateringFrequencyDays: 2,
+    // TNAU Organic POP (okra): "During summer, irrigate the crop at intervals of 2 to 3 days" → 2 days in summer.
+    wateringFrequencyDays: 3,
     fertilisingFrequencyDays: 14,
     pruningFrequencyDays: 30,
     sunlight: 'full_sun',
@@ -332,5 +333,4 @@ export const BED_VEGETABLE_OVERRIDES: Record<string, PlantCareProfile> = {
     feedingIntensity: 'medium',
     growthStageDurations: { seedling: 20, vegetative: 80, flowering: 20, mature: 30 },
   },
-
 };

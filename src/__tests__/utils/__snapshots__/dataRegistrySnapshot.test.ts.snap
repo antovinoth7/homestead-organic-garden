@@ -5748,13 +5748,13 @@ exports[`data registry snapshots care profiles and pruning defaults for every va
       "tamilName": "வெள்ளைப்பூசணி",
       "taxonomicFamily": "Cucurbitaceae",
       "waterRequirement": "medium",
-      "wateringFrequencyDays": 2,
+      "wateringFrequencyDays": 3,
     },
     "pruning": {
       "tips": [
-        "Remove yellowing lower leaves",
-        "Pinch tips to encourage branching",
-        "Cut diseased stems at the base",
+        "Spread dried twigs on the ground for the vine to trail on",
+        "Remove yellowing leaves from the vine base",
+        "Cut off damaged or diseased leaves",
       ],
     },
   },
@@ -5865,9 +5865,7 @@ exports[`data registry snapshots care profiles and pruning defaults for every va
     },
     "pruning": {
       "tips": [
-        "Remove yellowing lower leaves",
-        "Pinch tips to encourage branching",
-        "Cut diseased stems at the base",
+        "No pruning — thin seedlings to their final spacing instead",
       ],
     },
   },
@@ -5918,7 +5916,7 @@ exports[`data registry snapshots care profiles and pruning defaults for every va
       "tamilName": "பாகற்காய்",
       "taxonomicFamily": "Cucurbitaceae",
       "waterRequirement": "medium",
-      "wateringFrequencyDays": 2,
+      "wateringFrequencyDays": 3,
       "waterloggingTolerance": "low",
     },
     "pruning": {
@@ -5983,9 +5981,7 @@ exports[`data registry snapshots care profiles and pruning defaults for every va
     },
     "pruning": {
       "tips": [
-        "Remove yellowing lower leaves",
-        "Pinch tips to encourage branching",
-        "Cut diseased stems at the base",
+        "No pruning — a short crop harvested whole",
       ],
     },
   },
@@ -6036,13 +6032,13 @@ exports[`data registry snapshots care profiles and pruning defaults for every va
       "tamilName": "சுரைக்காய்",
       "taxonomicFamily": "Cucurbitaceae",
       "waterRequirement": "high",
-      "wateringFrequencyDays": 2,
+      "wateringFrequencyDays": 3,
     },
     "pruning": {
       "tips": [
-        "Remove yellowing lower leaves",
-        "Pinch tips to encourage branching",
-        "Cut diseased stems at the base",
+        "Spread dried twigs on the ground for the vine to trail on",
+        "Remove yellowing leaves from the vine base",
+        "Cut off damaged or diseased leaves",
       ],
     },
   },
@@ -6093,7 +6089,7 @@ exports[`data registry snapshots care profiles and pruning defaults for every va
       "tamilName": "கத்தரிக்காய்",
       "taxonomicFamily": "Solanaceae",
       "waterRequirement": "medium",
-      "wateringFrequencyDays": 2,
+      "wateringFrequencyDays": 3,
       "waterloggingTolerance": "low",
     },
     "pruning": {
@@ -6157,9 +6153,7 @@ exports[`data registry snapshots care profiles and pruning defaults for every va
     },
     "pruning": {
       "tips": [
-        "Remove yellowing lower leaves",
-        "Pinch tips to encourage branching",
-        "Cut diseased stems at the base",
+        "No pruning — remove only yellowing outer leaves",
       ],
     },
   },
@@ -6212,9 +6206,7 @@ exports[`data registry snapshots care profiles and pruning defaults for every va
     },
     "pruning": {
       "tips": [
-        "Remove yellowing lower leaves",
-        "Pinch tips to encourage branching",
-        "Cut diseased stems at the base",
+        "No pruning — remove only yellowing outer leaves",
       ],
     },
   },
@@ -6324,9 +6316,7 @@ exports[`data registry snapshots care profiles and pruning defaults for every va
     },
     "pruning": {
       "tips": [
-        "Remove yellowing lower leaves",
-        "Pinch tips to encourage branching",
-        "Cut diseased stems at the base",
+        "No pruning — thin seedlings to their final spacing instead",
       ],
     },
   },
@@ -6379,9 +6369,7 @@ exports[`data registry snapshots care profiles and pruning defaults for every va
     },
     "pruning": {
       "tips": [
-        "Remove yellowing lower leaves",
-        "Pinch tips to encourage branching",
-        "Cut diseased stems at the base",
+        "No pruning — remove only yellowing outer leaves",
       ],
     },
   },
@@ -6432,7 +6420,7 @@ exports[`data registry snapshots care profiles and pruning defaults for every va
       "tamilName": "மிளகாய்",
       "taxonomicFamily": "Solanaceae",
       "waterRequirement": "medium",
-      "wateringFrequencyDays": 2,
+      "wateringFrequencyDays": 3,
       "waterloggingTolerance": "low",
     },
     "pruning": {
@@ -6498,9 +6486,7 @@ exports[`data registry snapshots care profiles and pruning defaults for every va
     },
     "pruning": {
       "tips": [
-        "Remove yellowing lower leaves",
-        "Pinch tips to encourage branching",
-        "Cut diseased stems at the base",
+        "No pruning — hoe to keep the soil loose around the roots",
       ],
     },
   },
@@ -6556,9 +6542,9 @@ exports[`data registry snapshots care profiles and pruning defaults for every va
     },
     "pruning": {
       "tips": [
-        "Pinch tips after 4–5 leaf nodes",
+        "Prune back excess leafy growth — it improves flowering and pod set",
+        "Give yard-long types a trellis or pandal as soon as they start vining",
         "Harvest pods young to keep producing",
-        "Remove dried lower leaves",
       ],
     },
   },
@@ -6608,7 +6594,7 @@ exports[`data registry snapshots care profiles and pruning defaults for every va
       "tamilName": "வெள்ளரிக்காய்",
       "taxonomicFamily": "Cucurbitaceae",
       "waterRequirement": "medium",
-      "wateringFrequencyDays": 2,
+      "wateringFrequencyDays": 3,
       "waterloggingTolerance": "low",
     },
     "pruning": {
@@ -6670,15 +6656,16 @@ exports[`data registry snapshots care profiles and pruning defaults for every va
       "tamilName": "முருங்கை",
       "taxonomicFamily": "Moringaceae",
       "waterRequirement": "medium",
-      "wateringFrequencyDays": 4,
+      "wateringFrequencyDays": 12,
     },
     "pruning": {
       "shapePruning": {
-        "months": "May–Jun",
-        "tip": "Hard prune to 3–4 ft for rejuvenation",
+        "months": "After the harvest is over",
+        "tip": "Cut back to 90 cm for a ratoon crop in 4–5 months",
       },
       "tips": [
-        "Cut back to 3–4 ft after fruiting season",
+        "Pinch the seedling at about 75 cm to force side branches",
+        "Cut back to about 90 cm (3 ft) once the harvest is over",
         "Remove weak inner branches",
       ],
     },
@@ -6732,9 +6719,8 @@ exports[`data registry snapshots care profiles and pruning defaults for every va
     },
     "pruning": {
       "tips": [
-        "Remove yellowing lower leaves",
-        "Pinch tips to encourage branching",
-        "Cut diseased stems at the base",
+        "No pruning — the single leaf feeds the corm",
+        "Keep the pit mulched and weeded; earth up after weeding",
       ],
     },
   },
@@ -6787,9 +6773,7 @@ exports[`data registry snapshots care profiles and pruning defaults for every va
     },
     "pruning": {
       "tips": [
-        "Remove yellowing lower leaves",
-        "Pinch tips to encourage branching",
-        "Cut diseased stems at the base",
+        "No pruning — leave the green tops; they feed the bulb",
       ],
     },
   },
@@ -6900,9 +6884,8 @@ exports[`data registry snapshots care profiles and pruning defaults for every va
     },
     "pruning": {
       "tips": [
-        "Remove yellowing lower leaves",
-        "Pinch tips to encourage branching",
-        "Cut diseased stems at the base",
+        "No pruning — earth up about a month after sowing",
+        "Once pods start forming (40–45 days), do not disturb the soil",
       ],
     },
   },
@@ -7016,9 +6999,7 @@ exports[`data registry snapshots care profiles and pruning defaults for every va
     },
     "pruning": {
       "tips": [
-        "Remove yellowing lower leaves",
-        "Pinch tips to encourage branching",
-        "Cut diseased stems at the base",
+        "No pruning — remove only yellowing outer leaves",
       ],
     },
   },
@@ -7073,9 +7054,9 @@ exports[`data registry snapshots care profiles and pruning defaults for every va
     },
     "pruning": {
       "tips": [
-        "Remove yellowing lower leaves",
-        "Pinch tips to encourage branching",
-        "Cut diseased stems at the base",
+        "Trail pole types over a pandal, trellis or stakes as they start vining",
+        "Prune back excess leafy growth — it improves flowering and pod set",
+        "Pick pods young to keep the vine bearing",
       ],
     },
   },
@@ -7126,7 +7107,7 @@ exports[`data registry snapshots care profiles and pruning defaults for every va
       "tamilName": "வெண்டைக்காய்",
       "taxonomicFamily": "Malvaceae",
       "waterRequirement": "medium",
-      "wateringFrequencyDays": 2,
+      "wateringFrequencyDays": 3,
       "waterloggingTolerance": "low",
     },
     "pruning": {
@@ -7187,9 +7168,7 @@ exports[`data registry snapshots care profiles and pruning defaults for every va
     },
     "pruning": {
       "tips": [
-        "Remove yellowing lower leaves",
-        "Pinch tips to encourage branching",
-        "Cut diseased stems at the base",
+        "No pruning — remove only dead or yellowing leaves",
       ],
     },
   },
@@ -7243,9 +7222,7 @@ exports[`data registry snapshots care profiles and pruning defaults for every va
     },
     "pruning": {
       "tips": [
-        "Remove yellowing lower leaves",
-        "Pinch tips to encourage branching",
-        "Cut diseased stems at the base",
+        "No pruning — remove only dead or diseased leaves",
       ],
     },
   },
@@ -7357,9 +7334,7 @@ exports[`data registry snapshots care profiles and pruning defaults for every va
     },
     "pruning": {
       "tips": [
-        "Remove yellowing lower leaves",
-        "Pinch tips to encourage branching",
-        "Cut diseased stems at the base",
+        "No pruning — leave the green tops; they feed the bulb",
       ],
     },
   },
@@ -7469,9 +7444,7 @@ exports[`data registry snapshots care profiles and pruning defaults for every va
     },
     "pruning": {
       "tips": [
-        "Remove yellowing lower leaves",
-        "Pinch tips to encourage branching",
-        "Cut diseased stems at the base",
+        "No pruning — earth up the rows to keep tubers covered",
       ],
     },
   },
@@ -7522,7 +7495,7 @@ exports[`data registry snapshots care profiles and pruning defaults for every va
       "tamilName": "பரங்கிக்காய்",
       "taxonomicFamily": "Cucurbitaceae",
       "waterRequirement": "high",
-      "wateringFrequencyDays": 2,
+      "wateringFrequencyDays": 3,
     },
     "pruning": {
       "flowerPruning": {
@@ -7586,9 +7559,7 @@ exports[`data registry snapshots care profiles and pruning defaults for every va
     },
     "pruning": {
       "tips": [
-        "Remove yellowing lower leaves",
-        "Pinch tips to encourage branching",
-        "Cut diseased stems at the base",
+        "No pruning — thin seedlings to their final spacing instead",
       ],
     },
   },
@@ -7639,13 +7610,13 @@ exports[`data registry snapshots care profiles and pruning defaults for every va
       "tamilName": "பீர்க்கங்காய்",
       "taxonomicFamily": "Cucurbitaceae",
       "waterRequirement": "medium",
-      "wateringFrequencyDays": 2,
+      "wateringFrequencyDays": 3,
     },
     "pruning": {
       "tips": [
-        "Remove yellowing lower leaves",
-        "Pinch tips to encourage branching",
-        "Cut diseased stems at the base",
+        "Erect a pandal when the vines start running and train them onto it",
+        "Remove yellowing leaves from the vine base",
+        "Cut off damaged or diseased leaves",
       ],
     },
   },
@@ -7755,9 +7726,7 @@ exports[`data registry snapshots care profiles and pruning defaults for every va
     },
     "pruning": {
       "tips": [
-        "Remove yellowing lower leaves",
-        "Pinch tips to encourage branching",
-        "Cut diseased stems at the base",
+        "No pruning — leave the green tops; they feed the bulbs",
       ],
     },
   },
@@ -7808,7 +7777,7 @@ exports[`data registry snapshots care profiles and pruning defaults for every va
       "tamilName": "புடலங்காய்",
       "taxonomicFamily": "Cucurbitaceae",
       "waterRequirement": "medium",
-      "wateringFrequencyDays": 2,
+      "wateringFrequencyDays": 3,
     },
     "pruning": {
       "tips": [
@@ -7863,13 +7832,12 @@ exports[`data registry snapshots care profiles and pruning defaults for every va
       "tamilName": "சர்க்கரைவள்ளிக்கிழங்கு",
       "taxonomicFamily": "Convolvulaceae",
       "waterRequirement": "medium",
-      "wateringFrequencyDays": 3,
+      "wateringFrequencyDays": 12,
     },
     "pruning": {
       "tips": [
-        "Remove yellowing lower leaves",
-        "Pinch tips to encourage branching",
-        "Cut diseased stems at the base",
+        "No pruning — the vines feed the tubers",
+        "Turn the vines now and then so they do not root and set small tubers at the nodes",
       ],
     },
   },
@@ -7964,7 +7932,6 @@ exports[`data registry snapshots care profiles and pruning defaults for every va
       "petToxicity": true,
       "plantingDepthCm": 10,
       "preferredFertiliser": "compost",
-      "pruningFrequencyDays": 90,
       "scientificName": "Manihot esculenta",
       "soilPhRange": {
         "max": 6.5,
@@ -7976,13 +7943,17 @@ exports[`data registry snapshots care profiles and pruning defaults for every va
       "tamilName": "மரவள்ளிக்கிழங்கு",
       "taxonomicFamily": "Euphorbiaceae",
       "waterRequirement": "medium",
-      "wateringFrequencyDays": 3,
+      "wateringFrequencyDays": 30,
     },
     "pruning": {
+      "shapePruning": {
+        "months": "30 days after planting",
+        "tip": "Thin to two shoots per plant",
+      },
       "tips": [
-        "Remove lower leaves as stem grows",
-        "No heavy pruning needed",
-        "Cut back to ground after harvest",
+        "Keep two shoots per plant, growing in opposite directions",
+        "Remove the extra shoots about 30 days after planting",
+        "No other pruning — the leaves feed the tubers",
       ],
     },
   },
@@ -8031,13 +8002,12 @@ exports[`data registry snapshots care profiles and pruning defaults for every va
       "tamilName": "சேப்பங்கிழங்கு",
       "taxonomicFamily": "Araceae",
       "waterRequirement": "high",
-      "wateringFrequencyDays": 1,
+      "wateringFrequencyDays": 20,
     },
     "pruning": {
       "tips": [
-        "Remove yellowing lower leaves",
-        "Pinch tips to encourage branching",
-        "Cut diseased stems at the base",
+        "No pruning — earth up and weed at 30–45 and 60–75 days instead",
+        "Smother the leafy tops about a month before harvest to fill the corms",
       ],
     },
   },
@@ -8088,7 +8058,7 @@ exports[`data registry snapshots care profiles and pruning defaults for every va
       "tamilName": "தக்காளி",
       "taxonomicFamily": "Solanaceae",
       "waterRequirement": "high",
-      "wateringFrequencyDays": 2,
+      "wateringFrequencyDays": 3,
       "waterloggingTolerance": "low",
     },
     "pruning": {
@@ -8217,9 +8187,9 @@ exports[`data registry snapshots care profiles and pruning defaults for every va
     },
     "pruning": {
       "tips": [
-        "Remove yellowing lower leaves",
-        "Pinch tips to encourage branching",
-        "Cut diseased stems at the base",
+        "Spread dried twigs on the ground for the vine to trail on",
+        "Remove yellowing leaves from the vine base",
+        "Cut off damaged or diseased leaves",
       ],
     },
   },
@@ -8274,9 +8244,9 @@ exports[`data registry snapshots care profiles and pruning defaults for every va
     },
     "pruning": {
       "tips": [
-        "Remove yellowing lower leaves",
-        "Pinch tips to encourage branching",
-        "Cut diseased stems at the base",
+        "Give the vine a pandal or trellis as soon as it starts vining",
+        "Prune back excess leafy growth — it improves flowering and pod set",
+        "Pick pods young, before they turn fibrous",
       ],
     },
   },
@@ -8329,9 +8299,9 @@ exports[`data registry snapshots care profiles and pruning defaults for every va
     },
     "pruning": {
       "tips": [
-        "Remove yellowing lower leaves",
-        "Pinch tips to encourage branching",
-        "Cut diseased stems at the base",
+        "No pruning — trail the vines instead",
+        "Trail onto a coir rope and support within 15 days of sprouting",
+        "Keep training side shoots up as they form, so the leaves get sun",
       ],
     },
   },

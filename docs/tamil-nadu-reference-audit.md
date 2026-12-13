@@ -787,3 +787,77 @@ functions now take the map as an argument instead of closing over a module const
   category was considered and rejected for now: it means a `PlantType` union change,
   `PlantProfiles`, labels, icons and a further migration. Aliases and row subtitles carry them
   instead.
+
+## Watering and pruning schedules: vegetables, 13 December 2026
+
+Batch 1 of the plant-by-plant schedule audit (the logic was checked first; see
+`docs/DOMAIN_LOGIC.md` → Care schedules). These changes affect new plants and Rebuild Care
+Schedule only. A plant already saved keeps the interval stored on it, and no migration is needed
+because the interval fields are optional and may hold the farmer's own edits.
+
+### Source and conversion rule
+
+The source is TNAU's hosted *Organic Package of Practices — Horticultural Crops* (National Centre
+for Organic and Natural Farming;
+[PDF](https://agritech.tnau.ac.in/org_farm/pdf/Horticulture5_231009_094153.pdf)), plus TNAU's
+[annual moringa page](https://agritech.tnau.ac.in/horticulture/horti_vegetables_annualmoringa.html).
+The package is written for Kerala, whose laterite soil and two-monsoon climate match
+Kanyakumari's. TNAU's conventional crop guide gives weekly *furrow* intervals and its precision
+guide gives *daily drip* runs. Neither matches hand watering in an organic home garden, so neither
+was used for the figures below.
+
+`wateringFrequencyDays` is the Winter (1.0×) base. Kanyakumari's pre-monsoon multiplier is ×0.6
+for beds and ground, so each base was set so that `round(base × 0.6)` lands on TNAU's
+*summer* figure. The user chose this rule. Under the old 2-day bases these crops were watered
+daily all summer, more often than TNAU advises: "Irrigation at 15 mm CPE (approximately at 3 days
+interval for sandy loam soils) is more economical than irrigating once in two days."
+
+### Watering
+
+| Plant | Old → new base | Summer / Winter | TNAU wording |
+| --- | --- | --- | --- |
+| Tomato, Brinjal, Chilli | 2 → 3 | 2 / 3 days | "Irrigate at two or three days interval during summer" |
+| Ladies Finger | 2 → 3 | 2 / 3 days | "During summer, irrigate the crop at intervals of 2 to 3 days" |
+| Bitter, Snake, Ridge, Bottle and Ash Gourd; Pumpkin; Cucumber | 2 → 3 | 2 / 3 days | "irrigate at 2-3 days interval and on alternate days during flowering or fruiting" |
+| Drumstick | 4 → 12 | 7 / 12 days | "Irrigate the crop once in a week during summer … Avoid irrigation during the pre-bearing periods" |
+| Sweet Potato | 3 → 12 | 7 / 12 days | "once in 2 days for a period of 10 days after planting and thereafter once in 7-10 days" |
+| Taro | 1 → 20 | 12 / 20 days | "Subsequent irrigation may be given at 12-15 days intervals" |
+| Tapioca | 3 → 30 | 18 / 30 days | Rain-fed, "irrigation is not necessary" with well-distributed rain; field irrigation "once in 24 days" (deep water table) to "36 days". Capped at the integrity limit of 30. |
+
+Watermelon, Muskmelon and Ivy Gourd were already on 3, which matches the cucurbit figure.
+
+### Pruning
+
+- **Tapioca**: `pruningFrequencyDays: 90` removed. TNAU thins once: "Retain two shoots on each
+  plant in opposite directions and remove excess shoots about 30 days after planting." That is
+  now the tip and the shape window. The old tip "No heavy pruning needed" contradicted it.
+- **Drumstick**: added the seedling pinch ("when they are about 75 cm in height") and set the
+  cut-back to TNAU's 90 cm "after the harvest is over". The old window claimed May–Jun, which no
+  source supports. The 120-day interval was left: no source gives one.
+- **Cowpea, Lablab Bean, Winged Bean**: TNAU's "Pruning excessive vegetative growth is
+  advantageous for increased flowering and fruiting", plus trailing "as soon as they start
+  vining". Lablab and Winged Bean had been on the generic vegetable tips.
+- **Ridge Gourd** (pandal), **Bottle Gourd, Ash Gourd, Watermelon** (dried twigs to trail on):
+  TNAU's training instruction replaces the generic "pinch tips to encourage branching".
+- **Taro, Sweet Potato, Yam, Elephant Yam, Groundnut, Cluster Beans**: the generic tips were
+  replaced with the operation TNAU actually names: earthing up, smothering taro tops a month
+  before harvest, turning sweet-potato vines, trailing yams within 15 days of sprouting, and
+  leaving groundnut soil undisturbed once pods form at 40–45 days.
+- **Onion, Shallot, Garlic, Carrot, Radish, Beetroot, Potato, Cabbage, Cauliflower, Broccoli,
+  Knol Khol, Maize, Black Gram, Lotus Stem**: no TNAU source covers pruning them, and none is
+  pruned. Their generic "pinch tips to encourage branching" was simply wrong, so each now says
+  "No pruning" with a one-line reason. None has a pruning interval.
+
+### Gaps (left unchanged, no source found)
+
+- **Watering, not covered by the organic package**: Onion, Shallot, Garlic, Carrot, Radish,
+  Beetroot, Potato, Cabbage, Cauliflower, Broccoli, Knol Khol, Capsicum (its "Capsicum" row is
+  chilli), Beans, Green Peas, Maize, Groundnut, Pigeon Pea, Sword Bean, Muskmelon, Lotus Stem and
+  Turkey Berry.
+- **Watering, covered but without an interval**: Cowpea, Lablab, Winged Bean and Cluster Bean
+  ("ensure steady supply of water"); Elephant Yam and the yams (grown rain-fed). Lotus Stem's
+  daily watering makes no sense for a pond plant, but no source gives a better figure.
+- **Pruning**: Capsicum, Beans, Green Peas, Pigeon Pea and Sword Bean keep the generic vegetable
+  tips and their intervals. The drumstick and gourd intervals have no source either way.
+- **Taro's `waterRequirement: 'high'`** now sits beside a 20-day interval. The label was not
+  part of this audit.

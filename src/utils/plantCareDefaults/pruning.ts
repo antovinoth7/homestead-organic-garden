@@ -95,16 +95,31 @@ const PRUNING_INFO_BY_VARIETY: Record<string, PruningInfo> = {
       'No heavy pruning — harvest regularly',
     ],
   },
+  // TNAU annual moringa: pinch seedlings "when they are about 75 cm in height",
+  // and "cut back the trees at 90 cm from ground level after the harvest is
+  // over" for a ratoon crop 4–5 months later. The source dates the cut-back to
+  // the end of harvest, not to calendar months, so no months are claimed.
   [buildProfileKey('vegetable', 'Drumstick')]: {
-    tips: ['Cut back to 3–4 ft after fruiting season', 'Remove weak inner branches'],
-    shapePruning: { tip: 'Hard prune to 3–4 ft for rejuvenation', months: 'May–Jun' },
+    tips: [
+      'Pinch the seedling at about 75 cm to force side branches',
+      'Cut back to about 90 cm (3 ft) once the harvest is over',
+      'Remove weak inner branches',
+    ],
+    shapePruning: {
+      tip: 'Cut back to 90 cm for a ratoon crop in 4–5 months',
+      months: 'After the harvest is over',
+    },
   },
+  // TNAU Organic POP: "Retain two shoots on each plant in opposite directions
+  // and remove excess shoots about 30 days after planting." A one-off, so the
+  // profile carries no recurring pruning interval.
   [buildProfileKey('vegetable', 'Tapioca')]: {
     tips: [
-      'Remove lower leaves as stem grows',
-      'No heavy pruning needed',
-      'Cut back to ground after harvest',
+      'Keep two shoots per plant, growing in opposite directions',
+      'Remove the extra shoots about 30 days after planting',
+      'No other pruning — the leaves feed the tubers',
     ],
+    shapePruning: { tip: 'Thin to two shoots per plant', months: '30 days after planting' },
   },
   [buildProfileKey('vegetable', 'Bitter Gourd')]: {
     tips: [
@@ -132,11 +147,28 @@ const PRUNING_INFO_BY_VARIETY: Record<string, PruningInfo> = {
       months: 'First 2 weeks',
     },
   },
+  // Cowpea, Lablab and Winged Bean — TNAU Organic POP: "Pruning excessive
+  // vegetative growth is advantageous for increased flowering and fruiting",
+  // and trail pole/yard-long types "as soon as they start vining".
   [buildProfileKey('vegetable', 'Cowpea')]: {
     tips: [
-      'Pinch tips after 4–5 leaf nodes',
+      'Prune back excess leafy growth — it improves flowering and pod set',
+      'Give yard-long types a trellis or pandal as soon as they start vining',
       'Harvest pods young to keep producing',
-      'Remove dried lower leaves',
+    ],
+  },
+  [buildProfileKey('vegetable', 'Lablab Bean')]: {
+    tips: [
+      'Trail pole types over a pandal, trellis or stakes as they start vining',
+      'Prune back excess leafy growth — it improves flowering and pod set',
+      'Pick pods young to keep the vine bearing',
+    ],
+  },
+  [buildProfileKey('vegetable', 'Winged Bean')]: {
+    tips: [
+      'Give the vine a pandal or trellis as soon as it starts vining',
+      'Prune back excess leafy growth — it improves flowering and pod set',
+      'Pick pods young, before they turn fibrous',
     ],
   },
   [buildProfileKey('vegetable', 'Pumpkin')]: {
@@ -149,6 +181,121 @@ const PRUNING_INFO_BY_VARIETY: Record<string, PruningInfo> = {
       tip: 'Remove excess male flowers after pollination',
       months: 'During fruiting',
     },
+  },
+  // TNAU Organic POP: "For bittergourd, snakegourd, littlegourd and ridgegourd,
+  // erect pandals when the plants start vining. For cucumber, watermelon,
+  // bottlegourd, pumpkin and ashgourd, spread dried twigs on the ground for
+  // trailing." These three were on the generic "pinch tips" vegetable default.
+  [buildProfileKey('vegetable', 'Ridge Gourd')]: {
+    tips: [
+      'Erect a pandal when the vines start running and train them onto it',
+      'Remove yellowing leaves from the vine base',
+      'Cut off damaged or diseased leaves',
+    ],
+  },
+  [buildProfileKey('vegetable', 'Bottle Gourd')]: {
+    tips: [
+      'Spread dried twigs on the ground for the vine to trail on',
+      'Remove yellowing leaves from the vine base',
+      'Cut off damaged or diseased leaves',
+    ],
+  },
+  [buildProfileKey('vegetable', 'Ash Gourd')]: {
+    tips: [
+      'Spread dried twigs on the ground for the vine to trail on',
+      'Remove yellowing leaves from the vine base',
+      'Cut off damaged or diseased leaves',
+    ],
+  },
+  [buildProfileKey('vegetable', 'Watermelon')]: {
+    tips: [
+      'Spread dried twigs on the ground for the vine to trail on',
+      'Remove yellowing leaves from the vine base',
+      'Cut off damaged or diseased leaves',
+    ],
+  },
+
+  // Tubers. TNAU Organic POP names a growing-season operation for each, and none
+  // of them is pinching — the generic tip these inherited.
+  [buildProfileKey('vegetable', 'Taro')]: {
+    tips: [
+      'No pruning — earth up and weed at 30–45 and 60–75 days instead',
+      'Smother the leafy tops about a month before harvest to fill the corms',
+    ],
+  },
+  [buildProfileKey('vegetable', 'Sweet Potato')]: {
+    tips: [
+      'No pruning — the vines feed the tubers',
+      'Turn the vines now and then so they do not root and set small tubers at the nodes',
+    ],
+  },
+  [buildProfileKey('vegetable', 'Yam')]: {
+    tips: [
+      'No pruning — trail the vines instead',
+      'Trail onto a coir rope and support within 15 days of sprouting',
+      'Keep training side shoots up as they form, so the leaves get sun',
+    ],
+  },
+  [buildProfileKey('vegetable', 'Elephant Yam')]: {
+    tips: [
+      'No pruning — the single leaf feeds the corm',
+      'Keep the pit mulched and weeded; earth up after weeding',
+    ],
+  },
+  [buildProfileKey('vegetable', 'Groundnut')]: {
+    tips: [
+      'No pruning — earth up about a month after sowing',
+      'Once pods start forming (40–45 days), do not disturb the soil',
+    ],
+  },
+  [buildProfileKey('vegetable', 'Cluster Beans')]: {
+    tips: ['No pruning — hoe to keep the soil loose around the roots'],
+  },
+
+  // Bulb, root, head and grain crops. No TNAU source covers pruning them, and
+  // none is pruned: these only replace the generic vegetable default, whose
+  // "pinch tips to encourage branching" is wrong for every one of them.
+  [buildProfileKey('vegetable', 'Onion')]: {
+    tips: ['No pruning — leave the green tops; they feed the bulb'],
+  },
+  [buildProfileKey('vegetable', 'Shallot')]: {
+    tips: ['No pruning — leave the green tops; they feed the bulbs'],
+  },
+  [buildProfileKey('vegetable', 'Garlic')]: {
+    tips: ['No pruning — leave the green tops; they feed the bulb'],
+  },
+  [buildProfileKey('vegetable', 'Carrot')]: {
+    tips: ['No pruning — thin seedlings to their final spacing instead'],
+  },
+  [buildProfileKey('vegetable', 'Radish')]: {
+    tips: ['No pruning — thin seedlings to their final spacing instead'],
+  },
+  [buildProfileKey('vegetable', 'Beetroot')]: {
+    tips: ['No pruning — thin seedlings to their final spacing instead'],
+  },
+  [buildProfileKey('vegetable', 'Potato')]: {
+    tips: ['No pruning — earth up the rows to keep tubers covered'],
+  },
+  [buildProfileKey('vegetable', 'Cabbage')]: {
+    tips: ['No pruning — remove only yellowing outer leaves'],
+  },
+  [buildProfileKey('vegetable', 'Cauliflower')]: {
+    tips: ['No pruning — remove only yellowing outer leaves'],
+  },
+  [buildProfileKey('vegetable', 'Broccoli')]: {
+    tips: ['No pruning — remove only yellowing outer leaves'],
+  },
+  [buildProfileKey('vegetable', 'Knol Khol')]: {
+    tips: ['No pruning — remove only yellowing outer leaves'],
+  },
+  [buildProfileKey('vegetable', 'Maize')]: {
+    tips: ['No pruning — remove only dead or diseased leaves'],
+  },
+  [buildProfileKey('vegetable', 'Black Gram')]: {
+    tips: ['No pruning — a short crop harvested whole'],
+  },
+  [buildProfileKey('vegetable', 'Lotus Stem')]: {
+    tips: ['No pruning — remove only dead or yellowing leaves'],
   },
 
   // Herbs

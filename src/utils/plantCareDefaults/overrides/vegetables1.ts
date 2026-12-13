@@ -5,7 +5,8 @@ export const VEGETABLE_OVERRIDES_1: Record<string, PlantCareProfile> = {
   // ── Vegetables (34) ────────────────────────────────────────────────────
   [buildProfileKey('vegetable', 'Brinjal')]: {
     waterRequirement: 'medium',
-    wateringFrequencyDays: 2,
+    // TNAU Organic POP: "irrigate at two or three days interval during summer" → 2 days in a Kanyakumari summer.
+    wateringFrequencyDays: 3,
     fertilisingFrequencyDays: 14,
     pruningFrequencyDays: 21,
     sunlight: 'full_sun',
@@ -34,7 +35,8 @@ export const VEGETABLE_OVERRIDES_1: Record<string, PlantCareProfile> = {
   },
   [buildProfileKey('vegetable', 'Ladies Finger')]: {
     waterRequirement: 'medium',
-    wateringFrequencyDays: 2,
+    // Shadowed by bedVegetables.ts; kept in step with it.
+    wateringFrequencyDays: 3,
     fertilisingFrequencyDays: 14,
     pruningFrequencyDays: 30,
     sunlight: 'full_sun',
@@ -62,7 +64,8 @@ export const VEGETABLE_OVERRIDES_1: Record<string, PlantCareProfile> = {
   },
   [buildProfileKey('vegetable', 'Tomato')]: {
     waterRequirement: 'high',
-    wateringFrequencyDays: 2,
+    // TNAU Organic POP: "irrigate at two or three days interval during summer" → 2 days in a Kanyakumari summer.
+    wateringFrequencyDays: 3,
     fertilisingFrequencyDays: 14,
     pruningFrequencyDays: 21,
     sunlight: 'full_sun',
@@ -91,7 +94,8 @@ export const VEGETABLE_OVERRIDES_1: Record<string, PlantCareProfile> = {
   },
   [buildProfileKey('vegetable', 'Chilli')]: {
     waterRequirement: 'medium',
-    wateringFrequencyDays: 2,
+    // TNAU Organic POP: "irrigate at two or three days interval during summer" → 2 days in a Kanyakumari summer.
+    wateringFrequencyDays: 3,
     fertilisingFrequencyDays: 21,
     pruningFrequencyDays: 30,
     sunlight: 'full_sun',
@@ -119,9 +123,10 @@ export const VEGETABLE_OVERRIDES_1: Record<string, PlantCareProfile> = {
   },
   [buildProfileKey('vegetable', 'Tapioca')]: {
     waterRequirement: 'medium',
-    wateringFrequencyDays: 3,
+    // TNAU Organic POP: rain-fed, "irrigation is not necessary" with well-distributed rain; field irrigation "once in 24–36 days". Capped at 30 (18 in summer).
+    wateringFrequencyDays: 30,
     fertilisingFrequencyDays: 45,
-    pruningFrequencyDays: 90,
+    // No pruning interval: TNAU removes excess shoots once, ~30 days after planting (see pruning.ts), not on a cycle.
     sunlight: 'full_sun',
     soilType: 'garden_soil',
     preferredFertiliser: 'compost',
@@ -147,7 +152,8 @@ export const VEGETABLE_OVERRIDES_1: Record<string, PlantCareProfile> = {
   },
   [buildProfileKey('vegetable', 'Drumstick')]: {
     waterRequirement: 'medium',
-    wateringFrequencyDays: 4,
+    // TNAU Organic POP: "Irrigate the crop once in a week during summer … Avoid irrigation during the pre-bearing periods" → 7 days in summer.
+    wateringFrequencyDays: 12,
     fertilisingFrequencyDays: 45,
     pruningFrequencyDays: 120,
     sunlight: 'full_sun',
@@ -356,7 +362,8 @@ export const VEGETABLE_OVERRIDES_1: Record<string, PlantCareProfile> = {
   },
   [buildProfileKey('vegetable', 'Bitter Gourd')]: {
     waterRequirement: 'medium',
-    wateringFrequencyDays: 2,
+    // TNAU Organic POP: 2–3 days early, alternate days at flowering; ~3 days "more economical" → 2 days in summer.
+    wateringFrequencyDays: 3,
     fertilisingFrequencyDays: 14,
     pruningFrequencyDays: 14,
     sunlight: 'full_sun',
@@ -384,7 +391,8 @@ export const VEGETABLE_OVERRIDES_1: Record<string, PlantCareProfile> = {
   },
   [buildProfileKey('vegetable', 'Snake Gourd')]: {
     waterRequirement: 'medium',
-    wateringFrequencyDays: 2,
+    // TNAU Organic POP: 2–3 days early, alternate days at flowering; ~3 days "more economical" → 2 days in summer.
+    wateringFrequencyDays: 3,
     fertilisingFrequencyDays: 14,
     pruningFrequencyDays: 14,
     sunlight: 'full_sun',
@@ -412,7 +420,8 @@ export const VEGETABLE_OVERRIDES_1: Record<string, PlantCareProfile> = {
   },
   [buildProfileKey('vegetable', 'Ridge Gourd')]: {
     waterRequirement: 'medium',
-    wateringFrequencyDays: 2,
+    // TNAU Organic POP: 2–3 days early, alternate days at flowering; ~3 days "more economical" → 2 days in summer.
+    wateringFrequencyDays: 3,
     fertilisingFrequencyDays: 14,
     pruningFrequencyDays: 14,
     sunlight: 'full_sun',
@@ -440,7 +449,8 @@ export const VEGETABLE_OVERRIDES_1: Record<string, PlantCareProfile> = {
   },
   [buildProfileKey('vegetable', 'Bottle Gourd')]: {
     waterRequirement: 'high',
-    wateringFrequencyDays: 2,
+    // TNAU Organic POP: 2–3 days early, alternate days at flowering; ~3 days "more economical" → 2 days in summer.
+    wateringFrequencyDays: 3,
     fertilisingFrequencyDays: 14,
     pruningFrequencyDays: 14,
     sunlight: 'full_sun',
@@ -468,7 +478,8 @@ export const VEGETABLE_OVERRIDES_1: Record<string, PlantCareProfile> = {
   },
   [buildProfileKey('vegetable', 'Pumpkin')]: {
     waterRequirement: 'high',
-    wateringFrequencyDays: 2,
+    // TNAU Organic POP: 2–3 days early, alternate days at flowering; ~3 days "more economical" → 2 days in summer.
+    wateringFrequencyDays: 3,
     fertilisingFrequencyDays: 14,
     pruningFrequencyDays: 21,
     sunlight: 'full_sun',
@@ -496,7 +507,8 @@ export const VEGETABLE_OVERRIDES_1: Record<string, PlantCareProfile> = {
   },
   [buildProfileKey('vegetable', 'Ash Gourd')]: {
     waterRequirement: 'medium',
-    wateringFrequencyDays: 2,
+    // TNAU Organic POP: 2–3 days early, alternate days at flowering; ~3 days "more economical" → 2 days in summer.
+    wateringFrequencyDays: 3,
     fertilisingFrequencyDays: 14,
     pruningFrequencyDays: 21,
     sunlight: 'full_sun',
