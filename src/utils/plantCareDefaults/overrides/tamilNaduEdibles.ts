@@ -273,7 +273,8 @@ export const TAMIL_NADU_EDIBLE_SPICE_OVERRIDES: Record<string, PlantCareProfile>
     waterRequirement: 'medium',
     wateringFrequencyDays: 4,
     fertilisingFrequencyDays: 60,
-    pruningFrequencyDays: 365,
+    // TNAU cinnamon: shoots are cut for bark "once in May and again in November".
+    pruningFrequencyDays: 180,
     sunlight: 'partial_sun',
     soilType: 'sandy_loam',
     preferredFertiliser: 'compost',

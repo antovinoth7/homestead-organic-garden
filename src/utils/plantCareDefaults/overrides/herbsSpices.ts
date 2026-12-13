@@ -35,7 +35,8 @@ export const HERB_SPICE_OVERRIDES: Record<string, PlantCareProfile> = {
     waterRequirement: 'high',
     wateringFrequencyDays: 2,
     fertilisingFrequencyDays: 30,
-    pruningFrequencyDays: 180,
+    // TNAU Organic POP: trashing — "removing senile and dried shoots of plants once in a year with the onset of monsoon".
+    pruningFrequencyDays: 365,
     sunlight: 'shade',
     soilType: 'potting_mix',
     preferredFertiliser: 'vermicompost',
@@ -208,5 +209,4 @@ export const HERB_SPICE_OVERRIDES: Record<string, PlantCareProfile> = {
     feedingIntensity: 'light',
     growthStageDurations: { seedling: 30, vegetative: 180, mature: 155 },
   },
-
 };

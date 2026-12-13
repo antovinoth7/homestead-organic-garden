@@ -898,3 +898,49 @@ Amaranthus had been watered daily all year.
   checked against each crop and left. Nothing in the sources contradicts them for leaf-harvested
   greens. Roselle grown for its calyces is the exception: there, pinching flowers costs the crop.
   The catalog files it as a leaf green, so the tip stands.
+
+## Watering and pruning schedules: herbs and spices, 13 December 2026
+
+Batch 3 of the schedule audit. The organic package covers Cardamom, Ginger, Turmeric and
+Lemongrass, but gives none of them a watering interval (all are grown rain-fed, with mulching).
+So **no herb watering changed**. The conventional-figure rule from the greens batch is about
+*watering* intervals, which depend on irrigation method. Pruning practice does not, so TNAU's
+conventional crop pages were used for pruning.
+
+### Changed
+
+| Plant | Field | Old → new | TNAU wording |
+| --- | --- | --- | --- |
+| Cardamom | pruning interval | 180 → 365 | Organic POP: trashing "senile and dried shoots of plants once in a year with the onset of monsoon" |
+| Cinnamon | pruning interval; window | 365 → 180; Sep–Oct → May & Nov | [Cinnamon](https://agritech.tnau.ac.in/horticulture/horti_spice%20crops_cinnamon.html): shoots cut "once in May and again in November"; "as soon as the rains stop" |
+| Curry Leaf | pruning interval; shaping | 60 → 90; "hard prune Jun–Jul" → top at 1 m | [Curry leaf](https://agritech.tnau.ac.in/horticulture/horti_vegetables_curry%20leaf.html): "After attaining 1 m height, the terminal bud is cut off … 5-6 branches are maintained per bush"; harvest "once in 3 months" once established |
+| Tulsi | pruning interval | 21 → 75 | [Tulsi](https://agritech.tnau.ac.in/horticulture/horti_medicinal%20crops_tulsi.html): cut "at 15 cm from ground level", "at every 75 days interval" after the first at 90 days |
+| Lemongrass | tip | "at ground level" → 10 cm | Organic POP: "cutting the grass 10 cm above ground level"; every 40–50 days |
+| Aloe Vera | tips | herb default → own entry | [Aloe](https://agritech.tnau.ac.in/farm_enterprises/Farm%20enterprises_%20aloevera.html): "three harvests are taken in a year by removing three to four leaves per plant" |
+| Ashwagandha | tips | herb default → "No pruning" | [Ashwagandha](https://agritech.tnau.ac.in/farm_enterprises/Farm%20enterprises_%20Ashwagantha.html): a root crop, lifted by cutting the stem 1–2 cm above ground |
+
+Cardamom and Aloe had fallen to the generic herb tips. For cardamom that meant "remove flower buds
+to extend leaf growth", which would strip the panicles the capsules form on. Cinnamon's old
+Sep–Oct window is the one flagged during the logic audit as running into Kanyakumari's NE
+monsoon.
+
+### Gaps (left unchanged)
+
+- **Watering, every herb**: no organic-package interval. Conventional TNAU pages exist for some
+  (coriander, mint, turmeric, ginger), but by the batch-2 rule they are not applied.
+- **Mint**: two TNAU pages conflict: [mint](https://agritech.tnau.ac.in/horticulture/horti_aromatic%20crops_mint.html)
+  says "first cutting … 5 months after planting and subsequently at 3 months interval", while the
+  minor-vegetables table (*Mentha viridis*) says "harvest one month after planting and continues
+  through out the year". The 21-day cut stays.
+- **Tulsi flowers**: TNAU harvests tulsi "at full bloom" for herbage and oil yield. The weekly
+  flower-pinching tip suits a home plant picked for leaves, so it stays. That is a judgement,
+  not a source.
+- **Black Pepper**: TNAU's [pepper page](https://agritech.tnau.ac.in/horticulture/horti_spice%20crops_pepper.html)
+  limits standards to about 6 m, lops them for light, and removes "dried, diseased and criss-cross
+  branches during … April - May". None of that contradicts the existing entry.
+- **No pruning source**: Clove, Betel Leaf (no lowering interval found), Coriander (pulled whole
+  at 30–40 days, so no pruning to check), Basil, Brahmi, Adathodai, Thoothuvalai, Maruthani,
+  Nochi, Castor, Karpooravalli, Adamant Creeper. TNAU's Nithyakalyani (periwinkle) pruning lines
+  could not be tied to that crop in the PDF layout, so they were not used.
+- **Dill, Fennel, Ajwain** keep the herb tip "remove flower buds to extend leaf growth". That is
+  right for leaf use and wrong if they are grown for seed, and no source here settles which.

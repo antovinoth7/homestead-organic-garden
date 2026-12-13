@@ -3088,9 +3088,9 @@ exports[`data registry snapshots care profiles and pruning defaults for every va
     },
     "pruning": {
       "tips": [
-        "Harvest from the top, not the base",
-        "Cut above a leaf node",
-        "Remove flower buds to extend leaf growth",
+        "Harvest 3–4 outer leaves per plant, cutting at the base",
+        "Take about three harvests a year, from the second year",
+        "Remove dead or damaged leaves and offsets crowding the clump",
       ],
     },
   },
@@ -3143,9 +3143,7 @@ exports[`data registry snapshots care profiles and pruning defaults for every va
     },
     "pruning": {
       "tips": [
-        "Harvest from the top, not the base",
-        "Cut above a leaf node",
-        "Remove flower buds to extend leaf growth",
+        "No pruning — the crop is the root, lifted whole at maturity",
       ],
     },
   },
@@ -3424,7 +3422,7 @@ exports[`data registry snapshots care profiles and pruning defaults for every va
       "petToxicity": false,
       "plantingDepthCm": 5,
       "preferredFertiliser": "vermicompost",
-      "pruningFrequencyDays": 180,
+      "pruningFrequencyDays": 365,
       "scientificName": "Elettaria cardamomum",
       "soilPhRange": {
         "max": 6.5,
@@ -3439,10 +3437,14 @@ exports[`data registry snapshots care profiles and pruning defaults for every va
       "wateringFrequencyDays": 2,
     },
     "pruning": {
+      "shapePruning": {
+        "months": "At the onset of the monsoon",
+        "tip": "Trash senile and dried shoots",
+      },
       "tips": [
-        "Harvest from the top, not the base",
-        "Cut above a leaf node",
-        "Remove flower buds to extend leaf growth",
+        "Trash senile and dried shoots once a year, from the second year",
+        "Heap the trashed leaves between rows to decay, or compost them",
+        "Leave the panicles alone — the capsules form on them",
       ],
     },
   },
@@ -3539,7 +3541,7 @@ exports[`data registry snapshots care profiles and pruning defaults for every va
       "petToxicity": false,
       "plantingDepthCm": 20,
       "preferredFertiliser": "compost",
-      "pruningFrequencyDays": 365,
+      "pruningFrequencyDays": 180,
       "scientificName": "Cinnamomum verum",
       "soilPhRange": {
         "max": 6.5,
@@ -3557,11 +3559,11 @@ exports[`data registry snapshots care profiles and pruning defaults for every va
     },
     "pruning": {
       "shapePruning": {
-        "months": "Sep–Oct",
-        "tip": "Cut the stool back after the rains to force new shoots",
+        "months": "May & Nov",
+        "tip": "Cut mature shoots for bark as soon as the rains stop",
       },
       "tips": [
-        "Coppice the stool to about 15 cm once the plant is established",
+        "Coppice the stool to about 15 cm from the second or third year",
         "Peel bark from straight re-shoots at pencil-to-thumb thickness",
         "Keep four to six shoots per stool and cut the rest out",
       ],
@@ -3726,7 +3728,7 @@ exports[`data registry snapshots care profiles and pruning defaults for every va
       "petToxicity": false,
       "plantingDepthCm": 2,
       "preferredFertiliser": "vermicompost",
-      "pruningFrequencyDays": 60,
+      "pruningFrequencyDays": 90,
       "scientificName": "Murraya koenigii",
       "soilPhRange": {
         "max": 7,
@@ -3746,11 +3748,12 @@ exports[`data registry snapshots care profiles and pruning defaults for every va
         "tip": "Remove flower clusters to boost leaves",
       },
       "shapePruning": {
-        "months": "Jun–Jul",
-        "tip": "Hard prune for compact bushy shape",
+        "months": "When the bush reaches 1 m",
+        "tip": "Cut off the terminal bud to force basal branches",
       },
       "tips": [
-        "Pinch tips monthly for bushy growth",
+        "Keep 5–6 main branches per bush",
+        "Harvest by cutting leafy shoots every 3–4 months once established",
         "Remove flowers to boost leaf production",
       ],
     },
@@ -4030,7 +4033,8 @@ exports[`data registry snapshots care profiles and pruning defaults for every va
     },
     "pruning": {
       "tips": [
-        "Cut stalks at ground level when harvesting",
+        "Cut the grass about 10 cm above ground when harvesting",
+        "Cut every 40–50 days once the first harvest (about 90 days) is in",
         "Remove dead outer leaves",
         "Divide clumps every 2 years",
       ],
@@ -4422,7 +4426,7 @@ exports[`data registry snapshots care profiles and pruning defaults for every va
       "petToxicity": false,
       "plantingDepthCm": 0.5,
       "preferredFertiliser": "compost",
-      "pruningFrequencyDays": 21,
+      "pruningFrequencyDays": 75,
       "scientificName": "Ocimum tenuiflorum",
       "soilPhRange": {
         "max": 7.5,
@@ -4441,9 +4445,13 @@ exports[`data registry snapshots care profiles and pruning defaults for every va
         "months": "Year-round",
         "tip": "Pinch flower spikes weekly",
       },
+      "shapePruning": {
+        "months": "Every 75 days, first at 90 days",
+        "tip": "Cut back to 15 cm",
+      },
       "tips": [
-        "Harvest top 2 pairs of leaves often",
-        "Cut back to 6 inches if leggy",
+        "Cut the whole plant back to 15 cm above ground to regenerate it",
+        "Between cuts, pick the top two pairs of leaves often",
       ],
     },
   },

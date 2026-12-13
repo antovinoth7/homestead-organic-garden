@@ -64,7 +64,8 @@ export const HERB_OVERRIDES: Record<string, PlantCareProfile> = {
     waterRequirement: 'medium',
     wateringFrequencyDays: 3,
     fertilisingFrequencyDays: 30,
-    pruningFrequencyDays: 60,
+    // TNAU curry leaf: harvest by cutting "once in 4 months" (year 2), "once in 3 months" once established.
+    pruningFrequencyDays: 90,
     sunlight: 'full_sun',
     soilType: 'garden_soil',
     preferredFertiliser: 'vermicompost',
@@ -121,7 +122,8 @@ export const HERB_OVERRIDES: Record<string, PlantCareProfile> = {
     waterRequirement: 'medium',
     wateringFrequencyDays: 2,
     fertilisingFrequencyDays: 21,
-    pruningFrequencyDays: 21,
+    // TNAU tulsi: cut "at 15 cm from ground level", first at 90 days, then "at every 75 days interval".
+    pruningFrequencyDays: 75,
     sunlight: 'partial_sun',
     soilType: 'potting_mix',
     preferredFertiliser: 'compost',

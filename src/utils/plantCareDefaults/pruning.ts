@@ -299,13 +299,30 @@ const PRUNING_INFO_BY_VARIETY: Record<string, PruningInfo> = {
   },
 
   // Herbs
+  // TNAU curry leaf: "After attaining 1 m height, the terminal bud is cut off to
+  // encourage basal branching. In total 5-6 branches are maintained per bush",
+  // and leaf is harvested by cutting every 3–4 months. The old "hard prune in
+  // Jun–Jul" and monthly pinching had no source.
   [buildProfileKey('herb', 'Curry Leaf')]: {
-    tips: ['Pinch tips monthly for bushy growth', 'Remove flowers to boost leaf production'],
-    shapePruning: { tip: 'Hard prune for compact bushy shape', months: 'Jun–Jul' },
+    tips: [
+      'Keep 5–6 main branches per bush',
+      'Harvest by cutting leafy shoots every 3–4 months once established',
+      'Remove flowers to boost leaf production',
+    ],
+    shapePruning: {
+      tip: 'Cut off the terminal bud to force basal branches',
+      months: 'When the bush reaches 1 m',
+    },
     flowerPruning: { tip: 'Remove flower clusters to boost leaves', months: 'Apr–May' },
   },
+  // TNAU tulsi: cut "at 15 cm from ground level to ensure good regeneration",
+  // first at 90 days after planting and then "at every 75 days interval".
   [buildProfileKey('herb', 'Tulsi')]: {
-    tips: ['Harvest top 2 pairs of leaves often', 'Cut back to 6 inches if leggy'],
+    tips: [
+      'Cut the whole plant back to 15 cm above ground to regenerate it',
+      'Between cuts, pick the top two pairs of leaves often',
+    ],
+    shapePruning: { tip: 'Cut back to 15 cm', months: 'Every 75 days, first at 90 days' },
     flowerPruning: { tip: 'Pinch flower spikes weekly', months: 'Year-round' },
   },
   [buildProfileKey('herb', 'Mint')]: {
@@ -321,12 +338,45 @@ const PRUNING_INFO_BY_VARIETY: Record<string, PruningInfo> = {
     shapePruning: { tip: 'Pinch top for bushy dome shape', months: 'Every 2 weeks' },
     flowerPruning: { tip: 'Remove all flower spikes', months: 'Year-round' },
   },
+  // TNAU Organic POP: "Harvesting is done by cutting the grass 10 cm above
+  // ground level", first at about 90 days and then every 40–50 days.
   [buildProfileKey('herb', 'Lemongrass')]: {
     tips: [
-      'Cut stalks at ground level when harvesting',
+      'Cut the grass about 10 cm above ground when harvesting',
+      'Cut every 40–50 days once the first harvest (about 90 days) is in',
       'Remove dead outer leaves',
       'Divide clumps every 2 years',
     ],
+  },
+  // TNAU Organic POP: trashing — "removing senile and dried shoots of plants
+  // once in a year with the onset of monsoon", from the second year. Cardamom
+  // had fallen to the herb default, whose "remove flower buds to extend leaf
+  // growth" would strip the panicles the capsules form on.
+  [buildProfileKey('herb', 'Cardamom')]: {
+    tips: [
+      'Trash senile and dried shoots once a year, from the second year',
+      'Heap the trashed leaves between rows to decay, or compost them',
+      'Leave the panicles alone — the capsules form on them',
+    ],
+    shapePruning: {
+      tip: 'Trash senile and dried shoots',
+      months: 'At the onset of the monsoon',
+    },
+  },
+  // TNAU aloe: leaves are usable from the second year, and "three harvests are
+  // taken in a year by removing three to four leaves per plant". The herb
+  // default ("cut above a leaf node") does not apply to a rosette.
+  [buildProfileKey('herb', 'Aloe Vera')]: {
+    tips: [
+      'Harvest 3–4 outer leaves per plant, cutting at the base',
+      'Take about three harvests a year, from the second year',
+      'Remove dead or damaged leaves and offsets crowding the clump',
+    ],
+  },
+  // Ashwagandha is grown for its root, lifted whole by cutting the stem 1–2 cm
+  // above ground (TNAU). Nothing is pruned in the growing season.
+  [buildProfileKey('herb', 'Ashwagandha')]: {
+    tips: ['No pruning — the crop is the root, lifted whole at maturity'],
   },
   [buildProfileKey('herb', 'Turmeric')]: {
     tips: [
@@ -591,15 +641,19 @@ const PRUNING_INFO_BY_VARIETY: Record<string, PruningInfo> = {
     ],
     shapePruning: { tip: 'Keep a single clear leader while young', months: 'Jun–Jul' },
   },
+  // TNAU cinnamon: coppicing from the second or third year; shoots are cut for
+  // bark "once in May and again in November", and "cutting for bark peeling
+  // begins as soon as the rains stop". The old Sep–Oct window fell in the run-up
+  // to Kanyakumari's NE monsoon.
   [buildProfileKey('herb', 'Cinnamon')]: {
     tips: [
-      'Coppice the stool to about 15 cm once the plant is established',
+      'Coppice the stool to about 15 cm from the second or third year',
       'Peel bark from straight re-shoots at pencil-to-thumb thickness',
       'Keep four to six shoots per stool and cut the rest out',
     ],
     shapePruning: {
-      tip: 'Cut the stool back after the rains to force new shoots',
-      months: 'Sep–Oct',
+      tip: 'Cut mature shoots for bark as soon as the rains stop',
+      months: 'May & Nov',
     },
   },
   [buildProfileKey('fruit_tree', 'Tamarind')]: {
