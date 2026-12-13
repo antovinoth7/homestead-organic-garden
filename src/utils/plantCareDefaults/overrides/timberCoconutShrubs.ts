@@ -147,7 +147,8 @@ export const TIMBER_COCONUT_SHRUB_OVERRIDES: Record<string, PlantCareProfile> = 
     waterRequirement: 'medium',
     wateringFrequencyDays: 5,
     fertilisingFrequencyDays: 60,
-    pruningFrequencyDays: 180,
+    // TNAU bamboo: pruning once a year, "December and January"; clump cleaning in February–March.
+    pruningFrequencyDays: 365,
     sunlight: 'full_sun',
     soilType: 'garden_soil',
     preferredFertiliser: 'compost',
@@ -201,7 +202,12 @@ export const TIMBER_COCONUT_SHRUB_OVERRIDES: Record<string, PlantCareProfile> = 
   },
   [buildProfileKey('coconut_tree', 'Coconut')]: {
     waterRequirement: 'medium',
-    wateringFrequencyDays: 7,
+    // TNAU Organic POP: summer basin irrigation every 5 days on sandy loam (Kanyakumari red sandy loam) → 5 days in summer. Sandy soil: 3–4 days; loam: 7–8.
+    wateringFrequencyDays: 8,
+    // TNAU Organic POP: "For the first two years from planting, irrigate @ 45 litres of
+    // water per seedling, once in 4 days, during dry summer months" → 4 days in summer.
+    establishmentWateringFrequencyDays: 7,
+    establishmentYears: 2,
     fertilisingFrequencyDays: 90,
     pruningFrequencyDays: 180,
     sunlight: 'full_sun',
@@ -286,5 +292,4 @@ export const TIMBER_COCONUT_SHRUB_OVERRIDES: Record<string, PlantCareProfile> = 
     feedingIntensity: 'light',
     growthStageDurations: { seedling: 30, vegetative: 90, flowering: 45, mature: 60 },
   },
-
 };

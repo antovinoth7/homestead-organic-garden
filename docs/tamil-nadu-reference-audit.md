@@ -1018,3 +1018,36 @@ yearly acceptable, so its interval stays at 365.
   leaves), Jackfruit, Amla, Pomegranate and the other trees without a section.
 - **The edit form** shows only the bearing interval in its watering stepper. The add form's care
   plan and the Care Plan card both show the young-tree schedule.
+
+## Watering and pruning schedules: coconut, timber trees and shrubs, 13 December 2026
+
+Batch 6, the last of the schedule audit.
+
+### Changed
+
+| Plant | Field | Old → new | TNAU wording |
+| --- | --- | --- | --- |
+| Coconut | watering base | 7 → 8 (summer 5) | Organic POP, Table 05: summer basin irrigation every 5 days on sandy loam (3–4 on sandy, 7–8 on loam, 9 on silty clay) |
+| Coconut | young-palm watering | none → base 7 (summer 4) for 2 years | Organic POP: "For the first two years from planting, irrigate @ 45 litres of water per seedling, once in 4 days, during dry summer months" |
+| Coconut | tip | + crown cleaning | Organic POP (rhinoceros beetle): "Clean the crown periodically before and after rain" |
+| Bamboo | pruning interval; tips | 180 → 365; timber default → clump management | [Bamboo FAQ](https://agritech.tnau.ac.in/forestry/forestry_faq_bamboo.html) and [industrial pulpwood](https://agritech.tnau.ac.in/forestry/forest_industrial_pulpwood_bamboo.html): prune in "December and January", clean dead and malformed culms in February–March, "culms less than 2 years of age should not be cut", "at least 6 mature culms are to be retained", cut "15cm above ground level" |
+
+The coconut table gives the interval by soil texture, and the app does not yet vary watering by
+soil. The sandy-loam row was used because red sandy loam is one of the Kanyakumari zone's listed
+soils (`highRainfall.ts`). On coastal sand, palms need water every 3–4 days in summer, so the
+farmer should shorten the interval. TNAU also gives a "most economical" alternative for sandy
+loam: 500 litres every 15 days. The young-palm schedule uses the age-aware watering added in the
+fruit-tree batch.
+
+### Gaps (left unchanged)
+
+- **Teak**: TNAU's [teak guide](https://agritech.tnau.ac.in/forestry/pdf/tct.pdf) says "watering
+  until two years is essential" but gives "weekly" in one place and "daily" in another. Those are
+  conflicting conventional figures, so neither is applied, and no young-tree schedule is added.
+  Its pruning ("side branches … between first and second years and second and third years")
+  agrees with the timber tips.
+- **No source**: Neem, Mahogany, Rosewood, Sandalwood, Wild Jack and Bougainvillea, for both
+  watering and pruning.
+- **Watering by soil texture**: coconut shows the interval should depend on soil, as it likely
+  does for other crops, but care profiles carry one interval. A soil-aware schedule would be a
+  feature, not a data fix.

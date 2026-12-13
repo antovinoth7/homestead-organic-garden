@@ -10,6 +10,8 @@ exports[`data registry snapshots care profiles and pruning defaults for every va
       },
       "description": "Coconut palm, the Kanyakumari homestead staple. Tall types (West Coast Tall) are hardy and long-lived and bear in 6–7 years; dwarfs bear in 3–4 but need more care; hybrids fall between. Tolerates coastal wind and salt spray.",
       "droughtTolerance": "medium",
+      "establishmentWateringFrequencyDays": 7,
+      "establishmentYears": 2,
       "feedingIntensity": "medium",
       "fertilisingFrequencyDays": 90,
       "germinationDays": {
@@ -43,13 +45,14 @@ exports[`data registry snapshots care profiles and pruning defaults for every va
       "tamilName": "தென்னை",
       "taxonomicFamily": "Arecaceae",
       "waterRequirement": "medium",
-      "wateringFrequencyDays": 7,
+      "wateringFrequencyDays": 8,
       "yearsToFirstHarvest": 6,
     },
     "pruning": {
       "tips": [
         "Remove only fully dried fronds",
         "Never cut green or yellowing fronds",
+        "Clean the crown before and after the rains",
         "Inspect for rhinoceros beetle during climbing",
       ],
     },
@@ -5387,7 +5390,7 @@ exports[`data registry snapshots care profiles and pruning defaults for every va
       "petToxicity": false,
       "plantingDepthCm": 10,
       "preferredFertiliser": "compost",
-      "pruningFrequencyDays": 180,
+      "pruningFrequencyDays": 365,
       "scientificName": "Bambusa bambos",
       "soilPhRange": {
         "max": 6.8,
@@ -5402,10 +5405,15 @@ exports[`data registry snapshots care profiles and pruning defaults for every va
       "wateringFrequencyDays": 5,
     },
     "pruning": {
+      "shapePruning": {
+        "months": "Dec–Jan",
+        "tip": "Thin congested culms — lightly in years 2–3, harder from year 4",
+      },
       "tips": [
-        "Remove lower side branches early",
-        "Prune dead wood only",
-        "Avoid topping — prune for clear trunk",
+        "Never cut culms under two years old",
+        "Keep at least six mature culms in every clump",
+        "Cut culms about 15 cm above ground, just above a node",
+        "Clear out dead and malformed culms in February–March",
       ],
     },
   },

@@ -135,8 +135,9 @@ the variety, then the plant type.
   Today's status and the completion schedule all read the base through it, and the
   season multiplier then applies as usual. It only ever shortens the interval. A
   farmer's own shorter interval is kept, and `frequency_days` keeps the bearing
-  figure. Mango is the first profile with one (TNAU: grafts "every day" for two
-  years, bearing trees every 10 days after fruit set).
+  figure. Mango and Coconut carry one (TNAU: mango grafts "every day" for two
+  years, then every 10 days after fruit set; coconut seedlings "once in 4 days"
+  for two years, then every 5 days on sandy loam).
 - **Pruning** is the bare interval: no season multiplier.
 - **One calendar.** Due dates are farm (IST) date keys. The season a watering
   falls in and the "days since watered" count behind Today's status are both read

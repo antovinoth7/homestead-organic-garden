@@ -541,12 +541,34 @@ const PRUNING_INFO_BY_VARIETY: Record<string, PruningInfo> = {
   },
 
   // Coconut
+  // TNAU Organic POP, rhinoceros beetle control: "Clean the crown periodically
+  // before and after rain" — the twice-yearly cleaning the 180-day task tracks.
   [buildProfileKey('coconut_tree', 'Coconut')]: {
     tips: [
       'Remove only fully dried fronds',
       'Never cut green or yellowing fronds',
+      'Clean the crown before and after the rains',
       'Inspect for rhinoceros beetle during climbing',
     ],
+  },
+
+  // Bamboo is a clump grass, not a timber tree: the timber default's "remove
+  // lower side branches" and "avoid topping" do not apply. TNAU bamboo: clean
+  // dead and malformed culms in February–March; prune in "December and
+  // January", mildly in years 2–3 and intensively from year 4; thin from the
+  // third year; "culms less than 2 years of age should not be cut" and "at
+  // least 6 mature culms are to be retained", cut "15cm above ground level".
+  [buildProfileKey('timber_tree', 'Bamboo')]: {
+    tips: [
+      'Never cut culms under two years old',
+      'Keep at least six mature culms in every clump',
+      'Cut culms about 15 cm above ground, just above a node',
+      'Clear out dead and malformed culms in February–March',
+    ],
+    shapePruning: {
+      tip: 'Thin congested culms — lightly in years 2–3, harder from year 4',
+      months: 'Dec–Jan',
+    },
   },
 
   // Shrubs
