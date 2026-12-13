@@ -230,8 +230,8 @@ exports[`data registry snapshots care profiles and pruning defaults for every va
         "tip": "Disbud side buds for show blooms",
       },
       "shapePruning": {
-        "months": "Aug–Sep",
-        "tip": "Pinch tips 3 times before bud stage",
+        "months": "About 4 weeks after planting",
+        "tip": "Pinch out the growing tip once for bushier plants",
       },
       "tips": [
         "Remove side buds for large single bloom",
@@ -453,7 +453,7 @@ exports[`data registry snapshots care profiles and pruning defaults for every va
       "petToxicity": false,
       "plantingDepthCm": 5,
       "preferredFertiliser": "neem_cake",
-      "pruningFrequencyDays": 60,
+      "pruningFrequencyDays": 365,
       "scientificName": "Jasminum sambac",
       "soilPhRange": {
         "max": 8,
@@ -465,7 +465,7 @@ exports[`data registry snapshots care profiles and pruning defaults for every va
       "tamilName": "மல்லிகை",
       "taxonomicFamily": "Oleaceae",
       "waterRequirement": "medium",
-      "wateringFrequencyDays": 2,
+      "wateringFrequencyDays": 6,
     },
     "pruning": {
       "flowerPruning": {
@@ -473,12 +473,13 @@ exports[`data registry snapshots care profiles and pruning defaults for every va
         "tip": "Trim spent flower clusters",
       },
       "shapePruning": {
-        "months": "Sep–Oct",
-        "tip": "Hard prune after main flowering flush",
+        "months": "Dec–Jan",
+        "tip": "Prune back to 45 cm from the ground",
       },
       "tips": [
-        "Trim new shoots to encourage branching",
+        "Prune once a year to 45 cm above ground",
         "Remove dead wood and tangles",
+        "Trim spent flower clusters after each flush",
       ],
     },
   },
@@ -528,7 +529,7 @@ exports[`data registry snapshots care profiles and pruning defaults for every va
       "tamilName": "செண்டுமல்லி",
       "taxonomicFamily": "Asteraceae",
       "waterRequirement": "medium",
-      "wateringFrequencyDays": 2,
+      "wateringFrequencyDays": 6,
     },
     "pruning": {
       "flowerPruning": {
@@ -536,11 +537,11 @@ exports[`data registry snapshots care profiles and pruning defaults for every va
         "tip": "Deadhead spent flowers weekly",
       },
       "shapePruning": {
-        "months": "At 6 inches height",
-        "tip": "Pinch early for bushy mound",
+        "months": "30–45 days after transplanting",
+        "tip": "Pinch out the terminal shoot",
       },
       "tips": [
-        "Pinch growing tip at 6 inches",
+        "Pinch out the growing tip 30–45 days after transplanting",
         "Remove entire plant after season ends",
       ],
     },
@@ -596,7 +597,7 @@ exports[`data registry snapshots care profiles and pruning defaults for every va
     },
     "pruning": {
       "shapePruning": {
-        "months": "Oct–Nov",
+        "months": "Jan–Feb",
         "tip": "Cut back after the rains; it flowers hard on new wood",
       },
       "tips": [
@@ -716,8 +717,8 @@ exports[`data registry snapshots care profiles and pruning defaults for every va
     },
     "pruning": {
       "tips": [
-        "Deadhead spent blooms regularly",
-        "Remove crossing branches for airflow",
+        "No pruning — a single-stemmed annual",
+        "Stake tall plants before the heads get heavy",
       ],
     },
   },

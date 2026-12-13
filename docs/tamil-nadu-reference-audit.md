@@ -944,3 +944,38 @@ monsoon.
   could not be tied to that crop in the PDF layout, so they were not used.
 - **Dill, Fennel, Ajwain** keep the herb tip "remove flower buds to extend leaf growth". That is
   right for leaf use and wrong if they are grown for seed, and no source here settles which.
+
+## Watering and pruning schedules: flowers, 13 December 2026
+
+Batch 4 of the schedule audit. Same sources and rules as the batches above.
+
+### Changed
+
+| Plant | Field | Old → new | TNAU wording |
+| --- | --- | --- | --- |
+| Jasmine | watering base | 2 → 6 (summer 4, winter 6) | Organic POP: "During summer, irrigate twice in a week"; after flowering "the water supply can be cut off" |
+| Jasmine | pruning interval; window | 60 → 365; Sep–Oct → Dec–Jan | Organic POP: "Pruning is essential and is done at a height of 45cm from the ground level during mid December-January" |
+| Marigold | watering base | 2 → 6 (summer 4, winter 6) | Organic POP: "Irrigate once in 4-6 days depending upon soil moisture and weather conditions" |
+| Marigold | pinch timing | "at 6 inches" → 30–45 days after transplanting | Organic POP: pinching "consists of removing terminal portion of the plant 30-45 days after transplanting" |
+| Chrysanthemum | pinch | "3 times, Aug–Sep" → once, ~4 weeks after planting | [Commercial chrysanthemum](https://agritech.tnau.ac.in/horticulture/horti_flower%20crops_commercial%20chrysanthemum.html): a single pinch at about four weeks ([cut chrysanthemum](https://agritech.tnau.ac.in/horticulture/horti_flower%20crops_cut%20chrysanthemum.html): two, at three and five weeks) |
+| Nandiyavattai | window | Oct–Nov → Jan–Feb | [Floriculture FAQ](https://agritech.tnau.ac.in/horticulture/horti_faqs_floriculture%20and%20landscaping.html): shrubs not flowering in winter are "pruned at the end of winter season". Oct–Nov also contradicted the entry's own "after the rains" in Kanyakumari. |
+| Sunflower | tips | flower default → "No pruning" | A single-stemmed annual; "remove crossing branches" had nothing to act on |
+
+Marigold's "4–6 days" is not tied to a season, so the base was set so that both summer (4) and
+winter (6) fall inside TNAU's range.
+
+### Gaps (left unchanged)
+
+- **Rose**: two TNAU pages disagree on the window. The
+  [commercial rose](https://agritech.tnau.ac.in/horticulture/horti_flower%20crops_commercial%20rose.html)
+  page says to cut shoots back by half "during October to December", while the
+  [cut rose](https://agritech.tnau.ac.in/horticulture/horti_flower%20crops_cut%20rose.html) page
+  and the FAQ say March and October. The app's Dec–Jan falls partly outside both, but with no
+  single TNAU window it was left.
+- **Arali** (Nerium): a December–January annual pruning appears in the 2020 crop guide, but as
+  with Basella and periwinkle, the PDF layout does not tie the line to the crop. The Jan–Feb entry
+  stands.
+- **Hibiscus**: the FAQ shrub rule (end of winter) agrees with the existing Jan–Feb, so it is
+  unchanged.
+- **No source**: Crossandra (the FAQ covers yield and nematodes only), Ixora ("stands frequent
+  pruning", no schedule), Aavaram, and watering for every flower except Jasmine and Marigold.

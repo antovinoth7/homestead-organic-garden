@@ -5,7 +5,8 @@ export const FLOWER_OVERRIDES: Record<string, PlantCareProfile> = {
   // ── Flowers (10) ─────────────────────────────────────────────────────────
   [buildProfileKey('flower', 'Marigold')]: {
     waterRequirement: 'medium',
-    wateringFrequencyDays: 2,
+    // TNAU Organic POP: "Irrigate once in 4-6 days" → 4 days in summer, 6 in winter, both inside the range.
+    wateringFrequencyDays: 6,
     fertilisingFrequencyDays: 14,
     pruningFrequencyDays: 14,
     sunlight: 'full_sun',
@@ -34,9 +35,11 @@ export const FLOWER_OVERRIDES: Record<string, PlantCareProfile> = {
   },
   [buildProfileKey('flower', 'Jasmine')]: {
     waterRequirement: 'medium',
-    wateringFrequencyDays: 2,
+    // TNAU Organic POP: "During summer, irrigate twice in a week" → 4 days in summer; water "can be cut off" after flowering.
+    wateringFrequencyDays: 6,
     fertilisingFrequencyDays: 21,
-    pruningFrequencyDays: 60,
+    // TNAU Organic POP: pruned once a year, "at a height of 45cm from the ground level during mid December-January".
+    pruningFrequencyDays: 365,
     sunlight: 'full_sun',
     soilType: 'garden_soil',
     preferredFertiliser: 'neem_cake',

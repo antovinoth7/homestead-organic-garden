@@ -424,14 +424,26 @@ const PRUNING_INFO_BY_VARIETY: Record<string, PruningInfo> = {
     shapePruning: { tip: 'Prune 1/3 of growth for compact shape', months: 'Jan–Feb' },
     flowerPruning: { tip: 'Remove faded flowers to promote new buds', months: 'Year-round' },
   },
+  // TNAU Organic POP: "Pruning is essential and is done at a height of 45cm from
+  // the ground level during mid December-January." The old Sep–Oct window had
+  // no source and fell in the peak flowering season (March–October).
   [buildProfileKey('flower', 'Jasmine')]: {
-    tips: ['Trim new shoots to encourage branching', 'Remove dead wood and tangles'],
-    shapePruning: { tip: 'Hard prune after main flowering flush', months: 'Sep–Oct' },
+    tips: [
+      'Prune once a year to 45 cm above ground',
+      'Remove dead wood and tangles',
+      'Trim spent flower clusters after each flush',
+    ],
+    shapePruning: { tip: 'Prune back to 45 cm from the ground', months: 'Dec–Jan' },
     flowerPruning: { tip: 'Trim spent flower clusters', months: 'After each flush' },
   },
+  // TNAU Organic POP: pinching "consists of removing terminal portion of the
+  // plant 30-45 days after transplanting".
   [buildProfileKey('flower', 'Marigold')]: {
-    tips: ['Pinch growing tip at 6 inches', 'Remove entire plant after season ends'],
-    shapePruning: { tip: 'Pinch early for bushy mound', months: 'At 6 inches height' },
+    tips: [
+      'Pinch out the growing tip 30–45 days after transplanting',
+      'Remove entire plant after season ends',
+    ],
+    shapePruning: { tip: 'Pinch out the terminal shoot', months: '30–45 days after transplanting' },
     flowerPruning: { tip: 'Deadhead spent flowers weekly', months: 'During bloom season' },
   },
   [buildProfileKey('flower', 'Crossandra')]: {
@@ -439,10 +451,21 @@ const PRUNING_INFO_BY_VARIETY: Record<string, PruningInfo> = {
     shapePruning: { tip: 'Light trim to maintain shape', months: 'Oct–Nov' },
     flowerPruning: { tip: 'Remove faded flower spikes at base', months: 'Year-round' },
   },
+  // TNAU commercial chrysanthemum: a single pinch at about four weeks after
+  // planting (the cut-flower guide pinches twice, at three and five weeks).
+  // Neither supports the old "three times".
   [buildProfileKey('flower', 'Chrysanthemum')]: {
     tips: ['Remove side buds for large single bloom', 'Cut back after flowering ends'],
-    shapePruning: { tip: 'Pinch tips 3 times before bud stage', months: 'Aug–Sep' },
+    shapePruning: {
+      tip: 'Pinch out the growing tip once for bushier plants',
+      months: 'About 4 weeks after planting',
+    },
     flowerPruning: { tip: 'Disbud side buds for show blooms', months: 'Oct–Nov' },
+  },
+  // A single-stemmed annual: the flower default ("remove crossing branches") has
+  // nothing to act on.
+  [buildProfileKey('flower', 'Sunflower')]: {
+    tips: ['No pruning — a single-stemmed annual', 'Stake tall plants before the heads get heavy'],
   },
 
   // Fruit trees
@@ -559,9 +582,12 @@ const PRUNING_INFO_BY_VARIETY: Record<string, PruningInfo> = {
   },
   [buildProfileKey('flower', 'Nandiyavattai')]: {
     tips: ['Wear gloves — the cut stems bleed a milky sap that irritates skin'],
+    // Was Oct–Nov, the middle of Kanyakumari's NE monsoon, contradicting its own
+    // "after the rains". TNAU's shrub rule: those not flowering in winter are
+    // "pruned at the end of winter season".
     shapePruning: {
       tip: 'Cut back after the rains; it flowers hard on new wood',
-      months: 'Oct–Nov',
+      months: 'Jan–Feb',
     },
   },
   // The `spinach` default would have this pinched back at the first flower
