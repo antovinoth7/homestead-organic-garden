@@ -1,3 +1,4 @@
+import { SPRAY_WIND_KPH } from '@/config/weatherThresholds';
 import { isRainPredictedOnDate } from '@/services/weatherLogic';
 import type { TaskType, WeatherForecast } from '@/types/database.types';
 import type { VisualIconKey } from '@/types/visual.types';
@@ -26,18 +27,27 @@ export function resolveTaskForecast(
   return null;
 }
 
-/** Weather is advisory only: missing or out-of-range data produces no claim. */
+/**
+ * Weather is advisory only: missing or out-of-range data produces no claim.
+ *
+ * Late work is done today, so an overdue task is judged by today's weather.
+ * Its own due date has already left the forecast, which used to leave an
+ * overdue watering on a rainy day with no advice at all.
+ */
 export function getTaskWeatherAdvisory(
   taskType: TaskType,
   forecast: WeatherForecast | null,
-  dueAt: Date
+  dueAt: Date,
+  now: Date = new Date()
 ): TaskWeatherAdvisory | null {
-  const rainExpected = isRainPredictedOnDate(forecast, dueAt);
-  const dueKey = forecast ? forecastDateKey(dueAt, forecast.timezone) : null;
+  const workDay = dueAt.getTime() < now.getTime() ? now : dueAt;
+  const rainExpected = isRainPredictedOnDate(forecast, workDay);
+  const dueKey = forecast ? forecastDateKey(workDay, forecast.timezone) : null;
   const windSpeed = dueKey
     ? forecast?.daily.find((day) => day.date === dueKey)?.windSpeedMaxKph
     : null;
-  const strongWindExpected = taskType === 'spray' && windSpeed != null && windSpeed >= 20;
+  const strongWindExpected =
+    taskType === 'spray' && windSpeed != null && windSpeed >= SPRAY_WIND_KPH;
   if (!rainExpected && !strongWindExpected) return null;
 
   if (strongWindExpected && !rainExpected) {

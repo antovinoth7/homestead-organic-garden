@@ -18,12 +18,15 @@
 
 ## Current Shape
 
-- **201 suites / 2538 tests / 5 snapshots**, all passing. Jest with the `ts-jest`
+- **204 suites / 3595 tests / 5 snapshots**, all passing. Jest with the `ts-jest`
   preset and `testEnvironment: 'node'` — **not** `jest-expo`.
-- Coverage is measured over `src/utils/**` and `src/config/**` only
-  (`collectCoverageFrom` in `jest.config.js`, with `*Styles.ts` excluded). The 30%
-  threshold is therefore **not** app-wide: `src/services`, `src/lib`,
-  `src/components`, `src/hooks`, and `src/screens` are outside instrumentation.
+- Coverage is measured over `src/utils/**`, `src/config/**`, `src/services/**`
+  and `src/hooks/**` (`collectCoverageFrom` in `jest.config.js`, with `*Styles.ts`
+  excluded) — about 57% of lines overall, against the 30% global threshold.
+  Services and hooks sit near 30% because most of their Firestore paths are
+  untested (see below). `src/lib`, `src/components` and `src/screens` are still
+  outside instrumentation. CI (`.github/workflows/ci.yml`) runs on `main` and
+  `dev`.
 - `src/lib/imageStorage.ts` and `src/services/backup.ts` have **no tests at all**
   and carry the most native surface in the app (MediaLibrary, file system,
   document picker, sharing). Photo save/delete and backup export/import are

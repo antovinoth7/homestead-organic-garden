@@ -22,6 +22,8 @@ const forecast: WeatherForecast = {
 };
 
 const dueAt = new Date('2026-08-23T12:30:00.000Z');
+/** The morning the forecast was fetched: 09:00 IST on 2026-08-22, before `dueAt`. */
+const NOW = new Date('2026-08-22T03:30:00.000Z');
 
 describe('getTaskWeatherAdvisory', () => {
   it.each<[TaskType, string]>([
@@ -31,21 +33,35 @@ describe('getTaskWeatherAdvisory', () => {
     ['harvest', 'pick or protect'],
     ['cultivating', 'drainage'],
   ])('gives task-specific advisory text for %s', (taskType, words) => {
-    expect(getTaskWeatherAdvisory(taskType, forecast, dueAt)?.text).toContain(words);
+    expect(getTaskWeatherAdvisory(taskType, forecast, dueAt, NOW)?.text).toContain(words);
   });
 
   it('gives the card a one-word label', () => {
-    expect(getTaskWeatherAdvisory('water', forecast, dueAt)?.label).toBe('Rain');
+    expect(getTaskWeatherAdvisory('water', forecast, dueAt, NOW)?.label).toBe('Rain');
   });
 
   it('never treats an unavailable forecast as no rain advice', () => {
-    expect(getTaskWeatherAdvisory('water', null, dueAt)).toBeNull();
+    expect(getTaskWeatherAdvisory('water', null, dueAt, NOW)).toBeNull();
   });
 
   it('does not add a warning when the due date is outside available data', () => {
     expect(
-      getTaskWeatherAdvisory('water', forecast, new Date('2026-08-30T12:30:00.000Z'))
+      getTaskWeatherAdvisory('water', forecast, new Date('2026-08-30T12:30:00.000Z'), NOW)
     ).toBeNull();
+  });
+
+  it('judges an overdue task by today, the day the late work is done', () => {
+    const today = '2026-08-23';
+    const rainyToday: WeatherForecast = {
+      ...forecast,
+      daily: [{ ...forecast.daily[0]!, date: today }],
+    };
+    const twoDaysLate = new Date('2026-08-21T12:30:00.000Z');
+    const thatMorning = new Date('2026-08-23T03:30:00.000Z');
+
+    expect(getTaskWeatherAdvisory('water', rainyToday, twoDaysLate, thatMorning)?.text).toBe(
+      'Rain expected — check soil first'
+    );
   });
 
   it('warns about strong wind for spraying even when rain is not forecast', () => {
@@ -53,8 +69,8 @@ describe('getTaskWeatherAdvisory', () => {
       ...forecast,
       daily: [{ ...forecast.daily[0]!, precipitationMm: 0, windSpeedMaxKph: 25 }],
     };
-    expect(getTaskWeatherAdvisory('spray', windy, dueAt)?.text).toContain('Strong wind');
-    expect(getTaskWeatherAdvisory('water', windy, dueAt)).toBeNull();
+    expect(getTaskWeatherAdvisory('spray', windy, dueAt, NOW)?.text).toContain('Strong wind');
+    expect(getTaskWeatherAdvisory('water', windy, dueAt, NOW)).toBeNull();
   });
 
   it('assigns each task only its own plot forecast', () => {

@@ -5,7 +5,8 @@
 
 import { WeatherForecast, LocationProfile } from '@/types/database.types';
 import { getDistrictCoordinates, DEFAULT_COORDINATES } from '@/config/zones/districtCoordinates';
-import { forecastDateKey, SHOWERS_MM } from '@/utils/weatherWords';
+import { SHOWERS_MM } from '@/config/weatherThresholds';
+import { forecastDateKey } from '@/utils/weatherWords';
 
 export interface WeatherCoords {
   lat: number;

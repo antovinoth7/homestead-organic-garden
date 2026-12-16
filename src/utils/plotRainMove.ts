@@ -9,17 +9,15 @@
  */
 
 import type { TaskTemplate, WeatherForecast } from '@/types/database.types';
-import { addDaysToDateKey } from '@/utils/farmDate';
 import {
   DRY_DAY_MM,
+  RAIN_MOVE_MAX_FORECAST_AGE_MS,
+  RAIN_MOVE_MIN_MM,
   SHOWERS_MM,
-  forecastDateKey,
-  selectForecastDays,
-  weekdayLabel,
-} from '@/utils/weatherWords';
+} from '@/config/weatherThresholds';
+import { addDaysToDateKey } from '@/utils/farmDate';
+import { forecastDateKey, selectForecastDays, weekdayLabel } from '@/utils/weatherWords';
 
-/** Rain at or above this soaks the root zone enough to stand in for a watering. */
-export const RAIN_MOVE_MIN_MM = 10;
 /** How far a moved watering is pushed: the rain day plus this many days. */
 export const RAIN_MOVE_DAYS = 2;
 /** Today and the next two days — far enough ahead to plan, near enough to trust. */
@@ -58,7 +56,15 @@ const dayWord = (dateKey: string, todayKey: string): string => {
 const capitalise = (value: string): string =>
   value.length > 0 ? value.charAt(0).toUpperCase() + value.slice(1) : value;
 
-/** First day in the lookahead with at least showers, or null for a dry spell. */
+/**
+ * The rain day the banner is about, or null for a dry spell: the first day in
+ * the lookahead heavy enough to stand in for a watering, else the first with
+ * at least showers.
+ *
+ * Heavy rain wins over earlier showers. Taking the first wet day alone let a
+ * light day hide a soaking one: 3 mm today and 25 mm tomorrow read as "too
+ * light, keep watering" and never offered to move tomorrow's watering.
+ */
 export function findPlotRainDay(
   forecast: WeatherForecast | null,
   now: Date = new Date(),
@@ -68,9 +74,10 @@ export function findPlotRainDay(
   const { available, todayKey } = selectForecastDays(forecast, now);
   const lastKey = addDaysToDateKey(todayKey, lookaheadDays);
   if (!lastKey) return null;
-  const day = available.find(
-    (entry) => entry.date < lastKey && entry.precipitationMm >= SHOWERS_MM
-  );
+  const inWindow = available.filter((entry) => entry.date < lastKey);
+  const day =
+    inWindow.find((entry) => entry.precipitationMm >= RAIN_MOVE_MIN_MM) ??
+    inWindow.find((entry) => entry.precipitationMm >= SHOWERS_MM);
   if (!day) return null;
   return {
     dateKey: day.date,
@@ -102,8 +109,18 @@ export function rainMovableTasks(
   });
 }
 
+/** True when the forecast was fetched more than a day before `now`, or its age is unreadable. */
+function isTooOldToMove(forecast: WeatherForecast, now: Date): boolean {
+  const fetchedAt = new Date(forecast.fetched_at).getTime();
+  return Number.isNaN(fetchedAt) || now.getTime() - fetchedAt > RAIN_MOVE_MAX_FORECAST_AGE_MS;
+}
+
 /**
  * The banner for one plot, or null when no rain is coming in the lookahead.
+ *
+ * A forecast more than a day old (the device has been offline) still says
+ * what rain was coming, but offers no move: the rain it promised may since have
+ * changed, and moving a watering on it could leave a plant dry.
  *
  * @param plotTasks open tasks in this plot (any type — only waterings move)
  * @param movedTaskIds waterings this plot already moved for the coming rain
@@ -141,6 +158,14 @@ export function buildPlotRainBanner(
       ...base,
       kind: 'light',
       text: `Rain ${rain.when} only ${rain.mm} mm, too light. Keep watering as planned.`,
+    };
+  }
+
+  if (isTooOldToMove(forecast, now)) {
+    return {
+      ...base,
+      kind: 'info',
+      text: `Rain ${rain.when} ${rain.mm} mm, on a forecast over a day old. Check before skipping watering.`,
     };
   }
 

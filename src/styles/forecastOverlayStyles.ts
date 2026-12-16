@@ -17,10 +17,10 @@
  */
 
 import { StyleSheet } from 'react-native';
-import type { Theme } from '../theme/colors';
+import type { Theme } from '@/theme/colors';
 import { eyebrow, font, radius, shadow } from '@/theme/styleTokens';
 import { monoMeta } from '@/styles/typography';
-import { CARD_GUTTER } from './todayScreenStyles';
+import { CARD_GUTTER } from '@/styles/todayScreenStyles';
 
 export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create> =>
   StyleSheet.create({

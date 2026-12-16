@@ -14,7 +14,8 @@
  */
 
 import { WeatherForecast, WateringAdjustment } from '@/types/database.types';
-import { forecastDateKey, SHOWERS_MM, DRY_DAY_MM } from '@/utils/weatherWords';
+import { DRY_DAY_MM, SHOWERS_MM } from '@/config/weatherThresholds';
+import { forecastDateKey } from '@/utils/weatherWords';
 
 /**
  * The range the zone configs themselves span. Clamping here means a wrong

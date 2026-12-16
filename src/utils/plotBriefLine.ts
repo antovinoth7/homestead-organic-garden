@@ -36,7 +36,8 @@ import { TodayTaskSummary } from '@/utils/taskSummary';
 import { MS_PER_DAY, TASK_GERUNDS, TASK_LABELS } from '@/utils/taskConstants';
 import { isPlantArchived } from '@/utils/plantHelpers';
 import { toLocalDateString } from '@/utils/dateHelpers';
-import { DRY_DAY_MM, SHOWERS_MM, forecastDateKey, weekdayLabel } from '@/utils/weatherWords';
+import { DRY_DAY_MM, SHOWERS_MM } from '@/config/weatherThresholds';
+import { forecastDateKey, weekdayLabel } from '@/utils/weatherWords';
 
 export interface PlotBriefLineInput {
   /** This plot's summary from `summarizeTasksByPlot` — reused, never recomputed. */

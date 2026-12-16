@@ -1,24 +1,104 @@
-/** Open-Meteo seven-day forecast with validated cache-first/offline behavior. */
+/**
+ * Open-Meteo seven-day forecast with validated cache-first/offline behavior.
+ *
+ * The free Open-Meteo API is for non-commercial use, which is what this app is.
+ * If it ever earns money, it must move to Open-Meteo's paid plan, and that
+ * plan's key must stay off the device — see docs/SERVICES.md → Weather.
+ */
 
 import { WeatherForecast, DailyWeather } from '@/types/database.types';
 import { safeGetAllKeys, safeGetItem, safeMultiRemove, safeSetItem } from '@/utils/safeStorage';
 import { KEYS } from '@/lib/storage';
-import { withTimeoutAndRetry } from '@/utils/firestoreTimeout';
+import { NoNetworkError } from '@/utils/firestoreTimeout';
+import { isNetworkAvailable } from '@/utils/networkState';
 import { peekCached, setCached, dedup, CACHE_KEYS } from '@/lib/dataCache';
+import { logError } from '@/utils/errorLogging';
 import { logger } from '@/utils/logger';
 import { FARM_TIMEZONE } from '@/utils/weatherWords';
-import { isValidWeatherCoordinates } from './weatherLogic';
+import { WEATHER_FRESH_MS } from '@/config/weatherThresholds';
+import { isValidWeatherCoordinates } from '@/services/weatherLogic';
 
-export { resolveWeatherCoords } from './weatherLogic';
+export { resolveWeatherCoords } from '@/services/weatherLogic';
 
 export const KANYAKUMARI_LAT = 8.0883;
 export const KANYAKUMARI_LNG = 77.5385;
-export const WEATHER_FRESH_MS = 3 * 60 * 60 * 1000;
 export const OPEN_METEO_ATTRIBUTION_URL = 'https://open-meteo.com/';
 
 const WEATHER_TIMEOUT_MS = 15000;
-const OPEN_METEO_FORECAST_URL = 'https://api.open-meteo.com/v1/forecast';
+/**
+ * One retry at most. A read with a copy on disk is better served by that copy
+ * than by more waiting: a stalled link reaches it in one timeout, not three.
+ */
+const WEATHER_MAX_ATTEMPTS = 2;
+const WEATHER_RETRY_DELAY_MS = 1000;
+/** The longest `Retry-After` worth waiting out in the foreground. */
+const MAX_RETRY_AFTER_WAIT_MS = 5000;
+/**
+ * After the provider fails, reads that are not a manual refresh serve the saved
+ * copy for this long instead of asking again on every screen focus. A longer
+ * `Retry-After` from a 429 extends it.
+ */
+export const WEATHER_FAILURE_COOLDOWN_MS = 5 * 60 * 1000;
+/**
+ * Two decimals is about 1.1 km. The forecast models' grids are several km
+ * wide, so the request loses no rain or wind detail, and the provider is not
+ * sent a plot's exact pin. Temperature is corrected for elevation at the point
+ * asked for, so on a steep slope it can shift slightly. Cache keys keep four
+ * decimals (see `cacheKey`).
+ */
+const REQUEST_COORDINATE_DECIMALS = 2;
+const DEFAULT_FORECAST_URL = 'https://api.open-meteo.com/v1/forecast';
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
+
+/**
+ * The provider's forecast address: `EXPO_PUBLIC_WEATHER_FORECAST_URL` when it
+ * is set to an https URL, so a later move (Open-Meteo's paid endpoint, or
+ * another host) needs no code change; the free endpoint otherwise.
+ */
+export function resolveForecastUrl(configured: string | undefined): string {
+  const value = configured?.trim();
+  if (!value) return DEFAULT_FORECAST_URL;
+  try {
+    return new URL(value).protocol === 'https:' ? value : DEFAULT_FORECAST_URL;
+  } catch {
+    return DEFAULT_FORECAST_URL;
+  }
+}
+
+const OPEN_METEO_FORECAST_URL = resolveForecastUrl(process.env.EXPO_PUBLIC_WEATHER_FORECAST_URL);
+
+/**
+ * A failed forecast request. `code` follows the Firestore names that
+ * `isConnectivityError` knows, so a timeout or a dropped link is reported as
+ * the weak-link warning it is rather than as an error.
+ */
+export class WeatherFetchError extends Error {
+  /** HTTP status, or null when no response arrived. */
+  readonly status: number | null;
+  /** Whether another attempt could succeed. */
+  readonly retryable: boolean;
+  /** The server's `Retry-After`, in ms, when it sent one. */
+  readonly retryAfterMs: number | null;
+  readonly code: 'deadline-exceeded' | 'unavailable' | undefined;
+
+  constructor(
+    message: string,
+    details: {
+      status?: number | null;
+      retryable: boolean;
+      retryAfterMs?: number | null;
+      code?: 'deadline-exceeded' | 'unavailable';
+      cause?: unknown;
+    }
+  ) {
+    super(message, { cause: details.cause });
+    this.name = 'WeatherFetchError';
+    this.status = details.status ?? null;
+    this.retryable = details.retryable;
+    this.retryAfterMs = details.retryAfterMs ?? null;
+    this.code = details.code;
+  }
+}
 
 interface OpenMeteoResponse {
   latitude?: unknown;
@@ -40,16 +120,103 @@ export interface WeatherFetchOptions {
   force?: boolean;
 }
 
+const roundForRequest = (value: number): string =>
+  String(Math.round(value * 10 ** REQUEST_COORDINATE_DECIMALS) / 10 ** REQUEST_COORDINATE_DECIMALS);
+
 function buildUrl(lat: number, lng: number): string {
   const params = new URLSearchParams({
-    latitude: String(lat),
-    longitude: String(lng),
+    latitude: roundForRequest(lat),
+    longitude: roundForRequest(lng),
     daily:
       'weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,wind_speed_10m_max',
     timezone: FARM_TIMEZONE,
     forecast_days: '7',
   });
   return `${OPEN_METEO_FORECAST_URL}?${params.toString()}`;
+}
+
+/**
+ * `Retry-After` in ms: delay-seconds or an HTTP date. Null when absent or
+ * unreadable.
+ */
+export function parseRetryAfter(value: string | null, now: number = Date.now()): number | null {
+  if (!value) return null;
+  const trimmed = value.trim();
+  if (/^\d+$/.test(trimmed)) return Number(trimmed) * 1000;
+  const at = Date.parse(trimmed);
+  return Number.isNaN(at) ? null : Math.max(0, at - now);
+}
+
+/** Server errors, rate limits and 408 may pass on a retry; other 4xx never will. */
+const isRetryableStatus = (status: number): boolean =>
+  status >= 500 || status === 429 || status === 408;
+
+/** One request, cancelled — not just abandoned — when it runs past the timeout. */
+async function fetchOnce(url: string): Promise<unknown> {
+  if (!isNetworkAvailable()) throw new NoNetworkError();
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), WEATHER_TIMEOUT_MS);
+  try {
+    let res: Response;
+    try {
+      res = await fetch(url, { signal: controller.signal });
+    } catch (error) {
+      throw controller.signal.aborted
+        ? new WeatherFetchError(`Open-Meteo timed out after ${WEATHER_TIMEOUT_MS}ms`, {
+            retryable: false,
+            code: 'deadline-exceeded',
+            cause: error,
+          })
+        : new WeatherFetchError('Open-Meteo request failed', {
+            retryable: true,
+            code: 'unavailable',
+            cause: error,
+          });
+    }
+    if (!res.ok) {
+      throw new WeatherFetchError(`Open-Meteo HTTP ${res.status}`, {
+        status: res.status,
+        retryable: isRetryableStatus(res.status),
+        retryAfterMs: parseRetryAfter(res.headers.get('Retry-After')),
+      });
+    }
+    try {
+      return await res.json();
+    } catch (error) {
+      throw new WeatherFetchError('Open-Meteo returned unreadable JSON', {
+        status: res.status,
+        retryable: false,
+        cause: error,
+      });
+    }
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/** How long to wait before the next attempt, or null when it must not retry. */
+function retryDelay(error: unknown): number | null {
+  if (!(error instanceof WeatherFetchError) || !error.retryable) return null;
+  if (error.retryAfterMs === null) return WEATHER_RETRY_DELAY_MS;
+  return error.retryAfterMs <= MAX_RETRY_AFTER_WAIT_MS ? error.retryAfterMs : null;
+}
+
+type RequestOutcome =
+  | { ok: true; json: unknown; attempts: number }
+  | { ok: false; error: unknown; attempts: number };
+
+async function requestForecast(url: string): Promise<RequestOutcome> {
+  for (let attempts = 1; ; attempts += 1) {
+    try {
+      return { ok: true, json: await fetchOnce(url), attempts };
+    } catch (error) {
+      const delay = retryDelay(error);
+      if (attempts >= WEATHER_MAX_ATTEMPTS || delay === null || !isNetworkAvailable()) {
+        return { ok: false, error, attempts };
+      }
+      await new Promise((resolve) => setTimeout(resolve, delay));
+    }
+  }
 }
 
 function isValidDate(value: unknown): value is string {
@@ -333,32 +500,64 @@ export function getCachedForecast(
 }
 
 /**
- * Coordinates of the most recent forecast the app resolved. Watering schedules
- * are computed synchronously deep in the task layer, which has no route to the
- * async location config — so rather than resolve coordinates a second way,
- * remember the ones the UI already asked for.
+ * Coordinates of the most recent `getWeatherForecast` call — whichever plot
+ * that was. Watering schedules are computed synchronously deep in the task
+ * layer, which has no route to the async location config, so this remembers
+ * coordinates the UI already asked for instead.
  *
- * Today and the Care Plan both fetch on mount, so this ends up holding exactly
- * the coordinates behind the rain badge: the scheduler and the badge cannot
- * disagree about whether rain is coming.
+ * It is not "the farm's" coordinates. Today and the Care Plan fetch one
+ * forecast per plot, so on a farm with several plots this holds the last plot
+ * in the list, or the district fallback, and a single plot's Retry moves it.
  */
 let primaryCoords: { lat: number; lng: number } | null = null;
 
 /**
- * The farm's current forecast, or null when none is cached yet.
+ * The forecast at the last coordinates asked for, or null when none is cached.
  *
- * One farm-level forecast, not one per plot — the same simplification the Care
- * Plan already makes for its rain markers, and rain is a district-scale signal.
  * Null is a normal answer: offline, or before anything has fetched. Callers must
  * carry on without it rather than treat it as "no rain".
  *
- * Not called yet: it is the forecast source for the forecast-damped watering in
- * `utils/wateringForecast.ts`, which is built but not wired — see
- * docs/IMPLEMENTATION_ROADMAP.md §9 → Built, not wired.
+ * Not called yet: it is meant as the forecast source for the forecast-damped
+ * watering in `utils/wateringForecast.ts`, which is built but not wired. Before
+ * that is wired it must take the plant's own plot coordinates (or the farm's
+ * explicitly) — see docs/IMPLEMENTATION_ROADMAP.md §9 → Built, not wired.
  */
 export function getPrimaryForecast(): WeatherForecast | null {
   if (!primaryCoords) return null;
   return getCachedForecast(primaryCoords.lat, primaryCoords.lng);
+}
+
+/**
+ * Per cache key: until when a failed provider is left alone. Reads that are not
+ * a manual refresh serve the saved copy meanwhile. Module state, like the
+ * in-memory cache it sits beside, so it lasts for the session.
+ */
+const failureCooldownUntil = new Map<string, number>();
+
+/** Start (or extend) the cooldown after a provider failure. */
+function noteProviderFailure(key: string, error: unknown): void {
+  // Offline is the device, not the provider: ask again as soon as it is back.
+  if (error instanceof NoNetworkError) return;
+  const retryAfterMs = error instanceof WeatherFetchError ? (error.retryAfterMs ?? 0) : 0;
+  failureCooldownUntil.set(key, Date.now() + Math.max(WEATHER_FAILURE_COOLDOWN_MS, retryAfterMs));
+}
+
+/**
+ * Send a provider failure to the error tracker. Never the coordinates or the
+ * URL: those are where the farm is. A device that is simply offline is not a
+ * failure worth reporting.
+ */
+function reportProviderFailure(error: unknown, attempts: number, latencyMs: number): void {
+  if (error instanceof NoNetworkError) {
+    logger.warn('getWeatherForecast: offline, serving the saved forecast');
+    return;
+  }
+  logError('network', 'getWeatherForecast: Open-Meteo request failed', error, {
+    status: error instanceof WeatherFetchError ? error.status : null,
+    retryAfterMs: error instanceof WeatherFetchError ? error.retryAfterMs : null,
+    attempts,
+    latencyMs,
+  });
 }
 
 export async function getWeatherForecast(
@@ -371,18 +570,27 @@ export async function getWeatherForecast(
   }
   primaryCoords = { lat, lng };
   const key = cacheKey(lat, lng);
-  const cached = normalizeCachedForecast(peekCached<unknown>(key));
+  let cached = normalizeCachedForecast(peekCached<unknown>(key));
   if (!options.force && isForecastFresh(cached)) {
     return cached;
   }
 
   // A cold start has nothing in memory, but the forecast persisted by the last
   // fetch is often still fresh. Serve it rather than leave the weather pill
-  // blank until Open-Meteo answers, and spend a request on every launch. Not
-  // inside `dedup`: a forced call joining it must still reach the network.
+  // blank until Open-Meteo answers, and spend a request on every launch. A
+  // stale copy is kept in memory too, so screens can paint it while the
+  // network is asked (see `getStoredForecast`). Not inside `dedup`: a forced
+  // call joining it must still reach the network.
   if (!options.force && !cached) {
     const stored = await readStoredForecast(key);
-    if (isForecastFresh(stored)) return remember(key, stored);
+    if (stored) {
+      cached = remember(key, stored);
+      if (isForecastFresh(cached)) return cached;
+    }
+  }
+
+  if (!options.force && (failureCooldownUntil.get(key) ?? 0) > Date.now()) {
+    return cached;
   }
 
   // Housekeeping, once per session and off the fetch path.
@@ -391,30 +599,50 @@ export async function getWeatherForecast(
     void pruneLegacyWeatherStorage();
   }
 
+  const fallback = cached;
   // `force` deliberately stays out of the dedup key. Past the freshness check
   // above, a forced and an unforced call issue the identical network request —
   // so joining one already in flight gives the caller equally fresh data for
   // one round trip instead of two. `force` buys a bypass of the cache, not a
   // guarantee of a private request.
   return dedup(key, async () => {
-    try {
-      const json = await withTimeoutAndRetry(
-        async () => {
-          const res = await fetch(buildUrl(lat, lng));
-          if (!res.ok) throw new Error(`Open-Meteo HTTP ${res.status}`);
-          return (await res.json()) as OpenMeteoResponse;
-        },
-        { timeoutMs: WEATHER_TIMEOUT_MS }
-      );
-      const forecast = remember(key, parseOpenMeteoForecast(json));
-      await safeSetItem(`${KEYS.WEATHER}:${key}`, JSON.stringify(forecast));
-      return forecast;
-    } catch (error) {
-      logger.warn('getWeatherForecast: fetch failed, using cache', error as Error);
-      const fallback = await readStoredForecast(key);
-      return fallback ? remember(key, fallback) : cached;
+    const startedAt = Date.now();
+    const outcome = await requestForecast(buildUrl(lat, lng));
+    let failure: unknown = outcome.ok ? null : outcome.error;
+    if (outcome.ok) {
+      try {
+        const forecast = remember(key, parseOpenMeteoForecast(outcome.json));
+        failureCooldownUntil.delete(key);
+        await safeSetItem(`${KEYS.WEATHER}:${key}`, JSON.stringify(forecast));
+        return forecast;
+      } catch (error) {
+        failure = error;
+      }
     }
+
+    noteProviderFailure(key, failure);
+    reportProviderFailure(failure, outcome.attempts, Date.now() - startedAt);
+    if (fallback) return fallback;
+    const stored = await readStoredForecast(key);
+    return stored ? remember(key, stored) : null;
   });
+}
+
+/**
+ * The forecast saved on the device for these coordinates, whatever its age, or
+ * null. Also puts it in memory, so a screen can paint it at once on a cold
+ * start while `getWeatherForecast` asks the network for a fresh one.
+ */
+export async function getStoredForecast(
+  lat: number = KANYAKUMARI_LAT,
+  lng: number = KANYAKUMARI_LNG
+): Promise<WeatherForecast | null> {
+  if (!isValidWeatherCoordinates(lat, lng)) return null;
+  const key = cacheKey(lat, lng);
+  const cached = normalizeCachedForecast(peekCached<unknown>(key));
+  if (cached) return cached;
+  const stored = await readStoredForecast(key);
+  return stored ? remember(key, stored) : null;
 }
 
 /** The persisted forecast for a cache key, normalized, or null if absent or unreadable. */

@@ -305,17 +305,25 @@ picked: late work is already under Catch up.
 ### Rain-moved watering
 
 Each plot section on the Care Plan shows that plot's own forecast
-(`buildPlotRainBanner` in `src/utils/plotRainMove.ts`), because rain is local. It
-looks at today and the next two days for the first day with at least showers
-(`SHOWERS_MM`, 2 mm):
+(`buildPlotRainBanner` in `src/utils/plotRainMove.ts`, driven by
+`useRainMoves`), because rain is local. It looks at today and the next two days
+for the first day with at least `RAIN_MOVE_MIN_MM` (10 mm); if there is none,
+for the first day with at least showers (`SHOWERS_MM`, 2 mm). A heavy day wins
+over earlier showers, so 3 mm today cannot hide 25 mm tomorrow. Thresholds live
+in `src/config/weatherThresholds.ts`.
 
-- under `RAIN_MOVE_MIN_MM` (10 mm) the banner says the rain is too light and
-  watering stays as planned;
+- under `RAIN_MOVE_MIN_MM` the banner says the rain is too light and watering
+  stays as planned;
 - at 10 mm or more, the plot's water tasks due on that day can be moved — the
   farmer taps **Move N**, nothing moves on its own — to the rain day plus
-  `RAIN_MOVE_DAYS` (2), through the same `computeSkipDate` rule as a reschedule;
-- **Undo** puts the moved tasks back on their previous due dates for the rest of
-  the session.
+  `RAIN_MOVE_DAYS` (2), through the same `computeSkipDate` rule as a reschedule,
+  in one batched write (`rescheduleTaskTemplates`);
+- a forecast more than a day old (`RAIN_MOVE_MAX_FORECAST_AGE_MS`; the device
+  has been offline) still reports the rain but offers no move — the rain it
+  promised may since have changed;
+- **Undo** puts the moved tasks back on their previous due dates until the
+  farmer leaves the Care Plan. If some tasks in a move fail to write, Undo still
+  covers the ones that moved.
 
 In the time layout, every plot's banner sits in the Before 10 AM band and is
 prefixed with the plot's name. Grouped by plot, it sits on that plot's
