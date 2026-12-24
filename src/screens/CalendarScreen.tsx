@@ -62,6 +62,7 @@ import {
   CarePlanBandFrame,
 } from '@/components/calendar/CarePlanBand';
 import { LiveCarePlanBandHeader } from '@/components/calendar/LiveCarePlanBandHeader';
+import { WeatherAttribution } from '@/components/WeatherAttribution';
 import { HarvestRoundRow } from '@/components/calendar/HarvestRoundRow';
 import { useMinuteValue } from '@/hooks/useMinuteValue';
 import {
@@ -2151,7 +2152,14 @@ export default function CalendarScreen(): React.JSX.Element {
           }
           onToggle={() => toggleSection(section.key)}
           onAdd={handleAddForPickedDay}
-          banners={header.rainPlots?.map((plot) => renderPlotBanner(plot, header.plot !== plot))}
+          banners={
+            header.rainPlots && (
+              <>
+                {header.rainPlots.map((plot) => renderPlotBanner(plot, header.plot !== plot))}
+                <WeatherAttribution />
+              </>
+            )
+          }
         />
       );
     },

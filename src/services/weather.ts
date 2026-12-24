@@ -15,7 +15,6 @@ export { resolveWeatherCoords } from './weatherLogic';
 export const KANYAKUMARI_LAT = 8.0883;
 export const KANYAKUMARI_LNG = 77.5385;
 export const WEATHER_FRESH_MS = 3 * 60 * 60 * 1000;
-export const OPEN_METEO_ATTRIBUTION_URL = 'https://open-meteo.com/';
 
 const OPEN_METEO_FORECAST_URL = 'https://api.open-meteo.com/v1/forecast';
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;

@@ -4,7 +4,6 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   BackHandler,
   LayoutChangeEvent,
-  Linking,
   ScrollView,
   StyleProp,
   StyleSheet,
@@ -18,13 +17,13 @@ import Svg, { Defs, LinearGradient as SvgLinearGradient, Rect, Stop } from 'reac
 import { GardenIcon } from '@/components/GardenIcon';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { SkeletonCards, type SkeletonCardSize } from '@/components/skeleton';
+import { WeatherAttribution } from '@/components/WeatherAttribution';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { DailyWeather, WeatherForecast } from '@/types/database.types';
 import { Theme } from '@/theme/colors';
 import { useTheme } from '@/theme';
 import { createStyles } from '@/styles/forecastOverlayStyles';
 import { TAB_BAR_HEIGHT } from '@/components/FloatingTabBar';
-import { OPEN_METEO_ATTRIBUTION_URL } from '@/services/weather';
 import { DayJobs, formatJobText } from '@/utils/upcomingJobs';
 import { TASK_LABELS } from '@/utils/taskConstants';
 import { WeatherTone, weatherTone } from '@/utils/weatherTone';
@@ -274,10 +273,6 @@ export const ForecastOverlay = React.memo(function ForecastOverlay({
     return () => sub.remove();
   }, [onClose]);
 
-  const openAttribution = useCallback(() => {
-    void Linking.openURL(OPEN_METEO_ATTRIBUTION_URL).catch(() => undefined);
-  }, []);
-
   const rows = today ? future : available;
 
   return (
@@ -376,14 +371,7 @@ export const ForecastOverlay = React.memo(function ForecastOverlay({
             {plotName}
             {district ? ` · ${district}` : ''}
           </Text>
-          <Text
-            style={styles.attributionLink}
-            onPress={openAttribution}
-            accessibilityRole="link"
-            accessibilityLabel="Weather data by Open-Meteo, licensed CC BY 4.0"
-          >
-            Weather data by Open-Meteo · CC BY 4.0
-          </Text>
+          <WeatherAttribution />
         </View>
       </ScrollView>
     </View>

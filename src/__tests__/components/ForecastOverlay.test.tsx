@@ -73,7 +73,7 @@ jest.mock('@/styles/forecastOverlayStyles', () => ({
   createStyles: () => new Proxy({}, { get: (_target, property) => String(property) }),
 }));
 jest.mock('@/components/FloatingTabBar', () => ({ TAB_BAR_HEIGHT: 64 }));
-jest.mock('@/services/weather', () => ({ OPEN_METEO_ATTRIBUTION_URL: 'https://open-meteo.com/' }));
+jest.mock('@/styles/weatherAttributionStyles', () => ({ createStyles: () => ({}) }));
 
 import React from 'react';
 import { ForecastOverlay } from '@/components/today/ForecastOverlay';
@@ -165,7 +165,8 @@ describe('ForecastOverlay', () => {
     ).toBeTruthy();
     expect(output).toContain('4 mm');
     expect(output).toContain('2 jobs · Water');
-    expect(output).toContain('Weather data by Open-Meteo · CC BY 4.0');
+    expect(output).toContain('Weather data by Open-Meteo');
+    expect(output).toContain('CC BY 4.0');
   });
 
   // A rainless day is a forecast, not a gap in one. It used to render the same

@@ -320,12 +320,4 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       color: theme.textTertiary,
       textTransform: 'uppercase',
     },
-    attributionLink: {
-      marginTop: 6,
-      paddingVertical: 10,
-      fontSize: 11,
-      color: theme.primary,
-      textDecorationLine: 'underline',
-      ...font(theme, 'bodyBold'),
-    },
   });
