@@ -3,8 +3,9 @@
 import { WeatherForecast, DailyWeather } from '@/types/database.types';
 import { safeGetAllKeys, safeGetItem, safeMultiRemove, safeSetItem } from '@/utils/safeStorage';
 import { KEYS } from '@/lib/storage';
-import { withTimeoutAndRetry } from '@/utils/firestoreTimeout';
+import { CACHED_READ_OPTIONS, withTimeoutAndRetry } from '@/utils/firestoreTimeout';
 import { peekCached, setCached, dedup, CACHE_KEYS } from '@/lib/dataCache';
+import { isConnectivityError, logError } from '@/utils/errorLogging';
 import { logger } from '@/utils/logger';
 import { FARM_TIMEZONE } from '@/utils/weatherWords';
 import { isValidWeatherCoordinates } from './weatherLogic';
@@ -16,7 +17,6 @@ export const KANYAKUMARI_LNG = 77.5385;
 export const WEATHER_FRESH_MS = 3 * 60 * 60 * 1000;
 export const OPEN_METEO_ATTRIBUTION_URL = 'https://open-meteo.com/';
 
-const WEATHER_TIMEOUT_MS = 15000;
 const OPEN_METEO_FORECAST_URL = 'https://api.open-meteo.com/v1/forecast';
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -40,10 +40,27 @@ export interface WeatherFetchOptions {
   force?: boolean;
 }
 
+/**
+ * An error status from Open-Meteo. Asking again at once does not change a
+ * refusal (4xx), so it carries a code that `withTimeoutAndRetry` never retries.
+ */
+class OpenMeteoHttpError extends Error {
+  readonly code: string | undefined;
+  constructor(status: number) {
+    super(`Open-Meteo HTTP ${status}`);
+    this.name = 'OpenMeteoHttpError';
+    if (status === 429) this.code = 'resource-exhausted';
+    else if (status >= 400 && status < 500) this.code = 'invalid-argument';
+  }
+}
+
 function buildUrl(lat: number, lng: number): string {
   const params = new URLSearchParams({
-    latitude: String(lat),
-    longitude: String(lng),
+    // Two decimals, about a kilometre. The forecast grid is several times
+    // coarser, so the answer is the same and the farm's exact position stays on
+    // the phone.
+    latitude: lat.toFixed(2),
+    longitude: lng.toFixed(2),
     daily:
       'weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,wind_speed_10m_max',
     timezone: FARM_TIMEZONE,
@@ -361,6 +378,21 @@ export function getPrimaryForecast(): WeatherForecast | null {
   return getCachedForecast(primaryCoords.lat, primaryCoords.lng);
 }
 
+/**
+ * A weak signal is everyday life on a farm and the saved forecast covers it, so
+ * it only warns. An answer the app could not use, refused or in a shape it does
+ * not know, is reported: `logger.warn` is silent in production, and the app
+ * would go on quietly without weather. Neither says where the farm is.
+ */
+function reportFetchFailure(error: unknown): void {
+  // `fetch` rejects with a TypeError when the link drops.
+  if (error instanceof TypeError || isConnectivityError(error)) {
+    logger.warn('getWeatherForecast: no connection, using the saved forecast', error as Error);
+  } else {
+    logError('network', 'getWeatherForecast: no usable answer from Open-Meteo', error);
+  }
+}
+
 export async function getWeatherForecast(
   lat: number = KANYAKUMARI_LAT,
   lng: number = KANYAKUMARI_LNG,
@@ -398,19 +430,18 @@ export async function getWeatherForecast(
   // guarantee of a private request.
   return dedup(key, async () => {
     try {
-      const json = await withTimeoutAndRetry(
-        async () => {
-          const res = await fetch(buildUrl(lat, lng));
-          if (!res.ok) throw new Error(`Open-Meteo HTTP ${res.status}`);
-          return (await res.json()) as OpenMeteoResponse;
-        },
-        { timeoutMs: WEATHER_TIMEOUT_MS }
-      );
+      // One short try: on a stalled link the saved forecast is a better answer
+      // than a second wait for the network.
+      const json = await withTimeoutAndRetry(async () => {
+        const res = await fetch(buildUrl(lat, lng));
+        if (!res.ok) throw new OpenMeteoHttpError(res.status);
+        return (await res.json()) as OpenMeteoResponse;
+      }, CACHED_READ_OPTIONS);
       const forecast = remember(key, parseOpenMeteoForecast(json));
       await safeSetItem(`${KEYS.WEATHER}:${key}`, JSON.stringify(forecast));
       return forecast;
     } catch (error) {
-      logger.warn('getWeatherForecast: fetch failed, using cache', error as Error);
+      reportFetchFailure(error);
       const fallback = await readStoredForecast(key);
       return fallback ? remember(key, fallback) : cached;
     }
