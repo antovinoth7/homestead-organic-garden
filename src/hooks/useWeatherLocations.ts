@@ -8,13 +8,18 @@
  * rebuilt from the server's copy. `getLocationConfig` goes to Firestore whenever
  * its in-memory copy has lapsed — always, on a cold start — and every forecast
  * request waited on that round trip before it could even begin.
+ *
+ * Both tabs stay mounted while the plots are edited in My Farm, so the stored
+ * copy is read again each time the screen comes back.
  */
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { FarmConfig, LocationConfig } from '@/types/database.types';
 import { getLocationConfig, getStoredLocationConfig } from '@/services/locations';
 import { getFarmConfig } from '@/services/farmCapacity';
 import { resolveWeatherCoords } from '@/services/weather';
+import { useOnReturn } from '@/hooks/useOnReturn';
+import { logger } from '@/utils/logger';
 
 export interface WeatherPlot {
   name: string;
@@ -85,6 +90,24 @@ export function useWeatherLocations(): UseWeatherLocationsResult {
       mounted = false;
     };
   }, []);
+
+  // The device copy only: an edit is there the moment it is saved, so this needs
+  // no network. The first focus is the mount, which the effect above loads for.
+  const hasFocusedRef = useRef(false);
+  const rereadPlots = useCallback(() => {
+    if (!hasFocusedRef.current) {
+      hasFocusedRef.current = true;
+      return;
+    }
+    Promise.all([getStoredLocationConfig(), getFarmConfig()])
+      .then(([storedLocations, farmConfig]) =>
+        setPlots((prev) => keepIfSame(prev, buildWeatherPlots(storedLocations, farmConfig)))
+      )
+      .catch((error: unknown) =>
+        logger.warn('useWeatherLocations: could not re-read the plots', error as Error)
+      );
+  }, []);
+  useOnReturn(rereadPlots);
 
   return { plots, loading };
 }

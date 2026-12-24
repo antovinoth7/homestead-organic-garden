@@ -8,6 +8,15 @@ jest.mock('@/services/locations', () => ({
 jest.mock('@/services/farmCapacity', () => ({
   getFarmConfig: jest.fn(),
 }));
+/** Brings the screen back. The first focus is the mount, so that one runs by itself. */
+let mockReturn: (() => void) | undefined;
+jest.mock('@/hooks/useOnReturn', () => ({
+  useOnReturn: (callback: () => void) => {
+    mockReturn = callback;
+    const { useEffect } = jest.requireActual('react') as typeof import('react');
+    useEffect(() => callback(), [callback]);
+  },
+}));
 jest.mock('@/services/weather', () => ({
   resolveWeatherCoords: (
     profile: { latitude?: number | null; longitude?: number | null } | undefined
@@ -110,6 +119,62 @@ describe('useWeatherLocations', () => {
     await TestRenderer.act(async () => resolveRemote(config(['Home', 'River'])));
 
     expect(latest.plots).toBe(fromStore);
+    tree.unmount();
+  });
+
+  // Both weather tabs stay mounted behind My Farm, so an edit there went unseen
+  // until the app was restarted.
+  it('uses a moved pin and a new plot once the screen comes back', async () => {
+    mockStored.mockResolvedValue(config(['Home']));
+    mockRemote.mockResolvedValue(config(['Home']));
+    const tree = await mount();
+
+    const edited = config(['Home', 'River']);
+    edited.parentLocationProfiles!.Home = { latitude: 10.79, longitude: 78.7 };
+    mockStored.mockResolvedValue(edited);
+    mockRemote.mockClear();
+    await TestRenderer.act(async () => mockReturn?.());
+
+    expect(latest.plots).toEqual([
+      { name: 'Home', lat: 10.79, lng: 78.7, source: 'plot' },
+      { name: 'River', lat: 9, lng: 78, source: 'plot' },
+    ]);
+    expect(mockRemote).not.toHaveBeenCalled(); // the device copy already has the edit
+    tree.unmount();
+  });
+
+  it('keeps the same plots array when nothing was edited', async () => {
+    mockStored.mockResolvedValue(config(['Home', 'River']));
+    mockRemote.mockResolvedValue(config(['Home', 'River']));
+    const tree = await mount();
+    const before = latest.plots;
+    mockStored.mockResolvedValue(config(['Home', 'River']));
+
+    await TestRenderer.act(async () => mockReturn?.());
+
+    expect(latest.plots).toBe(before);
+    tree.unmount();
+  });
+
+  it('keeps its plots when the device copy cannot be read', async () => {
+    mockStored.mockResolvedValue(config(['Home']));
+    mockRemote.mockResolvedValue(config(['Home']));
+    const tree = await mount();
+    mockStored.mockRejectedValue(new Error('storage'));
+
+    await TestRenderer.act(async () => mockReturn?.());
+
+    expect(latest.plots.map((plot) => plot.name)).toEqual(['Home']);
+    tree.unmount();
+  });
+
+  it('reads the device copy once on opening, not again for the first focus', async () => {
+    mockStored.mockResolvedValue(config(['Home']));
+    mockRemote.mockResolvedValue(config(['Home']));
+
+    const tree = await mount();
+
+    expect(mockStored).toHaveBeenCalledTimes(1);
     tree.unmount();
   });
 
