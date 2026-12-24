@@ -1,7 +1,7 @@
 # Codemap
 
 > **Generated file — do not edit.** Regenerate with `npm run codemap`.
-> Snapshot: 2026-12-24 — src/: 799 files, 144,341 lines.
+> Snapshot: 2026-12-24 — src/: 799 files, 144,326 lines.
 >
 > Files marked ⚠️ exceed 800 lines: search inside them (Grep) instead of reading them whole.
 
@@ -277,7 +277,7 @@
 - plantCapacity.test.ts (21)
 - withLinkedNames.test.ts (20)
 
-### src/components/ — 57 files, 10,398 lines
+### src/components/ — 57 files, 10,393 lines
 
 - BedRowLayout.tsx (928) ⚠️ large — Grep/search inside, do not read whole
 - BedTopDownMap.tsx (786)
@@ -326,10 +326,10 @@
 - ClearBedCta.tsx (60)
 - VoiceInputButton.tsx (60)
 - OfflineBanner.tsx (57)
-- WeatherAttribution.tsx (56)
 - HarvestInfoSection.tsx (52)
 - ScreenHeader.tsx (52)
 - CompanionPlantingSection.tsx (51)
+- WeatherAttribution.tsx (51)
 - HeroBackdrop.tsx (45)
 - PlantInfoRow.tsx (40)
 - SheetHandle.tsx (40)
@@ -666,7 +666,7 @@
 
 - AppNavigator.tsx (204)
 
-### src/screens/ — 28 files, 12,123 lines
+### src/screens/ — 28 files, 12,116 lines
 
 - CalendarScreen.tsx (2622) ⚠️ large — Grep/search inside, do not read whole
 - JournalFormScreen.tsx (1092) ⚠️ large — Grep/search inside, do not read whole
@@ -677,7 +677,7 @@
 - MyFarmScreen.tsx (538)
 - BedListScreen.tsx (536)
 - ManagePlantCatalogScreen.tsx (511)
-- TodayScreen.tsx (480)
+- TodayScreen.tsx (473)
 - ArchivedPlantsScreen.tsx (395)
 - PlantDetailScreen.tsx (379)
 - BedDetailScreen.tsx (376)
@@ -727,7 +727,7 @@
 - weatherLogic.ts (65)
 - alerts.ts (11)
 
-### src/styles/ — 99 files, 17,854 lines
+### src/styles/ — 99 files, 17,851 lines
 
 - bedCreationWizardStyles.ts (1652) ⚠️ large — Grep/search inside, do not read whole
 - plantFormStyles.ts (845) ⚠️ large — Grep/search inside, do not read whole
@@ -764,7 +764,7 @@
 - plantEntryResolverStyles.ts (183)
 - taskDetailSheetStyles.ts (181)
 - referenceBrowseStyles.ts (176)
-- todayScreenStyles.ts (162)
+- todayScreenStyles.ts (159)
 - bedRotationStyles.ts (149)
 - optionPickerSheetStyles.ts (148)
 - voiceDictationStyles.ts (139)

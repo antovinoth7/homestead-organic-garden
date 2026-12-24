@@ -112,9 +112,6 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     plotsLift: {
       marginTop: -26,
     },
-    weatherCredit: {
-      paddingHorizontal: CARD_GUTTER,
-    },
 
     // ─── "Needs action" section label ────────────────────────────────────────
     sectionHeader: {

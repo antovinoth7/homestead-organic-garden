@@ -1,22 +1,19 @@
 /**
  * WeatherAttribution — the credit line for the forecast figures.
  *
- * Open-Meteo's free terms ask for a link next to its data wherever that is
- * shown, and for a link to the licence. Any screen that puts a forecast figure
- * in front of the farmer carries this line beside it.
+ * Open-Meteo's free terms ask for a link next to its data, and for a link to
+ * the licence. The forecast sheet and the Care Plan's rain banners carry this
+ * line. Today leaves it out on purpose: the temperatures on each plot card open
+ * the sheet, so the credit is one tap away.
  */
 
 import React, { useMemo } from 'react';
-import { Linking, StyleProp, Text, View, ViewStyle } from 'react-native';
+import { Linking, Text, View } from 'react-native';
 import { useTheme } from '@/theme';
 import { createStyles } from '@/styles/weatherAttributionStyles';
 
 const OPEN_METEO_URL = 'https://open-meteo.com/';
 const LICENCE_URL = 'https://creativecommons.org/licenses/by/4.0/';
-
-interface Props {
-  style?: StyleProp<ViewStyle>;
-}
 
 /** A phone without a browser cannot open these; the credit still reads. */
 const openPage = (url: string): void => {
@@ -25,14 +22,12 @@ const openPage = (url: string): void => {
 const openProvider = (): void => openPage(OPEN_METEO_URL);
 const openLicence = (): void => openPage(LICENCE_URL);
 
-export const WeatherAttribution = React.memo(function WeatherAttribution({
-  style,
-}: Props): React.JSX.Element {
+export const WeatherAttribution = React.memo(function WeatherAttribution(): React.JSX.Element {
   const theme = useTheme();
   const styles = useMemo(() => createStyles(theme), [theme]);
 
   return (
-    <View style={[styles.row, style]}>
+    <View style={styles.row}>
       <Text
         style={styles.link}
         onPress={openProvider}

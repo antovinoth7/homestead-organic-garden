@@ -51,7 +51,6 @@ import { refreshNoticeDetail } from '@/utils/refreshNoticeDetail';
 import { NeedsActionRow } from '@/components/today/NeedsActionRow';
 import { SeasonBlock } from '@/components/today/SeasonBlock';
 import { ForecastOverlay } from '@/components/today/ForecastOverlay';
-import { WeatherAttribution } from '@/components/WeatherAttribution';
 import {
   Skeleton,
   SkeletonCards,
@@ -301,10 +300,6 @@ export default function TodayScreen(): React.JSX.Element {
 
   // ─── List parts ────────────────────────────────────────────────────────────
 
-  // The cards' weather pills are Open-Meteo's figures once a forecast is in.
-  const showsForecast =
-    !brief.isEmptyFarm && brief.plots.some((plot) => plot.weather.forecast !== null);
-
   const listHeader = useMemo(
     () => (
       <View>
@@ -340,7 +335,6 @@ export default function TodayScreen(): React.JSX.Element {
               onPressBeds={goToBeds}
             />
           )}
-          {showsForecast && <WeatherAttribution style={styles.weatherCredit} />}
         </View>
 
         {/* Withheld on an all-clear day: no heading, no empty row. */}
@@ -356,7 +350,6 @@ export default function TodayScreen(): React.JSX.Element {
       brief,
       insets.top,
       refreshNotice,
-      showsForecast,
       handleRefresh,
       styles,
       goToCarePlan,

@@ -1,8 +1,8 @@
 /**
  * Weather credit — the line naming Open-Meteo beside its figures.
  *
- * It sits on three screens because the licence asks for it there, so it is set
- * as a caption: readable and tappable, but never louder than the forecast.
+ * The licence asks for it, so it is set as a caption: readable and tappable, but
+ * never louder than the forecast.
  */
 
 import { StyleSheet } from 'react-native';
