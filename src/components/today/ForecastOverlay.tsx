@@ -27,7 +27,6 @@ import { TAB_BAR_HEIGHT } from '@/components/FloatingTabBar';
 import { OPEN_METEO_ATTRIBUTION_URL } from '@/services/weather';
 import { DayJobs, formatJobText } from '@/utils/upcomingJobs';
 import { TASK_LABELS } from '@/utils/taskConstants';
-import { formatDate } from '@/utils/dateFormat';
 import { WeatherTone, weatherTone } from '@/utils/weatherTone';
 import {
   describeDay,
@@ -88,9 +87,7 @@ function formatFetchedAt(iso: string | null): string | null {
   if (!iso) return null;
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return null;
-  // Same output as `toLocaleString` with these options (they name date fields,
-  // so no defaults are added), through a cached formatter.
-  return formatDate(date, 'en-GB', {
+  return date.toLocaleString('en-GB', {
     day: 'numeric',
     month: 'short',
     hour: '2-digit',

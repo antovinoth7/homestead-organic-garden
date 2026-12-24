@@ -4,7 +4,6 @@
 const WEATHER_FRESH_MS = 3 * 60 * 60 * 1000;
 jest.mock('@/services/weather', () => ({
   getCachedForecast: jest.fn(),
-  getStoredForecast: jest.fn(async () => null),
   getWeatherForecast: jest.fn(),
   isForecastFresh: (forecast: { fetched_at: string } | null, now: number = Date.now()) =>
     forecast !== null && now - new Date(forecast.fetched_at).getTime() < WEATHER_FRESH_MS,
@@ -17,7 +16,7 @@ import React from 'react';
 import { useWeatherByPlot } from '@/hooks/useWeatherByPlot';
 import type { UseWeatherByPlotResult } from '@/hooks/useWeatherByPlot';
 import type { WeatherPlot } from '@/hooks/useWeatherLocations';
-import { getCachedForecast, getStoredForecast, getWeatherForecast } from '@/services/weather';
+import { getCachedForecast, getWeatherForecast } from '@/services/weather';
 import type { WeatherForecast } from '@/types/database.types';
 
 interface TestTree {
@@ -32,7 +31,6 @@ const TestRenderer = jest.requireActual('react-test-renderer') as {
 
 const mockCached = getCachedForecast as jest.Mock;
 const mockFetch = getWeatherForecast as jest.Mock;
-const mockStored = getStoredForecast as jest.Mock;
 
 let latest: UseWeatherByPlotResult;
 let renders = 0;
@@ -146,38 +144,6 @@ describe('useWeatherByPlot', () => {
     await TestRenderer.act(async () => resolveFetch(fresh));
     expect(latest.loading).toBe(false);
     expect(latest.byPlotName.get('Home')).toBe(fresh);
-    tree.unmount();
-  });
-
-  // A cold start used to show nothing until the network answered — on a
-  // stalled link, a whole timeout — although a saved copy was on the device.
-  it('paints the saved copy on a cold start while the network is asked', async () => {
-    const stale = forecast(30 * 60 * 60 * 1000);
-    const fresh = forecast(0);
-    mockCached.mockReturnValue(null);
-    mockStored.mockResolvedValue(stale);
-    let resolveFetch!: (value: WeatherForecast) => void;
-    mockFetch.mockReturnValue(new Promise<WeatherForecast>((resolve) => (resolveFetch = resolve)));
-
-    const tree = await mount([HOME]);
-    expect(mockStored).toHaveBeenCalledWith(HOME.lat, HOME.lng);
-    expect(latest.byPlotName.get('Home')).toBe(stale);
-    expect(latest.loading).toBe(true);
-
-    await TestRenderer.act(async () => resolveFetch(fresh));
-    expect(latest.byPlotName.get('Home')).toBe(fresh);
-    expect(latest.loading).toBe(false);
-    tree.unmount();
-    mockStored.mockResolvedValue(null);
-  });
-
-  it('does not read the device copy when memory already holds one', async () => {
-    const fresh = forecast(60_000);
-    mockCached.mockReturnValue(fresh);
-    mockFetch.mockResolvedValue(fresh);
-
-    const tree = await mount([HOME]);
-    expect(mockStored).not.toHaveBeenCalled();
     tree.unmount();
   });
 

@@ -25,6 +25,7 @@ import {
 } from '../services/taskSchedulingLogic';
 import { JournalEntryType, TaskTemplate, TaskType, WeatherForecast } from '../types/database.types';
 import Ionicons from '@expo/vector-icons/Ionicons';
+import { GardenIcon } from '@/components/GardenIcon';
 import {
   TASK_LABELS,
   TASK_TYPE_ORDER,
@@ -94,9 +95,9 @@ import {
   type TaskTimeOfDay,
 } from '@/utils/careTaskFilters';
 import { getTaskWeatherAdvisory, resolveTaskForecast } from '@/utils/taskWeatherAdvisory';
-import { useRainMoves } from '@/hooks/useRainMoves';
-import { PlotRainBannerRow } from '@/components/calendar/PlotRainBannerRow';
+import { buildPlotRainBanner, RAIN_MOVE_DAYS, type PlotRainBanner } from '@/utils/plotRainMove';
 import { locationKey } from '@/utils/locationHelpers';
+import { createStyles as createSectionStyles } from '@/styles/carePlanSectionStyles';
 import { createStyles as createBandStyles } from '@/styles/carePlanBandStyles';
 import { Skeleton, SkeletonBlock } from '@/components/skeleton';
 import {
@@ -233,11 +234,18 @@ const normalizeSearchText = (value: string): string =>
 /** Empties the selection, keeping the same Set when it is already empty. */
 const clearTaskIds = (ids: Set<string>): Set<string> => (ids.size === 0 ? ids : new Set());
 
+type RainMoves = Record<string, Record<string, string>>;
+
+/** Drops every rain move, keeping the same object when there are none. */
+const clearRainMoves = (moves: RainMoves): RainMoves =>
+  Object.keys(moves).length === 0 ? moves : {};
+
 export default function CalendarScreen(): React.JSX.Element {
   const route = useRoute<CalendarScreenRouteProp>();
   const navigation = useNavigation<CalendarScreenNavigationProp>();
   const theme = useTheme();
   const styles = React.useMemo(() => createStyles(theme), [theme]);
+  const sectionStyles = React.useMemo(() => createSectionStyles(theme), [theme]);
   const bandStyles = React.useMemo(() => createBandStyles(theme), [theme]);
   const insets = useSafeAreaInsets();
   const { onScroll: onTabBarScroll, resetTabBar } = useTabBarScroll();
@@ -291,12 +299,11 @@ export default function CalendarScreen(): React.JSX.Element {
   const [filters, setFilters] = useState<CareTaskFilters>(emptyCareTaskFilters);
   const { beds: bedList } = useBedOptions();
   const bedMap = useMemo(() => new Map(bedList.map((b) => [b.id, b.name])), [bedList]);
-  // The plan's weather has to be each plot's own, not a hardcoded default.
+  // The calendar's rain markers have to be the farm's, not a hardcoded default.
   // `useWeatherLocations` resolves plot GPS → district → default and both of its
-  // reads are cached, so this shares cache keys with the Today screen rather
-  // than costing a second fetch. Each plot gets its own forecast: task chips
-  // join a task to its plot's (`resolveTaskForecast`), and each plot section
-  // carries its own rain banner (`useRainMoves`).
+  // reads are cached, so this shares a cache key with the Today screen rather
+  // than costing a second fetch. One forecast covers the whole calendar; a farm
+  // with several parent locations gets its first one.
   const { plots: weatherPlots } = useWeatherLocations();
   const { byPlotName: weatherByPlotName } = useWeatherByPlot(weatherPlots);
   // Plot names for the task -> plot join. Same source the weather card uses, so
@@ -319,6 +326,10 @@ export default function CalendarScreen(): React.JSX.Element {
   const [harvestSoonExpanded, setHarvestSoonExpanded] = useState(false);
   // Later days and Done today start folded; opened ones stay open across focus.
   const [openSections, setOpenSections] = useState<ReadonlySet<string>>(() => new Set());
+  // Per plot (by `locationKey`): the waterings moved past coming rain, with
+  // their old due dates so Undo can put them back. Session-only — cleared on focus.
+  const [rainMoves, setRainMoves] = useState<RainMoves>({});
+  const [rainMoveBusy, setRainMoveBusy] = useState<string | null>(null);
   const [showTaskDetail, setShowTaskDetail] = useState(false);
   const [detailTask, setDetailTask] = useState<TaskTemplate | null>(null);
   const [notDueDialog, setNotDueDialog] = useState<NotDueDialog>(null);
@@ -542,6 +553,7 @@ export default function CalendarScreen(): React.JSX.Element {
       // Guarded resets: an unconditional `{}` / `new Set()` is a new value every
       // focus (and this effect re-runs after its own setParams), and the task
       // ids feed every card's renderer — so each one re-rendered the whole list.
+      setRainMoves(clearRainMoves);
       setSelectedTaskIds(clearTaskIds);
       if (route.params?.resetFilters) {
         setFilters(emptyCareTaskFilters());
@@ -1453,26 +1465,26 @@ export default function CalendarScreen(): React.JSX.Element {
   }, [openOverdue, getTaskPriority]);
 
   // ─── Rain moves ────────────────────────────────────────────────────────────
-  const reloadTasks = useCallback(() => loadData({ force: true }), [loadData]);
-  const {
-    bannerByPlot: rainBannerByPlot,
-    rainPlots,
-    busyPlot: rainMoveBusy,
-    moveWatering,
-    undoMove,
-  } = useRainMoves({
-    forecastsByPlot: weatherByPlotName,
-    tasks,
-    visibleTasks: filteredTasks,
-    isOpen,
-    taskPlotName,
-    reload: reloadTasks,
-  });
-  const handleRainMove = useCallback(
-    (plot: string, taskIds: readonly string[]) => void moveWatering(plot, taskIds),
-    [moveWatering]
+  const rainBannerByPlot = useMemo(() => {
+    const banners = new Map<string, PlotRainBanner>();
+    const at = new Date();
+    for (const [plotName, forecast] of weatherByPlotName) {
+      const key = locationKey(plotName);
+      const plotTasks = filteredTasks.filter(
+        (task) => isOpen(task) && locationKey(taskPlotName(task) ?? '') === key
+      );
+      const movedIds = Object.keys(rainMoves[key] ?? {});
+      const banner = buildPlotRainBanner(forecast, plotTasks, movedIds, at);
+      if (banner) banners.set(key, banner);
+    }
+    return banners;
+  }, [weatherByPlotName, filteredTasks, isOpen, taskPlotName, rainMoves]);
+
+  /** Plots carrying a rain banner, by display name, in the farm's plot order. */
+  const rainPlots = useMemo(
+    () => [...weatherByPlotName.keys()].filter((name) => rainBannerByPlot.has(locationKey(name))),
+    [weatherByPlotName, rainBannerByPlot]
   );
-  const handleRainUndo = useCallback((plot: string) => void undoMove(plot), [undoMove]);
 
   const timeLayout = !isSearching && effectiveGroupBy === 'time';
 
@@ -1632,6 +1644,60 @@ export default function CalendarScreen(): React.JSX.Element {
     doneItems,
     openSections,
   ]);
+
+  const handleRainMove = useCallback(
+    async (plot: string, taskIds: string[]): Promise<void> => {
+      const targets = tasks.filter((task) => taskIds.includes(task.id));
+      if (targets.length === 0 || rainMoveBusy) return;
+      setRainMoveBusy(plot);
+      try {
+        const previous: Record<string, string> = {};
+        await Promise.all(
+          targets.map((task) => {
+            previous[task.id] = task.next_due_at;
+            return updateTaskTemplate(task.id, {
+              next_due_at: computeSkipDate(task, RAIN_MOVE_DAYS).toISOString(),
+            });
+          })
+        );
+        setRainMoves((prev) => ({ ...prev, [locationKey(plot)]: previous }));
+        await loadData({ force: true });
+      } catch (error: unknown) {
+        Alert.alert('Watering not moved', getErrorMessage(error));
+        void loadData({ force: true });
+      } finally {
+        setRainMoveBusy(null);
+      }
+    },
+    [tasks, rainMoveBusy, loadData]
+  );
+
+  const handleRainUndo = useCallback(
+    async (plot: string): Promise<void> => {
+      const previous = rainMoves[locationKey(plot)];
+      if (!previous || rainMoveBusy) return;
+      setRainMoveBusy(plot);
+      try {
+        await Promise.all(
+          Object.entries(previous).map(([id, dueAt]) =>
+            updateTaskTemplate(id, { next_due_at: dueAt })
+          )
+        );
+        setRainMoves((prev) => {
+          const next = { ...prev };
+          delete next[locationKey(plot)];
+          return next;
+        });
+        await loadData({ force: true });
+      } catch (error: unknown) {
+        Alert.alert('Watering not moved back', getErrorMessage(error));
+        void loadData({ force: true });
+      } finally {
+        setRainMoveBusy(null);
+      }
+    },
+    [rainMoves, rainMoveBusy, loadData]
+  );
 
   // Month-sheet dots: what is still to do on each day ahead. Late work counts
   // as today's (it is due now), so past days carry no dot.
@@ -1999,19 +2065,48 @@ export default function CalendarScreen(): React.JSX.Element {
     (plot: string, showPlotName: boolean): React.JSX.Element | null => {
       const banner = rainBannerByPlot.get(locationKey(plot));
       if (!banner) return null;
+      const busy = rainMoveBusy === plot;
+      // A band that is not one plot's own names the plot the rain is over.
+      const head = [showPlotName ? `${plot}:` : '', banner.head].filter(Boolean).join(' ');
       return (
-        <PlotRainBannerRow
-          key={plot}
-          plot={plot}
-          banner={banner}
-          busy={rainMoveBusy === plot}
-          showPlotName={showPlotName}
-          onMove={handleRainMove}
-          onUndo={handleRainUndo}
-        />
+        <View key={plot} style={sectionStyles.banner} accessibilityRole="summary">
+          <GardenIcon
+            name={banner.kind === 'light' ? 'weather.showers' : 'weather.rain'}
+            size={20}
+            color={theme.infoDark}
+          />
+          <Text style={sectionStyles.bannerText}>
+            {head ? <Text style={sectionStyles.bannerHead}>{`${head} `}</Text> : null}
+            {banner.text}
+          </Text>
+          {banner.kind === 'move' && (
+            <TouchableOpacity
+              style={sectionStyles.bannerButton}
+              onPress={() => void handleRainMove(plot, banner.taskIds)}
+              disabled={busy}
+              accessibilityRole="button"
+              accessibilityLabel={`${banner.buttonLabel} waterings on ${plot} past the rain`}
+            >
+              <Text style={sectionStyles.bannerButtonText}>
+                {busy ? 'Moving…' : banner.buttonLabel}
+              </Text>
+            </TouchableOpacity>
+          )}
+          {banner.kind === 'moved' && (
+            <TouchableOpacity
+              style={sectionStyles.bannerUndo}
+              onPress={() => void handleRainUndo(plot)}
+              disabled={busy}
+              accessibilityRole="button"
+              accessibilityLabel={`Undo moving the watering on ${plot}`}
+            >
+              <Text style={sectionStyles.bannerUndoText}>Undo</Text>
+            </TouchableOpacity>
+          )}
+        </View>
       );
     },
-    [rainBannerByPlot, rainMoveBusy, handleRainMove, handleRainUndo]
+    [rainBannerByPlot, rainMoveBusy, sectionStyles, theme, handleRainMove, handleRainUndo]
   );
 
   const renderListSectionHeader = useCallback(

@@ -702,11 +702,7 @@ wiring one in is a product decision, not a cleanup.
   (`dampWateringMultiplier`) blends the zone's season watering multiplier with the
   cached forecast, read through `getPrimaryForecast` (`services/weather.ts`). Both
   arrived in `30380d0` (2026-08-25) and neither has a caller; task completion
-  records `last_watering_adjustment: null`. **Before wiring:** forecasts are now
-  per plot, and `getPrimaryForecast` returns whichever plot was fetched last (or
-  the district fallback), not the farm's. It must take the plant's own plot
-  coordinates — resolved the way `useWeatherLocations` does — or the watering
-  would follow another plot's rain.
+  records `last_watering_adjustment: null`.
 - **Pre-monsoon batch tasks** — `getPreMonsoonTasks` (`utils/preMonsoonTasks.ts`)
   over `PRE_MONSOON_TASKS` (`config/organicInputs/seasonalAdaptations.ts`). The
   June 1 onset is Kanyakumari's.

@@ -2,12 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { WeatherForecast } from '@/types/database.types';
-import {
-  getCachedForecast,
-  getStoredForecast,
-  getWeatherForecast,
-  isForecastFresh,
-} from '@/services/weather';
+import { getCachedForecast, getWeatherForecast, isForecastFresh } from '@/services/weather';
 import type { WeatherPlot } from '@/hooks/useWeatherLocations';
 import { logError } from '@/utils/errorLogging';
 
@@ -84,29 +79,6 @@ export function useWeatherByPlot(plots: WeatherPlot[]): UseWeatherByPlotResult {
 
     const generation = ++generationRef.current;
     if (fetching) setLoading(true);
-
-    // A cold start has nothing in memory. Paint the copies saved on the device
-    // first, however old — the overlay marks them stale — rather than leave the
-    // cards blank for as long as the network takes, which on a stalled rural
-    // link is a whole timeout.
-    const missing = targets.filter((plot) => getCachedForecast(plot.lat, plot.lng) === null);
-    if (missing.length > 0) {
-      const stored = await Promise.all(
-        missing.map((plot) => getStoredForecast(plot.lat, plot.lng).catch(() => null))
-      );
-      if (generation !== generationRef.current) return;
-      if (stored.some((forecast) => forecast !== null)) {
-        setByPlotName((previous) => {
-          const next = new Map(previous);
-          missing.forEach((plot, index) => {
-            const forecast = stored[index];
-            if (forecast && !previous.get(plot.name)) next.set(plot.name, forecast);
-          });
-          return sameForecasts(previous, next) ? previous : next;
-        });
-      }
-    }
-
     const results = await Promise.all(
       targets.map((plot) =>
         getWeatherForecast(plot.lat, plot.lng, { force: options.force }).catch((err: unknown) => {

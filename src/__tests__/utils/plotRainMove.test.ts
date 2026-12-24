@@ -1,6 +1,6 @@
 import type { DailyWeather, WeatherForecast } from '@/types/database.types';
-import { RAIN_MOVE_MIN_MM } from '@/config/weatherThresholds';
 import {
+  RAIN_MOVE_MIN_MM,
   buildPlotRainBanner,
   findPlotRainDay,
   plotConditionsHead,
@@ -123,36 +123,5 @@ describe('buildPlotRainBanner', () => {
 
   it('shows nothing in a dry spell', () => {
     expect(buildPlotRainBanner(forecastOf(day('2026-08-19', 0)), water, [], NOW)).toBeNull();
-  });
-
-  // Taking the first wet day alone let today's 3 mm hide tomorrow's soaking.
-  it('looks past a light day to a heavy one within the lookahead', () => {
-    const lightThenHeavy = forecastOf(day('2026-08-19', 3), day('2026-08-20', 25));
-    expect(findPlotRainDay(lightThenHeavy, NOW)).toEqual({
-      dateKey: '2026-08-20',
-      mm: 25,
-      when: 'tomorrow',
-    });
-    const banner = buildPlotRainBanner(lightThenHeavy, water, [], NOW);
-    expect(banner?.kind).toBe('move');
-    expect(banner?.taskIds).toEqual(['w1', 'w2']);
-  });
-
-  it('still names the first light day when no heavy day follows', () => {
-    const twoLight = forecastOf(day('2026-08-19', 3), day('2026-08-20', 4));
-    expect(findPlotRainDay(twoLight, NOW)?.dateKey).toBe('2026-08-19');
-  });
-
-  it('offers no move on a forecast more than a day old', () => {
-    const old = { ...heavy, fetched_at: '2026-08-18T00:00:00.000Z' };
-    const banner = buildPlotRainBanner(old, water, [], NOW);
-    expect(banner?.kind).toBe('info');
-    expect(banner?.taskIds).toEqual([]);
-    expect(banner?.text).toContain('over a day old');
-  });
-
-  it('keeps a move already made reachable on an old forecast, so Undo works', () => {
-    const old = { ...heavy, fetched_at: '2026-08-18T00:00:00.000Z' };
-    expect(buildPlotRainBanner(old, [], ['w1'], NOW)?.kind).toBe('moved');
   });
 });

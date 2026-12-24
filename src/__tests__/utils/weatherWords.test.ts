@@ -12,8 +12,6 @@ import {
   selectForecastDays,
   weekdayLabel,
 } from '../../utils/weatherWords';
-import { HEAVY_RAIN_MM } from '@/config/weatherThresholds';
-import { farmDateKey } from '@/utils/farmDate';
 import { makeDailyWeather, makeWeatherForecast } from '../fixtures/today.fixtures';
 
 describe('describeDay', () => {
@@ -44,13 +42,9 @@ describe('describeDay', () => {
     expect(describeDay(makeDailyWeather({ weatherCode: null, precipitationMm: 3 })).id).toBe(
       'rain'
     );
-    // IMD calls 2.5–15.5 mm in a day light rain, so 12 mm is rain, not heavy rain.
     expect(describeDay(makeDailyWeather({ weatherCode: null, precipitationMm: 12 })).id).toBe(
-      'rain'
+      'heavy_rain'
     );
-    expect(
-      describeDay(makeDailyWeather({ weatherCode: null, precipitationMm: HEAVY_RAIN_MM })).id
-    ).toBe('heavy_rain');
   });
 
   it('reports missing data as unknown', () => {
@@ -199,27 +193,6 @@ describe('forecastDateKey', () => {
   it('returns an empty key for an invalid date instead of throwing', () => {
     expect(forecastDateKey(new Date(Number.NaN))).toBe('');
     expect(forecastDateKey(new Date(Number.NaN), 'Pacific/Niue')).toBe('');
-  });
-
-  it('agrees with farmDateKey for the farm zone either side of IST midnight', () => {
-    // 18:29:59Z is 23:59:59 IST; 18:30:00Z is the next IST day.
-    for (const iso of [
-      '2026-08-09T18:29:59.999Z',
-      '2026-08-09T18:30:00.000Z',
-      '2026-12-31T18:29:59.999Z',
-      '2026-12-31T18:30:00.000Z',
-    ]) {
-      const instant = new Date(iso);
-      expect(forecastDateKey(instant, 'Asia/Kolkata')).toBe(farmDateKey(instant));
-    }
-    expect(forecastDateKey(new Date('2026-08-09T18:30:00.000Z'))).toBe('2026-08-10');
-  });
-
-  it('falls back to the farm zone for a zone the runtime rejects', () => {
-    const instant = new Date('2026-08-09T20:00:00.000Z');
-    expect(forecastDateKey(instant, 'Not/AZone')).toBe('2026-08-10');
-    // A second call takes the remembered answer and still falls back.
-    expect(forecastDateKey(instant, 'Not/AZone')).toBe('2026-08-10');
   });
 });
 

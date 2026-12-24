@@ -36,8 +36,7 @@ import {
   getTodayBriefSources,
   TodayBriefSources,
 } from '@/services/todayBrief';
-import { resolveWeatherCoords } from '@/services/weather';
-import { WEATHER_FRESH_MS } from '@/config/weatherThresholds';
+import { resolveWeatherCoords, WEATHER_FRESH_MS } from '@/services/weather';
 import { useWeatherByPlot } from '@/hooks/useWeatherByPlot';
 import { useWeatherLocations, WeatherPlot } from '@/hooks/useWeatherLocations';
 import { advanceDay, advanceStaleCheck } from '@/utils/briefClock';

@@ -2,9 +2,6 @@
 
 import { DailyWeather, WeatherConditionId, WeatherForecast } from '@/types/database.types';
 import type { VisualIconKey } from '@/types/visual.types';
-import { DRY_DAY_MM, HEAVY_RAIN_MM, HOT_C, SHOWERS_MM } from '@/config/weatherThresholds';
-import { formatDate } from '@/utils/dateFormat';
-import { farmDateKey } from '@/utils/farmDate';
 
 export interface DayDescription {
   id: WeatherConditionId;
@@ -20,6 +17,10 @@ export interface VisibleForecastDays {
 }
 
 export const FARM_TIMEZONE = 'Asia/Kolkata';
+export const SHOWERS_MM = 2;
+export const DRY_DAY_MM = 1;
+const HEAVY_RAIN_MM = 10;
+const HOT_C = 35;
 
 function codeDescription(code: number): DayDescription {
   if (code === 0) return { id: 'clear', label: 'Clear', iconKey: 'weather.clear' };
@@ -58,8 +59,7 @@ export function describeDay(day: DailyWeather | null | undefined): DayDescriptio
   }
 
   // Backward-compatible cache fallback. Total precipitation cannot distinguish
-  // showers from steady rain, so legacy entries deliberately use generic rain,
-  // and "heavy" here means IMD's heavy-rainfall category (see HEAVY_RAIN_MM).
+  // showers from steady rain, so legacy entries deliberately use generic rain.
   if (day.precipitationMm >= HEAVY_RAIN_MM)
     return { id: 'heavy_rain', label: 'Heavy rain', iconKey: 'weather.heavy_rain' };
   if (day.precipitationMm >= SHOWERS_MM)
@@ -80,51 +80,33 @@ function dateAtNoonUtc(isoDate: string): Date {
 export function weekdayLabel(isoDate: string, width: 'short' | 'long' = 'short'): string {
   const d = dateAtNoonUtc(isoDate);
   if (Number.isNaN(d.getTime())) return '';
-  return formatDate(d, 'en-US', { weekday: width, timeZone: 'UTC' });
+  return d.toLocaleDateString('en-US', { weekday: width, timeZone: 'UTC' });
 }
 
-/**
- * One `en-US` year/month/day formatter per non-farm zone. Building a formatter
- * is the expensive part of Intl, and this runs once per task card; the farm's
- * own zone never gets here (see `forecastDateKey`). `null` marks a zone the
- * runtime rejected, so a bad stored zone is not retried on every call.
- */
-const zoneKeyFormatters = new Map<string, Intl.DateTimeFormat | null>();
-
-function zoneKeyFormatter(timeZone: string): Intl.DateTimeFormat | null {
-  const known = zoneKeyFormatters.get(timeZone);
-  if (known !== undefined) return known;
-  let formatter: Intl.DateTimeFormat | null = null;
+export function forecastDateKey(now: Date = new Date(), timeZone = FARM_TIMEZONE): string {
+  // An unparseable date has to bail before the formatter: `formatToParts` throws
+  // on it, which sends the non-farm-zone branch into a recursion that ends at
+  // `toISOString()` — and that throws too, uncaught.
+  if (Number.isNaN(now.getTime())) return '';
   try {
-    // eslint-disable-next-line no-restricted-syntax -- built once per zone, then cached above.
-    formatter = new Intl.DateTimeFormat('en-US', {
+    const parts = new Intl.DateTimeFormat('en-US', {
       timeZone,
       year: 'numeric',
       month: '2-digit',
       day: '2-digit',
-    });
-  } catch {
-    // An invalid or unsupported stored zone falls back to the farm's own.
-  }
-  zoneKeyFormatters.set(timeZone, formatter);
-  return formatter;
-}
-
-export function forecastDateKey(now: Date = new Date(), timeZone = FARM_TIMEZONE): string {
-  if (Number.isNaN(now.getTime())) return '';
-  // The forecast is always requested in the farm's zone, so this is the path
-  // every caller takes: `farmDateKey` is plain arithmetic on IST's fixed
-  // +05:30, with no Intl at all.
-  if (timeZone === FARM_TIMEZONE) return farmDateKey(now) ?? '';
-
-  const parts = zoneKeyFormatter(timeZone)?.formatToParts(now);
-  if (parts) {
+    }).formatToParts(now);
     const value = (type: Intl.DateTimeFormatPartTypes): string =>
       parts.find((part) => part.type === type)?.value ?? '';
     const key = `${value('year')}-${value('month')}-${value('day')}`;
     if (/^\d{4}-\d{2}-\d{2}$/.test(key)) return key;
+  } catch {
+    // Invalid/unsupported stored timezones fall back to the farm default below.
   }
-  return forecastDateKey(now, FARM_TIMEZONE);
+  if (timeZone !== FARM_TIMEZONE) return forecastDateKey(now, FARM_TIMEZONE);
+  // Only reachable if the runtime cannot resolve Asia/Kolkata at all, which
+  // Hermes with its bundled tz data does not do. This last resort is UTC, so it
+  // is 5:30h behind the farm and names the previous day after 18:30 IST.
+  return now.toISOString().slice(0, 10);
 }
 
 /**
@@ -176,7 +158,7 @@ export function forecastDayLabel(isoDate: string, todayKey: string): string {
   const days = Math.round((date.getTime() - today.getTime()) / 86_400_000);
   if (days === 0) return 'Today';
   if (days === 1) return 'Tomorrow';
-  return `${weekdayLabel(isoDate)} · ${formatDate(date, 'en-GB', {
+  return `${weekdayLabel(isoDate)} · ${date.toLocaleDateString('en-GB', {
     day: 'numeric',
     month: 'short',
     timeZone: 'UTC',
@@ -186,7 +168,7 @@ export function forecastDayLabel(isoDate: string, todayKey: string): string {
 export function formatForecastDate(isoDate: string): string {
   const date = dateAtNoonUtc(isoDate);
   if (Number.isNaN(date.getTime())) return '';
-  return formatDate(date, 'en-GB', {
+  return date.toLocaleDateString('en-GB', {
     weekday: 'short',
     day: 'numeric',
     month: 'short',
