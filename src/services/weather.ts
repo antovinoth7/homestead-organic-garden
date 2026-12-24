@@ -3,6 +3,7 @@
 import { WeatherForecast, DailyWeather } from '@/types/database.types';
 import { safeGetAllKeys, safeGetItem, safeMultiRemove, safeSetItem } from '@/utils/safeStorage';
 import { KEYS } from '@/lib/storage';
+import { DEFAULT_COORDINATES } from '@/config/zones/districtCoordinates';
 import { CACHED_READ_OPTIONS, withTimeoutAndRetry } from '@/utils/firestoreTimeout';
 import { peekCached, setCached, dedup, CACHE_KEYS } from '@/lib/dataCache';
 import { isConnectivityError, logError } from '@/utils/errorLogging';
@@ -12,8 +13,6 @@ import { isValidWeatherCoordinates } from './weatherLogic';
 
 export { resolveWeatherCoords } from './weatherLogic';
 
-export const KANYAKUMARI_LAT = 8.0883;
-export const KANYAKUMARI_LNG = 77.5385;
 export const WEATHER_FRESH_MS = 3 * 60 * 60 * 1000;
 
 const OPEN_METEO_FORECAST_URL = 'https://api.open-meteo.com/v1/forecast';
@@ -341,8 +340,8 @@ export async function pruneLegacyWeatherStorage(): Promise<void> {
 let prunedLegacyKeys = false;
 
 export function getCachedForecast(
-  lat: number = KANYAKUMARI_LAT,
-  lng: number = KANYAKUMARI_LNG
+  lat: number = DEFAULT_COORDINATES.lat,
+  lng: number = DEFAULT_COORDINATES.lng
 ): WeatherForecast | null {
   if (!isValidWeatherCoordinates(lat, lng)) return null;
   return normalizeCachedForecast(peekCached<unknown>(cacheKey(lat, lng)));
@@ -393,8 +392,8 @@ function reportFetchFailure(error: unknown): void {
 }
 
 export async function getWeatherForecast(
-  lat: number = KANYAKUMARI_LAT,
-  lng: number = KANYAKUMARI_LNG,
+  lat: number = DEFAULT_COORDINATES.lat,
+  lng: number = DEFAULT_COORDINATES.lng,
   options: WeatherFetchOptions = {}
 ): Promise<WeatherForecast | null> {
   if (!isValidWeatherCoordinates(lat, lng)) {

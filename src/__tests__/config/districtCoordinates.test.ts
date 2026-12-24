@@ -21,9 +21,11 @@ describe('districtCoordinates', () => {
     }
   });
 
-  it('defaults to Kanyakumari and matches the legacy weather constants', () => {
-    expect(DEFAULT_COORDINATES).toEqual({ lat: 8.0883, lng: 77.5385 });
-    expect(DISTRICT_COORDINATES.Kanyakumari).toEqual({ lat: 8.0883, lng: 77.5385 });
+  // The district's main town. The cape the district is named after is much drier
+  // and windier than the farmland an unpinned plot is likely to stand on.
+  it('places Kanyakumari district, and the default, at Nagercoil', () => {
+    expect(DISTRICT_COORDINATES.Kanyakumari).toEqual({ lat: 8.179, lng: 77.4323 });
+    expect(DEFAULT_COORDINATES).toEqual(DISTRICT_COORDINATES.Kanyakumari);
   });
 
   it('returns null for unknown or empty district names', () => {

@@ -4,8 +4,8 @@
  * Open-Meteo needs a lat/lng. When a plot has no manually-entered GPS pin we
  * fall back to the farm's district HQ-town coordinates (district-level accuracy
  * is fine for a 7-day forecast). Keys match `TAMIL_NADU_DISTRICTS`
- * (`./districts.ts`); the Kanyakumari value mirrors `KANYAKUMARI_LAT/LNG` in
- * `@/services/weather` so the per-coordinate weather cache key stays stable.
+ * (`./districts.ts`). Kanyakumari's HQ town is Nagercoil, not the cape the
+ * district is named after, which is much drier and windier than its farmland.
  */
 
 export interface Coordinates {
@@ -15,7 +15,7 @@ export interface Coordinates {
 
 /** HQ-town coordinates for every Tamil Nadu district. */
 export const DISTRICT_COORDINATES: Record<string, Coordinates> = {
-  Kanyakumari: { lat: 8.0883, lng: 77.5385 },
+  Kanyakumari: { lat: 8.179, lng: 77.4323 },
   Tirunelveli: { lat: 8.7139, lng: 77.7567 },
   Thoothukudi: { lat: 8.7642, lng: 78.1348 },
   Tenkasi: { lat: 8.9594, lng: 77.3152 },
@@ -55,8 +55,8 @@ export const DISTRICT_COORDINATES: Record<string, Coordinates> = {
   Chennai: { lat: 13.0827, lng: 80.2707 },
 };
 
-/** Default coordinates when no plot GPS and no known district (Kanyakumari town). */
-export const DEFAULT_COORDINATES: Coordinates = { lat: 8.0883, lng: 77.5385 };
+/** Default coordinates when no plot GPS and no known district (Nagercoil). */
+export const DEFAULT_COORDINATES: Coordinates = { lat: 8.179, lng: 77.4323 };
 
 /**
  * Case- and whitespace-insensitive index, built once. The district on a farm
