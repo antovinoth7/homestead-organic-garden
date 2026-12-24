@@ -17,9 +17,16 @@ export interface VisibleForecastDays {
 }
 
 export const FARM_TIMEZONE = 'Asia/Kolkata';
-export const SHOWERS_MM = 2;
+
+// Each number's source: docs/DOMAIN_LOGIC.md → Where the weather numbers come from.
+
+/** Rain that counts: what India's weather office (IMD) calls a rainy day. */
+export const SHOWERS_MM = 2.5;
+/** Less than this is a dry day, as in the international climate indices. */
 export const DRY_DAY_MM = 1;
-const HEAVY_RAIN_MM = 10;
+/** IMD's "heavy rain". Only names a day that comes without a weather code. */
+const HEAVY_RAIN_MM = 64.5;
+/** The app's own early warning for crops; IMD's "hot day" starts at 40 °C. */
 const HOT_C = 35;
 
 function codeDescription(code: number): DayDescription {
@@ -28,7 +35,7 @@ function codeDescription(code: number): DayDescription {
   if (code === 2)
     return { id: 'partly_cloudy', label: 'Partly cloudy', iconKey: 'weather.partly_cloudy' };
   if (code === 3) return { id: 'cloudy', label: 'Overcast', iconKey: 'weather.cloudy' };
-  if (code === 45 || code === 48) return { id: 'fog', label: 'Fog', iconKey: 'weather.fog' };
+  if ([45, 48].includes(code)) return { id: 'fog', label: 'Fog', iconKey: 'weather.fog' };
   if ([51, 53, 55, 56, 57].includes(code))
     return { id: 'drizzle', label: 'Drizzle', iconKey: 'weather.drizzle' };
   if ([61, 63, 66].includes(code))
@@ -43,6 +50,8 @@ function codeDescription(code: number): DayDescription {
     return { id: 'snow', label: 'Snow', iconKey: 'weather.snow' };
   if ([95, 96, 99].includes(code))
     return { id: 'thunderstorm', label: 'Thunderstorm', iconKey: 'weather.thunderstorm' };
+  if (code === 97)
+    return { id: 'thunderstorm', label: 'Heavy thunderstorm', iconKey: 'weather.thunderstorm' };
   return { id: 'unknown', label: 'Unknown', iconKey: 'weather.unknown' };
 }
 

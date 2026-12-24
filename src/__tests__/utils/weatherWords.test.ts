@@ -28,6 +28,7 @@ describe('describeDay', () => {
     [82, 'heavy_showers', 'Heavy showers'],
     [71, 'snow', 'Snow'],
     [95, 'thunderstorm', 'Thunderstorm'],
+    [97, 'thunderstorm', 'Heavy thunderstorm'],
     [50, 'unknown', 'Unknown'],
   ])('maps WMO code %i to %s', (weatherCode, id, label) => {
     expect(describeDay(makeDailyWeather({ weatherCode }))).toMatchObject({ id, label });
@@ -38,13 +39,16 @@ describe('describeDay', () => {
     expect(describeDay(makeDailyWeather({ weatherCode: 61, tempMaxC: 40 })).id).toBe('rain');
   });
 
-  it('uses generic rain, never showers, for a legacy cache entry', () => {
-    expect(describeDay(makeDailyWeather({ weatherCode: null, precipitationMm: 3 })).id).toBe(
-      'rain'
-    );
-    expect(describeDay(makeDailyWeather({ weatherCode: null, precipitationMm: 12 })).id).toBe(
-      'heavy_rain'
-    );
+  // IMD's daily classes: a rainy day from 2.5 mm, heavy rain from 64.5 mm. A day's
+  // total cannot tell showers from steady rain, so it is never called showers.
+  it.each([
+    [2.4, 'clear'],
+    [2.5, 'rain'],
+    [12, 'rain'],
+    [64.4, 'rain'],
+    [64.5, 'heavy_rain'],
+  ])('reads %s mm without a weather code as %s', (precipitationMm, id) => {
+    expect(describeDay(makeDailyWeather({ weatherCode: null, precipitationMm })).id).toBe(id);
   });
 
   it('reports missing data as unknown', () => {

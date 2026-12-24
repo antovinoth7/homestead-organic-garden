@@ -308,7 +308,7 @@ Each plot section on the Care Plan shows that plot's own forecast
 (`buildPlotRainBanner` in `src/utils/plotRainMove.ts`), because rain is local. It
 looks at today and the next two days for the first day with at least
 `RAIN_MOVE_MIN_MM` (10 mm, by the rounded figure it shows). Only when there is
-none does it take the first day with at least showers (`SHOWERS_MM`, 2 mm), so
+none does it take the first day with at least showers (`SHOWERS_MM`, 2.5 mm), so
 light rain today cannot hide a soaking tomorrow:
 
 - under 10 mm the banner says the rain is too light and watering stays as
@@ -334,8 +334,40 @@ A task card can also carry a Rain or Wind chip (`getTaskWeatherAdvisory` in
 `src/utils/taskWeatherAdvisory.ts`). It goes by the weather on the day the work
 will be done: the due date, or today for work that is late.
 
+Each limit's source is listed below, under Where the weather numbers come from.
+
 ### Planned amounts
 
 `TaskTemplate.amount` is optional free text the farmer writes ("2 kg compost",
 "Neem oil 5 ml/L"). Nothing derives or validates a dose — the app does not hold
 per-plant dose data — so a card without one simply omits it.
+
+---
+
+## Where the weather numbers come from
+
+The forecast is Open-Meteo's, built from the models of national weather
+services, and works the same way for any place. Kanyakumari is only the fallback
+for a plot with no pin and no district. The day's words ("Rain",
+"Thunderstorm") follow the World Meteorological Organization (WMO) codes as
+[Open-Meteo lists them](https://open-meteo.com/en/docs). Each names the most
+severe weather of that day.
+
+The limits below are the app's, the same for every place. **Own rule** means no
+official figure was found, or the app differs from it on purpose. Do not present
+those as official.
+
+| Limit | Value | What it decides | Source |
+|---|---|---|---|
+| `SHOWERS_MM` | 2.5 mm a day or more | A rainy day: the Rain chip, the light-rain banner, "wet" in the banner, Today's rain line | India Meteorological Department (IMD), ["Rainy Day"](https://imdpune.gov.in/Reports/glossary.pdf) |
+| `DRY_DAY_MM` | Under 1 mm a day | A dry day: "dry" in the banner, "<1 mm" on the forecast page. Today's rain line shows only when today is dry | [ETCCDI climate indices](http://etccdi.pacificclimate.org/list_27_indices.shtml), the international definition of a dry spell |
+| `HEAVY_RAIN_MM` | 64.5 mm a day or more | "Heavy rain", only for a day that comes without a weather code | IMD, "Heavy rain" (same glossary) |
+| `HOT_C` | 35 °C or more | "Hot", in place of clear or cloudy | **Own rule**, an early warning for crops. IMD's "Hot Day" starts at 40 °C |
+| `SPRAY_WIND_LIMIT_KMH` | 20 km/h or more | The Wind chip on a spray task | [Western Australia's advice](https://www.dpird.wa.gov.au/businesses/biosecurity/agricultural-standards/chemical-spray-regulations/ensuring-correct-use-of-pesticide/) to spray at 3–20 km/h. The app compares the day's strongest wind, so it errs on the careful side |
+| `RAIN_LOOKAHEAD_DAYS` | 3 days | How far ahead to look for rain. The banner counts today as the first day; Today's rain line starts tomorrow | **Own rule**, inside IMD's "Short range forecasts" (1 to 3 days) |
+| `RAIN_MOVE_MIN_MM` | 10 mm a day or more | The banner offers to move watering | **Own rule**. Reference water use in the humid tropics is 3–7 mm a day ([FAO-56](https://www.fao.org/4/x0490e/x0490e04.htm)), so 10 mm is about two days of it |
+| `RAIN_MOVE_DAYS` | 2 days | How long after the rain a moved watering falls due | **Own rule**, from the same figure |
+| `RAIN_MOVE_MAX_FORECAST_AGE_MS` | 24 hours | A forecast older than this offers no move | **Own rule** |
+
+`wateringForecast.ts` also reads `SHOWERS_MM` and `DRY_DAY_MM`. It is built but
+not wired in yet.

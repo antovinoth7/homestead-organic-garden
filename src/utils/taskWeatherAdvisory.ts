@@ -13,6 +13,12 @@ export interface TaskWeatherAdvisory {
   label: 'Rain' | 'Wind';
 }
 
+/**
+ * From this wind a spray drifts off the plants. The forecast gives the day's
+ * strongest wind, so the chip errs on the careful side.
+ */
+const SPRAY_WIND_LIMIT_KMH = 20;
+
 /** Joins forecasts to tasks through the shared plot resolver—never by list order. */
 export function resolveTaskForecast(
   task: PlotAssignable,
@@ -44,7 +50,8 @@ export function getTaskWeatherAdvisory(
   const windSpeed = workKey
     ? forecast?.daily.find((day) => day.date === workKey)?.windSpeedMaxKph
     : null;
-  const strongWindExpected = taskType === 'spray' && windSpeed != null && windSpeed >= 20;
+  const strongWindExpected =
+    taskType === 'spray' && windSpeed != null && windSpeed >= SPRAY_WIND_LIMIT_KMH;
   if (!rainExpected && !strongWindExpected) return null;
 
   if (strongWindExpected && !rainExpected) {

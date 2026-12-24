@@ -90,6 +90,17 @@ describe('getTaskWeatherAdvisory', () => {
     expect(getTaskWeatherAdvisory('water', windy, dueAt, THE_DAY_BEFORE)).toBeNull();
   });
 
+  it.each([
+    [19.9, undefined],
+    [20, 'Wind'],
+  ])('at %s km/h gives a spray task the chip %s', (windSpeedMaxKph, label) => {
+    const windy: WeatherForecast = {
+      ...forecast,
+      daily: [{ ...forecast.daily[0]!, precipitationMm: 0, windSpeedMaxKph }],
+    };
+    expect(getTaskWeatherAdvisory('spray', windy, dueAt, THE_DAY_BEFORE)?.label).toBe(label);
+  });
+
   it('assigns each task only its own plot forecast', () => {
     const homePlant = makePlant({ id: 'home-plant', location: 'Home farm' });
     const fieldPlant = makePlant({ id: 'field-plant', location: 'Paddy land' });

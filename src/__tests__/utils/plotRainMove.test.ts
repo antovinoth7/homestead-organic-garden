@@ -62,6 +62,14 @@ describe('findPlotRainDay', () => {
     ).toBeNull();
   });
 
+  // IMD counts a day as rainy from 2.5 mm; less is "very light rain".
+  it('takes a day from 2.5 mm, not from 2.4 mm', () => {
+    const tomorrow = (mm: number): ReturnType<typeof findPlotRainDay> =>
+      findPlotRainDay(forecastOf(day('2026-08-19', 0), day('2026-08-20', mm)), NOW);
+    expect(tomorrow(2.4)).toBeNull();
+    expect(tomorrow(2.5)).toEqual({ dateKey: '2026-08-20', mm: 3, when: 'tomorrow' });
+  });
+
   // Taking the first wet day alone let 3 mm today hide 25 mm tomorrow: the
   // banner said "too light, keep watering" and never offered the move.
   it('looks past light rain to a day heavy enough to matter', () => {
@@ -91,6 +99,7 @@ describe('plotConditionsHead', () => {
   it('describes today', () => {
     expect(plotConditionsHead(forecastOf(day('2026-08-19', 0, 31.4)), NOW)).toBe('31°C, dry.');
     expect(plotConditionsHead(forecastOf(day('2026-08-19', 8, 29)), NOW)).toBe('29°C, wet.');
+    expect(plotConditionsHead(forecastOf(day('2026-08-19', 2.4, 29)), NOW)).toBe('29°C.');
   });
 });
 

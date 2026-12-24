@@ -38,6 +38,13 @@ describe('isRainPredictedOnDate', () => {
     expect(isRainPredictedOnDate(forecast, new Date('2026-06-22T06:00:00.000Z'))).toBe(false);
   });
 
+  // IMD counts a day as rainy from 2.5 mm.
+  it('counts rain from 2.5 mm, not from 2.4 mm', () => {
+    const edge = makeForecast([day('2026-06-20', 2.4), day('2026-06-21', 2.5)]);
+    expect(isRainPredictedOnDate(edge, new Date('2026-06-20T06:00:00.000Z'))).toBe(false);
+    expect(isRainPredictedOnDate(edge, new Date('2026-06-21T06:00:00.000Z'))).toBe(true);
+  });
+
   it('returns false for a dry day', () => {
     expect(isRainPredictedOnDate(forecast, new Date('2026-06-20T06:00:00.000Z'))).toBe(false);
   });
@@ -51,7 +58,7 @@ describe('isRainPredictedOnDate', () => {
   });
 
   it('honours a custom minMm threshold', () => {
-    // 1.5mm passes a 1mm threshold but not the default 2mm.
+    // 1.5mm passes a 1mm threshold but not the default 2.5mm.
     expect(isRainPredictedOnDate(forecast, new Date('2026-06-22T06:00:00.000Z'), 1)).toBe(true);
   });
 });

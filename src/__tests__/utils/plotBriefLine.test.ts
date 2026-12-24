@@ -112,6 +112,21 @@ describe('buildPlotBriefLine', () => {
       expect(line.kind).toBe('rain');
     });
 
+    // IMD counts a day as rainy from 2.5 mm.
+    it.each([
+      [2.4, 'All 2 jobs here are spraying.'],
+      [2.5, "3 mm on Saturday — do today's 2 spray jobs before it."],
+    ])('with %s mm tomorrow says "%s"', (precipitationMm, headline) => {
+      const line = buildPlotBriefLine(
+        makeInput({
+          tasks: sprayDueToday(),
+          forecast: makeWeatherForecast([dryToday, { ...wetTomorrow, precipitationMm }]),
+        })
+      );
+
+      expect(line.headline).toBe(headline);
+    });
+
     it('stays generic when the work at risk is of mixed kinds', () => {
       const line = buildPlotBriefLine(
         makeInput({

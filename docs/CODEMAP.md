@@ -1,7 +1,7 @@
 # Codemap
 
 > **Generated file — do not edit.** Regenerate with `npm run codemap`.
-> Snapshot: 2026-12-24 — src/: 799 files, 144,326 lines.
+> Snapshot: 2026-12-24 — src/: 799 files, 144,388 lines.
 >
 > Files marked ⚠️ exceed 800 lines: search inside them (Grep) instead of reading them whole.
 
@@ -143,7 +143,7 @@
 - noFunctionalEmoji.test.ts (54)
 - agronomyEvidenceDocs.test.ts (44)
 
-### src/__tests__/services/ — 19 files, 3,790 lines
+### src/__tests__/services/ — 19 files, 3,797 lines
 
 - alerts.test.ts (674)
 - weatherResponse.test.ts (395)
@@ -158,7 +158,7 @@
 - careTaskScheduling.test.ts (152)
 - plantProfilesCareBridge.test.ts (148)
 - beds.test.ts (141)
-- weather.test.ts (109)
+- weather.test.ts (116)
 - harvestTaskSelection.test.ts (86)
 - plantProfilesGroup.test.ts (85)
 - preMonsoonTasks.test.ts (83)
@@ -174,7 +174,7 @@
 - ThemeProvider.test.tsx (121)
 - themes.test.ts (120)
 
-### src/__tests__/utils/ — 100 files, 15,197 lines
+### src/__tests__/utils/ — 100 files, 15,236 lines
 
 - journalEntryOptions.test.ts (726)
 - careTaskFilters.test.ts (568)
@@ -186,9 +186,9 @@
 - rowLayoutEngine.bedTypes.test.ts (343)
 - catalogSearch.test.ts (330)
 - plantWateringSeasons.test.ts (330)
+- plotBriefLine.test.ts (306)
 - zipHelper.test.ts (301)
 - plantFilters.test.ts (298)
-- plotBriefLine.test.ts (291)
 - catalogSummaries.test.ts (269)
 - referenceFilters.test.ts (269)
 - plotGrouping.test.ts (263)
@@ -196,12 +196,12 @@
 - upcomingJobs.test.ts (242)
 - filterAndSortBeds.test.ts (228)
 - catalogValidation.test.ts (224)
+- weatherWords.test.ts (222)
 - journalListHelpers.test.ts (220)
-- weatherWords.test.ts (218)
 - plantProfileMutations.test.ts (204)
+- plotRainMove.test.ts (191)
 - organicInputFilters.test.ts (187)
 - quickStartPlanner.test.ts (186)
-- plotRainMove.test.ts (182)
 - bedStatus.test.ts (181)
 - carePlanDisplay.test.ts (173)
 - sowNowChips.test.ts (168)
@@ -219,6 +219,7 @@
 - pests.test.ts (137)
 - diseases.test.ts (136)
 - plantSort.test.ts (136)
+- taskWeatherAdvisory.test.ts (135)
 - plantHelpersA2.test.ts (133)
 - pendingCompletionQueue.test.ts (132)
 - seasonProgress.test.ts (130)
@@ -226,7 +227,6 @@
 - plantTypeFromName.test.ts (127)
 - plantNameGenerator.test.ts (125)
 - plantPhotos.test.ts (124)
-- taskWeatherAdvisory.test.ts (124)
 - safeStorage.test.ts (123)
 - journalStats.test.ts (121)
 - farmDate.test.ts (120)
@@ -845,7 +845,7 @@
 - offline.types.ts (49)
 - react-native-extensions.d.ts (20)
 
-### src/utils/ — 99 files, 15,678 lines
+### src/utils/ — 99 files, 15,694 lines
 
 - plantHelpers.ts (1853) ⚠️ large — Grep/search inside, do not read whole
 - journalEntryOptions.ts (756)
@@ -866,7 +866,7 @@
 - firestoreTimeout.ts (245)
 - plantWatering.ts (232)
 - plotGrouping.ts (228)
-- weatherWords.ts (219)
+- weatherWords.ts (228)
 - organicInputFilters.ts (210)
 - carePlanDisplay.ts (208)
 - taskTimeWindow.ts (194)
@@ -909,10 +909,10 @@
 - scrollSpy.ts (80)
 - needsActionItems.ts (79)
 - seasonHelpers.ts (79)
+- taskWeatherAdvisory.ts (79)
 - imageCompression.ts (76)
 - plantPickerItems.ts (75)
 - timelineHarvest.ts (75)
-- taskWeatherAdvisory.ts (72)
 - bedNameGenerator.ts (70)
 - plantHealth.ts (67)
 - plantTypeFromName.ts (60)
@@ -983,7 +983,7 @@
 - CODEMAP.md (996)
 - COMPONENTS.md (118)
 - CONVENTIONS.md (302)
-- DOMAIN_LOGIC.md (342)
+- DOMAIN_LOGIC.md (374)
 - ENTERPRISE_AUDIT.md (444)
 - IMAGE_STORAGE.md (55)
 - IMPLEMENTATION_ROADMAP.md (796)
