@@ -26,16 +26,23 @@ export function resolveTaskForecast(
   return null;
 }
 
-/** Weather is advisory only: missing or out-of-range data produces no claim. */
+/**
+ * Weather is advisory only: missing or out-of-range data produces no claim.
+ *
+ * Late work is done today, so it is judged by today's weather. Its own due date
+ * is behind the forecast, or is a day whose rain has already fallen.
+ */
 export function getTaskWeatherAdvisory(
   taskType: TaskType,
   forecast: WeatherForecast | null,
-  dueAt: Date
+  dueAt: Date,
+  now: Date = new Date()
 ): TaskWeatherAdvisory | null {
-  const rainExpected = isRainPredictedOnDate(forecast, dueAt);
-  const dueKey = forecast ? forecastDateKey(dueAt, forecast.timezone) : null;
-  const windSpeed = dueKey
-    ? forecast?.daily.find((day) => day.date === dueKey)?.windSpeedMaxKph
+  const workDay = dueAt < now ? now : dueAt;
+  const rainExpected = isRainPredictedOnDate(forecast, workDay);
+  const workKey = forecast ? forecastDateKey(workDay, forecast.timezone) : null;
+  const windSpeed = workKey
+    ? forecast?.daily.find((day) => day.date === workKey)?.windSpeedMaxKph
     : null;
   const strongWindExpected = taskType === 'spray' && windSpeed != null && windSpeed >= 20;
   if (!rainExpected && !strongWindExpected) return null;

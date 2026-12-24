@@ -24,9 +24,11 @@ export const RAIN_MOVE_MIN_MM = 10;
 export const RAIN_MOVE_DAYS = 2;
 /** Today and the next two days — far enough ahead to plan, near enough to trust. */
 export const RAIN_LOOKAHEAD_DAYS = 3;
+/** Past this age a forecast still reports its rain, but moves no watering. */
+export const RAIN_MOVE_MAX_FORECAST_AGE_MS = 24 * 60 * 60 * 1000;
 
 export interface PlotRainDay {
-  /** YYYY-MM-DD of the first rainy day in the lookahead. */
+  /** YYYY-MM-DD of the rain day the banner is about. */
   dateKey: string;
   /** Rounded millimetres forecast for that day. */
   mm: number;
@@ -58,7 +60,15 @@ const dayWord = (dateKey: string, todayKey: string): string => {
 const capitalise = (value: string): string =>
   value.length > 0 ? value.charAt(0).toUpperCase() + value.slice(1) : value;
 
-/** First day in the lookahead with at least showers, or null for a dry spell. */
+/**
+ * The rain day in the lookahead that matters for watering, or null for a dry
+ * spell: the first one heavy enough to stand in for a watering, else the first
+ * with at least showers. Heavy is judged by the rounded figure the banner
+ * shows, so the words and the number agree.
+ *
+ * The first wet day alone is not enough: 3 mm today would hide 25 mm tomorrow,
+ * and the farmer would be told to keep watering ahead of a soaking.
+ */
 export function findPlotRainDay(
   forecast: WeatherForecast | null,
   now: Date = new Date(),
@@ -68,9 +78,10 @@ export function findPlotRainDay(
   const { available, todayKey } = selectForecastDays(forecast, now);
   const lastKey = addDaysToDateKey(todayKey, lookaheadDays);
   if (!lastKey) return null;
-  const day = available.find(
-    (entry) => entry.date < lastKey && entry.precipitationMm >= SHOWERS_MM
-  );
+  const lookahead = available.filter((entry) => entry.date < lastKey);
+  const day =
+    lookahead.find((entry) => Math.round(entry.precipitationMm) >= RAIN_MOVE_MIN_MM) ??
+    lookahead.find((entry) => entry.precipitationMm >= SHOWERS_MM);
   if (!day) return null;
   return {
     dateKey: day.date,
@@ -104,6 +115,10 @@ export function rainMovableTasks(
 
 /**
  * The banner for one plot, or null when no rain is coming in the lookahead.
+ *
+ * A phone that has been offline keeps its last forecast. The rain it promised
+ * may have moved since, and a watering put off for it leaves the plants dry, so
+ * an old forecast reports the rain without offering the move.
  *
  * @param plotTasks open tasks in this plot (any type — only waterings move)
  * @param movedTaskIds waterings this plot already moved for the coming rain
@@ -141,6 +156,15 @@ export function buildPlotRainBanner(
       ...base,
       kind: 'light',
       text: `Rain ${rain.when} only ${rain.mm} mm, too light. Keep watering as planned.`,
+    };
+  }
+
+  const forecastAgeMs = now.getTime() - new Date(forecast.fetched_at).getTime();
+  if (forecastAgeMs > RAIN_MOVE_MAX_FORECAST_AGE_MS) {
+    return {
+      ...base,
+      kind: 'info',
+      text: `Rain ${rain.when} ${rain.mm} mm, but this forecast is over a day old. Pull down to refresh it.`,
     };
   }
 

@@ -1335,7 +1335,8 @@ export default function CalendarScreen(): React.JSX.Element {
       const advisory = getTaskWeatherAdvisory(
         task.task_type,
         getForecastForTask(task),
-        new Date(task.next_due_at)
+        new Date(task.next_due_at),
+        farmDay
       );
       return (
         <CarePlanTaskCard
@@ -1368,6 +1369,7 @@ export default function CalendarScreen(): React.JSX.Element {
       taskPlotName,
       bedMap,
       getForecastForTask,
+      farmDay,
       taskSubjectLabel,
       getTaskPriority,
       computeHarvestHint,
@@ -2553,7 +2555,8 @@ export default function CalendarScreen(): React.JSX.Element {
               getTaskWeatherAdvisory(
                 detailTask.task_type,
                 getForecastForTask(detailTask),
-                new Date(detailTask.next_due_at)
+                new Date(detailTask.next_due_at),
+                farmDay
               )?.text ?? null
             }
             blocked={isEarlyCompletionBlocked(detailTask)}

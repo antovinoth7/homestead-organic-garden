@@ -62,6 +62,26 @@ describe('findPlotRainDay', () => {
     ).toBeNull();
   });
 
+  // Taking the first wet day alone let 3 mm today hide 25 mm tomorrow: the
+  // banner said "too light, keep watering" and never offered the move.
+  it('looks past light rain to a day heavy enough to matter', () => {
+    const rain = findPlotRainDay(
+      forecastOf(day('2026-08-19', 3), day('2026-08-20', 25), day('2026-08-21', 0)),
+      NOW
+    );
+    expect(rain).toEqual({ dateKey: '2026-08-20', mm: 25, when: 'tomorrow' });
+  });
+
+  it('takes the first of two heavy days', () => {
+    const rain = findPlotRainDay(forecastOf(day('2026-08-19', 12), day('2026-08-20', 25)), NOW);
+    expect(rain).toEqual({ dateKey: '2026-08-19', mm: 12, when: 'today' });
+  });
+
+  it('counts a day as heavy by the figure it shows', () => {
+    const rain = findPlotRainDay(forecastOf(day('2026-08-19', 3), day('2026-08-20', 9.6)), NOW);
+    expect(rain).toEqual({ dateKey: '2026-08-20', mm: 10, when: 'tomorrow' });
+  });
+
   it('makes no claim without a forecast', () => {
     expect(findPlotRainDay(null, NOW)).toBeNull();
   });
@@ -99,6 +119,31 @@ describe('buildPlotRainBanner', () => {
     expect(banner?.taskIds).toEqual(['w1', 'w2']);
     expect(banner?.text).toBe("Rain tomorrow 12 mm here. Tomorrow's watering can wait until Sat.");
     expect(banner?.head).toBe('31°C, dry.');
+  });
+
+  it('offers the move for a soaking day that follows a light one', () => {
+    const lightThenHeavy = forecastOf(day('2026-08-19', 3), day('2026-08-20', 25));
+    const banner = buildPlotRainBanner(lightThenHeavy, water, [], NOW);
+    expect(banner?.kind).toBe('move');
+    expect(banner?.taskIds).toEqual(['w1', 'w2']);
+  });
+
+  // A phone that has been offline keeps its last forecast. The rain it promised
+  // may since have moved, and a watering put off for it leaves the plants dry.
+  it('offers no move on a forecast more than a day old', () => {
+    const old = { ...heavy, fetched_at: '2026-08-18T06:29:00.000Z' };
+    const banner = buildPlotRainBanner(old, water, [], NOW);
+    expect(banner?.kind).toBe('info');
+    expect(banner?.text).toBe(
+      'Rain tomorrow 12 mm, but this forecast is over a day old. Pull down to refresh it.'
+    );
+    expect(banner?.taskIds).toEqual([]);
+    expect(banner?.buttonLabel).toBe('');
+  });
+
+  it('still offers the move on a forecast exactly a day old', () => {
+    const dayOld = { ...heavy, fetched_at: '2026-08-18T06:30:00.000Z' };
+    expect(buildPlotRainBanner(dayOld, water, [], NOW)?.kind).toBe('move');
   });
 
   it('says watering stays when the rain is too light', () => {

@@ -22,6 +22,8 @@ const forecast: WeatherForecast = {
 };
 
 const dueAt = new Date('2026-08-23T12:30:00.000Z');
+const THE_DAY_BEFORE = new Date('2026-08-22T06:30:00.000Z');
+const THAT_MORNING = new Date('2026-08-23T02:30:00.000Z');
 
 describe('getTaskWeatherAdvisory', () => {
   it.each<[TaskType, string]>([
@@ -31,20 +33,49 @@ describe('getTaskWeatherAdvisory', () => {
     ['harvest', 'pick or protect'],
     ['cultivating', 'drainage'],
   ])('gives task-specific advisory text for %s', (taskType, words) => {
-    expect(getTaskWeatherAdvisory(taskType, forecast, dueAt)?.text).toContain(words);
+    expect(getTaskWeatherAdvisory(taskType, forecast, dueAt, THE_DAY_BEFORE)?.text).toContain(
+      words
+    );
   });
 
   it('gives the card a one-word label', () => {
-    expect(getTaskWeatherAdvisory('water', forecast, dueAt)?.label).toBe('Rain');
+    expect(getTaskWeatherAdvisory('water', forecast, dueAt, THE_DAY_BEFORE)?.label).toBe('Rain');
   });
 
   it('never treats an unavailable forecast as no rain advice', () => {
-    expect(getTaskWeatherAdvisory('water', null, dueAt)).toBeNull();
+    expect(getTaskWeatherAdvisory('water', null, dueAt, THE_DAY_BEFORE)).toBeNull();
+  });
+
+  // Late work is done today. Its own due date has left the forecast, so a late
+  // watering on a wet day used to get no advice at all.
+  it('judges late work by today', () => {
+    const threeDaysLate = new Date('2026-08-20T12:30:00.000Z');
+    expect(getTaskWeatherAdvisory('water', forecast, threeDaysLate, THAT_MORNING)?.text).toBe(
+      'Rain expected — check soil first'
+    );
+  });
+
+  // A forecast fetched yesterday still holds yesterday.
+  it('does not repeat yesterday’s rain on a dry day', () => {
+    const wetThenDry: WeatherForecast = {
+      ...forecast,
+      daily: [
+        { ...forecast.daily[0]!, date: '2026-08-22', precipitationMm: 20 },
+        { ...forecast.daily[0]!, date: '2026-08-23', precipitationMm: 0 },
+      ],
+    };
+    const dueYesterday = new Date('2026-08-22T12:30:00.000Z');
+    expect(getTaskWeatherAdvisory('water', wetThenDry, dueYesterday, THAT_MORNING)).toBeNull();
   });
 
   it('does not add a warning when the due date is outside available data', () => {
     expect(
-      getTaskWeatherAdvisory('water', forecast, new Date('2026-08-30T12:30:00.000Z'))
+      getTaskWeatherAdvisory(
+        'water',
+        forecast,
+        new Date('2026-08-30T12:30:00.000Z'),
+        THE_DAY_BEFORE
+      )
     ).toBeNull();
   });
 
@@ -53,8 +84,10 @@ describe('getTaskWeatherAdvisory', () => {
       ...forecast,
       daily: [{ ...forecast.daily[0]!, precipitationMm: 0, windSpeedMaxKph: 25 }],
     };
-    expect(getTaskWeatherAdvisory('spray', windy, dueAt)?.text).toContain('Strong wind');
-    expect(getTaskWeatherAdvisory('water', windy, dueAt)).toBeNull();
+    expect(getTaskWeatherAdvisory('spray', windy, dueAt, THE_DAY_BEFORE)?.text).toContain(
+      'Strong wind'
+    );
+    expect(getTaskWeatherAdvisory('water', windy, dueAt, THE_DAY_BEFORE)).toBeNull();
   });
 
   it('assigns each task only its own plot forecast', () => {
