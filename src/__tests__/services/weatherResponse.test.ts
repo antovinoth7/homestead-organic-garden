@@ -362,8 +362,10 @@ describe('normalizeCachedForecast identity', () => {
   });
 
   it('still builds a fresh result for a different object with equal content', () => {
-    const a = normalizeCachedForecast(parseOpenMeteoForecast(validResponse()));
-    const b = normalizeCachedForecast(parseOpenMeteoForecast(validResponse()));
+    // One parse, copied: two parses stamp `fetched_at` a few milliseconds apart.
+    const parsed = parseOpenMeteoForecast(validResponse());
+    const a = normalizeCachedForecast(parsed);
+    const b = normalizeCachedForecast({ ...parsed });
 
     expect(b).not.toBe(a);
     expect(b).toEqual(a);
