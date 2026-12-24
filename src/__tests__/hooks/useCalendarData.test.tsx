@@ -46,8 +46,13 @@ import { makePlant } from '../fixtures/plant.fixtures';
 import { makeTaskTemplate } from '../fixtures/task.fixtures';
 import { makeBed } from '../fixtures/bed.fixtures';
 
+interface TestTree {
+  unmount: () => void;
+  update: (element: React.ReactElement) => void;
+}
+
 const TestRenderer = jest.requireActual('react-test-renderer') as {
-  create: (element: React.ReactElement) => { unmount: () => void };
+  create: (element: React.ReactElement) => TestTree;
   act: (callback: () => void | Promise<void>) => Promise<void>;
 };
 
@@ -57,11 +62,14 @@ let latest: UseCalendarDataReturn;
 const FILTERS = emptyCareTaskFilters();
 const PARENT_LOCATIONS = ['Home'];
 const normalize = (value: string): string => value.toLowerCase();
+const WEDNESDAY = new Date('2026-08-19T14:30:00.000Z'); // 8 PM in Kanyakumari
+const THURSDAY = new Date('2026-08-20T02:30:00.000Z'); // 8 AM the next morning
 
-function Probe({ beds }: { beds: Bed[] }): null {
+function Probe({ beds, farmDay = WEDNESDAY }: { beds: Bed[]; farmDay?: Date }): null {
   const value = useCalendarData({
     normalizedSearchQuery: '',
     normalizeSearchText: normalize,
+    farmDay,
     selectedDate: null,
     filters: FILTERS,
     beds,
@@ -193,6 +201,39 @@ describe('useCalendarData', () => {
     });
 
     expect(latest.tasks).toBe(before);
+    tree.unmount();
+  });
+
+  // Needs a plant and a bed: an empty list never counts as unchanged, so a farm
+  // without them rebuilt every list on each reload and hid the fault.
+  it('moves the lists on to a new day when no task has changed overnight', async () => {
+    const overnight = (): TaskTemplate[] => [
+      makeTaskTemplate({ id: 'wed', plant_id: 'p1', next_due_at: '2026-08-19T12:30:00.000Z' }),
+      makeTaskTemplate({ id: 'thu', plant_id: 'p1', next_due_at: '2026-08-20T12:30:00.000Z' }),
+    ];
+    const ids = (tasks: TaskTemplate[]): string[] => tasks.map((task) => task.id);
+    (getTaskTemplates as jest.Mock).mockResolvedValue(overnight());
+
+    let tree!: TestTree;
+    await TestRenderer.act(async () => {
+      tree = TestRenderer.create(<Probe beds={BEDS} farmDay={WEDNESDAY} />);
+    });
+    await TestRenderer.act(async () => {
+      await latest.loadData({ force: true });
+    });
+    expect(ids(latest.todayTasks)).toEqual(['wed']);
+    expect(ids(latest.overdueTasks)).toEqual([]);
+
+    serveSnapshot();
+    (getTaskTemplates as jest.Mock).mockResolvedValue(overnight());
+    await TestRenderer.act(async () => {
+      tree.update(<Probe beds={BEDS} farmDay={THURSDAY} />);
+      await latest.loadData({ force: true });
+    });
+
+    expect(ids(latest.todayTasks)).toEqual(['thu']);
+    expect(ids(latest.overdueTasks)).toEqual(['wed']);
+    expect(ids(latest.tasksForDisplay)).toEqual(['thu']);
     tree.unmount();
   });
 });

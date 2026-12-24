@@ -11,6 +11,13 @@ jest.mock('@/services/weather', () => ({
 jest.mock('@/utils/errorLogging', () => ({
   logError: jest.fn(),
 }));
+/** The latest callback given to `useOnReturn`; calling it brings the screen back. */
+let mockReturn: (() => void) | undefined;
+jest.mock('@/hooks/useOnReturn', () => ({
+  useOnReturn: (callback: () => void) => {
+    mockReturn = callback;
+  },
+}));
 
 import React from 'react';
 import { useWeatherByPlot } from '@/hooks/useWeatherByPlot';
@@ -128,6 +135,27 @@ describe('useWeatherByPlot', () => {
     expect(renders).toBe(settled);
     expect(latest.byPlotName).toBe(map);
     expect(latest.loading).toBe(false);
+    tree.unmount();
+  });
+
+  // The Care Plan stays mounted all day and nobody else asked for it, so it was
+  // still showing the forecast it opened with hours later.
+  it('asks again for every plot when the screen comes back', async () => {
+    const morning = forecast(4 * 60 * 60 * 1000);
+    const evening = forecast(0);
+    mockCached.mockReturnValue(morning);
+    mockFetch.mockResolvedValue(morning);
+    const tree = await mount([HOME, RIVER]);
+    expect(latest.byPlotName.get('Home')).toBe(morning);
+
+    mockFetch.mockClear();
+    mockFetch.mockResolvedValue(evening);
+    await TestRenderer.act(async () => mockReturn?.());
+
+    expect(mockFetch).toHaveBeenCalledWith(HOME.lat, HOME.lng, { force: undefined });
+    expect(mockFetch).toHaveBeenCalledWith(RIVER.lat, RIVER.lng, { force: undefined });
+    expect(latest.byPlotName.get('Home')).toBe(evening);
+    expect(latest.byPlotName.get('River')).toBe(evening);
     tree.unmount();
   });
 

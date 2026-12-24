@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { WeatherForecast } from '@/types/database.types';
 import { getCachedForecast, getWeatherForecast, isForecastFresh } from '@/services/weather';
+import { useOnReturn } from '@/hooks/useOnReturn';
 import type { WeatherPlot } from '@/hooks/useWeatherLocations';
 import { logError } from '@/utils/errorLogging';
 
@@ -107,6 +108,14 @@ export function useWeatherByPlot(plots: WeatherPlot[]): UseWeatherByPlotResult {
       generationRef.current += 1;
     };
   }, [plotsKey, refresh]);
+
+  // Asked here rather than by each screen, so none can forget: the Care Plan
+  // did, and showed the forecast it was opened with until the app restarted.
+  // A forecast still fresh in the cache sends no request.
+  const refreshOnReturn = useCallback(() => {
+    void refresh();
+  }, [refresh]);
+  useOnReturn(refreshOnReturn);
 
   return { byPlotName, loading, refresh };
 }

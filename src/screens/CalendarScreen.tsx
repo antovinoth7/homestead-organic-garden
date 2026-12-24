@@ -42,6 +42,8 @@ import { useTabBarScroll, TAB_BAR_HEIGHT, AnimatedFAB } from '../components/Floa
 import { useBedOptions } from '@/hooks/useBedOptions';
 import { useWeatherLocations } from '@/hooks/useWeatherLocations';
 import { useWeatherByPlot } from '@/hooks/useWeatherByPlot';
+import { useFarmDay } from '@/hooks/useFarmDay';
+import { useOnReturn } from '@/hooks/useOnReturn';
 import { calculateExpectedHarvestDate } from '../utils/plantHelpers';
 import { getDaysToHarvestRange, isTreeLikePlant } from '@/utils/timelineHarvest';
 import { hasVarietyCareProfile } from '@/utils/plantCareDefaults';
@@ -299,13 +301,15 @@ export default function CalendarScreen(): React.JSX.Element {
   const [filters, setFilters] = useState<CareTaskFilters>(emptyCareTaskFilters);
   const { beds: bedList } = useBedOptions();
   const bedMap = useMemo(() => new Map(bedList.map((b) => [b.id, b.name])), [bedList]);
-  // The calendar's rain markers have to be the farm's, not a hardcoded default.
-  // `useWeatherLocations` resolves plot GPS → district → default and both of its
-  // reads are cached, so this shares a cache key with the Today screen rather
-  // than costing a second fetch. One forecast covers the whole calendar; a farm
-  // with several parent locations gets its first one.
+  // Each plot's own forecast, for its rain banner and the advice on its tasks.
+  // `useWeatherLocations` resolves plot GPS → district → default, and Today asks
+  // for the same coordinates, so the two tabs share one cached forecast.
   const { plots: weatherPlots } = useWeatherLocations();
-  const { byPlotName: weatherByPlotName } = useWeatherByPlot(weatherPlots);
+  const { byPlotName: weatherByPlotName, refresh: refreshWeather } = useWeatherByPlot(weatherPlots);
+  // "Today" for everything the plan splits by date. An input to the memos below
+  // rather than a clock read inside them, or they answer for yesterday on a tab
+  // left open overnight.
+  const farmDay = useFarmDay();
   // Plot names for the task -> plot join. Same source the weather card uses, so
   // the Care Plan's location headers and chips name plots identically.
   const parentLocations = useMemo(() => weatherPlots.map((plot) => plot.name), [weatherPlots]);
@@ -329,6 +333,15 @@ export default function CalendarScreen(): React.JSX.Element {
   // Per plot (by `locationKey`): the waterings moved past coming rain, with
   // their old due dates so Undo can put them back. Session-only — cleared on focus.
   const [rainMoves, setRainMoves] = useState<RainMoves>({});
+  // A new day opens on today's view, as a tab focus does: the day picked
+  // yesterday may be today by now, and yesterday's moves are not about the rain
+  // still ahead.
+  const [viewDay, setViewDay] = useState(farmDay);
+  if (viewDay !== farmDay) {
+    setViewDay(farmDay);
+    setSelectedDate(null);
+    setRainMoves(clearRainMoves);
+  }
   const [rainMoveBusy, setRainMoveBusy] = useState<string | null>(null);
   const [showTaskDetail, setShowTaskDetail] = useState(false);
   const [detailTask, setDetailTask] = useState<TaskTemplate | null>(null);
@@ -356,7 +369,7 @@ export default function CalendarScreen(): React.JSX.Element {
     lastUpdatedAt,
     isMountedRef,
     loadData,
-    handleRefresh,
+    handleRefresh: refreshPlan,
     plantMap,
     filteredTasks,
     harvestsReadyNow: allHarvestsReadyNow,
@@ -377,6 +390,7 @@ export default function CalendarScreen(): React.JSX.Element {
   } = useCalendarData({
     normalizedSearchQuery,
     normalizeSearchText,
+    farmDay,
     selectedDate,
     sortBy,
     filters,
@@ -384,6 +398,12 @@ export default function CalendarScreen(): React.JSX.Element {
     parentLocations,
     fallbackPlotName,
   });
+
+  // Pull-to-refresh and Retry ask for everything the plan shows.
+  const handleRefresh = useCallback(() => {
+    void refreshPlan();
+    void refreshWeather({ force: true });
+  }, [refreshPlan, refreshWeather]);
 
   const getForecastForTask = useCallback(
     (task: TaskTemplate): WeatherForecast | null =>
@@ -604,10 +624,16 @@ export default function CalendarScreen(): React.JSX.Element {
           prefillTaskType: undefined,
         });
       }
-      void loadData(); // debounced — skips if loaded recently
       return () => setSelectedTaskIds(clearTaskIds);
-    }, [loadData, resetTabBar, route, navigation, scrollToTop])
+    }, [resetTabBar, route, navigation, scrollToTop])
   );
+
+  // On focus, and when the app comes back to this tab: a new day has its own
+  // completions, so without a reload "Done today" would still list yesterday's.
+  const reloadOnReturn = useCallback(() => {
+    void loadData(); // debounced — skips if loaded recently
+  }, [loadData]);
+  useOnReturn(reloadOnReturn);
 
   const openCompletionSheet = useCallback((task: TaskTemplate) => {
     setSelectedTask(task);
@@ -1443,13 +1469,12 @@ export default function CalendarScreen(): React.JSX.Element {
   // Catch up leads with what matters most: priority first, then the oldest.
   // Stable, so equal tasks keep the farmer's chosen sort.
   const catchUp = useMemo(() => {
-    // Read once per task, against one clock reading: the sort below calls its
+    // Read once per task, against the one farm day: the sort below calls its
     // comparator O(n log n) times, and overdue tasks mostly tie on priority
     // (anything over two days late is critical), so the tiebreak runs on
     // nearly every comparison.
-    const now = new Date();
     const lateById = new Map(
-      openOverdue.map((task) => [task.id, calendarDaysOverdue(task, now) ?? 0])
+      openOverdue.map((task) => [task.id, calendarDaysOverdue(task, farmDay) ?? 0])
     );
     const daysLate = (task: TaskTemplate): number => lateById.get(task.id) ?? 0;
     const tasksByUrgency = [...openOverdue].sort(
@@ -1462,23 +1487,22 @@ export default function CalendarScreen(): React.JSX.Element {
       oldestDays: tasksByUrgency.reduce((max, task) => Math.max(max, daysLate(task)), 0),
       criticalCount: tasksByUrgency.filter((task) => getTaskPriority(task) === 'critical').length,
     };
-  }, [openOverdue, getTaskPriority]);
+  }, [openOverdue, getTaskPriority, farmDay]);
 
   // ─── Rain moves ────────────────────────────────────────────────────────────
   const rainBannerByPlot = useMemo(() => {
     const banners = new Map<string, PlotRainBanner>();
-    const at = new Date();
     for (const [plotName, forecast] of weatherByPlotName) {
       const key = locationKey(plotName);
       const plotTasks = filteredTasks.filter(
         (task) => isOpen(task) && locationKey(taskPlotName(task) ?? '') === key
       );
       const movedIds = Object.keys(rainMoves[key] ?? {});
-      const banner = buildPlotRainBanner(forecast, plotTasks, movedIds, at);
+      const banner = buildPlotRainBanner(forecast, plotTasks, movedIds, farmDay);
       if (banner) banners.set(key, banner);
     }
     return banners;
-  }, [weatherByPlotName, filteredTasks, isOpen, taskPlotName, rainMoves]);
+  }, [weatherByPlotName, filteredTasks, isOpen, taskPlotName, rainMoves, farmDay]);
 
   /** Plots carrying a rain banner, by display name, in the farm's plot order. */
   const rainPlots = useMemo(
@@ -1489,7 +1513,7 @@ export default function CalendarScreen(): React.JSX.Element {
   const timeLayout = !isSearching && effectiveGroupBy === 'time';
 
   const listSections = useMemo((): CalendarListSection[] => {
-    const todayKey = calendarDateKey(farmToday());
+    const todayKey = farmDateKey(farmDay);
     const tomorrowKey = todayKey ? addDaysToDateKey(todayKey, 1) : null;
     const selectedKey = selectedDate ? calendarDateKey(selectedDate) : null;
     const plotOf = (task: TaskTemplate): string => taskPlotName(task) ?? 'Unassigned';
@@ -1622,6 +1646,7 @@ export default function CalendarScreen(): React.JSX.Element {
     catchUp,
     effectiveGroupBy,
     nowBand,
+    farmDay,
     rainPlots,
     plotOrder,
     overdueTasks,
@@ -1704,12 +1729,12 @@ export default function CalendarScreen(): React.JSX.Element {
   const getOpenTasksForDate = useCallback(
     (date: Date): TaskTemplate[] => {
       const key = calendarDateKey(date);
-      const todayKey = calendarDateKey(farmToday());
+      const todayKey = farmDateKey(farmDay);
       if (!key || !todayKey || key < todayKey) return [];
       const open = getTasksForDate(date).filter(isOpen);
       return key === todayKey ? [...openOverdue, ...open] : open;
     },
-    [getTasksForDate, isOpen, openOverdue]
+    [getTasksForDate, isOpen, openOverdue, farmDay]
   );
 
   const toggleSection = useCallback((key: string) => {
@@ -2155,7 +2180,7 @@ export default function CalendarScreen(): React.JSX.Element {
   // ─── Day navigation ────────────────────────────────────────────────────────
   // No day picked means today. Picking today is the same as picking nothing,
   // so today always keeps its band-by-band layout.
-  const today = farmToday();
+  const today = farmToday(farmDay);
   const isViewingToday = selectedDate === null;
 
   const handleSelectDate = useCallback(

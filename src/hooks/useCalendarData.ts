@@ -16,7 +16,7 @@ import { calendarDaysOverdue } from '../services/taskSchedulingLogic';
 import { isNetworkAvailable } from '../utils/networkState';
 import { resolveTaskBedId, isBedLevelOrphanTask } from '../utils/taskBed';
 import { logger } from '../utils/logger';
-import { addDaysToDateKey, calendarDateKey, farmDateKey, farmToday } from '@/utils/farmDate';
+import { addDaysToDateKey, calendarDateKey, farmDateKey } from '@/utils/farmDate';
 import { getErrorMessage } from '@/utils/errorLogging';
 import { groupByPlot, type PlotResolution } from '@/utils/plotGrouping';
 import { reuseUnchanged } from '@/utils/structuralShare';
@@ -85,6 +85,12 @@ export interface UseCalendarDataReturn {
 interface UseCalendarDataOptions {
   normalizedSearchQuery: string;
   normalizeSearchText: (value: string) => string;
+  /**
+   * The farm's current day, from `useFarmDay`. An input rather than a clock read
+   * in here: an unchanged reload keeps every list as it was, so a list that read
+   * the clock itself went on showing yesterday's work the next morning.
+   */
+  farmDay: Date;
   selectedDate: Date | null;
   sortBy?: TaskSortOption;
   filters: CareTaskFilters;
@@ -99,6 +105,7 @@ interface UseCalendarDataOptions {
 export function useCalendarData({
   normalizedSearchQuery,
   normalizeSearchText,
+  farmDay,
   selectedDate,
   sortBy = 'due',
   filters,
@@ -502,8 +509,8 @@ export function useCalendarData({
   );
 
   const harvestsReady = useMemo(
-    () => computeHarvestsReady(plants, harvestEntries, new Date(), visibleTasks),
-    [plants, harvestEntries, visibleTasks]
+    () => computeHarvestsReady(plants, harvestEntries, farmDay, visibleTasks),
+    [plants, harvestEntries, farmDay, visibleTasks]
   );
 
   // `calendarDaysOverdue` rather than a date comparison of its own: it is the
@@ -511,8 +518,8 @@ export function useCalendarData({
   // to agree with this list exactly or they would send the plan to a section
   // that does not exist.
   const overdueTasks = useMemo(
-    () => filteredTasks.filter((task) => calendarDaysOverdue(task) !== null),
-    [filteredTasks]
+    () => filteredTasks.filter((task) => calendarDaysOverdue(task, farmDay) !== null),
+    [filteredTasks, farmDay]
   );
 
   const filteredHarvestsReady = useMemo(
@@ -547,20 +554,19 @@ export function useCalendarData({
   const todayTasks = useMemo(() => {
     if (isSearching) return [];
     if (!filteredTasks || filteredTasks.length === 0) return [];
-    const todayKey = calendarDateKey(farmToday());
+    const todayKey = farmDateKey(farmDay);
     return filteredTasks.filter((task) => {
       if (!task || !task.next_due_at) return false;
       return farmDateKey(task.next_due_at) === todayKey;
     });
-  }, [isSearching, filteredTasks]);
+  }, [isSearching, filteredTasks, farmDay]);
 
   // A rolling seven days from today rather than a Sun–Sat week: the plan never
-  // spends its later-days rows on days already gone. Recomputed whenever the
-  // task list reloads, which the focus effect does, so it rolls over at midnight.
+  // spends its later-days rows on days already gone.
   // Open work from today through the next six days — the plan's rolling window.
   const upcomingTasks = useMemo(() => {
     if (!filteredTasks || filteredTasks.length === 0) return [];
-    const startKey = calendarDateKey(farmToday());
+    const startKey = farmDateKey(farmDay);
     const endKey = startKey ? addDaysToDateKey(startKey, 7) : null;
     if (!startKey || !endKey) return [];
     return filteredTasks.filter((task) => {
@@ -568,7 +574,7 @@ export function useCalendarData({
       const dueKey = farmDateKey(task.next_due_at);
       return dueKey !== null && dueKey >= startKey && dueKey < endKey;
     });
-  }, [filteredTasks]);
+  }, [filteredTasks, farmDay]);
 
   const tasksForDisplay = useMemo(() => {
     if (isSearching) return filteredTasks;
