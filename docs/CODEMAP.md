@@ -1,30 +1,31 @@
 # Codemap
 
 > **Generated file — do not edit.** Regenerate with `npm run codemap`.
-> Snapshot: 2026-12-07 — src/: 788 files, 142,392 lines.
+> Snapshot: 2026-12-24 — src/: 799 files, 144,341 lines.
 >
 > Files marked ⚠️ exceed 800 lines: search inside them (Grep) instead of reading them whole.
 
 ## Large files (search, don't read whole)
 
-- src/screens/CalendarScreen.tsx (2578)
+- src/screens/CalendarScreen.tsx (2622)
 - src/utils/plantHelpers.ts (1853)
 - src/styles/bedCreationWizardStyles.ts (1652)
 - src/services/tasks.ts (1513)
 - src/services/plants.ts (1189)
-- src/types/database.types.ts (1162)
+- src/types/database.types.ts (1172)
 - src/screens/JournalFormScreen.tsx (1092)
 - src/hooks/usePlantFormState.ts (1083)
 - src/screens/CatalogPlantDetailScreen.tsx (1064)
 - src/components/BedRowLayout.tsx (928)
 - src/hooks/useBedCreationWizard.ts (912)
+- src/utils/plantCareDefaults/pruning.ts (879)
 - src/styles/plantFormStyles.ts (845)
 - src/screens/BedWizardSteps/GuildTemplateStep.tsx (839)
-- src/utils/plantCareDefaults/overrides/fruitTrees.ts (812)
+- src/utils/plantCareDefaults/overrides/fruitTrees.ts (822)
 
 ## src/
 
-### src/__tests__/components/ — 28 files, 5,410 lines
+### src/__tests__/components/ — 29 files, 5,482 lines
 
 - SeasonBlock.test.tsx (594)
 - PlotCard.test.tsx (351)
@@ -33,7 +34,7 @@
 - CareTaskFilterSheet.test.tsx (289)
 - CatalogFilterSheet.test.tsx (275)
 - OptionPickerSheet.test.tsx (231)
-- ForecastOverlay.test.tsx (223)
+- ForecastOverlay.test.tsx (224)
 - ReferenceFilterSheet.test.tsx (211)
 - JournalPestDiseaseSection.test.tsx (209)
 - VarietyDetailModal.test.tsx (203)
@@ -53,9 +54,10 @@
 - RefreshNotice.test.tsx (97)
 - FirstPlantCard.test.tsx (95)
 - GardenIcon.test.tsx (91)
+- WeatherAttribution.test.tsx (71)
 - bedSuccessionTimeline.harvest.test.ts (60)
 
-### src/__tests__/config/ — 12 files, 1,136 lines
+### src/__tests__/config/ — 12 files, 1,138 lines
 
 - tamilNaduPlantingCalendar.test.ts (205)
 - referenceAssets.test.ts (165)
@@ -67,7 +69,7 @@
 - iconRegistry.test.ts (64)
 - organicInputs.test.ts (63)
 - satelliteNameCoverage.test.ts (58)
-- districtCoordinates.test.ts (45)
+- districtCoordinates.test.ts (47)
 - almanac.test.ts (37)
 
 ### src/__tests__/config/beds/ — 5 files, 288 lines
@@ -86,19 +88,22 @@
 - bed.fixtures.ts (23)
 - journal.fixtures.ts (16)
 
-### src/__tests__/hooks/ — 13 files, 2,271 lines
+### src/__tests__/hooks/ — 16 files, 2,669 lines
 
 - usePlantCatalogManager.test.tsx (315)
+- useCalendarData.test.tsx (240)
 - usePlantDetail.test.tsx (228)
 - useCatalogEntryForm.varieties.test.tsx (219)
-- useCalendarData.test.tsx (199)
+- useWeatherLocations.test.tsx (203)
 - journalFormValidation.test.ts (196)
+- useWeatherByPlot.test.tsx (194)
 - useCatalogEntryForm.save.test.tsx (184)
 - usePlantList.test.tsx (179)
 - useVoiceLocale.test.ts (177)
-- useWeatherByPlot.test.tsx (166)
 - useCatalogEntryForm.delete.test.tsx (150)
-- useWeatherLocations.test.tsx (138)
+- useOldForecasts.test.tsx (96)
+- useFarmDay.test.tsx (85)
+- useOnReturn.test.tsx (83)
 - blockReasonForStep.test.ts (77)
 - plantFormValidation.test.ts (43)
 
@@ -138,19 +143,20 @@
 - noFunctionalEmoji.test.ts (54)
 - agronomyEvidenceDocs.test.ts (44)
 
-### src/__tests__/services/ — 18 files, 3,611 lines
+### src/__tests__/services/ — 19 files, 3,790 lines
 
 - alerts.test.ts (674)
-- weatherResponse.test.ts (393)
-- manualTaskScheduling.test.ts (317)
+- weatherResponse.test.ts (395)
+- manualTaskScheduling.test.ts (320)
 - careTaskSync.test.ts (284)
 - offlineSync.test.ts (264)
 - plantProfilesNormalize.test.ts (254)
 - plantCatalog.localSuitability.test.ts (200)
+- weatherFetch.test.ts (172)
 - plantProfilesTombstone.test.ts (166)
 - taskSkip.test.ts (154)
 - careTaskScheduling.test.ts (152)
-- plantProfilesCareBridge.test.ts (146)
+- plantProfilesCareBridge.test.ts (148)
 - beds.test.ts (141)
 - weather.test.ts (109)
 - harvestTaskSelection.test.ts (86)
@@ -168,7 +174,7 @@
 - ThemeProvider.test.tsx (121)
 - themes.test.ts (120)
 
-### src/__tests__/utils/ — 99 files, 14,736 lines
+### src/__tests__/utils/ — 100 files, 15,197 lines
 
 - journalEntryOptions.test.ts (726)
 - careTaskFilters.test.ts (568)
@@ -179,6 +185,7 @@
 - catalogListItems.test.ts (361)
 - rowLayoutEngine.bedTypes.test.ts (343)
 - catalogSearch.test.ts (330)
+- plantWateringSeasons.test.ts (330)
 - zipHelper.test.ts (301)
 - plantFilters.test.ts (298)
 - plotBriefLine.test.ts (291)
@@ -194,7 +201,9 @@
 - plantProfileMutations.test.ts (204)
 - organicInputFilters.test.ts (187)
 - quickStartPlanner.test.ts (186)
+- plotRainMove.test.ts (182)
 - bedStatus.test.ts (181)
+- carePlanDisplay.test.ts (173)
 - sowNowChips.test.ts (168)
 - needsActionItems.test.ts (156)
 - firestoreTimeout.test.ts (155)
@@ -212,13 +221,12 @@
 - plantSort.test.ts (136)
 - plantHelpersA2.test.ts (133)
 - pendingCompletionQueue.test.ts (132)
-- plantWateringSeasons.test.ts (131)
 - seasonProgress.test.ts (130)
 - plantCareDefaultsA2.test.ts (129)
-- plotRainMove.test.ts (128)
 - plantTypeFromName.test.ts (127)
 - plantNameGenerator.test.ts (125)
 - plantPhotos.test.ts (124)
+- taskWeatherAdvisory.test.ts (124)
 - safeStorage.test.ts (123)
 - journalStats.test.ts (121)
 - farmDate.test.ts (120)
@@ -231,8 +239,7 @@
 - bedEditReconcile.test.ts (104)
 - dateFormat.test.ts (102)
 - plantClassification.test.ts (98)
-- taskWeatherAdvisory.test.ts (91)
-- carePlanDisplay.test.ts (90)
+- careScheduleIntegrity.test.ts (92)
 - cropFamilyFromName.test.ts (89)
 - recipeQuantity.test.ts (81)
 - deriveInstanceLifecycle.test.ts (79)
@@ -270,7 +277,7 @@
 - plantCapacity.test.ts (21)
 - withLinkedNames.test.ts (20)
 
-### src/components/ — 56 files, 10,340 lines
+### src/components/ — 57 files, 10,398 lines
 
 - BedRowLayout.tsx (928) ⚠️ large — Grep/search inside, do not read whole
 - BedTopDownMap.tsx (786)
@@ -295,7 +302,7 @@
 - BedRotationView.tsx (169)
 - CoconutSection.tsx (168)
 - LocationPickerSheet.tsx (152)
-- FloatingLabelInput.tsx (140)
+- FloatingLabelInput.tsx (142)
 - PlantKeyInfoSection.tsx (133)
 - StagePickerSheet.tsx (127)
 - ImageZoomModal.tsx (124)
@@ -319,6 +326,7 @@
 - ClearBedCta.tsx (60)
 - VoiceInputButton.tsx (60)
 - OfflineBanner.tsx (57)
+- WeatherAttribution.tsx (56)
 - HarvestInfoSection.tsx (52)
 - ScreenHeader.tsx (52)
 - CompanionPlantingSection.tsx (51)
@@ -371,9 +379,9 @@
 - PruningSection.tsx (129)
 - TolerancesSection.tsx (77)
 
-### src/components/forms/ — 17 files, 3,330 lines
+### src/components/forms/ — 17 files, 3,360 lines
 
-- EditCareScheduleSection.tsx (485)
+- EditCareScheduleSection.tsx (504)
 - JournalPestDiseaseSection.tsx (484)
 - PlantEditForm.tsx (342)
 - AddPlantPlacementSection.tsx (250)
@@ -384,7 +392,7 @@
 - EditBasicInfoSection.tsx (180)
 - EditLocationSection.tsx (162)
 - JournalPestFollowUp.tsx (161)
-- AddPlantCarePlanSection.tsx (142)
+- AddPlantCarePlanSection.tsx (153)
 - PlantAddForm.tsx (114)
 - JournalMilestoneSection.tsx (59)
 - JournalMoreDetails.tsx (52)
@@ -460,11 +468,11 @@
 - SkeletonBlock.tsx (34)
 - index.ts (12)
 
-### src/components/today/ — 8 files, 1,722 lines
+### src/components/today/ — 8 files, 1,710 lines
 
 - PlotCard.tsx (453)
 - SeasonBlock.tsx (441)
-- ForecastOverlay.tsx (392)
+- ForecastOverlay.tsx (380)
 - PlotCarousel.tsx (148)
 - TodayHeader.tsx (97)
 - NeedsActionRow.tsx (73)
@@ -552,9 +560,9 @@
 
 - catalogTaxonomy.ts (180)
 
-### src/config/zones/ — 7 files, 439 lines
+### src/config/zones/ — 7 files, 445 lines
 
-- tamilNaduZones.ts (144)
+- tamilNaduZones.ts (150)
 - districtCoordinates.ts (80)
 - index.ts (54)
 - districts.ts (53)
@@ -562,13 +570,13 @@
 - types.ts (33)
 - activeZone.ts (26)
 
-### src/hooks/ — 40 files, 7,947 lines
+### src/hooks/ — 43 files, 8,069 lines
 
 - usePlantFormState.ts (1083) ⚠️ large — Grep/search inside, do not read whole
 - useBedCreationWizard.ts (912) ⚠️ large — Grep/search inside, do not read whole
 - useCatalogEntryForm.ts (736)
 - useTodayBrief.ts (637)
-- useCalendarData.ts (618)
+- useCalendarData.ts (624)
 - useLocationManager.ts (560)
 - usePlantCatalogManager.ts (356)
 - useVoiceInput.ts (216)
@@ -580,12 +588,12 @@
 - usePlantDetail.ts (144)
 - usePendingCompletions.ts (136)
 - useCatalogSearch.ts (125)
-- useWeatherByPlot.ts (113)
+- useWeatherByPlot.ts (122)
+- useWeatherLocations.ts (114)
 - useSectionScrollSpy.ts (110)
 - usePlantList.ts (101)
 - useBedData.ts (96)
 - journalFormValidation.ts (94)
-- useWeatherLocations.ts (91)
 - useBedDetail.ts (89)
 - usePlantHistory.ts (86)
 - usePlantPhotos.ts (80)
@@ -603,6 +611,9 @@
 - useAnimatedValue.ts (33)
 - useKeyboardHeight.ts (31)
 - useOfflineStatus.ts (31)
+- useFarmDay.ts (29)
+- useOldForecasts.ts (29)
+- useOnReturn.ts (26)
 - useKeyboardVisible.ts (25)
 
 ### src/lib/ — 6 files, 1,590 lines
@@ -655,9 +666,9 @@
 
 - AppNavigator.tsx (204)
 
-### src/screens/ — 28 files, 12,072 lines
+### src/screens/ — 28 files, 12,123 lines
 
-- CalendarScreen.tsx (2578) ⚠️ large — Grep/search inside, do not read whole
+- CalendarScreen.tsx (2622) ⚠️ large — Grep/search inside, do not read whole
 - JournalFormScreen.tsx (1092) ⚠️ large — Grep/search inside, do not read whole
 - CatalogPlantDetailScreen.tsx (1064) ⚠️ large — Grep/search inside, do not read whole
 - PlantsScreen.tsx (755)
@@ -666,7 +677,7 @@
 - MyFarmScreen.tsx (538)
 - BedListScreen.tsx (536)
 - ManagePlantCatalogScreen.tsx (511)
-- TodayScreen.tsx (473)
+- TodayScreen.tsx (480)
 - ArchivedPlantsScreen.tsx (395)
 - PlantDetailScreen.tsx (379)
 - BedDetailScreen.tsx (376)
@@ -695,15 +706,15 @@
 - BedConfirmStep.tsx (226)
 - BedTypeStep.tsx (154)
 
-### src/services/ — 18 files, 7,515 lines
+### src/services/ — 18 files, 7,552 lines
 
 - tasks.ts (1513) ⚠️ large — Grep/search inside, do not read whole
 - plants.ts (1189) ⚠️ large — Grep/search inside, do not read whole
 - plantProfiles.ts (663)
 - backup.ts (617)
 - journal.ts (607)
-- taskSchedulingLogic.ts (518)
-- weather.ts (439)
+- taskSchedulingLogic.ts (526)
+- weather.ts (468)
 - alertsLogic.ts (430)
 - farmCapacity.ts (239)
 - beds.ts (232)
@@ -716,7 +727,7 @@
 - weatherLogic.ts (65)
 - alerts.ts (11)
 
-### src/styles/ — 98 files, 17,826 lines
+### src/styles/ — 99 files, 17,854 lines
 
 - bedCreationWizardStyles.ts (1652) ⚠️ large — Grep/search inside, do not read whole
 - plantFormStyles.ts (845) ⚠️ large — Grep/search inside, do not read whole
@@ -731,7 +742,7 @@
 - carePlanBandStyles.ts (361)
 - seasonBlockStyles.ts (361)
 - organicInputDetailStyles.ts (344)
-- forecastOverlayStyles.ts (332)
+- forecastOverlayStyles.ts (324)
 - journalStyles.ts (317)
 - journalSheetStyles.ts (300)
 - plantsStyles.ts (289)
@@ -753,7 +764,7 @@
 - plantEntryResolverStyles.ts (183)
 - taskDetailSheetStyles.ts (181)
 - referenceBrowseStyles.ts (176)
-- todayScreenStyles.ts (159)
+- todayScreenStyles.ts (162)
 - bedRotationStyles.ts (149)
 - optionPickerSheetStyles.ts (148)
 - voiceDictationStyles.ts (139)
@@ -808,6 +819,7 @@
 - showMoreFooterStyles.ts (41)
 - detailCardStyles.ts (39)
 - screenHeaderStyles.ts (38)
+- weatherAttributionStyles.ts (33)
 - voiceInputButtonStyles.ts (32)
 - offlineBannerStyles.ts (31)
 - sheetHandleStyles.ts (23)
@@ -825,15 +837,15 @@
 - styleTokens.ts (61)
 - styleCache.ts (23)
 
-### src/types/ — 5 files, 1,597 lines
+### src/types/ — 5 files, 1,607 lines
 
-- database.types.ts (1162) ⚠️ large — Grep/search inside, do not read whole
+- database.types.ts (1172) ⚠️ large — Grep/search inside, do not read whole
 - navigation.types.ts (280)
 - visual.types.ts (86)
 - offline.types.ts (49)
 - react-native-extensions.d.ts (20)
 
-### src/utils/ — 99 files, 15,510 lines
+### src/utils/ — 99 files, 15,678 lines
 
 - plantHelpers.ts (1853) ⚠️ large — Grep/search inside, do not read whole
 - journalEntryOptions.ts (756)
@@ -852,23 +864,23 @@
 - plotBriefLine.ts (269)
 - catalogListItems.ts (262)
 - firestoreTimeout.ts (245)
+- plantWatering.ts (232)
 - plotGrouping.ts (228)
 - weatherWords.ts (219)
 - organicInputFilters.ts (210)
+- carePlanDisplay.ts (208)
 - taskTimeWindow.ts (194)
+- plotRainMove.ts (192)
 - journalListHelpers.ts (188)
 - errorTracker.ts (186)
 - catalogSummaries.ts (183)
 - quickStartPlanner.ts (180)
 - farmDate.ts (179)
-- plantWatering.ts (176)
 - logger.ts (162)
-- plotRainMove.ts (160)
 - taskSummary.ts (157)
 - bedStatus.ts (156)
 - errorLogging.ts (153)
 - catalogValidation.ts (150)
-- carePlanDisplay.ts (142)
 - offlineQueueLogic.ts (141)
 - structuralShare.ts (136)
 - upcomingJobs.ts (128)
@@ -896,13 +908,13 @@
 - growSpecFormat.ts (81)
 - scrollSpy.ts (80)
 - needsActionItems.ts (79)
+- seasonHelpers.ts (79)
 - imageCompression.ts (76)
 - plantPickerItems.ts (75)
 - timelineHarvest.ts (75)
-- seasonHelpers.ts (72)
+- taskWeatherAdvisory.ts (72)
 - bedNameGenerator.ts (70)
 - plantHealth.ts (67)
-- taskWeatherAdvisory.ts (65)
 - plantTypeFromName.ts (60)
 - catalogFieldHelp.ts (55)
 - heroTaskFigure.ts (54)
@@ -935,26 +947,26 @@
 - haptics.ts (20)
 - dragRowMath.ts (16)
 
-### src/utils/plantCareDefaults/ — 5 files, 839 lines
+### src/utils/plantCareDefaults/ — 5 files, 1,140 lines
 
-- pruning.ts (578)
+- pruning.ts (879) ⚠️ large — Grep/search inside, do not read whole
 - index.ts (145)
 - typeDefaults.ts (98)
 - varieties.ts (13)
 - profileKey.ts (5)
 
-### src/utils/plantCareDefaults/overrides/ — 16 files, 4,639 lines
+### src/utils/plantCareDefaults/overrides/ — 16 files, 4,677 lines
 
-- fruitTrees.ts (812) ⚠️ large — Grep/search inside, do not read whole
-- tamilNaduEdibles.ts (567)
-- vegetables1.ts (526)
-- vegetables2.ts (401)
+- fruitTrees.ts (822) ⚠️ large — Grep/search inside, do not read whole
+- tamilNaduEdibles.ts (569)
+- vegetables1.ts (539)
+- vegetables2.ts (404)
 - bedVegetables.ts (337)
+- timberCoconutShrubs.ts (296)
+- herbs.ts (294)
 - tamilNaduAgronomyGaps.ts (294)
-- herbs.ts (292)
-- timberCoconutShrubs.ts (291)
 - tamilNaduPlants.ts (259)
-- flowers.ts (238)
+- flowers.ts (241)
 - herbsSpices.ts (213)
 - todayRecommendationCrops.ts (118)
 - botanicalIdentity.ts (86)
@@ -968,16 +980,16 @@
 - BED_MANAGEMENT_TAMIL_NADU_AUDIT.md (532)
 - BED_TAB_ROADMAP_ALIGNMENT.md (76)
 - BEST_PRACTICES.md (74)
-- CODEMAP.md (984)
-- COMPONENTS.md (116)
+- CODEMAP.md (996)
+- COMPONENTS.md (118)
 - CONVENTIONS.md (302)
-- DOMAIN_LOGIC.md (283)
+- DOMAIN_LOGIC.md (342)
 - ENTERPRISE_AUDIT.md (444)
 - IMAGE_STORAGE.md (55)
-- IMPLEMENTATION_ROADMAP.md (769)
+- IMPLEMENTATION_ROADMAP.md (796)
 - REFERENCE_IMAGES.md (81)
 - SCHEMA_MIGRATIONS.md (63)
-- SERVICES.md (238)
-- tamil-nadu-reference-audit.md (790)
+- SERVICES.md (248)
+- tamil-nadu-reference-audit.md (1054)
 - TESTING.md (83)
 - TODAY_SCREEN_RECOMMENDATION.md (629)

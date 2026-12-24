@@ -130,7 +130,7 @@
 | G1  | Schema Migration System                                         | None                                                           | Critical             | M      | High      | Phase 0 ✅                          |
 | G2  | Default Catalog Seeding (Tamil names, spacing, yield)           | Partial defaults exist                                         | High-Value           | M      | High      | Phase A2                            |
 | G3  | Season-Aware Planting Calendar ("What to Plant Now")            | Season model exists, no planting windows                       | High-Value           | S      | High      | Phase C                             |
-| G4  | Weather Integration (Open-Meteo)                                | None                                                           | High-Value           | S      | Medium    | Phase C                             |
+| G4  | Weather Integration (Open-Meteo)                                | ✅ Shipped (7-day forecast per plot, rain and wind advice)     | High-Value           | S      | Medium    | Phase C ✅                          |
 | G5  | Enhanced Harvest Tracking & Yield Dashboard                     | Readiness + logging unified; no yield analysis, no zone-aware maturity | High-Value           | M      | High      | Phase B                             |
 | G6  | Growth Stage Progression (Auto + Annual Cycling)                | Static field, no history, no auto-computation                  | High-Value           | M      | High      | Phase B                             |
 | G7  | Multi-Layer / Zone-Based Planting                               | No zone concept                                                | High-Value           | L      | High      | Phase B2 ✅                         |

@@ -306,14 +306,20 @@ picked: late work is already under Catch up.
 
 Each plot section on the Care Plan shows that plot's own forecast
 (`buildPlotRainBanner` in `src/utils/plotRainMove.ts`), because rain is local. It
-looks at today and the next two days for the first day with at least showers
-(`SHOWERS_MM`, 2 mm):
+looks at today and the next two days for the first day with at least
+`RAIN_MOVE_MIN_MM` (10 mm, by the rounded figure it shows). Only when there is
+none does it take the first day with at least showers (`SHOWERS_MM`, 2 mm), so
+light rain today cannot hide a soaking tomorrow:
 
-- under `RAIN_MOVE_MIN_MM` (10 mm) the banner says the rain is too light and
-  watering stays as planned;
+- under 10 mm the banner says the rain is too light and watering stays as
+  planned;
 - at 10 mm or more, the plot's water tasks due on that day can be moved — the
   farmer taps **Move N**, nothing moves on its own — to the rain day plus
   `RAIN_MOVE_DAYS` (2), through the same `computeSkipDate` rule as a reschedule;
+- a forecast over 24 hours old (`RAIN_MOVE_MAX_FORECAST_AGE_MS`), kept by a phone
+  that has been offline, still shows its rain but offers no move, because a
+  watering put off for rain that never comes leaves the plants dry. The age is
+  read off the clock (`useOldForecasts`);
 - **Undo** puts the moved tasks back on their previous due dates for the rest of
   the session.
 
@@ -323,6 +329,10 @@ prefixed with the plot's name. Grouped by plot, it sits on that plot's
 a banner, even with nothing left due, so **Undo** stays in reach. There is no covered/protected-pot flag yet: a potted
 plant under a roof is moved like any other — exclude it by leaving it unmoved
 (reschedule the others individually) until such a field exists.
+
+A task card can also carry a Rain or Wind chip (`getTaskWeatherAdvisory` in
+`src/utils/taskWeatherAdvisory.ts`). It goes by the weather on the day the work
+will be done: the due date, or today for work that is late.
 
 ### Planned amounts
 

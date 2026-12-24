@@ -151,6 +151,16 @@ Notes:
 - Photo entries are added to the ZIP with `level: 0` (store). JPEG/PNG data does not deflate further, so compressing it is pure CPU cost on the blocking `zipSync` call.
 - Image reads run through a bounded-concurrency pool (`IMAGE_READ_CONCURRENCY`), not `Promise.all` — unbounded parallelism would hold hundreds of whole photos in memory at once.
 
+### `src/services/weather.ts`
+
+A seven-day daily forecast per plot from Open-Meteo, called straight from the phone with no API key and no server. It only gives advice: nothing moves a task by itself. The rules are in `docs/DOMAIN_LOGIC.md` → Rain-moved watering.
+
+- **Terms.** The free API is for non-commercial use (no ads, subscriptions or business promotion) and fewer than 10,000 calls a day. It asks for a link to Open-Meteo and one to the licence next to the data, so any screen that shows a forecast figure carries `WeatherAttribution`. An app that earns money needs the paid plan, with its key on a server and never in the app. See `README.md` → Weather Data and Non-Commercial Operation.
+- **Cache.** Memory → AsyncStorage → network, keyed by coordinates to two decimals. A forecast is fresh for 3 hours (`WEATHER_FRESH_MS`), so a plot asks at most 8 times a day; pull-to-refresh (`force`) asks again. Calls for one place at the same moment share a request.
+- **What is sent.** Coordinates rounded to two decimals (about 1 km), the farm's time zone and the figures wanted. The forecast grid is coarser than that, so the answer is the same. A plot without a pin uses its district's main town (`config/zones/districtCoordinates.ts`). For Kanyakumari, and as the default, that is Nagercoil: the cape is much drier and windier than the district's farmland.
+- **When a request fails.** One 10 s try (`CACHED_READ_OPTIONS`), then the saved forecast. A refusal (4xx) is never repeated; a server error (5xx) is tried twice. A dropped connection only warns. An answer the app cannot use is reported through `logError`, without coordinates.
+- **Staying current.** `useWeatherByPlot` refreshes when its screen gains focus and when the app returns to the foreground (`useOnReturn`); a fresh forecast sends nothing. `useWeatherLocations` re-reads the saved plots at the same moments, so a moved pin or a new plot counts without a restart.
+
 ---
 
 ## Caching Architecture

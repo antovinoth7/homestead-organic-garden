@@ -37,9 +37,10 @@ This document describes what user data the Organic Gardening Planner collects, w
 
 ### Weather Forecasts (Open-Meteo)
 
-- The app sends the selected plot's manually entered latitude/longitude to Open-Meteo. If
-  no complete valid coordinate pair is saved, it sends district headquarters coordinates
-  or the documented Kanyakumari default.
+- The app sends each plot's manually entered latitude/longitude to Open-Meteo, rounded to
+  two decimals (about 1 km), never the exact position. If no complete valid coordinate pair
+  is saved, it sends the coordinates of the district's main town, or of Nagercoil when no
+  district is saved either.
 - The device IP address is necessarily visible to Open-Meteo when making the request.
 - Forecast responses are cached in memory and AsyncStorage for offline use and to reduce
   requests. They contain forecast data, coordinates, provider timezone, and fetch time.
