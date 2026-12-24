@@ -100,6 +100,11 @@ export function plotConditionsHead(forecast: WeatherForecast, now: Date = new Da
   return `${temp}.`;
 }
 
+/** Whether a forecast is too old to put a watering off for. */
+export function isForecastTooOldToMove(forecast: WeatherForecast, now: Date): boolean {
+  return now.getTime() - new Date(forecast.fetched_at).getTime() > RAIN_MOVE_MAX_FORECAST_AGE_MS;
+}
+
 /** The water tasks in `plotTasks` due on `dateKey` — the ones a move would push. */
 export function rainMovableTasks(
   plotTasks: readonly TaskTemplate[],
@@ -122,12 +127,16 @@ export function rainMovableTasks(
  *
  * @param plotTasks open tasks in this plot (any type — only waterings move)
  * @param movedTaskIds waterings this plot already moved for the coming rain
+ * @param now a moment in the farm's current day, which the day words count from
+ * @param forecastIsOld for a caller whose `now` stands still within the day, as
+ *   the Care Plan's does: it reads the age off the clock (`useOldForecasts`)
  */
 export function buildPlotRainBanner(
   forecast: WeatherForecast | null,
   plotTasks: readonly TaskTemplate[],
   movedTaskIds: readonly string[],
-  now: Date = new Date()
+  now: Date = new Date(),
+  forecastIsOld: boolean = forecast !== null && isForecastTooOldToMove(forecast, now)
 ): PlotRainBanner | null {
   if (!forecast) return null;
   const rain = findPlotRainDay(forecast, now);
@@ -159,8 +168,7 @@ export function buildPlotRainBanner(
     };
   }
 
-  const forecastAgeMs = now.getTime() - new Date(forecast.fetched_at).getTime();
-  if (forecastAgeMs > RAIN_MOVE_MAX_FORECAST_AGE_MS) {
+  if (forecastIsOld) {
     return {
       ...base,
       kind: 'info',

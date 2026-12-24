@@ -141,6 +141,15 @@ describe('buildPlotRainBanner', () => {
     expect(banner?.buttonLabel).toBe('');
   });
 
+  // The Care Plan passes a moment that stands still until the day ends, so it
+  // reads the forecast's age off the clock and says so here.
+  it('offers no move on a forecast the caller has seen turn a day old', () => {
+    const banner = buildPlotRainBanner(heavy, water, [], NOW, true);
+    expect(banner?.kind).toBe('info');
+    expect(banner?.text).toContain('over a day old');
+    expect(banner?.taskIds).toEqual([]);
+  });
+
   it('still offers the move on a forecast exactly a day old', () => {
     const dayOld = { ...heavy, fetched_at: '2026-08-18T06:30:00.000Z' };
     expect(buildPlotRainBanner(dayOld, water, [], NOW)?.kind).toBe('move');

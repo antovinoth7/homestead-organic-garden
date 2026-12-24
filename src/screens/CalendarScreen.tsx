@@ -65,6 +65,7 @@ import { LiveCarePlanBandHeader } from '@/components/calendar/LiveCarePlanBandHe
 import { WeatherAttribution } from '@/components/WeatherAttribution';
 import { HarvestRoundRow } from '@/components/calendar/HarvestRoundRow';
 import { useMinuteValue } from '@/hooks/useMinuteValue';
+import { useOldForecasts } from '@/hooks/useOldForecasts';
 import {
   CarePlanTaskCard,
   type CarePlanCardDoneState,
@@ -1493,6 +1494,7 @@ export default function CalendarScreen(): React.JSX.Element {
   }, [openOverdue, getTaskPriority, farmDay]);
 
   // ─── Rain moves ────────────────────────────────────────────────────────────
+  const oldForecasts = useOldForecasts(weatherByPlotName, isFocused);
   const rainBannerByPlot = useMemo(() => {
     const banners = new Map<string, PlotRainBanner>();
     for (const [plotName, forecast] of weatherByPlotName) {
@@ -1501,11 +1503,17 @@ export default function CalendarScreen(): React.JSX.Element {
         (task) => isOpen(task) && locationKey(taskPlotName(task) ?? '') === key
       );
       const movedIds = Object.keys(rainMoves[key] ?? {});
-      const banner = buildPlotRainBanner(forecast, plotTasks, movedIds, farmDay);
+      const banner = buildPlotRainBanner(
+        forecast,
+        plotTasks,
+        movedIds,
+        farmDay,
+        oldForecasts.has(plotName)
+      );
       if (banner) banners.set(key, banner);
     }
     return banners;
-  }, [weatherByPlotName, filteredTasks, isOpen, taskPlotName, rainMoves, farmDay]);
+  }, [weatherByPlotName, filteredTasks, isOpen, taskPlotName, rainMoves, farmDay, oldForecasts]);
 
   /** Plots carrying a rain banner, by display name, in the farm's plot order. */
   const rainPlots = useMemo(

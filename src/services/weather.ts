@@ -55,8 +55,8 @@ class OpenMeteoHttpError extends Error {
 function buildUrl(lat: number, lng: number): string {
   const params = new URLSearchParams({
     // Two decimals, about a kilometre. The forecast grid is several times
-    // coarser, so the answer is the same and the farm's exact position stays on
-    // the phone.
+    // coarser, so the answer is the same and Open-Meteo is not told exactly
+    // where the farm is.
     latitude: lat.toFixed(2),
     longitude: lng.toFixed(2),
     daily:
