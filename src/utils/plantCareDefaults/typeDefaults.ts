@@ -63,14 +63,17 @@ export const DEFAULT_PROFILES_BY_TYPE: Record<PlantType, PlantCareProfile> = {
   },
   coconut_tree: {
     waterRequirement: 'medium',
-    wateringFrequencyDays: 5,
-    fertilisingFrequencyDays: 75,
+    // Same figures as the Coconut profile, so a palm saved under any name matches.
+    wateringFrequencyDays: 8,
+    establishmentWateringFrequencyDays: 7,
+    establishmentYears: 2,
+    fertilisingFrequencyDays: 90,
     pruningFrequencyDays: 180,
     sunlight: 'full_sun',
     soilType: 'garden_soil',
     preferredFertiliser: 'vermicompost',
     initialGrowthStage: 'vegetative',
-    // Coconut growth stages handled by getCoconutAgeInfo() — no durations here
+    // Growth stages depend on the variety: see getCoconutStageDurations()
   },
   shrub: {
     waterRequirement: 'medium',

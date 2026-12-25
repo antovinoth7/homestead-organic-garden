@@ -31,10 +31,9 @@ import {
 import {
   calculateExpectedHarvestDate,
   getDefaultHarvestSeason,
-  CoconutAgeInfo,
-  getCoconutAgeInfo,
   computeExpectedGrowthStage,
 } from '../utils/plantHelpers';
+import { getCoconutAgeInfo, type CoconutAgeInfo } from '../utils/coconutCare';
 import { getPlantCareProfile, hasPlantCareProfile } from '../utils/plantCareDefaults';
 import { useTheme } from '../theme';
 import type { Theme } from '../theme/colors';
@@ -143,6 +142,9 @@ export interface PlantFormStateReturn {
   setPinnedStage: (v: GrowthStage | null) => void;
   pruningFrequency: string;
   setPruningFrequency: (v: string) => void;
+  /** Coconut only: the grower's own days between harvests. Blank = the TNAU average. */
+  harvestFrequency: string;
+  setHarvestFrequency: (v: string) => void;
   wateringEnabled: boolean;
   setWateringEnabled: (v: boolean) => void;
   fertilisingEnabled: boolean;
@@ -161,7 +163,6 @@ export interface PlantFormStateReturn {
   setNutFallCount: (v: string) => void;
   lastNutFallDate: string;
   setLastNutFallDate: (v: string) => void;
-  coconutAgeInfo: CoconutAgeInfo | null;
 
   loading: boolean;
   dataLoading: boolean;
@@ -251,6 +252,7 @@ export function usePlantFormState(): PlantFormStateReturn {
   const [pinnedStage, setPinnedStage] = useState<GrowthStage | null>(null);
   const initialPinnedStage = useRef<GrowthStage | null>(null);
   const [pruningFrequency, setPruningFrequency] = useState('');
+  const [harvestFrequency, setHarvestFrequency] = useState('');
   const [pruningNotes, setPruningNotes] = useState('');
   // Care task enable/disable toggles (Phase B)
   const [wateringEnabled, setWateringEnabled] = useState(true);
@@ -265,12 +267,12 @@ export function usePlantFormState(): PlantFormStateReturn {
   /**
    * Derived, not stored: `getCoconutAgeInfo` returns a fresh object each call,
    * so writing it from an effect re-rendered the whole form on every change to
-   * the planting date. The care-default seeding below still needs an effect,
-   * because those fields stay user-editable afterwards.
+   * the planting date. Seeding the growth stage below still needs an effect,
+   * because that field stays user-editable afterwards.
    */
   const coconutAgeInfo = useMemo<CoconutAgeInfo | null>(
-    () => (plantType === 'coconut_tree' && plantingDate ? getCoconutAgeInfo(plantingDate) : null),
-    [plantType, plantingDate]
+    () => (plantType === 'coconut_tree' ? getCoconutAgeInfo(plantingDate, variety) : null),
+    [plantType, plantingDate, variety]
   );
 
   // ── UI state ───────────────────────────────────────────────────────────────
@@ -361,6 +363,11 @@ export function usePlantFormState(): PlantFormStateReturn {
       pruningEnabled,
       pruningFrequency,
     });
+    if (plantType === 'coconut_tree' && harvestFrequency !== '') {
+      const interval = Number.parseInt(harvestFrequency, 10);
+      if (Number.isNaN(interval) || interval < 1)
+        errors.coconut.push('Enter a harvest interval of 1 day or more, or leave it empty');
+    }
     if (notes.length > NOTES_MAX_LENGTH)
       errors.notesHistory.push(`Notes must be ${NOTES_MAX_LENGTH} characters or less`);
     return errors;
@@ -374,6 +381,8 @@ export function usePlantFormState(): PlantFormStateReturn {
     fertilisingFrequency,
     pruningEnabled,
     pruningFrequency,
+    plantType,
+    harvestFrequency,
     notes,
   ]);
 
@@ -458,6 +467,7 @@ export function usePlantFormState(): PlantFormStateReturn {
         setPinnedStage(plant.growth_stage_pinned ?? null);
         initialPinnedStage.current = plant.growth_stage_pinned ?? null;
         setPruningFrequency(plant.pruning_frequency_days?.toString() || '');
+        setHarvestFrequency(plant.harvest_frequency_days?.toString() || '');
         setPruningNotes(plant.pruning_notes || '');
         setWateringEnabled(plant.watering_enabled !== false);
         setFertilisingEnabled(plant.fertilising_enabled !== false);
@@ -468,7 +478,6 @@ export function usePlantFormState(): PlantFormStateReturn {
         setSpatheCount(plant.spathe_count_per_month?.toString() || '');
         setNutFallCount(plant.nut_fall_count?.toString() || '');
         setLastNutFallDate(plant.last_nut_fall_date || '');
-
 
         setTimeout(() => {
           initialDataLoaded.current = true;
@@ -531,9 +540,13 @@ export function usePlantFormState(): PlantFormStateReturn {
       wateringEnabled,
       fertilisingEnabled,
       pruningEnabled,
+      harvestFrequency,
       coconutFrondsCount,
       nutsPerMonth,
       lastClimbingDate,
+      spatheCount,
+      nutFallCount,
+      lastNutFallDate,
     ]);
     if (!initialDataLoaded.current || shouldCaptureSnapshot.current) {
       formSnapshot.current = current;
@@ -576,30 +589,34 @@ export function usePlantFormState(): PlantFormStateReturn {
     wateringEnabled,
     fertilisingEnabled,
     pruningEnabled,
+    harvestFrequency,
     coconutFrondsCount,
     nutsPerMonth,
     lastClimbingDate,
+    spatheCount,
+    nutFallCount,
+    lastNutFallDate,
   ]);
 
   // Auto-calculate expected harvest date
   useEffect(() => {
-    if (plantVariety && plantingDate) {
-      const calculated = calculateExpectedHarvestDate(plantVariety, plantingDate, plantType);
-      if (calculated) {
-        setExpectedHarvestDate(calculated);
-        shouldCaptureSnapshot.current = true;
-      }
-    }
-  }, [plantVariety, plantingDate, plantType]);
+    if (!plantVariety || !plantingDate) return;
+    const calculated = calculateExpectedHarvestDate(plantVariety, plantingDate, plantType, variety);
+    // A palm old enough to bear has no first harvest left to expect, so its
+    // stored date must go rather than turn years late.
+    if (!calculated && plantType !== 'coconut_tree') return;
+    setExpectedHarvestDate(calculated ?? '');
+    // New plants only: on the edit form this ran after the farmer changed a
+    // field and recorded that change as already saved.
+    if (!plantId) shouldCaptureSnapshot.current = true;
+  }, [plantVariety, plantingDate, plantType, variety, plantId]);
 
-  // Coconut age-based care defaults. Seeds user-editable fields, so it stays an
-  // effect; `coconutAgeInfo` itself is derived above.
+  // A palm's growth stage follows its age. Seeds a user-editable field, so it
+  // stays an effect; `coconutAgeInfo` itself is derived above. The care
+  // intervals come from the care profile below, like every other plant.
   useEffect(() => {
     if (coconutAgeInfo && !plantId) {
       setGrowthStage(coconutAgeInfo.growthStage);
-      setWateringFrequency(coconutAgeInfo.wateringFrequencyDays.toString());
-      setFertilisingFrequency(coconutAgeInfo.fertilisingFrequencyDays.toString());
-      setPruningFrequency(coconutAgeInfo.pruningFrequencyDays.toString());
       shouldCaptureSnapshot.current = true;
     }
   }, [coconutAgeInfo, plantId]);
@@ -665,18 +682,19 @@ export function usePlantFormState(): PlantFormStateReturn {
         setSoilType(profile.soilType);
         setWaterRequirement(profile.waterRequirement);
         setPreferredFertiliser(profile.preferredFertiliser);
-        setGrowthStage(profile.initialGrowthStage);
+        // A dated palm already has its stage from its age.
+        if (!coconutAgeInfo) setGrowthStage(profile.initialGrowthStage);
         const defaultHarvestSeason = getDefaultHarvestSeason(plantVariety, plantType);
         if (defaultHarvestSeason) setHarvestSeason(defaultHarvestSeason);
         shouldCaptureSnapshot.current = true;
       }
     }
-  }, [plantVariety, plantId, plantType, careProfilesLoaded, plantCareProfiles]);
+  }, [plantVariety, plantId, plantType, careProfilesLoaded, plantCareProfiles, coconutAgeInfo]);
 
   // B.4: Auto-compute growth stage from planting_date for new plants
   useEffect(() => {
     if (plantId) return; // editing — keep manual/pinned stage
-    if (plantType === 'coconut_tree') return; // handled by coconut age effect
+    if (plantType === 'coconut_tree') return; // handled by the palm age effect
     if (!plantingDate || !plantVariety) return;
     const profile = getPlantCareProfile(plantVariety, plantType);
     if (!profile?.growthStageDurations) return;
@@ -885,6 +903,9 @@ export function usePlantFormState(): PlantFormStateReturn {
       if (!pruningEnabled) plantData.pruning_frequency_days = null;
 
       if (plantType === 'coconut_tree') {
+        plantData.harvest_frequency_days = harvestFrequency
+          ? Number.parseInt(harvestFrequency, 10)
+          : null;
         plantData.coconut_fronds_count = coconutFrondsCount
           ? parseInt(coconutFrondsCount, 10)
           : null;
@@ -1033,6 +1054,8 @@ export function usePlantFormState(): PlantFormStateReturn {
     setPinnedStage,
     pruningFrequency,
     setPruningFrequency,
+    harvestFrequency,
+    setHarvestFrequency,
     wateringEnabled,
     setWateringEnabled,
     fertilisingEnabled,
@@ -1051,7 +1074,6 @@ export function usePlantFormState(): PlantFormStateReturn {
     setNutFallCount,
     lastNutFallDate,
     setLastNutFallDate,
-    coconutAgeInfo,
     loading,
     dataLoading,
     hasUnsavedChanges,

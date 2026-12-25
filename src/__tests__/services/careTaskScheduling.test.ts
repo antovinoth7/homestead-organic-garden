@@ -144,6 +144,14 @@ describe('getLastCareDate', () => {
     expect(getLastCareDate(plant, 'harvest')).toBe('2026-01-15T00:00:00.000Z');
   });
 
+  it('reads a palm’s harvest from its last climb when that is later', () => {
+    const palm = makePlant({ ...plant, plant_type: 'coconut_tree' });
+    expect(getLastCareDate(palm, 'harvest')).toBe('2026-01-15');
+    expect(getLastCareDate({ ...palm, last_climbing_date: '2026-02-20' }, 'harvest')).toBe(
+      '2026-02-20'
+    );
+  });
+
   it('returns null for task types without a plant last-care field', () => {
     expect(getLastCareDate(plant, 'harvest_leaves')).toBeNull();
     expect(getLastCareDate(plant, 'weeding')).toBeNull();

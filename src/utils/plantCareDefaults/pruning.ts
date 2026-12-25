@@ -43,7 +43,7 @@ const PRUNING_INFO_BY_TYPE: Record<PlantType, PruningInfo> = {
   coconut_tree: {
     tips: [
       'Remove only dried fronds',
-      'Never cut green fronds',
+      'If a green frond must go, leave a 120 cm stalk to keep weevils out',
       'Inspect crown for pests during climbing',
     ],
   },
@@ -546,7 +546,7 @@ const PRUNING_INFO_BY_VARIETY: Record<string, PruningInfo> = {
   [buildProfileKey('coconut_tree', 'Coconut')]: {
     tips: [
       'Remove only fully dried fronds',
-      'Never cut green or yellowing fronds',
+      'If a green frond must go, leave a 120 cm stalk to keep weevils out',
       'Clean the crown before and after the rains',
       'Inspect for rhinoceros beetle during climbing',
     ],

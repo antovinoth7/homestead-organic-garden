@@ -2,6 +2,7 @@ import type { DiseaseEntry } from '@/types/database.types';
 
 export const FUNGAL_DISEASES_2: DiseaseEntry[] = [
   {
+    // TNAU organic package, coconut: agritech.tnau.ac.in/org_farm/pdf/Horticulture5_231009_094153.pdf
     id: 'bud_rot',
     name: 'Bud Rot',
     tamilName: 'குருத்து அழுகல்',
@@ -9,58 +10,56 @@ export const FUNGAL_DISEASES_2: DiseaseEntry[] = [
     category: 'fungal',
     emoji: '🍄',
     identification:
-      'Yellowing and drooping of central whorl of coconut fronds. Rotten smell from crown. Spindle leaf falls easily.',
+      'The spear leaf turns pale, breaks at its base and hangs down, or comes off with a gentle pull. The crown rots to a slimy mass with a foul smell.',
     damageDescription:
-      'Destroys the growing point (bud) of coconut palm. Fatal if not treated early. Most common in young palms during monsoon.',
+      'Kills the growing point, and with it the tree, unless it is treated early. Young trees suffer most, in cool, wet monsoon weather.',
     organicPrevention: [
-      'Ensure drainage around palm base',
-      'Apply Bordeaux paste preventively before monsoon',
+      'Spray the crown with 1% Bordeaux mixture before the monsoon',
+      'Control rhinoceros beetle, whose wounds let the rot in',
+      'Keep the garden drained and do not crowd the trees',
     ],
     organicTreatments: [
       {
-        name: 'Bordeaux paste on crown',
+        name: 'Remove infected tissue',
+        method: 'manual',
+        effort: 'advanced',
+        howToApply:
+          'Cut out all rotten tissue from the crown until only firm white tissue is left. Cover the cut with Bordeaux paste. For 1 litre of paste: dissolve 100 g of copper sulphate in 500 ml of water and 100 g of quicklime in another 500 ml, then mix the two.',
+        frequency: 'Once, as soon as the spear leaf withers',
+        timing: 'In dry weather',
+        safetyNotes:
+          'Burn everything you cut out. Wear gloves and clean the knife. If the bud itself has rotted through, the tree cannot be saved.',
+      },
+      {
+        name: 'Bordeaux mixture on the crown',
         method: 'spray',
         effort: 'moderate',
         howToApply:
-          'Make Bordeaux paste: dissolve 100 g copper sulfate in 1 L water; dissolve 100 g quicklime in 1 L water separately. Mix both together. Apply the paste directly into the coconut crown (between fronds at the growing point) using a long brush.',
-        frequency: 'Preventively before monsoon onset; repeat monthly during SW Monsoon',
-        timing: 'Apply only during dry weather — paste must dry before rain arrives',
+          'Spray the spear leaves and crown of the sick tree and of all trees around it. For 10 litres of 1% mixture: dissolve 100 g of copper sulphate in 5 litres of water and 100 g of quicklime in another 5 litres, then pour both together while stirring.',
+        frequency: 'Before the monsoon, and again when a tree nearby falls sick',
+        timing: 'On a dry day, so that it can dry on the leaf',
         safetyNotes:
-          'Bordeaux paste is protective — it cannot cure bud rot that has already destroyed the growing tip. Wear gloves. Act at the FIRST sign of crown yellowing — delay is fatal for the palm.',
+          'Use plastic or clay vessels, never iron. Use it the same day, and wear gloves. Dwarf coconut trees are sensitive to copper, so test one leaf first.',
       },
       {
-        name: 'Remove infected tissue',
-        method: 'manual',
+        name: 'Pseudomonas crown drench',
+        method: 'spray',
         effort: 'easy',
         howToApply:
-          'Using a clean sharp knife, carefully remove all soft, rotted tissue from the crown until firm, healthy white tissue is reached. Disinfect the wound with 1% copper sulfate solution, then immediately apply a thick layer of Bordeaux paste.',
-        frequency:
-          'Single intervention on discovery; follow with monthly preventive Bordeaux paste',
-        timing: 'During dry weather only — do not treat in rain as copper is washed away',
-        safetyNotes:
-          'If the bud (growing point) is completely rotted through, the palm cannot be saved — focus resources on protecting adjacent healthy palms. Wear gloves and disinfect all tools.',
+          'Mix 20 g of Pseudomonas fluorescens powder in each litre of water and pour it into the crown.',
+        frequency: 'At the first sign of a pale spear leaf',
+        timing: 'In the evening',
+        safetyNotes: 'Do not use it together with a copper spray, as copper kills it.',
       },
       {
         name: 'Improve drainage',
         method: 'cultural',
         effort: 'moderate',
         howToApply:
-          'Clear drainage channels around the palm basin. Ensure water does not pool at the base after rain. Mound soil slightly away from the trunk base to encourage water to flow away.',
-        frequency: 'Before monsoon; maintain drainage after each heavy rain event',
-        timing: 'Pre-monsoon (May) preparation',
-        safetyNotes:
-          'Waterlogging around palm base greatly increases susceptibility to Phytophthora bud rot — keeping the root zone well-drained is critical preventive management.',
-      },
-      {
-        name: 'Copper oxychloride',
-        method: 'spray',
-        effort: 'easy',
-        howToApply:
-          'Mix 4 g copper oxychloride per litre water. Spray directly into the crown area between fronds covering all inner surfaces thoroughly.',
-        frequency: 'Monthly during monsoon as a protective spray',
-        timing: 'During dry spells within the monsoon season',
-        safetyNotes:
-          'Pre-harvest interval: 7 days. Copper is protective, not curative — must be applied before infection or at very early stages.',
+          'Clear the drains around the basin so that water does not stand at the foot of the tree.',
+        frequency: 'Before the monsoon, and after each heavy rain',
+        timing: 'May',
+        safetyNotes: 'Do not cut the main roots while digging.',
       },
     ],
     seasonalRisk: { sw_monsoon: 'high', ne_monsoon: 'high' },
@@ -222,8 +221,8 @@ export const FUNGAL_DISEASES_2: DiseaseEntry[] = [
     identification:
       'Large irregular brown lesions starting from leaf tips/margins. Rapid browning and drying of leaf tissue.',
     damageDescription:
-      'Large-scale leaf damage reducing canopy. Affects photosynthesis and yield. Common in coconut and other palms.',
-    organicPrevention: ['Remove and destroy affected fronds', 'Maintain adequate plant nutrition'],
+      'Large-scale leaf damage that thins the canopy and cuts growth and flowering.',
+    organicPrevention: ['Remove and destroy affected leaves', 'Maintain adequate plant nutrition'],
     organicTreatments: [
       {
         name: 'Copper fungicide spray',
@@ -237,15 +236,15 @@ export const FUNGAL_DISEASES_2: DiseaseEntry[] = [
           'Pre-harvest interval: 7 days. Copper is protective — spray before lesions spread. Thorough coverage of leaf undersides is important.',
       },
       {
-        name: 'Remove affected fronds',
+        name: 'Remove affected leaves',
         method: 'manual',
         effort: 'easy',
         howToApply:
-          'Cut severely affected fronds at the petiole base. Burn all removed fronds immediately. Avoid dragging removed fronds through the healthy canopy during removal.',
-        frequency: 'As symptoms appear; do not allow blighted fronds to remain on the tree',
+          'Cut severely affected leaves and shoots and burn them immediately. Avoid dragging them through the healthy canopy.',
+        frequency: 'As symptoms appear; do not leave blighted leaves on the plant',
         timing: 'During dry weather when possible',
         safetyNotes:
-          'Do not compost blighted fronds — spores survive. Keep pruning tools clean with dilute bleach solution between trees.',
+          'Do not compost blighted leaves — spores survive. Clean pruning tools with dilute bleach solution between plants.',
       },
       {
         name: 'Improve air circulation',
@@ -260,7 +259,59 @@ export const FUNGAL_DISEASES_2: DiseaseEntry[] = [
       },
     ],
     seasonalRisk: { sw_monsoon: 'moderate', ne_monsoon: 'moderate' },
-    plantsAffected: ['Coconut', 'Jasmine'],
+    plantsAffected: ['Jasmine'],
+  },
+  {
+    // TNAU crop protection, coconut_diseases_4.html and horti_pcrops_coconut_dis_mgnt.html
+    id: 'coconut_leaf_blight',
+    name: 'Coconut Leaf Blight',
+    tamilName: 'தென்னை இலைக் கருகல்',
+    scientificName: 'Lasiodiplodia theobromae',
+    category: 'fungal',
+    emoji: '🍂',
+    identification:
+      'Leaflets of the outer fronds dry from the tip down and look charred. Nuts get dark, wavy-edged patches that start near the stalk end.',
+    damageDescription:
+      'Fronds dry early and affected nuts shrink or fall. It can take 10–25% of the yield, and is worst in summer.',
+    organicPrevention: [
+      'Keep trees watered through summer',
+      'Give the full yearly manure with 5 kg neem cake',
+    ],
+    organicTreatments: [
+      {
+        name: 'Remove and burn affected fronds',
+        method: 'manual',
+        effort: 'easy',
+        howToApply: 'Cut the badly affected outer fronds and burn them.',
+        frequency: 'As they appear',
+        timing: 'In dry weather',
+        safetyNotes:
+          'Leave a 120 cm stalk on any frond that is still green, to keep red palm weevil out.',
+      },
+      {
+        name: 'Pseudomonas with manure',
+        method: 'soil',
+        effort: 'moderate',
+        howToApply:
+          'Mix 200 g of Pseudomonas fluorescens with 50 kg of farmyard manure and 5 kg of neem cake, and spread it in the basin.',
+        frequency: 'Once a year',
+        timing: 'When the soil is moist',
+        safetyNotes: 'Keep copper out of the basin, as it kills this helpful microbe.',
+      },
+      {
+        name: 'Bordeaux mixture on the fronds',
+        method: 'spray',
+        effort: 'moderate',
+        howToApply:
+          'Spray both sides of the fronds. For 10 litres of 1% mixture: dissolve 100 g of copper sulphate in 5 litres of water and 100 g of quicklime in another 5 litres, then pour both together while stirring.',
+        frequency: 'Twice, 45 days apart',
+        timing: 'In summer',
+        safetyNotes:
+          'Use plastic or clay vessels, never iron. Use it the same day, and wear gloves. Dwarf coconut trees are sensitive to copper, so test one leaf first.',
+      },
+    ],
+    seasonalRisk: { summer: 'high' },
+    plantsAffected: ['Coconut'],
   },
   {
     id: 'dieback',
@@ -415,52 +466,180 @@ export const FUNGAL_DISEASES_2: DiseaseEntry[] = [
     plantsAffected: ['Mango', 'Lemon', 'Coconut'],
   },
   {
+    // TNAU organic package, coconut: agritech.tnau.ac.in/org_farm/pdf/Horticulture5_231009_094153.pdf
     id: 'stem_bleeding',
     name: 'Stem Bleeding',
-    tamilName: 'தண்டு இரத்தக்கசிவு',
+    tamilName: 'சாறு வடிதல் நோய்',
+    scientificName: 'Thielaviopsis paradoxa',
     category: 'fungal',
     emoji: '🍄',
     identification:
-      'Dark reddish-brown liquid oozing from trunk cracks in coconut palm. Bark becomes dark and depressed at lesion sites.',
+      'Reddish-brown fluid oozes from cracks in the trunk, mostly near the base, and dries black. The tissue under it is rotten and yellowish.',
     damageDescription:
-      'Progressive bark decay, reduced nut yield, eventual palm decline. Caused by Thielaviopsis paradoxa.',
-    organicPrevention: ['Avoid trunk injuries during climbing/harvest', 'Maintain palm nutrition'],
+      'The rot spreads up the trunk. Fronds get smaller, fewer bunches form and nuts fall. It moves fastest from July to November.',
+    organicPrevention: [
+      'Do not wound the trunk when climbing or harvesting',
+      'Water in summer and drain the basin in the monsoon',
+    ],
     organicTreatments: [
       {
-        name: 'Apply Bordeaux paste',
-        method: 'spray',
+        name: 'Cut out and apply Bordeaux paste',
+        method: 'manual',
         effort: 'moderate',
         howToApply:
-          'Scrape away all bleeding bark and dark soft tissue using a clean chisel or knife until firm, healthy wood is reached. Swab the wound with 1% copper sulfate solution. Paint a thick layer of Bordeaux paste onto the entire wound and 5 cm of surrounding bark.',
-        frequency: 'Apply after scraping; reapply every 2–3 months or after heavy rain',
-        timing: 'During dry weather — paste must adhere and dry before rain',
-        safetyNotes:
-          'Wear gloves — copper sulfate is toxic. Burn all scraped material away from the palm. Mark treated palms to monitor healing progress monthly.',
+          'Chisel out all the affected tissue and paint the wound with Bordeaux paste. For 1 litre of paste: dissolve 100 g of copper sulphate in 500 ml of water and 100 g of quicklime in another 500 ml, then mix the two.',
+        frequency: 'Once; check monthly and repeat if it bleeds again',
+        timing: 'In dry weather, so the paste can set',
+        safetyNotes: 'Burn the chips, because they carry the fungus. Wear gloves.',
+      },
+      {
+        name: 'Neem cake and Trichoderma in the basin',
+        method: 'soil',
+        effort: 'easy',
+        howToApply:
+          'Mix 5 kg of neem cake and 50 g of Trichoderma viride with the yearly farmyard manure. Spread it in the basin and cover with soil.',
+        frequency: 'Once a year',
+        timing: 'When the soil is moist',
+        safetyNotes: 'Do not pour copper into the basin at the same time, as it kills Trichoderma.',
       },
       {
         name: 'Avoid trunk injury',
         method: 'cultural',
         effort: 'easy',
         howToApply:
-          'Instruct all palm climbers to use soft rope slings or pole-climbing techniques that do not wound the bark. Seal any accidental wounds immediately with Bordeaux paste on the day of injury.',
-        frequency: 'Permanent practice — every person handling the palm must follow this protocol',
+          'Instruct all tree climbers to use soft rope slings or pole-climbing techniques that do not wound the bark. Seal any accidental wounds immediately with Bordeaux paste on the day of injury.',
+        frequency: 'Permanent practice — every person handling the tree must follow this protocol',
         timing: 'Any time bark is accidentally damaged',
         safetyNotes:
           'Trunk wounds are the primary and almost exclusive entry point for Thielaviopsis — preventing injuries is more effective than all curative treatments combined.',
       },
+    ],
+    seasonalRisk: { sw_monsoon: 'high', ne_monsoon: 'moderate' },
+    plantsAffected: ['Coconut'],
+  },
+  {
+    // TNAU organic package, coconut: agritech.tnau.ac.in/org_farm/pdf/Horticulture5_231009_094153.pdf
+    // CPCRI Bulletin 91: cpcri.gov.in/filemgr/webfs/publication/2_RWD_of_Coconut.pdf
+    id: 'leaf_rot',
+    name: 'Leaf Rot',
+    tamilName: 'இலை அழுகல் நோய்',
+    scientificName: 'Colletotrichum gloeosporioides, Exserohilum rostratum',
+    category: 'fungal',
+    emoji: '🍂',
+    identification:
+      'Wet brown spots on the spear leaf. When it opens, the rotten parts dry and blow away, leaving a fan shape.',
+    damageDescription:
+      'Attacks trees that already have root wilt. In bad cases the spear leaf cannot open. The rot also draws red palm weevil.',
+    organicPrevention: [
+      'Look at the spear leaf of root-wilt trees each month',
+      'Spray the crown in January, April–May and September',
+    ],
+    organicTreatments: [
       {
-        name: 'Neem cake basal application',
-        method: 'soil',
+        name: 'Cut out the rotten parts',
+        method: 'manual',
+        effort: 'moderate',
+        howToApply:
+          'Cut away the rotten parts of the spear leaf and of the two leaves next to it. Burn them.',
+        frequency: 'As soon as spots are seen',
+        timing: 'In dry weather',
+        safetyNotes:
+          'Cut only the rotten part and leave the healthy leaf. Clean the knife between trees.',
+      },
+      {
+        name: 'Pseudomonas on the spear leaf',
+        method: 'spray',
         effort: 'easy',
         howToApply:
-          'Apply 2–3 kg neem cake per palm in the root zone drip circle. Incorporate into topsoil and water thoroughly.',
-        frequency: 'Once per season before monsoon',
-        timing: 'Pre-monsoon (May)',
+          'Mix 50 g of Pseudomonas fluorescens powder in 500 ml of water and pour it around the base of the spear leaf.',
+        frequency: 'At the first spots',
+        timing: 'After cutting out the rot',
+        safetyNotes: 'Do not use it together with a copper spray, as copper kills it.',
+      },
+      {
+        name: 'Bordeaux mixture on the crown',
+        method: 'spray',
+        effort: 'moderate',
+        howToApply:
+          'Spray the crown and make sure the spear leaf is wetted. For 10 litres of 1% mixture: dissolve 100 g of copper sulphate in 5 litres of water and 100 g of quicklime in another 5 litres, then pour both together while stirring.',
+        frequency: 'Three times a year',
+        timing: 'January, April–May and September',
         safetyNotes:
-          'Neem cake improves root health, soil biology and nitrogen levels — a healthy palm with strong root development is more resistant to stem bleeding.',
+          'Use plastic or clay vessels, never iron. Use it the same day, and wear gloves. Dwarf coconut trees are sensitive to copper, so test one leaf first.',
       },
     ],
-    seasonalRisk: { sw_monsoon: 'moderate', ne_monsoon: 'moderate' },
+    seasonalRisk: { sw_monsoon: 'high', ne_monsoon: 'moderate' },
+    plantsAffected: ['Coconut'],
+  },
+  {
+    // TNAU organic package, coconut: agritech.tnau.ac.in/org_farm/pdf/Horticulture5_231009_094153.pdf
+    id: 'grey_leaf_spot',
+    name: 'Grey Leaf Spot',
+    scientificName: 'Pestalotia palmarum',
+    category: 'fungal',
+    emoji: '🍂',
+    identification:
+      'Yellow specks with a greyish band on the older, outer fronds. They turn greyish white and join into dry patches.',
+    damageDescription:
+      'Leaflet tips and edges dry and look burnt. It weakens the tree more than it harms the nuts.',
+    organicPrevention: [
+      'Give the full yearly manure, with wood ash for potash',
+      'Cut and burn badly spotted old fronds',
+    ],
+    organicTreatments: [
+      {
+        name: 'Remove old spotted fronds',
+        method: 'manual',
+        effort: 'easy',
+        howToApply: 'Cut the badly affected outer fronds and burn them.',
+        frequency: 'At each crown cleaning',
+        timing: 'In dry weather',
+        safetyNotes:
+          'Leave a 120 cm stalk on any frond that is still green, to keep red palm weevil out.',
+      },
+      {
+        name: 'Bordeaux mixture on the fronds',
+        method: 'spray',
+        effort: 'moderate',
+        howToApply:
+          'Spray both sides of the fronds. For 10 litres of 1% mixture: dissolve 100 g of copper sulphate in 5 litres of water and 100 g of quicklime in another 5 litres, then pour both together while stirring.',
+        frequency: 'Once; repeat if new spots appear',
+        timing: 'On a dry day',
+        safetyNotes:
+          'Use plastic or clay vessels, never iron. Use it the same day, and wear gloves. Dwarf coconut trees are sensitive to copper, so test one leaf first.',
+      },
+    ],
+    plantsAffected: ['Coconut'],
+  },
+  {
+    // TNAU organic package, coconut: agritech.tnau.ac.in/org_farm/pdf/Horticulture5_231009_094153.pdf
+    id: 'fruit_rot_mahali',
+    name: 'Fruit Rot (Mahali)',
+    scientificName: 'Phytophthora palmivora',
+    category: 'fungal',
+    emoji: '🥥',
+    identification:
+      'Female flowers and young nuts fall in the rains. Look for sunken, rotting patches near the stalk end of the fallen nuts.',
+    damageDescription:
+      'The rot goes through the husk into the kernel. Heavy nut loss in long wet spells.',
+    organicPrevention: [
+      'Spray the bunches with 1% Bordeaux mixture before the monsoon',
+      'Collect and destroy fallen nuts',
+    ],
+    organicTreatments: [
+      {
+        name: 'Bordeaux mixture on the crown',
+        method: 'spray',
+        effort: 'moderate',
+        howToApply:
+          'Spray the crown and the young bunches. For 10 litres of 1% mixture: dissolve 100 g of copper sulphate in 5 litres of water and 100 g of quicklime in another 5 litres, then pour both together while stirring.',
+        frequency: 'Once before the monsoon, then once or twice more, 40 days apart',
+        timing: 'In a dry spell',
+        safetyNotes:
+          'Use plastic or clay vessels, never iron. Use it the same day, and wear gloves. Dwarf coconut trees are sensitive to copper, so test one leaf first.',
+      },
+    ],
+    seasonalRisk: { sw_monsoon: 'high' },
     plantsAffected: ['Coconut'],
   },
   {

@@ -12,6 +12,12 @@ const ALL_DISEASES: DiseaseEntry[] = KANYAKUMARI_DISEASES;
 
 const DISEASE_BY_ID = new Map<string, DiseaseEntry>(ALL_DISEASES.map((d) => [d.id, d]));
 
+const DISEASE_BY_NAME = new Map<string, DiseaseEntry>(
+  ALL_DISEASES.flatMap((d) =>
+    [d.name, ...(d.aliases ?? [])].map((name) => [name.toLowerCase(), d])
+  )
+);
+
 // ─── Lookups ─────────────────────────────────────────────────────────────────
 
 export function getAllDiseases(): DiseaseEntry[] {
@@ -23,8 +29,7 @@ export function getDiseaseById(id: string): DiseaseEntry | undefined {
 }
 
 export function getDiseaseByName(name: string): DiseaseEntry | undefined {
-  const normalised = name.trim().toLowerCase();
-  return ALL_DISEASES.find((d) => d.name.toLowerCase() === normalised);
+  return DISEASE_BY_NAME.get(name.trim().toLowerCase());
 }
 
 export interface DiseaseCategoryGroup {

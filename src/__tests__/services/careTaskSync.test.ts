@@ -13,8 +13,7 @@ import {
   plantCareStampAfterCompletion,
   templateChangeAfterCompletion,
 } from '@/services/taskSchedulingLogic';
-import { farmDateTimeFromKey } from '@/utils/farmDate';
-import { getCoconutAgeInfo } from '@/utils/plantHelpers';
+import { addDaysToDateKey, farmDateKey, farmDateTimeFromKey } from '@/utils/farmDate';
 import { getEffectiveWateringIntervalDays } from '@/utils/plantWatering';
 import type { Plant, PlantType, TaskType } from '@/types/database.types';
 import { makePlant } from '../fixtures/plant.fixtures';
@@ -23,6 +22,10 @@ import { makeTaskTemplate } from '../fixtures/task.fixtures';
 /** The desired care set as [type, interval, enabled] rows, for compact assertions. */
 const careSet = (plant: Plant): [TaskType, number | null, boolean][] =>
   desiredCareTasks(plant).map(({ taskType, frequency, enabled }) => [taskType, frequency, enabled]);
+
+/** A farm date key `days` before today. */
+const keyDaysAgo = (days: number): string =>
+  addDaysToDateKey(farmDateKey(new Date()) ?? '', -days) ?? '';
 
 describe('desiredCareTasks', () => {
   it('lists water, fertilise and prune with the plant’s own intervals', () => {
@@ -67,23 +70,39 @@ describe('desiredCareTasks', () => {
     ]);
   });
 
-  it('adds a harvest task for a bearing coconut tree', () => {
-    const planting_date = '2010-06-01';
-    const harvestDays = getCoconutAgeInfo(planting_date)?.harvestFrequencyDays ?? 0;
-    expect(harvestDays).toBeGreaterThan(0);
+  const palmHarvest = (
+    overrides: Partial<Plant>
+  ): ReturnType<typeof desiredCareTasks>[number] | undefined =>
+    desiredCareTasks(makePlant({ plant_type: 'coconut_tree', ...overrides })).find(
+      (t) => t.taskType === 'harvest'
+    );
 
-    const tasks = desiredCareTasks(makePlant({ plant_type: 'coconut_tree', planting_date }));
-    expect(tasks.find((t) => t.taskType === 'harvest')).toEqual({
+  it('adds a harvest task for a bearing coconut tree', () => {
+    expect(palmHarvest({ planting_date: '2010-06-01' })).toEqual({
       taskType: 'harvest',
-      frequency: harvestDays,
+      frequency: 45,
       enabled: true,
     });
   });
 
-  it('adds no harvest task for a coconut tree that is not bearing yet', () => {
-    const planting_date = new Date().toISOString().slice(0, 10);
-    const tasks = desiredCareTasks(makePlant({ plant_type: 'coconut_tree', planting_date }));
-    expect(tasks.map((t) => t.taskType)).not.toContain('harvest');
+  // Nothing re-syncs a plant on its birthday, so the task has to exist early.
+  it('adds the harvest task for a palm that is not bearing yet', () => {
+    expect(palmHarvest({ planting_date: keyDaysAgo(30) })?.frequency).toBe(45);
+  });
+
+  it('uses the grower’s own harvest interval', () => {
+    const planting_date = '2010-06-01';
+    expect(palmHarvest({ planting_date, harvest_frequency_days: 30 })?.frequency).toBe(30);
+  });
+
+  it('adds a harvest task for an undated palm that has been climbed', () => {
+    expect(
+      palmHarvest({ planting_date: null, last_climbing_date: keyDaysAgo(10) })?.frequency
+    ).toBe(45);
+  });
+
+  it('adds no harvest task for a palm to be planted later', () => {
+    expect(palmHarvest({ planting_date: keyDaysAgo(-30) })).toBeUndefined();
   });
 
   it('adds no harvest task for a coconut tree with no planting date', () => {
@@ -135,6 +154,79 @@ describe('careNextDueAt', () => {
     expect(careNextDueAt(plant, 'fertilise', 30, 8, NOW)).toBe(
       farmDateTimeFromKey('2026-03-31', 8)?.toISOString()
     );
+  });
+});
+
+describe('coconut harvest dates', () => {
+  const NOW = new Date('2026-12-25T06:30:00.000Z');
+  const palm = (overrides: Partial<Plant>): Plant =>
+    makePlant({
+      plant_type: 'coconut_tree',
+      created_at: '2020-01-01T00:00:00.000Z',
+      ...overrides,
+    });
+  const dueKey = (plant: Plant): string | null =>
+    farmDateKey(careNextDueAt(plant, 'harvest', 45, undefined, NOW));
+
+  it.each([
+    ['West Coast Tall', '2028-12-25'], // 7 years
+    ['Chowghat Orange Dwarf', '2025-12-25'], // 4 years, so already bearing
+    ['VHC 1', '2026-12-25'], // 5 years to the day
+  ])('dates the first check of a %s to its first ripe nuts', (variety, firstHarvest) => {
+    const plant = palm({ variety, planting_date: '2021-12-25' });
+    expect(dueKey(plant)).toBe(firstHarvest < '2026-12-25' ? '2026-12-25' : firstHarvest);
+  });
+
+  it('counts the cycle from the later of the last harvest and the last climb', () => {
+    const plant = palm({
+      planting_date: '2005-06-01',
+      last_harvest_date: '2026-11-20T06:30:00.000Z',
+      last_climbing_date: '2026-12-10',
+    });
+    expect(dueKey(plant)).toBe('2027-01-24');
+  });
+
+  /** What saving the plant does to its harvest task, or null when nothing changes. */
+  const movedTo = (plant: Plant, currentDueKey: string): string | null => {
+    const existing = makeTaskTemplate({
+      task_type: 'harvest',
+      frequency_days: 45,
+      next_due_at: farmDateTimeFromKey(currentDueKey, 18)?.toISOString(),
+    });
+    const next = careNextDueAt(plant, 'harvest', 45, undefined, NOW);
+    const updates = careTemplateUpdates(existing, plant, 'harvest', 45, next, NOW);
+    return updates.next_due_at ? farmDateKey(updates.next_due_at) : null;
+  };
+
+  it('moves a task an older build made due years early', () => {
+    const plant = palm({ variety: 'West Coast Tall', planting_date: '2021-12-25' });
+    expect(movedTo(plant, '2025-01-01')).toBe('2028-12-25');
+    expect(movedTo(plant, '2028-12-25')).toBeNull();
+  });
+
+  it('starts the cycle when the first harvest comes early', () => {
+    const plant = palm({
+      variety: 'West Coast Tall',
+      planting_date: '2021-12-25',
+      last_harvest_date: '2026-12-25T06:30:00.000Z',
+    });
+    expect(movedTo(plant, '2028-12-25')).toBe('2027-02-08');
+  });
+
+  it('moves the next round when a climb is recorded', () => {
+    const plant = palm({ planting_date: '2005-06-01', last_climbing_date: '2026-12-20' });
+    expect(movedTo(plant, '2026-12-28')).toBe('2027-02-03');
+  });
+
+  it('leaves an overdue round, and one the farmer postponed, where they are', () => {
+    const plant = palm({
+      planting_date: '2005-06-01',
+      last_harvest_date: '2026-10-01T06:30:00.000Z',
+    });
+    expect(movedTo(plant, '2026-11-15')).toBeNull();
+    expect(movedTo(plant, '2027-01-08')).toBeNull();
+    // Never harvested, bearing by age, and put off for two weeks.
+    expect(movedTo(palm({ planting_date: '2005-06-01' }), '2027-01-08')).toBeNull();
   });
 });
 

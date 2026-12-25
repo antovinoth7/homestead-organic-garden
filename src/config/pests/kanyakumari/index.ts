@@ -1,10 +1,10 @@
 /**
  * Pest reference data for the Kanyakumari / High Rainfall agro-climatic zone.
  *
- * Consolidates existing scattered data from plantHelpers.ts
- * (PEST_CATEGORY_MAP, ORGANIC_TREATMENTS, TREATMENT_DETAILS,
- * TAMIL_NADU_COMMON_PESTS_DISEASES, TAMIL_NADU_CROP_SPECIFIC_ISSUES)
- * into structured PestEntry objects for the reference screens.
+ * The only copy of this data: the reference screens show these records and the
+ * journal's suggested treatments are read from them. Which of them a plant's
+ * guide lists comes from TAMIL_NADU_COMMON_PESTS_DISEASES and
+ * TAMIL_NADU_CROP_SPECIFIC_ISSUES in plantHelpers.ts.
  */
 
 import type { PestEntry } from '@/types/database.types';

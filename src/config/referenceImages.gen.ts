@@ -18,7 +18,6 @@ export const PEST_IMAGES: Record<string, ImageSource> = {
   caterpillar: require('../../assets/reference/pests/caterpillar.webp'),
   citrus_psylla: require('../../assets/reference/pests/citrus_psylla.webp'),
   coconut_mealybug: require('../../assets/reference/pests/coconut_mealybug.webp'),
-  coconut_mite: require('../../assets/reference/pests/coconut_mite.webp'),
   epilachna_beetle: require('../../assets/reference/pests/epilachna_beetle.webp'),
   eriophyid_mite: require('../../assets/reference/pests/eriophyid_mite.webp'),
   fruit_and_shoot_borer: require('../../assets/reference/pests/fruit_and_shoot_borer.webp'),

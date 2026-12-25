@@ -198,7 +198,88 @@ export const SAP_SUCKING_PESTS: PestEntry[] = [
       },
     ],
     seasonalRisk: { summer: 'high', sw_monsoon: 'moderate' },
-    plantsAffected: ['Tapioca', 'Guava', 'Coconut'],
+    plantsAffected: ['Tapioca', 'Guava'],
+  },
+  {
+    // TNAU, rugose spiralling whitefly in coconut, April 2025:
+    // agritech.tnau.ac.in/crop_protection/pdf/RSW%20in%20coocnut%2017.04.2025-English.pdf
+    id: 'rugose_spiralling_whitefly',
+    name: 'Rugose Spiralling Whitefly',
+    tamilName: 'ரூகோஸ் சுருள் வெள்ளை ஈ',
+    scientificName: 'Aleurodicus rugioperculatus',
+    category: 'sap_sucking',
+    emoji: '🪰',
+    identification:
+      'Whiteflies about three times the size of the common one, in groups under the fronds. They leave white waxy spirals there, and sticky, black-coated leaves below.',
+    damageDescription:
+      'Sucks sap, so fronds turn yellow and droop. Black sooty mould grows on the sticky honeydew. In Tamil Nadu since 2016. Dwarf types suffer most, tall types least.',
+    organicPrevention: [
+      'Do not spray insecticides: they kill the insects that keep this pest down',
+      'Grow banana, canna or custard apple between the coconut trees to shelter the helpful Encarsia wasp',
+    ],
+    organicTreatments: [
+      {
+        name: 'Strong water jet',
+        method: 'manual',
+        effort: 'easy',
+        howToApply: 'Spray water hard at the underside of the fronds to knock off the whiteflies.',
+        frequency: 'Repeat while whiteflies are seen',
+        timing: 'In the morning, so fronds dry by night',
+        safetyNotes: 'Use this first. It does no harm to helpful insects.',
+      },
+      {
+        name: 'Yellow sticky traps',
+        method: 'trap',
+        effort: 'easy',
+        howToApply:
+          'Hang yellow sheets, 5 × 1.5 feet and smeared with castor oil, between trees or around the trunks. Use 20 an acre.',
+        frequency: 'Smear on fresh castor oil when they dry out',
+        timing: 'As soon as adults are seen',
+        safetyNotes: 'A tube light beside the trap in the evening draws in more adults.',
+      },
+      {
+        name: 'Release Encarsia guadeloupae',
+        method: 'biocontrol',
+        effort: 'moderate',
+        howToApply:
+          'Staple one piece of leaf carrying parasitised whitefly pupae under a leaflet for every 10 trees.',
+        frequency: 'Once; the wasps then spread by themselves',
+        timing: 'When young whiteflies are present',
+        safetyNotes:
+          'Ask your agriculture office or TNAU for parasitised leaves. Do not spray afterwards.',
+      },
+      {
+        name: 'Green lacewing eggs',
+        method: 'biocontrol',
+        effort: 'moderate',
+        howToApply: 'Fix lacewing egg cards to the infested fronds, 400 eggs an acre.',
+        frequency: 'Once; repeat if numbers stay high',
+        timing: 'When eggs and young whiteflies are present',
+        safetyNotes: 'Do not spray afterwards.',
+      },
+      {
+        name: 'Neem oil spray',
+        method: 'spray',
+        effort: 'moderate',
+        howToApply:
+          'Mix 5 ml of neem oil and 1 ml of sticking agent in each litre of water. Spray the lower fronds.',
+        frequency: 'Only when water jets are not enough',
+        timing: 'In the evening',
+        safetyNotes: 'Spray before you release helpful insects, not after.',
+      },
+      {
+        name: 'Maida paste for sooty mould',
+        method: 'spray',
+        effort: 'easy',
+        howToApply:
+          'Boil 25 g of maida flour in each litre of water, let it cool and spray it on the blackened leaves. It dries and flakes off with the mould.',
+        frequency: 'Once; repeat if the black layer returns',
+        timing: 'On a dry, sunny day',
+        safetyNotes: 'This cleans the leaf. It does not control the whitefly.',
+      },
+    ],
+    seasonalRisk: { summer: 'high' },
+    plantsAffected: ['Coconut', 'Banana', 'Guava', 'Cocoa'],
   },
   {
     id: 'mealybugs',
@@ -265,17 +346,41 @@ export const SAP_SUCKING_PESTS: PestEntry[] = [
     plantsAffected: ['Guava', 'Papaya', 'Mango', 'Tapioca'],
   },
   {
+    // TNAU organic package, coconut: agritech.tnau.ac.in/org_farm/pdf/Horticulture5_231009_094153.pdf
     id: 'coconut_mealybug',
     name: 'Coconut Mealybug',
     tamilName: 'தென்னை மாவுப்பூச்சி',
     category: 'sap_sucking',
     emoji: '🪰',
     identification:
-      'White waxy masses on coconut fronds, especially at the base of leaflets and on the crown.',
+      'White, waxy insects on the unopened heart leaf and flower bunches, and under the cap of young nuts.',
     damageDescription:
-      'Yellowing of fronds, reduced nut yield, sooty mold on leaves. Spreading rapidly in Tamil Nadu.',
-    organicPrevention: ['Maintain clean crowns', 'Monitor regularly for early detection'],
+      'New leaves come out stunted and crinkled, which is easily mistaken for leaf rot. Flower bunches do not open, or bear no nuts, and infested nuts stay small.',
+    organicPrevention: [
+      'Clear dried flower bunches and barren buttons from the crown',
+      'Check the heart leaf and young nuts at each climb',
+    ],
     organicTreatments: [
+      {
+        name: 'Clear dried bunches and barren buttons',
+        method: 'manual',
+        effort: 'easy',
+        howToApply:
+          'Cut out all dried flower bunches and buttons that will not grow, and burn them.',
+        frequency: 'At each climb',
+        timing: 'In dry weather',
+        safetyNotes: 'Do not leave the cut bunches under the tree, as the insects crawl back.',
+      },
+      {
+        name: 'Neem oil + garlic spray',
+        method: 'spray',
+        effort: 'moderate',
+        howToApply:
+          'For 10 litres: crush and strain 200 g of garlic, add 200 ml of neem oil and 50 g of dissolved bar soap, and make up with water. Spray the infested bunches.',
+        frequency: 'Repeat if live insects are still found',
+        timing: 'Morning or evening',
+        safetyNotes: 'Use a long lance or a trained climber.',
+      },
       {
         name: 'Release Cryptolaemus beetle',
         method: 'biocontrol',
@@ -286,17 +391,6 @@ export const SAP_SUCKING_PESTS: PestEntry[] = [
         timing: 'Release in evening during warm weather (25–32°C)',
         safetyNotes:
           'No pesticide application 3 weeks before or after release. Larvae of Cryptolaemus resemble mealybugs — learn to distinguish before culling.',
-      },
-      {
-        name: 'Neem oil spray',
-        method: 'spray',
-        effort: 'easy',
-        howToApply:
-          'Mix 3–5 ml neem oil per litre water with 1 ml liquid soap. Spray on frond bases and crown area where mealybugs congregate. Use a knapsack sprayer with a long lance for better reach.',
-        frequency: 'Every 7–10 days',
-        timing: 'Morning or evening',
-        safetyNotes:
-          'Wear protective clothing when spraying coconut crowns. Work systematically from the base of the palm upward.',
       },
       {
         name: 'Soapnut solution',
@@ -311,6 +405,36 @@ export const SAP_SUCKING_PESTS: PestEntry[] = [
       },
     ],
     seasonalRisk: { summer: 'high', sw_monsoon: 'moderate', ne_monsoon: 'moderate' },
+    plantsAffected: ['Coconut'],
+  },
+  {
+    // TNAU organic package, coconut: agritech.tnau.ac.in/org_farm/pdf/Horticulture5_231009_094153.pdf
+    id: 'coreid_bug',
+    name: 'Coreid Bug',
+    tamilName: 'தட்டைக்கால் நாவாய் பூச்சி',
+    scientificName: 'Paradasynus rostratus',
+    category: 'sap_sucking',
+    emoji: '🪰',
+    identification:
+      'Slender brown bug on the flower bunches and young nuts. Damaged buttons have cracks in the husk below the cap, with gum oozing out.',
+    damageDescription:
+      'Sucks sap from buttons and tender nuts. Buttons become misshapen and fall, and nuts that stay on may be empty.',
+    organicPrevention: [
+      'Check young bunches for gum and cracked husks',
+      'Grow a neem tree nearby and look for the bugs on it',
+    ],
+    organicTreatments: [
+      {
+        name: 'Neem as a trap tree',
+        method: 'cultural',
+        effort: 'moderate',
+        howToApply:
+          'Grow neem near the coconut trees. The bugs gather on it, where you can collect and kill them.',
+        frequency: 'Check the neem every week while nuts are young',
+        timing: 'Early morning, when the bugs are slow',
+        safetyNotes: 'Unless the bugs are killed on the neem, it only feeds them.',
+      },
+    ],
     plantsAffected: ['Coconut'],
   },
   {

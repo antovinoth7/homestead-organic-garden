@@ -279,12 +279,13 @@ export function useTodayBrief(): UseTodayBriefResult {
       getFarmAlerts({
         plants,
         todayTasks: tasks,
+        allTasks: allTemplates,
         rotationStatuses: getCrossBedStatus(beds, plantsByBedId),
         harvestGapWarnings: getHarvestGapWarnings(beds),
         bedNames,
         emptyOrRestingBedCount,
       }),
-    [plants, tasks, beds, plantsByBedId, bedNames, emptyOrRestingBedCount]
+    [plants, tasks, allTemplates, beds, plantsByBedId, bedNames, emptyOrRestingBedCount]
   );
 
   // Exceptions only: routine scheduled work is stated by the plot cards' due /

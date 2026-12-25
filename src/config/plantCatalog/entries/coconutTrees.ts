@@ -7,7 +7,9 @@ import type { PlantCatalogEntry } from '../types';
  * they could choose a cultivar. Migration 017 moves stored entries and garden
  * plants onto this row.
  *
- * Tall types lead: West Coast Tall is the standard for humid Kanyakumari.
+ * Tall types lead: West Coast Tall is the standard for humid Kanyakumari. Each
+ * variety needs a row in `src/config/coconutCultivars.ts`, which holds its palm
+ * type, flowering age and yield; a test checks the two lists match.
  */
 export const COCONUT_TREE_ENTRIES: PlantCatalogEntry[] = [
   {
@@ -20,20 +22,31 @@ export const COCONUT_TREE_ENTRIES: PlantCatalogEntry[] = [
     cropFamily: 'other',
     tamilName: 'தென்னை',
     shortDescription:
-      'Long-lived palm for nuts, tender coconut and leaves; tall types suit humid Kanyakumari, dwarfs bear earlier',
+      'Long-lived tree for nuts, tender coconut and leaves; tall types suit humid Kanyakumari, dwarfs bear earlier',
     varieties: [
       'West Coast Tall',
       'East Coast Tall',
       'Tiptur Tall',
       'Arasampatti Tall',
+      'ALR 2',
+      'ALR 4',
+      'VPM 3',
+      'VPM 4',
+      'VPM 6',
+      'Kalpa Haritha',
+      'Kalparaksha',
       'Chowghat Orange Dwarf',
       'Chowghat Green Dwarf',
       'Malayan Yellow Dwarf',
+      'ALR 3',
+      'Kalpasree',
       'VHC 1',
       'VHC 2',
       'VHC 3',
+      'VPM 5',
       'Kerasankara',
       'Chandrasankara',
+      'Kalpa Sankara',
       'King Coconut',
     ],
   },

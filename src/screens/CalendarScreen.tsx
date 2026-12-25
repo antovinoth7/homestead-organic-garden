@@ -57,10 +57,7 @@ import { CarePlanDateNav } from '@/components/calendar/CarePlanDateNav';
 import { HeaderIconButton } from '@/components/header/HeaderIconButton';
 import { HeaderSearchField } from '@/components/header/HeaderSearchField';
 import { CarePlanProgressCard } from '@/components/calendar/CarePlanProgressCard';
-import {
-  CarePlanBandFooter,
-  CarePlanBandFrame,
-} from '@/components/calendar/CarePlanBand';
+import { CarePlanBandFooter, CarePlanBandFrame } from '@/components/calendar/CarePlanBand';
 import { LiveCarePlanBandHeader } from '@/components/calendar/LiveCarePlanBandHeader';
 import { WeatherAttribution } from '@/components/WeatherAttribution';
 import { HarvestRoundRow } from '@/components/calendar/HarvestRoundRow';
@@ -85,6 +82,7 @@ import {
   farmDateKey,
   farmToday,
   formatFarmDate,
+  formatFarmDueDate,
 } from '@/utils/farmDate';
 import CareTaskFilterSheet, { type CareGroupByOption } from '@/components/CareTaskFilterSheet';
 import {
@@ -652,7 +650,7 @@ export default function CalendarScreen(): React.JSX.Element {
 
   const formatDueDate = useCallback(
     (task: TaskTemplate): string =>
-      formatFarmDate(new Date(task.next_due_at), {
+      formatFarmDueDate(task.next_due_at, {
         weekday: 'short',
         month: 'short',
         day: 'numeric',
@@ -1218,17 +1216,20 @@ export default function CalendarScreen(): React.JSX.Element {
       if (!task.plant_id) return null;
       const plant = plantMap.get(task.plant_id);
       if (!plant) return null;
+      // A palm's task is already dated to its first ripe nuts, then its cycle.
+      if (plant.plant_type === 'coconut_tree') return null;
       if (plant.expected_harvest_date) {
         const farmerDate = new Date(plant.expected_harvest_date);
         if (!Number.isNaN(farmerDate.getTime())) {
-          return `Expected: ${formatFarmDate(farmerDate, {
+          return `Expected: ${formatFarmDueDate(farmerDate, {
             month: 'short',
             day: 'numeric',
           })}`;
         }
       }
       if (!plant.planting_date) return null;
-      const day = (date: Date): string => formatFarmDate(date, { month: 'short', day: 'numeric' });
+      const day = (date: Date): string =>
+        formatFarmDueDate(date, { month: 'short', day: 'numeric' });
 
       // Trees measure years to *first* harvest, and their catalog `daysToHarvest`
       // is a recurring picking interval rather than a sow-to-harvest duration
@@ -1348,7 +1349,7 @@ export default function CalendarScreen(): React.JSX.Element {
           dueText={
             overdueDays !== null
               ? `${overdueDays}d late`
-              : formatFarmDate(new Date(task.next_due_at), { month: 'short', day: 'numeric' })
+              : formatFarmDueDate(task.next_due_at, { month: 'short', day: 'numeric' })
           }
           overdue={overdueDays !== null}
           priority={getTaskPriority(task)}

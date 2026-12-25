@@ -15,8 +15,6 @@ import {
   getCompanionSuggestions,
   getIncompatiblePlants,
   calculateExpectedHarvestDate,
-  getCoconutAgeInfo,
-  getCoconutNutrientDeficiencies,
   getEffectiveGrowthStage,
   getValidStagesForPlant,
 } from '@/utils/plantHelpers';
@@ -188,12 +186,9 @@ export default function PlantDetailScreen(): React.JSX.Element {
   const computedHarvestDate = calculateExpectedHarvestDate(
     plant.plant_variety || plant.name,
     plant.planting_date,
-    plant.plant_type
+    plant.plant_type,
+    plant.variety
   );
-  const coconutAge =
-    plant.plant_type === 'coconut_tree' ? getCoconutAgeInfo(plant.planting_date) : null;
-  const coconutDeficiencies =
-    plant.plant_type === 'coconut_tree' ? getCoconutNutrientDeficiencies() : [];
   const careProfile = getPlantCareProfile(plant.plant_variety || '', plant.plant_type);
   const effectiveStage = careProfile ? getEffectiveGrowthStage(plant, careProfile) : null;
   const isPinned = Boolean(plant.growth_stage_pinned);
@@ -286,14 +281,14 @@ export default function PlantDetailScreen(): React.JSX.Element {
           <PlantDetailGuideSection
             plantType={plant.plant_type}
             plantVariety={plant.plant_variety || ''}
+            cultivar={plant.variety}
           />
           {/* Coconut-specific guidance lives under the general Guide section. */}
           <CoconutSection
             styles={styles}
             theme={theme}
             plant={plant}
-            coconutAge={coconutAge}
-            coconutDeficiencies={coconutDeficiencies}
+            journalEntries={journalEntries}
           />
         </View>
 

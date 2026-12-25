@@ -9,6 +9,7 @@ import ThemedDropdown from '../ThemedDropdown';
 import FloatingLabelInput from '../FloatingLabelInput';
 import { sanitizeAlphaNumericSpaces } from '../../utils/textSanitizer';
 import { toLocalDateString, formatDateDisplay } from '../../utils/dateHelpers';
+import { buildVarietyPickerItems, CUSTOM_VARIETY_VALUE } from '@/utils/varietyPickerItems';
 
 interface Props {
   formState: PlantFormStateReturn;
@@ -24,6 +25,7 @@ export function EditBasicInfoSection({ formState }: Props): React.JSX.Element {
     customVarietyMode,
     setCustomVarietyMode,
     varietySuggestions,
+    plantType,
     generatedPlantName,
     name,
     setName,
@@ -37,9 +39,14 @@ export function EditBasicInfoSection({ formState }: Props): React.JSX.Element {
 
   const styles = useMemo(() => createStyles(theme), [theme]);
 
+  const varietyItems = useMemo(
+    () => buildVarietyPickerItems(varietySuggestions, plantType),
+    [varietySuggestions, plantType]
+  );
+
   const handleVarietyDropdownChange = useCallback(
     (value: string) => {
-      if (value === '__custom__') {
+      if (value === CUSTOM_VARIETY_VALUE) {
         setCustomVarietyMode(true);
         setVariety('');
         return;
@@ -65,12 +72,8 @@ export function EditBasicInfoSection({ formState }: Props): React.JSX.Element {
         {varietySuggestions.length > 0 ? (
           <>
             <ThemedDropdown
-              items={[
-                { label: 'Select variety (optional)', value: '' },
-                ...varietySuggestions.map((s) => ({ label: s, value: s })),
-                { label: 'Other (enter manually)', value: '__custom__' },
-              ]}
-              selectedValue={customVarietyMode ? '__custom__' : variety}
+              items={varietyItems}
+              selectedValue={customVarietyMode ? CUSTOM_VARIETY_VALUE : variety}
               onValueChange={handleVarietyDropdownChange}
               label="Variety"
               placeholder="Variety"

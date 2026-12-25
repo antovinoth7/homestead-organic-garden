@@ -1,8 +1,11 @@
 import {
   addDaysToDateKey,
+  addMonthsToDateKey,
   calendarDaysBetweenKeys,
+  calendarMonthsBetweenKeys,
   farmDateKey,
   farmDateTimeFromKey,
+  formatFarmDueDate,
 } from '@/utils/farmDate';
 
 describe('farmDate', () => {
@@ -19,6 +22,33 @@ describe('farmDate', () => {
     expect(addDaysToDateKey('2026-12-31', 1)).toBe('2027-01-01');
     expect(addDaysToDateKey('2028-02-28', 1)).toBe('2028-02-29');
     expect(calendarDaysBetweenKeys('2026-12-31', '2027-01-02')).toBe(2);
+  });
+
+  it('adds calendar months, ending on the last day of a shorter one', () => {
+    expect(addMonthsToDateKey('2024-12-25', 24)).toBe('2026-12-25');
+    expect(addMonthsToDateKey('2026-12-25', 1)).toBe('2027-01-25');
+    expect(addMonthsToDateKey('2027-01-31', 1)).toBe('2027-02-28');
+    expect(addMonthsToDateKey('2028-02-29', 12)).toBe('2029-02-28');
+    expect(addMonthsToDateKey('2027-01-15', -1)).toBe('2026-12-15');
+    expect(addMonthsToDateKey('not-a-date', 1)).toBeNull();
+  });
+
+  it('counts whole calendar months, turning over on the day itself', () => {
+    expect(calendarMonthsBetweenKeys('2024-12-25', '2026-12-24')).toBe(23);
+    expect(calendarMonthsBetweenKeys('2024-12-25', '2026-12-25')).toBe(24);
+    expect(calendarMonthsBetweenKeys('2027-01-31', '2027-02-27')).toBe(0);
+    expect(calendarMonthsBetweenKeys('2027-01-31', '2027-02-28')).toBe(1);
+    expect(calendarMonthsBetweenKeys('2026-12-25', '2026-12-24')).toBe(-1);
+    expect(calendarMonthsBetweenKeys('', '2026-12-25')).toBeNull();
+  });
+
+  it('names the year of a due date only when it is not this one', () => {
+    const now = new Date('2026-12-25T06:30:00.000Z');
+    const options = { month: 'short', day: 'numeric' } as const;
+    expect(formatFarmDueDate('2026-12-31T12:30:00.000Z', options, now)).toBe('31 Dec');
+    expect(formatFarmDueDate('2031-12-26T12:30:00.000Z', options, now)).toBe('26 Dec 2031');
+    // 31 December in UTC, but already the new year on the farm.
+    expect(formatFarmDueDate('2026-12-31T20:00:00.000Z', options, now)).toBe('1 Jan 2027');
   });
 
   it('rejects malformed date keys', () => {

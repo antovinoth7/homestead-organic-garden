@@ -526,6 +526,8 @@ export const BORER_LARVAE_PESTS: PestEntry[] = [
     plantsAffected: ['Drumstick', 'Castor'],
   },
   {
+    // TNAU organic package, coconut: agritech.tnau.ac.in/org_farm/pdf/Horticulture5_231009_094153.pdf
+    // Release rate and month: TNAU crop protection, crop_prot_crop_insect_oil_coconut_4.html
     id: 'black_headed_caterpillar',
     name: 'Black-Headed Caterpillar',
     tamilName: 'கருந்தலை புழு',
@@ -533,12 +535,12 @@ export const BORER_LARVAE_PESTS: PestEntry[] = [
     category: 'borers_larvae',
     emoji: '🐛',
     identification:
-      'Caterpillar with distinct black head, feeds on coconut leaflets. Creates silk galleries on frond undersides.',
+      'Caterpillar with a black head that hides in tunnels of silk and droppings under the leaflets. Dry patches appear on the lower fronds first.',
     damageDescription:
-      'Scrapes leaf tissue causing drying and browning of fronds. Severe infestations give coconut palm a scorched appearance, reducing yield.',
+      'Eats the green layer under the leaflets, so fronds dry up. In a bad attack the whole tree looks scorched. Worst from January to May.',
     organicPrevention: [
-      'Maintain palm health',
-      'Release parasitoids preventively in endemic areas',
+      'Cut and burn the first affected leaves as summer starts',
+      'Look under the lower fronds from January',
     ],
     organicTreatments: [
       {
@@ -546,11 +548,32 @@ export const BORER_LARVAE_PESTS: PestEntry[] = [
         method: 'biocontrol',
         effort: 'advanced',
         howToApply:
-          'Source Goniozus nephantidis parasitoid wasp cards from biocontrol laboratories. Attach 1 card per 5 affected fronds, placing near silk galleries on the frond undersides.',
-        frequency: 'Two releases 2 weeks apart per season',
-        timing: 'Morning when temperature is 25–30°C',
+          'Release 3,000 wasps a hectare, about 17 per tree, when the caterpillars are small to half grown. Let them out under the tree, not in the crown.',
+        frequency: 'Repeat while live caterpillars are found',
+        timing: 'From January',
         safetyNotes:
-          'Avoid all pesticides for 4 weeks around the release period. Parasitoid release works best as a preventive measure in areas with endemic infestation history.',
+          'Wait three weeks after any insecticide spray. Get the wasps from a TNAU or government biocontrol lab.',
+      },
+      {
+        name: 'Neem seed kernel spray',
+        method: 'spray',
+        effort: 'moderate',
+        howToApply:
+          'Mix the extract of 2 kg of neem seed kernels and 200 g of soap in 200 litres of water. Spray the underside of the fronds, then release the wasps.',
+        frequency: 'Once, before the wasps are released',
+        timing: 'As soon as silk tunnels are seen',
+        safetyNotes: 'Wear eye protection when you spray upwards.',
+      },
+      {
+        name: 'Remove and burn affected leaves',
+        method: 'manual',
+        effort: 'easy',
+        howToApply:
+          'Cut the first affected outer fronds and burn them with the caterpillars inside.',
+        frequency: 'Once, at the start of the attack',
+        timing: 'As summer starts',
+        safetyNotes:
+          'Leave a 120 cm stalk to keep red palm weevil out. Do not strip the tree of its healthy fronds.',
       },
       {
         name: 'Bt spray on fronds',
@@ -561,18 +584,7 @@ export const BORER_LARVAE_PESTS: PestEntry[] = [
         frequency: 'Every 7 days for 3–4 applications during active infestation',
         timing: 'Morning',
         safetyNotes:
-          'Spray must penetrate the silk galleries to reach larvae inside. Wear protective gear when working at height near palms.',
-      },
-      {
-        name: 'Remove and burn affected leaves',
-        method: 'manual',
-        effort: 'easy',
-        howToApply:
-          'Cut severely infested fronds and leaflets at the base. Remove silk galleries with larvae inside. Burn all removed material immediately.',
-        frequency: 'As soon as infestation is identified; do not delay',
-        timing: 'Any time',
-        safetyNotes:
-          'Do NOT compost infested fronds — larvae can survive. Burning removes both larvae and silk structures.',
+          'Spray must penetrate the silk galleries to reach larvae inside. Wear protective gear when working at height near trees.',
       },
     ],
     seasonalRisk: { summer: 'high', sw_monsoon: 'moderate' },

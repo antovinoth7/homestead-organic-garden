@@ -9,6 +9,8 @@ import { useUserCareProfiles } from '@/hooks/useUserCareProfiles';
 interface Props {
   plantType: string;
   plantVariety: string;
+  /** The plant's own variety, e.g. "Chowghat Orange Dwarf". */
+  cultivar?: string | null;
 }
 
 /**
@@ -25,6 +27,7 @@ interface Props {
 export function PlantDetailGuideSection({
   plantType,
   plantVariety,
+  cultivar,
 }: Props): React.JSX.Element {
   const theme = useTheme();
   const styles = useMemo(() => createStyles(theme), [theme]);
@@ -36,6 +39,7 @@ export function PlantDetailGuideSection({
         theme={theme}
         plantType={plantType}
         plantVariety={plantVariety}
+        cultivar={cultivar}
         plantCareProfiles={careProfiles}
       />
 

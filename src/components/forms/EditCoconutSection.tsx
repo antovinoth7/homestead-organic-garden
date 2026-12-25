@@ -4,8 +4,10 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { PlantFormStateReturn, sanitizeNumberText } from '../../hooks/usePlantFormState';
 import { createStyles } from '../../styles/plantFormStyles';
+import FieldErrorText from '@/components/FieldErrorText';
 import { FormSectionCard } from './FormSectionCard';
 import { toLocalDateString, formatDateDisplay } from '../../utils/dateHelpers';
+import { COCONUT_HARVEST_INTERVAL_DAYS, COCONUT_MIN_HEALTHY_FRONDS } from '@/utils/coconutCare';
 
 interface Props {
   formState: PlantFormStateReturn;
@@ -15,7 +17,10 @@ export function EditCoconutSection({ formState }: Props): React.JSX.Element | nu
   const {
     theme,
     plantType,
-    coconutAgeInfo,
+    showValidationErrors,
+    validationErrors,
+    harvestFrequency,
+    setHarvestFrequency,
     coconutFrondsCount,
     setCoconutFrondsCount,
     nutsPerMonth,
@@ -38,8 +43,15 @@ export function EditCoconutSection({ formState }: Props): React.JSX.Element | nu
 
   if (plantType !== 'coconut_tree') return null;
 
+  const [harvestError] = showValidationErrors ? validationErrors.coconut : [];
+
   return (
-    <FormSectionCard title="Coconut Tracking" icon="analytics-outline" optional>
+    <FormSectionCard
+      title="Coconut Tracking"
+      icon="analytics-outline"
+      optional
+      hasError={!!harvestError}
+    >
       <Text style={styles.fieldGroupLabel}>Tree Metrics</Text>
       <View style={styles.statCardsRow}>
         {[
@@ -63,7 +75,7 @@ export function EditCoconutSection({ formState }: Props): React.JSX.Element | nu
             icon: 'flower',
             bg: theme.warningLight,
             color: theme.warning,
-            label: 'Spathes',
+            label: 'Bunches/mo',
             value: spatheCount,
             setter: setSpatheCount,
           },
@@ -88,7 +100,8 @@ export function EditCoconutSection({ formState }: Props): React.JSX.Element | nu
         ))}
       </View>
       <Text style={styles.helperText}>
-        Fronds: 30–35 is healthy. Spathes: 1–2/month for bearing trees.
+        A healthy, bearing tall coconut tree has more than {COCONUT_MIN_HEALTHY_FRONDS} open fronds
+        and opens about one flower bunch a month.
       </Text>
 
       <View style={styles.fieldGroupDivider} />
@@ -122,9 +135,33 @@ export function EditCoconutSection({ formState }: Props): React.JSX.Element | nu
           }}
         />
       )}
-      {coconutAgeInfo && coconutAgeInfo.harvestFrequencyDays > 0 && (
+      <View style={styles.frequencyRow}>
+        <View style={styles.frequencyCard}>
+          <View style={styles.frequencyIconWrap}>
+            <Ionicons name="repeat" size={18} color={theme.primary} />
+          </View>
+          <Text style={styles.frequencyCardLabel}>Harvest every</Text>
+          <View style={styles.frequencyInputWrap}>
+            <TextInput
+              style={styles.frequencyInput}
+              value={harvestFrequency}
+              onChangeText={(text) => setHarvestFrequency(sanitizeNumberText(text))}
+              keyboardType="numeric"
+              placeholder={String(COCONUT_HARVEST_INTERVAL_DAYS)}
+              placeholderTextColor={theme.inputPlaceholder}
+              maxLength={3}
+              accessibilityLabel="Days between harvests"
+            />
+          </View>
+          <Text style={styles.frequencyUnit}>days</Text>
+        </View>
+      </View>
+      {harvestError ? (
+        <FieldErrorText message={harvestError} />
+      ) : (
         <Text style={styles.helperText}>
-          Suggested harvest cycle: every {coconutAgeInfo.harvestFrequencyDays} days for this stage.
+          Nuts are usually harvested every 30–45 days. Leave empty to be reminded every{' '}
+          {COCONUT_HARVEST_INTERVAL_DAYS} days once the tree bears.
         </Text>
       )}
 
@@ -151,7 +188,8 @@ export function EditCoconutSection({ formState }: Props): React.JSX.Element | nu
         </View>
       </View>
       <Text style={styles.helperText}>
-        High count (&gt;10) may indicate Red Palm Weevil, water stress, or boron deficiency.
+        Some button fall is normal. If more nuts fall than usual, check them for mite scars, gum,
+        rot or rat holes, then check water and manure.
       </Text>
       <View style={styles.dateCard}>
         <TouchableOpacity

@@ -5,6 +5,7 @@ import { growingSeasonLabel } from '@/utils/plantLabels';
 import { isStatedHarvestRange } from '@/utils/growSpecFormat';
 import { createEnrichedSectionStyles } from '@/styles/enrichedSectionStyles';
 import { getPlantCareProfile } from '@/utils/plantCareDefaults';
+import { coconutYearsToFirstHarvest, resolveCoconutPalm } from '@/utils/coconutCare';
 import { DetailCard } from '@/components/plantDetail/DetailCard';
 import type { NumericRange, PlantType, PlantCareProfiles } from '@/types/database.types';
 import type { Theme } from '@/theme/colors';
@@ -13,6 +14,8 @@ interface Props {
   theme: Theme;
   plantType: string;
   plantVariety: string;
+  /** The plant's own variety. Only coconut's bearing age depends on it. */
+  cultivar?: string | null;
   plantCareProfiles: Partial<PlantCareProfiles>;
 }
 
@@ -26,6 +29,17 @@ function formatNumber(value: number | undefined, unit: string): string | null {
   return `${value} ${unit}`;
 }
 
+/** A dwarf palm bears years before the tall one the profile describes. */
+function firstHarvestYears(
+  plantType: string,
+  cultivar: string | null | undefined,
+  profileYears: number | undefined
+): number | undefined {
+  if (plantType !== 'coconut_tree') return profileYears;
+  const palm = resolveCoconutPalm(cultivar);
+  return palm.assumed ? profileYears : coconutYearsToFirstHarvest(palm);
+}
+
 interface StatItem {
   icon: React.ComponentProps<typeof Ionicons>['name'];
   label: string;
@@ -36,6 +50,7 @@ export function DetailQuickInfoSection({
   theme,
   plantType,
   plantVariety,
+  cultivar,
   plantCareProfiles,
 }: Props): React.JSX.Element | null {
   const enrichedStyles = useMemo(() => createEnrichedSectionStyles(theme), [theme]);
@@ -65,11 +80,12 @@ export function DetailQuickInfoSection({
   if (harvestDays)
     stats.push({ icon: 'timer-outline', label: 'Days to Harvest', value: harvestDays });
 
-  if (profile.yearsToFirstHarvest != null) {
+  const bearingYears = firstHarvestYears(plantType, cultivar, profile.yearsToFirstHarvest);
+  if (bearingYears != null) {
     stats.push({
       icon: 'hourglass-outline',
       label: 'Years to First Harvest',
-      value: `${profile.yearsToFirstHarvest} years`,
+      value: `${bearingYears} years`,
     });
   }
 

@@ -1,6 +1,25 @@
-import { isRecurringTaskActive } from '@/utils/recurringTaskStatus';
+import { isRecurringTaskActive, recurringTaskFrequencyLabel } from '@/utils/recurringTaskStatus';
 import { makePlant } from '../fixtures/plant.fixtures';
 import { makeTaskTemplate } from '../fixtures/task.fixtures';
+
+describe('recurringTaskFrequencyLabel', () => {
+  const NOW = new Date('2026-12-25T06:30:00.000Z');
+  const label = (task_type: 'harvest' | 'water', next_due_at: string): string =>
+    recurringTaskFrequencyLabel(
+      makeTaskTemplate({ task_type, frequency_days: 45, next_due_at }),
+      NOW
+    );
+
+  it('says when a harvest cycle years away begins', () => {
+    expect(label('harvest', '2031-12-26T12:30:00.000Z')).toBe('Every 45 days, from Dec 2031');
+  });
+
+  it('states only the interval once the first round is within a cycle', () => {
+    expect(label('harvest', '2027-02-08T12:30:00.000Z')).toBe('Every 45 days');
+    expect(label('harvest', '2026-12-01T12:30:00.000Z')).toBe('Every 45 days');
+    expect(label('water', '2031-12-26T12:30:00.000Z')).toBe('Every 45 days');
+  });
+});
 
 describe('isRecurringTaskActive', () => {
   it('is active when the template is enabled and the plant toggle is on', () => {

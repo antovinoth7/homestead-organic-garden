@@ -206,9 +206,7 @@ export function EditCareScheduleSection({ formState }: Props): React.JSX.Element
           <View style={editStyles.flexOne}>
             <Text style={editStyles.adjustScheduleHeaderText}>Adjust schedule</Text>
             <Text style={editStyles.adjustScheduleHint}>
-              {['fruit_tree', 'shrub', 'herb'].includes(plantType)
-                ? 'Watering, feeding & pruning'
-                : 'Watering & feeding'}
+              Watering, feeding & pruning
             </Text>
           </View>
           <Ionicons

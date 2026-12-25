@@ -76,11 +76,18 @@ const applyHarvestSideEffects = async (entry: JournalEntry): Promise<void> => {
   }
 
   try {
-    const { getTaskTemplates, markTaskDone } = await import('./tasks');
+    const { getTaskTemplates, markTaskDone, syncCareTasksForPlant } = await import('./tasks');
     const templates = await getTaskTemplates();
     for (const task of selectDueHarvestTasks(templates, plantId, entry.created_at)) {
       await markTaskDone(task, 'Logged from harvest journal entry');
     }
+
+    // A palm's next round counts from its last harvest, so its task moves even
+    // when it was not due: the first nuts may come years before the date the
+    // task was waiting for.
+    const { getPlant } = await import('./plants');
+    const plant = await getPlant(plantId);
+    if (plant?.plant_type === 'coconut_tree') await syncCareTasksForPlant(plant, 'harvest');
   } catch (error) {
     logger.warn('Failed to advance harvest task after harvest entry', error as Error);
   }

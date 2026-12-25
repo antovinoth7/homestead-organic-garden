@@ -83,6 +83,17 @@ export const OTHER_PESTS: PestEntry[] = [
     ],
     organicTreatments: [
       {
+        // TNAU crop protection, coconut: neem oil 5% on the trunk "upto 2 m height"
+        name: 'Neem oil on the trunk',
+        method: 'manual',
+        effort: 'easy',
+        howToApply:
+          'Mix 50 ml of neem oil and a little liquid soap in 1 litre of water. Brush off the mud tubes, then swab the trunk from the base up to 2 m.',
+        frequency: 'Repeat when new mud tubes appear',
+        timing: 'In dry weather',
+        safetyNotes: 'Destroy termite mounds near the tree as well, or they will return.',
+      },
+      {
         name: 'Neem cake soil application',
         method: 'soil',
         effort: 'easy',
@@ -108,6 +119,45 @@ export const OTHER_PESTS: PestEntry[] = [
     ],
     seasonalRisk: { summer: 'high', cool_dry: 'moderate' },
     plantsAffected: ['Timber trees', 'Coconut', 'Fruit trees'],
+  },
+  {
+    // TNAU organic package, coconut: agritech.tnau.ac.in/org_farm/pdf/Horticulture5_231009_094153.pdf
+    id: 'rats',
+    name: 'Rats',
+    scientificName: 'Rattus rattus',
+    category: 'other',
+    emoji: '🐀',
+    identification:
+      'Neat round holes gnawed in tender nuts, near the stalk. Holed nuts lie at the foot of the tree.',
+    damageDescription:
+      'Rats climb the tree and feed on tender nuts, which then fall. They nest in crowded, dirty crowns.',
+    organicPrevention: [
+      'Clean the crown and clear husks and rubbish around the tree',
+      'Keep fronds of neighbouring trees from touching this one',
+    ],
+    organicTreatments: [
+      {
+        name: 'Tin barrier on the trunk',
+        method: 'manual',
+        effort: 'moderate',
+        howToApply:
+          'Wrap a smooth sheet of tin around the trunk, above the height a rat can jump, so it cannot grip and climb.',
+        frequency: 'Once; check it every few months',
+        timing: 'Before the tree carries tender nuts',
+        safetyNotes:
+          'Tie it on. Do not nail it, because nail holes let in red palm weevil. The barrier fails if fronds touch another tree.',
+      },
+      {
+        name: 'Gypsum and sugar bait',
+        method: 'trap',
+        effort: 'easy',
+        howToApply: 'Mix dry gypsum with sugar and leave small heaps in dry places where rats run.',
+        frequency: 'Top up while it is being eaten',
+        timing: 'In dry weather, in the evening',
+        safetyNotes: 'Keep it away from children, hens and pets. Burn or bury dead rats.',
+      },
+    ],
+    plantsAffected: ['Coconut'],
   },
   {
     id: 'fruit_fly',

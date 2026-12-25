@@ -4,10 +4,10 @@ import {
   computeAnnualCycleStage,
   getEffectiveGrowthStage,
   getValidStagesForPlant,
-  COCONUT_STAGE_DURATIONS,
   STAGE_ORDER,
 } from '../../utils/plantHelpers';
 import type { StageResolvable } from '../../utils/plantHelpers';
+import { getCoconutStageDurations } from '../../utils/coconutCare';
 import { DEFAULT_PROFILES_BY_TYPE } from '../../utils/plantCareDefaults/typeDefaults';
 import type {
   GrowthStageDurations,
@@ -235,7 +235,7 @@ describe('getEffectiveGrowthStage', () => {
       ...basePlant,
       plant_type: 'coconut_tree',
       plant_variety: 'East Coast Tall',
-      planting_date: plantingDateDaysAgo(Math.round(365.25 * 4.5)), // 4.5 years → flowering
+      planting_date: plantingDateDaysAgo(Math.round(365.25 * 6.5)), // a tall palm flowers at 6–7
     };
     const result = getEffectiveGrowthStage(coconutPlant, null);
     expect(result.source).toBe('coconut');
@@ -245,18 +245,23 @@ describe('getEffectiveGrowthStage', () => {
   });
 
   it('maps coconut ages to the expected stages', () => {
-    const stageAt = (years: number): string => {
+    const stageAt = (years: number, variety: string | null = null): string => {
       const plant: Plant = {
         ...basePlant,
         plant_type: 'coconut_tree',
+        variety,
         planting_date: plantingDateDaysAgo(Math.round(365.25 * years)),
       };
       return getEffectiveGrowthStage(plant, null).stage;
     };
     expect(stageAt(2)).toBe('vegetative');
-    expect(stageAt(4.5)).toBe('flowering');
+    expect(stageAt(4.5)).toBe('vegetative');
+    expect(stageAt(6.5)).toBe('flowering');
     expect(stageAt(10)).toBe('fruiting');
     expect(stageAt(25)).toBe('mature');
+    // The variety sets the pace: a dwarf is already bearing while a tall palm grows.
+    expect(stageAt(4.5, 'Chowghat Orange Dwarf')).toBe('fruiting');
+    expect(stageAt(4.5, 'West Coast Tall')).toBe('vegetative');
   });
 
   it('reaches an annual-cycle stage for an unknown fruit-tree variety on the type default', () => {
@@ -310,7 +315,7 @@ describe('getValidStagesForPlant', () => {
       space_type: 'ground',
       location: 'Garden',
       created_at: '2026-01-01T00:00:00.000Z',
-    } as Plant);
+    }) as Plant;
 
   const profileWith = (
     growthStageDurations?: GrowthStageDurations,
@@ -319,7 +324,7 @@ describe('getValidStagesForPlant', () => {
     ({
       growthStageDurations,
       annualCycleDurations,
-    } as PlantCareProfile);
+    }) as PlantCareProfile;
 
   it('excludes stages a vegetable can never be in', () => {
     const stages = getValidStagesForPlant(
@@ -358,11 +363,13 @@ describe('getValidStagesForPlant', () => {
   });
 });
 
-describe('COCONUT_STAGE_DURATIONS', () => {
-  it('covers the coconut lifecycle stages in order', () => {
-    const stages = STAGE_ORDER.filter(
-      (s) => COCONUT_STAGE_DURATIONS[s] !== undefined && COCONUT_STAGE_DURATIONS[s]! > 0
-    );
-    expect(stages).toEqual(['seedling', 'vegetative', 'flowering', 'fruiting', 'mature']);
-  });
+describe('getCoconutStageDurations', () => {
+  it.each([null, 'West Coast Tall', 'Chowghat Green Dwarf', 'VHC 1'])(
+    'covers the coconut lifecycle stages in order for %s',
+    (variety) => {
+      const durations = getCoconutStageDurations(variety);
+      const stages = STAGE_ORDER.filter((s) => (durations[s] ?? 0) > 0);
+      expect(stages).toEqual(['seedling', 'vegetative', 'flowering', 'fruiting', 'mature']);
+    }
+  );
 });

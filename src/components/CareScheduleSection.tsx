@@ -5,7 +5,7 @@ import type { Theme } from '@/theme/colors';
 import type { Plant, TaskTemplate } from '@/types/database.types';
 import type { createStyles } from '@/styles/plantDetailStyles';
 import { formatTimestampDisplay } from '@/utils/dateHelpers';
-import { isRecurringTaskActive } from '@/utils/recurringTaskStatus';
+import { isRecurringTaskActive, recurringTaskFrequencyLabel } from '@/utils/recurringTaskStatus';
 import { PlantInfoRow } from '@/components/PlantInfoRow';
 import { DetailCard } from '@/components/plantDetail/DetailCard';
 
@@ -93,7 +93,7 @@ export function CareScheduleSection({ styles, theme, plant, tasks }: Props): Rea
                     {task.task_type.charAt(0).toUpperCase() +
                       task.task_type.slice(1).replace(/_/g, ' ')}
                   </Text>
-                  <Text style={styles.taskFrequency}>Every {task.frequency_days} days</Text>
+                  <Text style={styles.taskFrequency}>{recurringTaskFrequencyLabel(task)}</Text>
                 </View>
                 <Text style={[styles.taskStatus, !active && styles.taskDisabled]}>
                   {active ? 'Active' : 'Inactive'}

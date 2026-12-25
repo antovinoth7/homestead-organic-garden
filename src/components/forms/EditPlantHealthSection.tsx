@@ -89,6 +89,7 @@ export function EditPlantHealthSection({ formState }: Props): React.JSX.Element 
     theme,
     plantType,
     plantVariety,
+    variety,
     plantingDate,
     healthStatus,
     setHealthStatus,
@@ -110,11 +111,12 @@ export function EditPlantHealthSection({ formState }: Props): React.JSX.Element 
   const stageInput: StageResolvable = useMemo(
     () => ({
       plant_type: plantType,
+      variety: variety || null,
       planting_date: plantingDate || null,
       growth_stage: growthStage,
       growth_stage_pinned: pinnedStage,
     }),
-    [plantType, plantingDate, growthStage, pinnedStage]
+    [plantType, variety, plantingDate, growthStage, pinnedStage]
   );
 
   const effectiveStage = useMemo(

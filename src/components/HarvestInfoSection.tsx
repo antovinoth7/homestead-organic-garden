@@ -2,6 +2,7 @@ import React from 'react';
 import type { Theme } from '@/theme/colors';
 import type { Plant } from '@/types/database.types';
 import type { createStyles } from '@/styles/plantDetailStyles';
+import { firstCoconutHarvestDueKey } from '@/utils/coconutCare';
 import { formatDateDisplay } from '@/utils/dateHelpers';
 import { DetailCard } from '@/components/plantDetail/DetailCard';
 import { PlantInfoRow } from '@/components/PlantInfoRow';
@@ -22,9 +23,14 @@ export function HarvestInfoSection({
   plant,
   computedHarvestDate,
 }: Props): React.JSX.Element | null {
-  if (!plant.harvest_season && !plant.expected_harvest_date && !computedHarvestDate) {
-    return null;
-  }
+  // A palm's stored date can be years old, so its first harvest is worked out
+  // afresh. Once it bears, the harvest task carries the cycle and none shows.
+  const expectedDate =
+    plant.plant_type === 'coconut_tree'
+      ? firstCoconutHarvestDueKey(plant)
+      : plant.expected_harvest_date || computedHarvestDate;
+
+  if (!plant.harvest_season && !expectedDate) return null;
 
   return (
     <DetailCard title="Harvest" icon="nutrition-outline">
@@ -36,14 +42,12 @@ export function HarvestInfoSection({
           text={`Season: ${plant.harvest_season}`}
         />
       )}
-      {(plant.expected_harvest_date || computedHarvestDate) && (
+      {expectedDate && (
         <PlantInfoRow
           styles={styles}
           icon="hourglass"
           iconColor={theme.textSecondary}
-          text={`Expected: ${formatDateDisplay(
-            plant.expected_harvest_date || computedHarvestDate!
-          )}`}
+          text={`Expected: ${formatDateDisplay(expectedDate)}`}
         />
       )}
     </DetailCard>

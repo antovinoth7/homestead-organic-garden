@@ -162,6 +162,34 @@ export function calendarDaysBetweenKeys(earlierKey: string, laterKey: string): n
 }
 
 /**
+ * The same day of the month, `months` later. A day that month does not have
+ * becomes its last one: 31 January plus one month is 28 February.
+ */
+export function addMonthsToDateKey(key: string, months: number): string | null {
+  const parsed = parseDateKey(key);
+  if (!parsed || !Number.isFinite(months)) return null;
+  const monthCount = parsed.year * 12 + (parsed.month - 1) + Math.trunc(months);
+  const year = Math.floor(monthCount / 12);
+  const month = monthCount - year * 12;
+  const lastDay = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
+  return toKey(year, month + 1, Math.min(parsed.day, lastDay));
+}
+
+/**
+ * Whole calendar months from one farm date to another, negative when the second
+ * comes first. Ages count this way, not in average months of 30.44 days, which
+ * reach an anniversary up to a day late.
+ */
+export function calendarMonthsBetweenKeys(earlierKey: string, laterKey: string): number | null {
+  const earlier = parseDateKey(earlierKey);
+  const later = parseDateKey(laterKey);
+  if (!earlier || !later) return null;
+  const months = (later.year - earlier.year) * 12 + later.month - earlier.month;
+  const reachedKey = addMonthsToDateKey(earlierKey, months);
+  return reachedKey !== null && reachedKey > laterKey ? months - 1 : months;
+}
+
+/**
  * A farm-calendar date for display, e.g. "21 Aug". Same output as
  * `toLocaleDateString` with the farm time zone, through a cached formatter —
  * it runs once per Care Plan card render, where building a fresh
@@ -175,4 +203,17 @@ export function formatFarmDate(
   const date = value instanceof Date ? value : new Date(value);
   if (Number.isNaN(date.getTime())) return '';
   return formatDate(date, locale, { ...options, timeZone: FARM_TIME_ZONE });
+}
+
+/**
+ * {@link formatFarmDate}, with the year added when it is not this year's. A
+ * coconut palm's first harvest can be due years ahead, where "1 Dec" misleads.
+ */
+export function formatFarmDueDate(
+  value: Date | string | number,
+  options: Intl.DateTimeFormatOptions,
+  now: Date = new Date()
+): string {
+  const sameYear = farmDateKey(value)?.slice(0, 4) === farmDateKey(now)?.slice(0, 4);
+  return formatFarmDate(value, sameYear ? options : { ...options, year: 'numeric' });
 }

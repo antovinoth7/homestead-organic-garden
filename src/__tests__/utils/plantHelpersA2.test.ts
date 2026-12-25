@@ -7,6 +7,7 @@ import {
   getDefaultGroupedPests,
   getDefaultGroupedDiseases,
 } from '../../utils/plantHelpers';
+import { addDaysToDateKey, calendarDateKey } from '@/utils/farmDate';
 
 describe('plantHelpers A2 enrichment', () => {
   describe('calculateExpectedHarvestDate', () => {
@@ -24,9 +25,21 @@ describe('plantHelpers A2 enrichment', () => {
       expect(year).toBeGreaterThanOrEqual(2028);
     });
 
-    it('returns a harvest date for a coconut tree', () => {
-      const result = calculateExpectedHarvestDate('Coconut', '2024-01-01', 'coconut_tree');
-      expect(result).toBeTruthy();
+    it('returns the first-nuts date for a young coconut tree, by variety', () => {
+      const planted = calendarDateKey(new Date()) ?? '';
+      const tall = calculateExpectedHarvestDate('Coconut', planted, 'coconut_tree');
+      const dwarf = calculateExpectedHarvestDate(
+        'Coconut',
+        planted,
+        'coconut_tree',
+        'Chowghat Orange Dwarf'
+      );
+      expect(tall).toBe(addDaysToDateKey(planted, 2557)); // 7 years
+      expect(dwarf).toBe(addDaysToDateKey(planted, 1461)); // 4 years
+    });
+
+    it('returns nothing for a coconut tree old enough to bear', () => {
+      expect(calculateExpectedHarvestDate('Coconut', '2006-01-01', 'coconut_tree')).toBeNull();
     });
 
     it('returns null for unknown plant', () => {

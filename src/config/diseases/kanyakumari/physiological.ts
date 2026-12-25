@@ -3,54 +3,75 @@ import type { DiseaseEntry } from '@/types/database.types';
 export const PHYSIOLOGICAL_DISEASES: DiseaseEntry[] = [
   // ── Physiological ────────────────────────────────────────────────────────
   {
+    // TNAU organic package, coconut: agritech.tnau.ac.in/org_farm/pdf/Horticulture5_231009_094153.pdf
+    // Borax dose: TNAU, horti_pcrops_coconut_phy_dis_major.html
     id: 'nut_fall',
     name: 'Nut Fall',
     tamilName: 'தேங்காய் உதிர்வு',
     category: 'physiological',
     emoji: '🥥',
     identification:
-      'Premature dropping of developing coconut nuts at various stages. Buttons, tender nuts or mature nuts fall.',
+      'Buttons, tender nuts or half-grown nuts drop early. Some button fall is normal, because a tree cannot carry every nut it sets.',
     damageDescription:
-      'Direct yield loss. Can be caused by mite damage, nutrient deficiency (boron), water stress or hormonal imbalance.',
+      'Direct loss of yield. Causes include dry soil, standing water, poor manuring, low boron or potash, poor pollination, eriophyid mite, coreid bug and fruit rot.',
     organicPrevention: [
-      'Maintain adequate irrigation',
-      'Apply boron (borax) as foliar spray',
-      'Control eriophyid mite',
+      'Never let the basin dry out in summer or stand in water in the rains',
+      'Give the full yearly manure with 5 kg wood ash',
+      'Pick up fallen nuts and look for the cause under the cap',
     ],
     organicTreatments: [
       {
-        name: 'Borax spray during flowering',
-        method: 'spray',
+        name: 'Find the cause first',
+        method: 'manual',
         effort: 'easy',
         howToApply:
-          'Dissolve 10 g borax (sodium tetraborate) in 1 L warm water, then dilute to 10 L. Spray on flower spathe and developing buttons at the early nut stage (button stage).',
-        frequency:
-          'Twice per year — at spathe emergence and again at early button stage (3–4 months after spathe)',
-        timing: 'Morning when spathe is open and accessible to the spray',
-        safetyNotes:
-          'Boron deficiency is a major cause of premature nut fall in this region — this is a nutritional correction, not a pesticide. Do not exceed the recommended dose — excessive boron is toxic to palms.',
+          'Look at the fallen nuts. A pale or brown triangle below the cap means mites, gum and cracks mean coreid bug, a rotten stalk end means fruit rot, and a gnawed hole means rats.',
+        frequency: 'Each time you see more nuts fall than usual',
+        timing: 'Any time',
+        safetyNotes: 'If the nuts have no marks, check watering, drainage and manure.',
       },
       {
-        name: 'Maintain nutrition',
+        name: 'Steady water and drainage',
         method: 'cultural',
         effort: 'easy',
         howToApply:
-          'Apply balanced organic nutrition per palm per year: 5 kg wood ash (potassium), 3 kg bone meal (phosphorus), 5 kg neem cake (nitrogen). Split into 2 applications. Incorporate at drip zone and water thoroughly.',
-        frequency: 'Twice per year — pre-monsoon (May) and post-NE Monsoon (January)',
-        timing: 'Apply before rain so nutrients incorporate naturally into soil',
+          'Water the basin at the usual interval through the dry months and mulch it. Open the drains before the rains.',
+        frequency: 'All through the dry season',
+        timing: 'Start before the soil dries out',
+        safetyNotes: 'Once you start summer watering, keep it up. A sudden stop makes nuts fall.',
+      },
+      {
+        name: 'Yearly manure',
+        method: 'soil',
+        effort: 'moderate',
+        howToApply:
+          'Give each bearing tree 50 kg of farmyard manure and 5 kg of wood ash a year, spread in the basin and covered with soil.',
+        frequency: 'In 2 splits if rainfed or 3–4 if irrigated',
+        timing: 'When the soil is moist',
         safetyNotes:
-          'Potassium deficiency is a leading cause of nut fall in Kanyakumari coconut areas — wood ash is the most accessible organic potassium source. Adequate potassium improves nut retention significantly.',
+          'Wood ash supplies potash. Do not mix it with fresh manure, as nitrogen is lost.',
+      },
+      {
+        name: 'Borax in the basin',
+        method: 'soil',
+        effort: 'easy',
+        howToApply:
+          'Mix 50 g of borax with sand or manure, spread it in the basin of a bearing tree and water.',
+        frequency: 'Once a year, only if boron is low',
+        timing: 'When the soil is moist',
+        safetyNotes:
+          'Too much boron harms the tree. Signs of low boron are crinkled or hooked leaflets and fronds that fail to open.',
       },
       {
         name: 'Pest control for mites',
         method: 'cultural',
         effort: 'moderate',
         howToApply:
-          'Apply neem oil (5 ml/L) + wettable sulfur (3 g/L) on developing nut bunches targeting the perianth area where eriophyid mites feed. Refer to the Eriophyid Mite entry in the Pests section for the full treatment protocol.',
-        frequency: 'Monthly during dry season (March–May) when mite populations peak',
-        timing: 'Morning or evening',
+          'If the marks show mites, follow the Eriophyid Mite entry in the Pests section.',
+        frequency: 'Three rounds a year',
+        timing: 'March–April, August–September and December–January',
         safetyNotes:
-          'Eriophyid mite damage to the perianth directly triggers button shedding — mite control is essential alongside nutritional management for premature nut fall. Do NOT apply sulfur and oil simultaneously.',
+          'Use either neem oil or sulphur. Never mix them or spray one within 2 weeks of the other.',
       },
     ],
     seasonalRisk: { summer: 'high' },

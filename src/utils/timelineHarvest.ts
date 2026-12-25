@@ -6,9 +6,9 @@ import { getPlantCareProfile } from '@/utils/plantCareDefaults';
 // of the component so it can be unit-tested without React Native.
 
 // Tree-like plant types where the annual sow→harvest model does not apply:
-// they take years to first harvest and their catalog `daysToHarvest` is a
-// recurring picking interval (e.g. coconut 60–90 days between nut harvests),
-// not a sow-to-harvest duration. These render as a continuous "established" bar.
+// they take years to first harvest and their catalog `daysToHarvest` counts from
+// flowering (e.g. a coconut ripens in 330–365 days), not from sowing. These
+// render as a continuous "established" bar.
 const TREE_LIKE_TYPES = new Set<PlantType>(['fruit_tree', 'timber_tree', 'coconut_tree']);
 
 export interface HarvestRange {

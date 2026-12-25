@@ -179,7 +179,10 @@ export function computeHarvestsReady(
   const items: HarvestReadyItem[] = [];
   for (const plant of plants) {
     const scheduled = scheduledByPlant.get(plant.id);
-    const rawDate = scheduled?.next_due_at ?? plant.expected_harvest_date;
+    // A palm's stored date is its first harvest, years past on an old palm, so
+    // only its task can say a harvest is due.
+    const farmerDate = plant.plant_type === 'coconut_tree' ? null : plant.expected_harvest_date;
+    const rawDate = scheduled?.next_due_at ?? farmerDate;
     const source = scheduled ? 'scheduled_task' : 'farmer_date';
     if (!rawDate) continue;
 

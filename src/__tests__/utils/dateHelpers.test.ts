@@ -46,6 +46,20 @@ describe('dateHelpers', () => {
       expect(getYearsOld(dateStr)).toBe(0);
     });
 
+    // 365.25-day years reached most birthdays a day late.
+    it('turns a year older on the anniversary itself', () => {
+      jest.useFakeTimers({ now: new Date('2026-12-25T01:00:00.000Z') });
+      try {
+        expect(getYearsOld('2024-12-25')).toBe(2);
+        expect(getYearsOld('2024-12-26')).toBe(1);
+        expect(getYearsOld('2025-12-25')).toBe(1);
+        expect(getYearsOld('2026-12-25')).toBe(0);
+        expect(getYearsOld('2026-12-26')).toBeNull();
+      } finally {
+        jest.useRealTimers();
+      }
+    });
+
     it('returns positive years for an old date', () => {
       const result = getYearsOld('2020-01-01');
       expect(result).toBeGreaterThanOrEqual(6);

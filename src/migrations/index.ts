@@ -23,10 +23,11 @@ import { renameGrowingSeasons } from './015_rename_growing_seasons';
 import { mergeCashewNut } from './016_merge_cashew_nut';
 import { mergeDuplicateRows } from './017_merge_duplicate_rows';
 import { adoptNewCatalogRows } from './018_adopt_new_catalog_rows';
+import { correctCoconutCare } from './019_correct_coconut_care';
 
 const SETTINGS_COLLECTION = 'user_settings';
 
-export const LATEST_SCHEMA_VERSION = 18;
+export const LATEST_SCHEMA_VERSION = 19;
 
 const migrations: Migration[] = [
   { version: 1, name: 'backfill_district', run: backfillDistrict },
@@ -53,6 +54,7 @@ const migrations: Migration[] = [
   { version: 16, name: 'merge_cashew_nut', run: mergeCashewNut },
   { version: 17, name: 'merge_duplicate_rows', run: mergeDuplicateRows },
   { version: 18, name: 'adopt_new_catalog_rows', run: adoptNewCatalogRows },
+  { version: 19, name: 'correct_coconut_care', run: correctCoconutCare },
 ];
 
 export async function getSchemaVersion(userId: string): Promise<number> {

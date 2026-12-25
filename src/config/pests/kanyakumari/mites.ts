@@ -130,117 +130,70 @@ export const MITE_PESTS: PestEntry[] = [
     plantsAffected: ['Tapioca', 'Brinjal', 'Tomato'],
   },
   {
+    // TNAU organic package, coconut: agritech.tnau.ac.in/org_farm/pdf/Horticulture5_231009_094153.pdf
+    // Neem and garlic recipe: TNAU crop protection, crop_prot_crop_insect_oil_coconut_2.html
     id: 'eriophyid_mite',
     name: 'Eriophyid Mite',
-    tamilName: 'எரியோபிட் சிறு பூச்சி',
+    aliases: ['Coconut Mite'],
+    tamilName: 'ஈரீயோஃபைட் சிலந்தி',
+    scientificName: 'Aceria guerreronis',
     category: 'mites',
     emoji: '🕷️',
     identification:
-      'Microscopic elongated mites found on coconut perianth. Invisible to the naked eye. Diagnosed by nut scarring.',
+      'Mites too small to see, living under the cap of young nuts. The first sign is a pale yellow triangle below the cap on buttons 2–3 months old.',
     damageDescription:
-      'Scarring and browning of coconut husk, reduced copra quality, button shedding. Causes coconut eriophyid mite disease.',
+      'The patches turn brown, then the husk cracks into dark scars. Nuts stay small and misshapen, and many buttons fall.',
     organicPrevention: [
-      'Maintain palm nutrition (especially boron)',
-      'Remove and destroy heavily infested nuts',
+      'Collect and destroy all fallen buttons',
+      'Give 50 kg farmyard manure and 5 kg neem cake per tree each year',
+      'Keep the tree watered through the dry months',
     ],
     organicTreatments: [
       {
         name: 'Neem oil + garlic spray',
         method: 'spray',
-        effort: 'easy',
+        effort: 'moderate',
         howToApply:
-          'Mix 5 ml neem oil + 5 garlic cloves (finely ground) + 1 ml liquid soap per litre water. Filter well through fine cloth. Spray on developing nuts and crown area.',
-        frequency: 'Monthly during dry season (March–May)',
-        timing: 'Morning or evening',
-        safetyNotes:
-          'Coconut mites are located deep in the perianth area — use a knapsack sprayer with a long lance for better crown penetration. Wear protective clothing.',
-      },
-      {
-        name: 'Wettable sulfur',
-        method: 'spray',
-        effort: 'easy',
-        howToApply:
-          'Dissolve 3 g wettable sulfur per litre water. Spray on developing nut bunches focusing on perianth (base of nut).',
-        frequency: 'Every 15–20 days during dry summer months',
-        timing: 'Morning only. Do not spray above 32°C.',
-        safetyNotes:
-          'Do not apply within 2 weeks of oil sprays. Wear gloves and mask. Sulfur is most effective when temperature is between 20–28°C.',
+          'For 10 litres: crush and strain 200 g of garlic, add 200 ml of neem oil and 50 g of dissolved bar soap, and make up with water. Spray the 2nd to 7th bunches from the top, wetting the cap of each young nut. A hand sprayer needs 500–750 ml per tree.',
+        frequency: 'Three rounds a year: March–April, August–September and December–January',
+        timing: 'In dry weather; skip bunches that are still being pollinated',
+        safetyNotes: 'Use a long lance or a trained climber. Do not mix with sulphur.',
       },
       {
         name: 'Azadirachtin spray',
         method: 'spray',
-        effort: 'easy',
+        effort: 'moderate',
         howToApply:
-          'Use certified Azadirachtin 0.03% EC. Dilute as per label (typically 5 ml/L). Spray on developing nuts covering the perianth area thoroughly.',
-        frequency: 'Every 15–20 days during summer',
-        timing: 'Evening for best efficacy — Azadirachtin degrades rapidly in UV light',
+          'Mix 4–5 ml of Azadirachtin 1% in each litre of water. Spray the 2nd to 7th bunches from the top, wetting the cap of each young nut. A hand sprayer needs 500–750 ml per tree.',
+        frequency: 'Three rounds a year: March–April, August–September and December–January',
+        timing: 'In the evening; sunlight breaks it down',
         safetyNotes:
-          'Pre-harvest interval: 3 days. Store in a cool, dark place. Apply in evening to maximise effectiveness.',
+          'Check the strength on the label. A 0.03% product is far weaker and needs its own dose.',
       },
       {
-        name: 'Root feeding neem cake',
+        name: 'Wettable sulfur',
+        method: 'spray',
+        effort: 'moderate',
+        howToApply:
+          'Mix 4 g of wettable sulphur in each litre of water. Spray the 2nd to 7th bunches from the top, wetting the cap of each young nut. A hand sprayer needs 500–750 ml per tree.',
+        frequency: 'Three rounds a year: March–April, August–September and December–January',
+        timing: 'In the cool of the morning',
+        safetyNotes:
+          'Never mix with neem oil or spray within 2 weeks of it, as the two together burn the tree. Wear gloves and a mask.',
+      },
+      {
+        name: 'Neem cake in the basin',
         method: 'soil',
         effort: 'easy',
         howToApply:
-          'Mix 2–3 kg neem cake per tree. Apply in a ring at the drip zone, incorporate into topsoil with a fork, then water thoroughly.',
-        frequency: 'Once per season, applied before the onset of monsoon',
-        timing: 'Pre-monsoon (May) for best root absorption with subsequent rains',
+          'Spread 5 kg of neem cake per tree in the basin with the farmyard manure, mix it into the topsoil and water.',
+        frequency: '5 kg a year, split over the manure rounds',
+        timing: 'With each manure round',
         safetyNotes:
-          'Neem cake also improves soil nitrogen. Apply away from the stem base to prevent rot. Doubles as organic fertiliser.',
+          'This makes the tree stronger against mites. It does not replace the sprays when damage is heavy.',
       },
     ],
     seasonalRisk: { summer: 'high', sw_monsoon: 'moderate', ne_monsoon: 'moderate' },
     plantsAffected: ['Coconut'],
   },
-  {
-    id: 'coconut_mite',
-    name: 'Coconut Mite',
-    tamilName: 'தென்னை சிறு பூச்சி',
-    category: 'mites',
-    emoji: '🕷️',
-    identification:
-      'Related to eriophyid mite. Feeds beneath the perianth of developing nuts. Diagnosed by brown scarring on nuts.',
-    damageDescription:
-      'Feeding causes brown necrotic patches on husk, stunted nuts, premature nut fall. Reduces copra yield.',
-    organicPrevention: ['Regular crown cleaning', 'Adequate nutrition and irrigation'],
-    organicTreatments: [
-      {
-        name: 'Wettable sulfur spray',
-        method: 'spray',
-        effort: 'easy',
-        howToApply:
-          'Dissolve 3 g wettable sulfur per litre water. Spray on developing nut bunches targeting the perianth (base of each nut).',
-        frequency: 'Every 15 days during nut development in dry months',
-        timing: 'Morning only. Never apply above 32°C.',
-        safetyNotes:
-          'Do NOT apply within 2 weeks of any oil-based spray. Wear gloves and a dust mask during preparation and spraying.',
-      },
-      {
-        name: 'Neem oil spray',
-        method: 'spray',
-        effort: 'easy',
-        howToApply:
-          'Mix 5 ml neem oil + 2 ml liquid soap per litre water. Spray on nut bunches, particularly at the perianth (base of nut) where mites shelter.',
-        frequency: 'Every 15 days during nut development',
-        timing: 'Morning or evening',
-        safetyNotes:
-          'Use a high-pressure sprayer with long lance for adequate crown coverage. Wear protective clothing.',
-      },
-      {
-        name: 'Azadirachtin 1%',
-        method: 'spray',
-        effort: 'easy',
-        howToApply:
-          'Dilute Azadirachtin 1% EC at 1–2 ml per litre water. Spray thoroughly on nut bunches targeting the perianth area of each developing nut.',
-        frequency: 'Every 21 days during nut development',
-        timing:
-          'Evening — Azadirachtin degrades in UV light, evening application improves persistence',
-        safetyNotes:
-          'Pre-harvest interval: 3 days. Avoid spraying in rain. Store product in cool, dark place.',
-      },
-    ],
-    seasonalRisk: { summer: 'high', sw_monsoon: 'moderate' },
-    plantsAffected: ['Coconut'],
-  },
-
 ];

@@ -219,16 +219,21 @@ export const TIMBER_COCONUT_SHRUB_OVERRIDES: Record<string, PlantCareProfile> = 
     lifecycle: 'permanent',
     tamilName: 'தென்னை',
     description:
-      'Coconut palm, the Kanyakumari homestead staple. Tall types (West Coast Tall) are hardy and long-lived and bear in 6–7 years; dwarfs bear in 3–4 but need more care; hybrids fall between. Tolerates coastal wind and salt spray.',
-    daysToHarvest: { min: 60, max: 90 },
-    yearsToFirstHarvest: 6,
+      'The Kanyakumari homestead staple. Tall types flower from about 6 years, hybrids from 4 and dwarfs from 3; the first nuts ripen a year later. Plant in May, in April if you can water, or in September on low land that floods.',
+    // From the opening of the flower bunch: TNAU harvests nuts at 11–12 months.
+    daysToHarvest: { min: 330, max: 365 },
+    // A tall palm, the slowest type. `coconutCare` has the figure per variety.
+    yearsToFirstHarvest: 7,
     heightCm: { min: 1500, max: 3000 },
     spacingCm: 750,
-    plantingDepthCm: 20,
+    // TNAU Organic POP: a 1 m pit, "filled up with topsoil to a height 60 cm below the
+    // ground", so the seedling sits 60 cm down.
+    plantingDepthCm: 60,
     growingSeason: 'Year Round',
     germinationDays: { min: 90, max: 150 },
     germinationTempC: { min: 25, max: 35 },
-    soilPhRange: { min: 5.5, max: 7.0 },
+    // TNAU Organic POP: "pH from 5.0-8.0".
+    soilPhRange: { min: 5.0, max: 8.0 },
     heatTolerance: 'high',
     droughtTolerance: 'medium',
     petToxicity: false,

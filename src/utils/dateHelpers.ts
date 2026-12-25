@@ -4,6 +4,7 @@
  * Provides a minimal, timezone-safe helper used in the UI.
  */
 
+import { calendarDateKey, calendarMonthsBetweenKeys, farmDateKey } from '@/utils/farmDate';
 import { logger } from './logger';
 
 /**
@@ -67,14 +68,12 @@ export const getYearsOld = (dateValue: string | Date | null): number | null => {
   if (!dateValue) return null;
 
   try {
-    const plantDate = typeof dateValue === 'string' ? new Date(dateValue + 'T12:00:00') : dateValue;
-    if (Number.isNaN(plantDate.getTime())) return null;
+    const plantedKey =
+      typeof dateValue === 'string' ? farmDateKey(dateValue) : calendarDateKey(dateValue);
+    const todayKey = farmDateKey(new Date());
+    const months = plantedKey && todayKey ? calendarMonthsBetweenKeys(plantedKey, todayKey) : null;
 
-    const today = new Date();
-    const diffMs = today.getTime() - plantDate.getTime();
-    const years = Math.floor(diffMs / (365.25 * 24 * 60 * 60 * 1000));
-
-    return years >= 0 ? years : null;
+    return months !== null && months >= 0 ? Math.floor(months / 12) : null;
   } catch (error) {
     logger.warn('Error calculating age', error as Error);
     return null;

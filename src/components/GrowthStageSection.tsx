@@ -7,7 +7,7 @@ import type { EffectiveGrowthStage } from '@/utils/plantHelpers';
 import type { createStyles } from '@/styles/plantDetailStyles';
 import GrowthStageTimeline from '@/components/GrowthStageTimeline';
 import { PlantInfoRow } from '@/components/PlantInfoRow';
-import { COCONUT_STAGE_DURATIONS } from '@/utils/plantHelpers';
+import { getCoconutStageDurations } from '@/utils/coconutCare';
 import { GROWTH_STAGE_SOURCE_LABELS } from '@/utils/plantLabels';
 import { DetailCard } from '@/components/plantDetail/DetailCard';
 
@@ -79,7 +79,7 @@ export function GrowthStageSection({
             plantingDate={plant.planting_date}
             durations={
               effectiveStage.source === 'coconut'
-                ? COCONUT_STAGE_DURATIONS
+                ? getCoconutStageDurations(plant.variety, plant.planting_date)
                 : careProfile?.growthStageDurations
             }
             annualCycleDurations={careProfile?.annualCycleDurations}

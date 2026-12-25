@@ -1317,7 +1317,10 @@ const reconcileCareType = async (
   result.created.push(taskType);
 };
 
-export const syncCareTasksForPlant = async (plant: Plant): Promise<SyncCareTasksResult> => {
+export const syncCareTasksForPlant = async (
+  plant: Plant,
+  onlyType?: TaskType
+): Promise<SyncCareTasksResult> => {
   if (!plant?.id) return { created: [], updated: [] };
 
   // Archived plants have their tasks disabled in archivePlant() — skip sync.
@@ -1325,7 +1328,10 @@ export const syncCareTasksForPlant = async (plant: Plant): Promise<SyncCareTasks
 
   // Every care type the plant could have a template for, with its on/off intent
   // (see desiredCareTasks — disabled types are kept so they can be switched off).
-  const desired = desiredCareTasks(plant);
+  // `onlyType` narrows it to one, for a caller whose change touches no other.
+  const desired = desiredCareTasks(plant).filter(
+    (item) => onlyType === undefined || item.taskType === onlyType
+  );
 
   const existingTasks = await getTaskTemplates();
   // Only templates sync owns. A manually-created task for this plant is left

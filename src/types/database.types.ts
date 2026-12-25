@@ -955,9 +955,11 @@ export interface Plant {
   last_pruned_date?: string | null;
   pruning_notes?: string | null;
   // Coconut-specific tracking (Kanyakumari)
-  coconut_fronds_count?: number | null; // healthy range: 30-35
-  nuts_per_month?: number | null; // nuts collected at last harvest
-  last_climbing_date?: string | null; // last harvest via climbing
+  coconut_fronds_count?: number | null; // over 30 on a bearing tall palm (TNAU)
+  nuts_per_month?: number | null; // the grower's own monthly average
+  last_climbing_date?: string | null; // counts as a harvest date, see coconutCare.ts
+  /** Days between harvests. Unset means TNAU's average, see coconutHarvestInterval. */
+  harvest_frequency_days?: number | null;
   spathe_count_per_month?: number | null; // inflorescence count (yield predictor for bearing trees)
   nut_fall_count?: number | null; // premature nut drop count at last incident
   last_nut_fall_date?: string | null; // date of last premature nut fall incident
@@ -1119,6 +1121,8 @@ export interface OrganicControlItem {
 export interface PestEntry {
   id: string;
   name: string;
+  /** Older names for this entry, still found by name so past journal entries open it. */
+  aliases?: string[];
   tamilName?: string;
   scientificName?: string;
   category: PestCategory;
@@ -1135,6 +1139,8 @@ export interface PestEntry {
 export interface DiseaseEntry {
   id: string;
   name: string;
+  /** Older names for this entry, still found by name so past journal entries open it. */
+  aliases?: string[];
   tamilName?: string;
   scientificName?: string;
   category: DiseaseCategory;

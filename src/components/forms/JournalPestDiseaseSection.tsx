@@ -200,7 +200,7 @@ export function JournalPestDiseaseSection({
     [value.kind, handleSelectSuggestion, styles, theme.scrim]
   );
 
-  const treatmentGroups = value.name.trim() !== '' ? getGroupedTreatments(value.name) : [];
+  const treatmentGroups = value.name.trim() !== '' ? getGroupedTreatments(value.name, value.kind) : [];
   const allTreatmentNames = treatmentGroups.flatMap((g) => g.items.map((i) => i.name));
   const isCustom =
     customTreatmentMode || (value.treatment ? !allTreatmentNames.includes(value.treatment) : false);

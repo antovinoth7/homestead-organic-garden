@@ -16,6 +16,7 @@ import { toLocalDateString, formatDateDisplay } from '@/utils/dateHelpers';
 import { getPlantImage } from '@/config/referenceAssets';
 import { CATEGORY_FULL_LABELS } from '@/utils/plantLabels';
 import type { PlantPickerItem } from '@/utils/plantPickerItems';
+import { buildVarietyPickerItems, CUSTOM_VARIETY_VALUE } from '@/utils/varietyPickerItems';
 
 interface Props {
   formState: PlantFormStateReturn;
@@ -61,6 +62,11 @@ export function AddPlantBasicsSection({ formState }: Props): React.JSX.Element {
       setCustomVarietyMode(false);
     },
     [setPlantType, setPlantVariety, setVariety, setCustomVarietyMode]
+  );
+
+  const varietyItems = useMemo(
+    () => buildVarietyPickerItems(varietySuggestions, plantType),
+    [varietySuggestions, plantType]
   );
 
   const plantingDateOptional = !TREE_TYPES.includes(plantType);
@@ -121,14 +127,10 @@ export function AddPlantBasicsSection({ formState }: Props): React.JSX.Element {
           (varietySuggestions.length > 0 ? (
             <>
               <ThemedDropdown
-                items={[
-                  { label: 'Select variety (optional)', value: '' },
-                  ...varietySuggestions.map((s) => ({ label: s, value: s })),
-                  { label: 'Other (enter manually)', value: '__custom__' },
-                ]}
-                selectedValue={customVarietyMode ? '__custom__' : variety}
+                items={varietyItems}
+                selectedValue={customVarietyMode ? CUSTOM_VARIETY_VALUE : variety}
                 onValueChange={(value) => {
-                  if (value === '__custom__') {
+                  if (value === CUSTOM_VARIETY_VALUE) {
                     setCustomVarietyMode(true);
                     setVariety('');
                     return;

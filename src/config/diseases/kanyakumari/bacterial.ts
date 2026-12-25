@@ -305,6 +305,8 @@ export const BACTERIAL_DISEASES: DiseaseEntry[] = [
     plantsAffected: ['Banana'],
   },
   {
+    // TNAU organic package, coconut: agritech.tnau.ac.in/org_farm/pdf/Horticulture5_231009_094153.pdf
+    // Biocontrol dose: TNAU crop protection, coconut_diseases_1.html
     id: 'thanjavur_wilt',
     name: 'Thanjavur Wilt',
     tamilName: 'தஞ்சாவூர் வாடல்',
@@ -312,98 +314,127 @@ export const BACTERIAL_DISEASES: DiseaseEntry[] = [
     category: 'fungal',
     emoji: '🥀',
     identification:
-      'Yellowing and drooping of outer fronds. Brown exudation from trunk base. Bracket fungus may appear on trunk.',
+      'Outer fronds turn yellow and droop. Brown fluid oozes near the base of the trunk, the bark there turns brittle and flakes off, and a bracket fungus may appear.',
     damageDescription:
-      'Slow decline and death of coconut palm over 1–3 years. Root and basal trunk rot. Major problem in TN coconut belt.',
+      'Rots the roots and the base of the trunk. The tree declines slowly and dies. It spreads through the soil from tree to tree.',
     organicPrevention: [
-      'Maintain basin hygiene — remove debris',
-      'Avoid waterlogging at palm base',
+      'Do not flood-irrigate from tree to tree; water each basin on its own',
+      'Give 50 kg farmyard manure and 5 kg neem cake per tree each year',
+      'Avoid growing legumes around trees in an affected garden',
     ],
     organicTreatments: [
       {
-        name: 'Neem cake + Trichoderma in basin',
+        name: 'Trichoderma + Pseudomonas in the basin',
         method: 'soil',
         effort: 'moderate',
         howToApply:
-          'Mix 2 kg neem cake + 100 g Trichoderma viride into 5 kg compost. Apply this mixture in a ring at the drip zone of the palm basin. Incorporate into topsoil and water thoroughly.',
-        frequency: 'Twice per year — before SW Monsoon (May) and before NE Monsoon (September)',
-        timing: 'Apply when soil is moist for best Trichoderma colonisation',
+          'Mix 200 g each of Trichoderma viride and Pseudomonas fluorescens into 50 kg of farmyard manure with 5 kg of neem cake. Spread it in the basin, cover with soil and water.',
+        frequency: 'Once a year',
+        timing: 'When the soil is moist',
         safetyNotes:
-          'This treatment is suppressive, not curative. Apply to all palms near infected trees as a preventive measure. Remove and destroy any Ganoderma bracket fungus (conk) visible on the trunk.',
+          'Treat the healthy trees around it too. Do not give it together with a Bordeaux drench, as copper kills these helpful microbes.',
       },
       {
-        name: 'Avoid water stagnation',
-        method: 'cultural',
-        effort: 'easy',
+        name: 'Bordeaux drench',
+        method: 'soil',
+        effort: 'advanced',
         howToApply:
-          'Clear drainage channels around palm basins regularly. Create raised bunding to direct water away from the trunk base. Ensure no water ponds within 1 metre of the trunk after rain.',
-        frequency: 'Before every monsoon; maintain drainage throughout wet season',
-        timing: 'Pre-monsoon preparation (May)',
+          'Soak the basin with 40 litres of 1% Bordeaux mixture so that it wets the top 15 cm. That needs 400 g of copper sulphate and 400 g of quicklime.',
+        frequency: 'Every three months',
+        timing: 'In dry weather',
         safetyNotes:
-          'Waterlogging at the palm base greatly accelerates Ganoderma infection and spread — keeping the trunk base dry is the single most important prevention. Check and clear channels after every heavy rain.',
+          'For affected trees only. Copper builds up in the soil, so stop when the tree recovers or dies. Wear gloves.',
       },
       {
-        name: 'Auger and treat with fungicide',
+        name: 'Isolation trench',
         method: 'manual',
         effort: 'advanced',
         howToApply:
-          'Drill 4–5 holes (2.5 cm diameter, 30 cm deep) at a 45° angle into the trunk base. Fill each hole with Trichoderma paste (100 g Trichoderma in 100 ml water) or copper oxychloride paste. Seal holes with cork or clay.',
-        frequency: 'Once per year on affected palms; repeat if decline continues',
-        timing: 'During dry weather (February–May)',
-        safetyNotes:
-          'This is an advanced treatment requiring care. Effective only at early-to-moderate Thanjavur Wilt stages — severely affected palms do not respond. Mark treated palms and monitor monthly.',
+          'Dig a trench 1 m deep and 50 cm wide around the sick tree, 1.5 m from its trunk, to cut it off from healthy roots.',
+        frequency: 'Once',
+        timing: 'As soon as the disease is confirmed',
+        safetyNotes: 'Keep the trench open and dry. Do not carry its soil to other trees.',
+      },
+      {
+        name: 'Water each basin on its own',
+        method: 'cultural',
+        effort: 'easy',
+        howToApply:
+          'Use drip or basin watering in place of flooding, and lead rainwater away from the trunk.',
+        frequency: 'All year',
+        timing: 'Clear the drains before each monsoon',
+        safetyNotes: 'The fungus moves with water that flows from a sick tree to a healthy one.',
       },
     ],
     seasonalRisk: { sw_monsoon: 'moderate', ne_monsoon: 'moderate' },
     plantsAffected: ['Coconut'],
   },
   {
+    // CPCRI Bulletin 91: cpcri.gov.in/filemgr/webfs/publication/2_RWD_of_Coconut.pdf
+    // TNAU organic package, coconut: agritech.tnau.ac.in/org_farm/pdf/Horticulture5_231009_094153.pdf
     id: 'root_wilt',
     name: 'Root Wilt',
     tamilName: 'வேர் வாடல்',
     category: 'phytoplasma',
     emoji: '🥀',
     identification:
-      'Yellowing (ribbing) of leaflets. Flaccidity of fronds. Reduced crown size. Gradual decline in nut production.',
+      'Leaflets bend inward like ribs, so the frond looks cupped and limp. Outer fronds turn yellow and leaflet edges dry up. Found in parts of Kanyakumari district.',
     damageDescription:
-      'Chronic decline disease of coconut. Reduces yield progressively over years. Caused by phytoplasma transmitted by plant hoppers.',
+      'Slowly weakens the tree and cuts the yield, but does not kill it. There is no cure. Affected trees also get leaf rot and red palm weevil more easily.',
     organicPrevention: [
-      'Control plant hopper vectors',
-      'Maintain palm nutrition (especially potash)',
+      'Plant tolerant varieties: Kalparaksha, Kalpasree, Kalpa Sankara or Chandrasankara',
+      'Take seed nuts and seedlings only from disease-free gardens',
+      'Keep the tree well manured and watered in summer',
     ],
     organicTreatments: [
       {
-        name: 'Trichoderma + Pseudomonas soil drench',
+        name: 'Yearly manure for affected trees',
         method: 'soil',
         effort: 'moderate',
         howToApply:
-          'Mix 100 g Trichoderma viride + 100 g Pseudomonas fluorescens into 5 kg compost. Apply to root zone or drench with 200 g of the mixture dissolved in 20 L water per palm.',
-        frequency: 'Twice per year — before SW Monsoon (May) and before NE Monsoon (September)',
-        timing: 'Apply to moist soil after irrigation',
-        safetyNotes:
-          'Root Wilt is caused by phytoplasma transmitted by plant hoppers — these soil treatments strengthen root health and tolerance but cannot eliminate the phytoplasma. Controlling the plant hopper vector is essential to slow spread.',
+          'Give each tree 50 kg of farmyard manure and 5 kg of neem cake a year, along with 5 kg of wood ash.',
+        frequency: 'Yearly, in 2 splits if rainfed or 3–4 if irrigated',
+        timing: 'When the soil is moist',
+        safetyNotes: 'This does not cure the disease. It helps the tree keep bearing.',
       },
       {
-        name: 'Neem cake application',
-        method: 'soil',
+        name: 'Green manure in the basin',
+        method: 'cultural',
         effort: 'easy',
-        howToApply:
-          'Apply 2–3 kg neem cake per palm in the root zone drip circle. Incorporate into topsoil and water thoroughly.',
-        frequency: 'Once per year before monsoon',
-        timing: 'Pre-monsoon (May)',
-        safetyNotes:
-          'Neem cake improves soil biology and supplies organic nitrogen, boosting palm health and tolerance to root wilt symptoms. Also suppresses some soil-borne pests.',
+        howToApply: 'Sow 35 g of cowpea in each basin, then dig the plants into the soil.',
+        frequency: 'Twice a year',
+        timing: 'Sow in April–May and September–October',
+        safetyNotes: 'Dig it in before it sets pods.',
       },
       {
-        name: 'Maintain basin hygiene',
+        name: 'Mulch and bury husks',
         method: 'cultural',
         effort: 'easy',
         howToApply:
-          'Remove all fallen fronds, coconut husks and organic debris from the palm basin. Keep a clean 2-m radius around each palm free of weeds and debris.',
-        frequency: 'Monthly; increase frequency during monsoon season',
-        timing: 'Any time',
+          'Mulch the basin with dry fronds and leaves, or bury coconut husks in it, to hold moisture.',
+        frequency: 'Once a year',
+        timing: 'November to May',
+        safetyNotes: 'Do not pile mulch against the trunk.',
+      },
+      {
+        name: 'Summer watering',
+        method: 'cultural',
+        effort: 'easy',
+        howToApply: 'Give each tree at least 250 litres of water a week.',
+        frequency: 'Every week through the dry months',
+        timing: 'Summer',
+        safetyNotes: 'Keep basins drained in the monsoon.',
+      },
+      {
+        name: 'Remove trees that no longer pay',
+        method: 'manual',
+        effort: 'advanced',
+        howToApply:
+          'Take out trees that give fewer than 10 nuts a year, and any that caught the disease before they first flowered. Replant with a tolerant variety.',
+        frequency: 'Once, after checking a full year of harvests',
+        timing: 'Before the monsoon planting season',
         safetyNotes:
-          'Organic debris in the basin harbours plant hoppers — the phytoplasma vector for Root Wilt. Keeping basins clean and weed-free directly reduces the vector population near each palm.',
+          'Insects carry the disease from sick trees to healthy ones, so badly affected trees are a risk to the rest.',
       },
     ],
     seasonalRisk: { sw_monsoon: 'moderate' },

@@ -12,6 +12,10 @@ const ALL_PESTS: PestEntry[] = KANYAKUMARI_PESTS;
 
 const PEST_BY_ID = new Map<string, PestEntry>(ALL_PESTS.map((p) => [p.id, p]));
 
+const PEST_BY_NAME = new Map<string, PestEntry>(
+  ALL_PESTS.flatMap((p) => [p.name, ...(p.aliases ?? [])].map((name) => [name.toLowerCase(), p]))
+);
+
 // ─── Lookups ─────────────────────────────────────────────────────────────────
 
 export function getAllPests(): PestEntry[] {
@@ -23,8 +27,7 @@ export function getPestById(id: string): PestEntry | undefined {
 }
 
 export function getPestByName(name: string): PestEntry | undefined {
-  const normalised = name.trim().toLowerCase();
-  return ALL_PESTS.find((p) => p.name.toLowerCase() === normalised);
+  return PEST_BY_NAME.get(name.trim().toLowerCase());
 }
 
 export interface PestCategoryGroup {

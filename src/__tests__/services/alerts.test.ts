@@ -65,9 +65,24 @@ describe('getFarmAlerts', () => {
       const alerts = getFarmAlerts({
         plants: [plant],
         todayTasks: [
-          makeTaskTemplate({ id: 't-w', plant_id: 'p2', task_type: 'water', next_due_at: dueDaysAgo(3) }),
-          makeTaskTemplate({ id: 't-f', plant_id: 'p2', task_type: 'fertilise', next_due_at: dueDaysAgo(3) }),
-          makeTaskTemplate({ id: 't-p', plant_id: 'p2', task_type: 'prune', next_due_at: dueDaysAgo(3) }),
+          makeTaskTemplate({
+            id: 't-w',
+            plant_id: 'p2',
+            task_type: 'water',
+            next_due_at: dueDaysAgo(3),
+          }),
+          makeTaskTemplate({
+            id: 't-f',
+            plant_id: 'p2',
+            task_type: 'fertilise',
+            next_due_at: dueDaysAgo(3),
+          }),
+          makeTaskTemplate({
+            id: 't-p',
+            plant_id: 'p2',
+            task_type: 'prune',
+            next_due_at: dueDaysAgo(3),
+          }),
         ],
         now: NOW,
       });
@@ -109,7 +124,12 @@ describe('getFarmAlerts', () => {
       const alerts = getFarmAlerts({
         plants: [makePlant({ id: 'p2' })],
         todayTasks: [
-          makeTaskTemplate({ id: 't', plant_id: 'p2', task_type: 'water', next_due_at: dueDaysAgo(0) }),
+          makeTaskTemplate({
+            id: 't',
+            plant_id: 'p2',
+            task_type: 'water',
+            next_due_at: dueDaysAgo(0),
+          }),
         ],
         now: NOW,
       });
@@ -207,7 +227,12 @@ describe('getFarmAlerts', () => {
         getFarmAlerts({
           plants: [makePlant({ id: 'p2' })],
           todayTasks: [
-            makeTaskTemplate({ id: 't', plant_id: 'p2', task_type: 'spray', next_due_at: dueDaysAgo(9) }),
+            makeTaskTemplate({
+              id: 't',
+              plant_id: 'p2',
+              task_type: 'spray',
+              next_due_at: dueDaysAgo(9),
+            }),
           ],
           emptyOrRestingBedCount: 0,
           now: NOW,
@@ -222,10 +247,30 @@ describe('getFarmAlerts', () => {
         makePlant({ id: `p${i}`, name })
       );
       const todayTasks = [
-        makeTaskTemplate({ id: 'a', plant_id: 'p0', task_type: 'water', next_due_at: dueDaysAgo(4) }),
-        makeTaskTemplate({ id: 'b', plant_id: 'p1', task_type: 'fertilise', next_due_at: dueDaysAgo(2) }),
-        makeTaskTemplate({ id: 'c', plant_id: 'p2', task_type: 'prune', next_due_at: dueDaysAgo(1) }),
-        makeTaskTemplate({ id: 'd', plant_id: 'p2', task_type: 'water', next_due_at: dueDaysAgo(0) }),
+        makeTaskTemplate({
+          id: 'a',
+          plant_id: 'p0',
+          task_type: 'water',
+          next_due_at: dueDaysAgo(4),
+        }),
+        makeTaskTemplate({
+          id: 'b',
+          plant_id: 'p1',
+          task_type: 'fertilise',
+          next_due_at: dueDaysAgo(2),
+        }),
+        makeTaskTemplate({
+          id: 'c',
+          plant_id: 'p2',
+          task_type: 'prune',
+          next_due_at: dueDaysAgo(1),
+        }),
+        makeTaskTemplate({
+          id: 'd',
+          plant_id: 'p2',
+          task_type: 'water',
+          next_due_at: dueDaysAgo(0),
+        }),
       ];
 
       const careAlerts = getFarmAlerts({ plants, todayTasks, now: NOW }).filter(
@@ -271,6 +316,42 @@ describe('getFarmAlerts', () => {
       const harvest = alerts.filter((a) => a.type === 'harvest_due');
       expect(harvest).toHaveLength(1);
       expect(harvest[0]!.templateId).toBe('t-h');
+    });
+
+    it('stays quiet when the harvest task was postponed past today', () => {
+      const plant = makePlant({ id: 'p3f', expected_harvest_date: '2026-03-10T00:00:00.000Z' });
+      const postponed = makeTaskTemplate({
+        id: 't-later',
+        plant_id: 'p3f',
+        task_type: 'harvest',
+        next_due_at: dueDaysAgo(-5),
+      });
+      const alerts = getFarmAlerts({
+        plants: [plant],
+        todayTasks: [],
+        allTasks: [postponed],
+        now: NOW,
+      });
+      expect(alerts.some((a) => a.type === 'harvest_due')).toBe(false);
+
+      // A switched-off task covers nothing, so the nudge comes back.
+      const off = getFarmAlerts({
+        plants: [plant],
+        allTasks: [{ ...postponed, enabled: false }],
+        now: NOW,
+      });
+      expect(off.some((a) => a.type === 'harvest_due')).toBe(true);
+    });
+
+    it('never reads a palm’s old first-harvest date as overdue', () => {
+      const palm = makePlant({
+        id: 'palm',
+        plant_type: 'coconut_tree',
+        planting_date: '2006-03-10',
+        expected_harvest_date: '2012-03-08',
+      });
+      const alerts = getFarmAlerts({ plants: [palm], now: NOW });
+      expect(alerts.some((a) => a.type === 'harvest_due')).toBe(false);
     });
 
     it('stops flagging harvest once the plant was harvested on/after the expected date', () => {

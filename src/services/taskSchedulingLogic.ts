@@ -9,7 +9,13 @@ import {
   farmDateTimeFromKey,
 } from '@/utils/farmDate';
 import { HARVEST_TASK_TYPES } from '@/utils/harvestStats';
-import { getCoconutAgeInfo, isPlantArchived } from '@/utils/plantHelpers';
+import {
+  coconutHarvestInterval,
+  firstCoconutHarvestDueKey,
+  isCoconutBearing,
+  lastCoconutHarvestKey,
+} from '@/utils/coconutCare';
+import { isPlantArchived } from '@/utils/plantHelpers';
 import { getEffectiveWateringIntervalDays, wateringBaseForAge } from '@/utils/plantWatering';
 
 /**
@@ -37,7 +43,12 @@ export const parseDateValue = (value?: string | null): Date | null => {
   return date;
 };
 
+const isPalmHarvest = (plant: Plant, taskType: TaskType): boolean =>
+  taskType === 'harvest' && plant.plant_type === 'coconut_tree';
+
 export const getLastCareDate = (plant: Plant, taskType: TaskType): string | null | undefined => {
+  // A palm's harvest is recorded as a harvest or as a climb, whichever is later.
+  if (isPalmHarvest(plant, taskType)) return lastCoconutHarvestKey(plant);
   const field = TASK_TYPE_TO_PLANT_LAST_CARE_FIELD[taskType];
   return field ? plant[field] : null;
 };
@@ -309,17 +320,19 @@ export const desiredCareTasks = (plant: Plant): DesiredCareTask[] => {
       },
     ];
 
-  // For coconut trees, auto-derive a Harvest task from the tree's age.
-  // harvestFrequencyDays === 0 means the tree is not yet bearing.
-  if (plant.plant_type === 'coconut_tree' && plant.planting_date) {
-    const ageInfo = getCoconutAgeInfo(plant.planting_date);
-    if (ageInfo && ageInfo.harvestFrequencyDays > 0) {
-      desired.push({
-        taskType: 'harvest',
-        frequency: ageInfo.harvestFrequencyDays,
-        enabled: true,
-      });
-    }
+  // A palm gets its harvest task from the day it is saved, dated to its first
+  // ripe nuts (see careNextDueAt). Nothing re-syncs a plant on its birthday, so
+  // a task created only once the palm bears would never appear by itself. A
+  // palm with no usable planting date and no harvest on record gets none.
+  if (
+    plant.plant_type === 'coconut_tree' &&
+    (isCoconutBearing(plant) || firstCoconutHarvestDueKey(plant) !== null)
+  ) {
+    desired.push({
+      taskType: 'harvest',
+      frequency: coconutHarvestInterval(plant),
+      enabled: true,
+    });
   }
 
   // For perennial plants (Type 2), maintain a recurring "harvest_leaves" task
@@ -361,11 +374,73 @@ export const careNextDueAt = (
   dueHour: number = TASK_DUE_TIME_HOUR,
   now: Date = new Date()
 ): string => {
+  // A palm that does not bear yet waits for its first ripe nuts, not one cycle.
+  if (isPalmHarvest(plant, taskType)) {
+    const firstKey = firstCoconutHarvestDueKey(plant, now);
+    const firstDue = firstKey ? farmDateTimeFromKey(firstKey, dueHour) : null;
+    if (firstDue) return firstDue.toISOString();
+  }
   const effectiveFrequency =
     taskType === 'water'
       ? (getEffectiveWateringIntervalDays(plant, now.getTime(), frequency) ?? frequency)
       : frequency;
   return computeNextDueAt(plant, taskType, effectiveFrequency, now, dueHour);
+};
+
+/**
+ * Whether a palm's harvest task still carries a date its records have overtaken:
+ *
+ * - not bearing yet: the variety or planting date changed, or an older build
+ *   made the task due years early;
+ * - a harvest or climb logged since moves the next round past the stored date;
+ * - the date is more than a cycle away on a bearing palm, so it still waits for
+ *   the first-harvest date of a palm that has since proved early.
+ *
+ * A round the farmer postponed is none of these, and stays where they put it.
+ */
+const isPalmHarvestDateStale = (
+  dueKey: string,
+  plant: Plant,
+  frequency: number,
+  now: Date
+): boolean => {
+  const firstKey = firstCoconutHarvestDueKey(plant, now);
+  if (firstKey) return dueKey !== firstKey;
+
+  const lastKey = lastCoconutHarvestKey(plant);
+  const nextRoundKey = lastKey ? addDaysToDateKey(lastKey, frequency) : null;
+  if (nextRoundKey && dueKey < nextRoundKey) return true;
+
+  const todayKey = farmDateKey(now);
+  const cycleFromTodayKey = todayKey ? addDaysToDateKey(todayKey, frequency) : null;
+  return cycleFromTodayKey !== null && dueKey > cycleFromTodayKey;
+};
+
+/**
+ * Whether the stored due date disagrees with the plant's care history.
+ *
+ * Older builds seeded the first due date from "now" instead of the planting
+ * date, so a never-completed task due later than it should be is pulled back
+ * into agreement. That applies only to task types with a plant last-care field:
+ * completions of other types (harvest_leaves) are invisible on the plant doc.
+ */
+const isDueDateStale = (
+  existingDueDate: Date,
+  plant: Plant,
+  taskType: TaskType,
+  frequency: number,
+  nextDueAt: string,
+  now: Date
+): boolean => {
+  if (isPalmHarvest(plant, taskType)) {
+    const dueKey = farmDateKey(existingDueDate);
+    return dueKey !== null && isPalmHarvestDateStale(dueKey, plant, frequency, now);
+  }
+  return (
+    TASK_TYPE_TO_PLANT_LAST_CARE_FIELD[taskType] !== undefined &&
+    !parseDateValue(getLastCareDate(plant, taskType)) &&
+    existingDueDate > new Date(nextDueAt)
+  );
 };
 
 /**
@@ -377,7 +452,8 @@ export const careTemplateUpdates = (
   plant: Plant,
   taskType: TaskType,
   frequency: number,
-  nextDueAt: string
+  nextDueAt: string,
+  now: Date = new Date()
 ): Partial<TaskTemplate> => {
   const updates: Partial<TaskTemplate> = {};
   if (existing.frequency_days !== frequency) {
@@ -401,13 +477,7 @@ export const careTemplateUpdates = (
     !existingDueDate ||
     // Due date predates the plant itself.
     (plantCreatedAt && existingDueDate < plantCreatedAt) ||
-    // Older builds seeded the first due date from "now" instead of the
-    // planting date; pull never-completed tasks back into agreement.
-    // Only for task types with a plant last-care field — completions of
-    // other types (harvest_leaves) are invisible on the plant doc.
-    (TASK_TYPE_TO_PLANT_LAST_CARE_FIELD[taskType] !== undefined &&
-      !parseDateValue(getLastCareDate(plant, taskType)) &&
-      existingDueDate > new Date(nextDueAt))
+    isDueDateStale(existingDueDate, plant, taskType, frequency, nextDueAt, now)
   ) {
     updates.next_due_at = nextDueAt;
   }

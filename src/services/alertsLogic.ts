@@ -107,6 +107,12 @@ export interface FarmAlertInputs {
    * the template-less conditions are reported.
    */
   todayTasks?: TaskTemplate[];
+  /**
+   * Every task template, not only those due today. A plant with any enabled
+   * harvest task here gets no field-derived harvest nudge, so a harvest the
+   * farmer postponed is not reported as late against an old expected date.
+   */
+  allTasks?: TaskTemplate[];
   /** Cross-bed rotation statuses from `getCrossBedStatus` (optional). */
   rotationStatuses?: RotationStatus[];
   /** Harvest-gap warnings from `getHarvestGapWarnings` (optional). */
@@ -153,6 +159,7 @@ export function getFarmAlerts(inputs: FarmAlertInputs): FarmAlert[] {
   const {
     plants,
     todayTasks,
+    allTasks,
     rotationStatuses,
     harvestGapWarnings,
     bedNames,
@@ -168,11 +175,12 @@ export function getFarmAlerts(inputs: FarmAlertInputs): FarmAlert[] {
   const plantsById = new Map(activePlants.map((p) => [p.id, p]));
 
   const care = taskAlerts(todayTasks ?? [], plantsById, bedNames, now, nowIso);
+  const plantsWithHarvestTask = harvestTaskPlantIds([...(todayTasks ?? []), ...(allTasks ?? [])]);
   const greenManure = greenManureAlert(emptyOrRestingBedCount, now, nowIso);
 
   return sortAlerts([
-    ...care.alerts,
-    ...plantAlerts(activePlants, care.plantsWithHarvestTask, now, nowIso),
+    ...care,
+    ...plantAlerts(activePlants, plantsWithHarvestTask, now, nowIso),
     ...rotationAlerts(rotationStatuses ?? [], bedNames, nowIso),
     ...(greenManure ? [greenManure] : []),
     ...harvestGapAlerts(harvestGapWarnings ?? [], bedNames, nowIso),
@@ -183,9 +191,6 @@ export function getFarmAlerts(inputs: FarmAlertInputs): FarmAlert[] {
  * Care alerts, straight from the task schedule. Nothing is recomputed from
  * plant date fields here: a disabled care type has no enabled template, so it
  * simply produces no card — the two can't drift.
- *
- * Also reports which plants have a harvest task, so the field-derived harvest
- * nudge in `plantAlerts` can stand down for them.
  */
 function taskAlerts(
   templates: TaskTemplate[],
@@ -193,9 +198,8 @@ function taskAlerts(
   bedNames: Record<string, string> | undefined,
   now: number,
   nowIso: string
-): { alerts: FarmAlert[]; plantsWithHarvestTask: Set<string> } {
+): FarmAlert[] {
   const alerts: FarmAlert[] = [];
-  const plantsWithHarvestTask = new Set<string>();
   for (const template of templates) {
     if (!template?.enabled) continue;
 
@@ -204,14 +208,21 @@ function taskAlerts(
     // tasks carry no plant_id and are kept.
     if (template.plant_id && !plant) continue;
 
-    if (plant && HARVEST_TASK_TYPES.has(template.task_type)) {
-      plantsWithHarvestTask.add(plant.id);
-    }
-
     const alert = taskAlert(template, plant, bedNames, now, nowIso);
     if (alert) alerts.push(alert);
   }
-  return { alerts, plantsWithHarvestTask };
+  return alerts;
+}
+
+/** Plants whose harvest is on a task, so the nudge in `plantAlerts` stands down for them. */
+function harvestTaskPlantIds(templates: TaskTemplate[]): Set<string> {
+  const ids = new Set<string>();
+  for (const template of templates) {
+    if (template?.enabled && template.plant_id && HARVEST_TASK_TYPES.has(template.task_type)) {
+      ids.add(template.plant_id);
+    }
+  }
+  return ids;
 }
 
 /** One live template's care alert, or null when it has no alert shape or is not late enough. */
@@ -302,6 +313,10 @@ function plantAlerts(
 
 /** The harvest-readiness nudge for a plant with no harvest task, or null. */
 function harvestReadyAlert(plant: Plant, now: number, nowIso: string): FarmAlert | null {
+  // A palm's harvests run on its task. Its stored date is the first harvest,
+  // which on an old palm is years past.
+  if (plant.plant_type === 'coconut_tree') return null;
+
   const toHarvest = daysSince(plant.expected_harvest_date, now);
   // `daysSince` counts back from today, so a *later* date yields a *smaller*
   // number: the gap between the two is how far the harvest fell after the
