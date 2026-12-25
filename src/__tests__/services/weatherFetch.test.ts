@@ -168,4 +168,16 @@ describe('getWeatherForecast when Open-Meteo does not deliver', () => {
     expect(url.searchParams.get('latitude')).toBe('8.18');
     expect(url.searchParams.get('longitude')).toBe('77.43');
   });
+
+  it('asks for the next 48 hours in the same request as the days', async () => {
+    mockFetch.mockResolvedValue({ ok: true, status: 200, json: async () => answer });
+
+    await ask();
+
+    expect(mockFetch).toHaveBeenCalledTimes(1);
+    const url = new URL(String(mockFetch.mock.calls[0]?.[0]));
+    expect(url.searchParams.get('hourly')).toBe('temperature_2m');
+    expect(url.searchParams.get('forecast_hours')).toBe('48');
+    expect(url.searchParams.get('forecast_days')).toBe('7');
+  });
 });

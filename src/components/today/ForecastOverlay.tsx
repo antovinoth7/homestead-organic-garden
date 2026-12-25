@@ -24,6 +24,7 @@ import { Theme } from '@/theme/colors';
 import { useTheme } from '@/theme';
 import { createStyles } from '@/styles/forecastOverlayStyles';
 import { TAB_BAR_HEIGHT } from '@/components/FloatingTabBar';
+import { useMinuteValue } from '@/hooks/useMinuteValue';
 import { DayJobs, formatJobText } from '@/utils/upcomingJobs';
 import { TASK_LABELS } from '@/utils/taskConstants';
 import { WeatherTone, weatherTone } from '@/utils/weatherTone';
@@ -38,6 +39,7 @@ import {
   formatTempRange,
   forecastSectionLabel,
   selectForecastDays,
+  temperatureNow,
 } from '@/utils/weatherWords';
 
 interface Props {
@@ -95,12 +97,19 @@ function formatFetchedAt(iso: string | null): string | null {
 }
 
 /** Spoken as one sentence, so a day is heard whole rather than as five fragments. */
-function dayAccessibilityLabel(day: DailyWeather, dayLabel: string, jobText: string): string {
+function dayAccessibilityLabel(
+  day: DailyWeather,
+  dayLabel: string,
+  jobText: string,
+  nowTemp: string | null = null
+): string {
   const description = describeDay(day);
   return [
     dayLabel,
     description.label,
-    formatTempRange(day),
+    ...(nowTemp === null ? [] : [`now ${nowTemp}`]),
+    `high ${formatTemp(day.tempMaxC)}`,
+    `low ${formatTemp(day.tempMinC)}`,
     `${formatRainChance(day)} chance of rain`,
     formatRain(day),
     jobText === '—' ? 'no garden jobs scheduled' : jobText,
@@ -109,6 +118,7 @@ function dayAccessibilityLabel(day: DailyWeather, dayLabel: string, jobText: str
 
 interface TodayCardProps {
   day: DailyWeather;
+  forecast: WeatherForecast | null;
   jobs: DayJobs | undefined;
   styles: Styles;
   theme: Theme;
@@ -118,12 +128,17 @@ interface TodayCardProps {
  * Today, on the hero green — the same ground as the header this overlay covers,
  * so the day the grower is standing in stays the brightest thing on screen.
  *
+ * The temperature now leads, on the card's own clock, so a new figure redraws
+ * this card and not the page. A saved forecast that has run out of hours shows
+ * the day's high and low in its place.
+ *
  * The jobs figure is the total. Overdue work sits beneath it in the alert ink
  * rather than in front of the total, because the two used to run together as
  * "31 overdue · 46 jobs" and read as seventy-seven pieces of work.
  */
 const ForecastTodayCard = React.memo(function ForecastTodayCard({
   day,
+  forecast,
   jobs,
   styles,
   theme,
@@ -133,6 +148,15 @@ const ForecastTodayCard = React.memo(function ForecastTodayCard({
   const count = jobs?.count ?? 0;
   const overdue = jobs?.overdue ?? 0;
   const topLabel = jobs?.topType ? TASK_LABELS[jobs.topType] : null;
+
+  const readNow = useCallback(
+    (now: Date): string | null => {
+      const celsius = temperatureNow(forecast, now);
+      return celsius === null ? null : formatTemp(celsius);
+    },
+    [forecast]
+  );
+  const nowTemp = useMinuteValue(true, readNow);
 
   const onLayout = useCallback((event: LayoutChangeEvent) => {
     const { width, height } = event.nativeEvent.layout;
@@ -150,7 +174,7 @@ const ForecastTodayCard = React.memo(function ForecastTodayCard({
       style={styles.today}
       onLayout={onLayout}
       accessible
-      accessibilityLabel={dayAccessibilityLabel(day, 'Today', formatJobText(jobs))}
+      accessibilityLabel={dayAccessibilityLabel(day, 'Today', formatJobText(jobs), nowTemp)}
     >
       {size.width > 0 && (
         <Svg style={StyleSheet.absoluteFill} width={size.width} height={size.height}>
@@ -171,7 +195,16 @@ const ForecastTodayCard = React.memo(function ForecastTodayCard({
 
       <View style={styles.todayFigureRow}>
         <GardenIcon name={description.iconKey} size={34} color={theme.heroText} />
-        <Text style={styles.todayTemp}>{formatTempRange(day)}</Text>
+        <View>
+          <Text style={styles.todayTemp}>{nowTemp ?? formatTempRange(day)}</Text>
+          <Text style={styles.todayTempLabel}>{nowTemp === null ? 'High / Low' : 'Now'}</Text>
+        </View>
+        {nowTemp !== null && (
+          <View style={styles.todayRange}>
+            <Text style={styles.todayRangeText}>{`High ${formatTemp(day.tempMaxC)}`}</Text>
+            <Text style={styles.todayRangeText}>{`Low ${formatTemp(day.tempMinC)}`}</Text>
+          </View>
+        )}
       </View>
 
       <View style={styles.todayPanel}>
@@ -322,15 +355,19 @@ export const ForecastOverlay = React.memo(function ForecastOverlay({
         {today !== null && (
           <ForecastTodayCard
             day={today}
+            forecast={forecast}
             jobs={jobsByDate.get(today.date)}
             styles={styles}
             theme={theme}
           />
         )}
 
-        <Text style={styles.sectionLabel}>
-          {forecastSectionLabel(today !== null, rows.length)}
-        </Text>
+        <View style={styles.sectionRow}>
+          <Text style={styles.sectionLabel}>
+            {forecastSectionLabel(today !== null, rows.length)}
+          </Text>
+          {rows.length > 0 && <Text style={styles.sectionTempLabel}>High / Low</Text>}
+        </View>
 
         {available.length === 0 && loading ? (
           <SkeletonCards

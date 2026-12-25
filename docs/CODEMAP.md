@@ -1,7 +1,7 @@
 # Codemap
 
 > **Generated file — do not edit.** Regenerate with `npm run codemap`.
-> Snapshot: 2026-12-24 — src/: 799 files, 144,388 lines.
+> Snapshot: 2026-12-25 — src/: 799 files, 144,658 lines.
 >
 > Files marked ⚠️ exceed 800 lines: search inside them (Grep) instead of reading them whole.
 
@@ -12,7 +12,7 @@
 - src/styles/bedCreationWizardStyles.ts (1652)
 - src/services/tasks.ts (1513)
 - src/services/plants.ts (1189)
-- src/types/database.types.ts (1172)
+- src/types/database.types.ts (1181)
 - src/screens/JournalFormScreen.tsx (1092)
 - src/hooks/usePlantFormState.ts (1083)
 - src/screens/CatalogPlantDetailScreen.tsx (1064)
@@ -25,7 +25,7 @@
 
 ## src/
 
-### src/__tests__/components/ — 29 files, 5,482 lines
+### src/__tests__/components/ — 29 files, 5,531 lines
 
 - SeasonBlock.test.tsx (594)
 - PlotCard.test.tsx (351)
@@ -33,8 +33,8 @@
 - CarePlanBand.test.tsx (292)
 - CareTaskFilterSheet.test.tsx (289)
 - CatalogFilterSheet.test.tsx (275)
+- ForecastOverlay.test.tsx (273)
 - OptionPickerSheet.test.tsx (231)
-- ForecastOverlay.test.tsx (224)
 - ReferenceFilterSheet.test.tsx (211)
 - JournalPestDiseaseSection.test.tsx (209)
 - VarietyDetailModal.test.tsx (203)
@@ -143,16 +143,16 @@
 - noFunctionalEmoji.test.ts (54)
 - agronomyEvidenceDocs.test.ts (44)
 
-### src/__tests__/services/ — 19 files, 3,797 lines
+### src/__tests__/services/ — 19 files, 3,864 lines
 
 - alerts.test.ts (674)
-- weatherResponse.test.ts (395)
+- weatherResponse.test.ts (450)
 - manualTaskScheduling.test.ts (320)
 - careTaskSync.test.ts (284)
 - offlineSync.test.ts (264)
 - plantProfilesNormalize.test.ts (254)
 - plantCatalog.localSuitability.test.ts (200)
-- weatherFetch.test.ts (172)
+- weatherFetch.test.ts (184)
 - plantProfilesTombstone.test.ts (166)
 - taskSkip.test.ts (154)
 - careTaskScheduling.test.ts (152)
@@ -174,7 +174,7 @@
 - ThemeProvider.test.tsx (121)
 - themes.test.ts (120)
 
-### src/__tests__/utils/ — 100 files, 15,236 lines
+### src/__tests__/utils/ — 100 files, 15,267 lines
 
 - journalEntryOptions.test.ts (726)
 - careTaskFilters.test.ts (568)
@@ -193,10 +193,10 @@
 - referenceFilters.test.ts (269)
 - plotGrouping.test.ts (263)
 - catalogDraft.test.ts (255)
+- weatherWords.test.ts (253)
 - upcomingJobs.test.ts (242)
 - filterAndSortBeds.test.ts (228)
 - catalogValidation.test.ts (224)
-- weatherWords.test.ts (222)
 - journalListHelpers.test.ts (220)
 - plantProfileMutations.test.ts (204)
 - plotRainMove.test.ts (191)
@@ -468,11 +468,11 @@
 - SkeletonBlock.tsx (34)
 - index.ts (12)
 
-### src/components/today/ — 8 files, 1,710 lines
+### src/components/today/ — 8 files, 1,747 lines
 
 - PlotCard.tsx (453)
 - SeasonBlock.tsx (441)
-- ForecastOverlay.tsx (380)
+- ForecastOverlay.tsx (417)
 - PlotCarousel.tsx (148)
 - TodayHeader.tsx (97)
 - NeedsActionRow.tsx (73)
@@ -706,7 +706,7 @@
 - BedConfirmStep.tsx (226)
 - BedTypeStep.tsx (154)
 
-### src/services/ — 18 files, 7,552 lines
+### src/services/ — 18 files, 7,586 lines
 
 - tasks.ts (1513) ⚠️ large — Grep/search inside, do not read whole
 - plants.ts (1189) ⚠️ large — Grep/search inside, do not read whole
@@ -714,7 +714,7 @@
 - backup.ts (617)
 - journal.ts (607)
 - taskSchedulingLogic.ts (526)
-- weather.ts (468)
+- weather.ts (502)
 - alertsLogic.ts (430)
 - farmCapacity.ts (239)
 - beds.ts (232)
@@ -727,7 +727,7 @@
 - weatherLogic.ts (65)
 - alerts.ts (11)
 
-### src/styles/ — 99 files, 17,851 lines
+### src/styles/ — 99 files, 17,878 lines
 
 - bedCreationWizardStyles.ts (1652) ⚠️ large — Grep/search inside, do not read whole
 - plantFormStyles.ts (845) ⚠️ large — Grep/search inside, do not read whole
@@ -741,8 +741,8 @@
 - plotCardStyles.ts (389)
 - carePlanBandStyles.ts (361)
 - seasonBlockStyles.ts (361)
+- forecastOverlayStyles.ts (351)
 - organicInputDetailStyles.ts (344)
-- forecastOverlayStyles.ts (324)
 - journalStyles.ts (317)
 - journalSheetStyles.ts (300)
 - plantsStyles.ts (289)
@@ -837,15 +837,15 @@
 - styleTokens.ts (61)
 - styleCache.ts (23)
 
-### src/types/ — 5 files, 1,607 lines
+### src/types/ — 5 files, 1,616 lines
 
-- database.types.ts (1172) ⚠️ large — Grep/search inside, do not read whole
+- database.types.ts (1181) ⚠️ large — Grep/search inside, do not read whole
 - navigation.types.ts (280)
 - visual.types.ts (86)
 - offline.types.ts (49)
 - react-native-extensions.d.ts (20)
 
-### src/utils/ — 99 files, 15,694 lines
+### src/utils/ — 99 files, 15,710 lines
 
 - plantHelpers.ts (1853) ⚠️ large — Grep/search inside, do not read whole
 - journalEntryOptions.ts (756)
@@ -864,9 +864,9 @@
 - plotBriefLine.ts (269)
 - catalogListItems.ts (262)
 - firestoreTimeout.ts (245)
+- weatherWords.ts (244)
 - plantWatering.ts (232)
 - plotGrouping.ts (228)
-- weatherWords.ts (228)
 - organicInputFilters.ts (210)
 - carePlanDisplay.ts (208)
 - taskTimeWindow.ts (194)
@@ -983,13 +983,13 @@
 - CODEMAP.md (996)
 - COMPONENTS.md (118)
 - CONVENTIONS.md (302)
-- DOMAIN_LOGIC.md (374)
+- DOMAIN_LOGIC.md (400)
 - ENTERPRISE_AUDIT.md (444)
 - IMAGE_STORAGE.md (55)
 - IMPLEMENTATION_ROADMAP.md (796)
 - REFERENCE_IMAGES.md (81)
 - SCHEMA_MIGRATIONS.md (63)
-- SERVICES.md (248)
+- SERVICES.md (249)
 - tamil-nadu-reference-audit.md (1054)
 - TESTING.md (83)
 - TODAY_SCREEN_RECOMMENDATION.md (629)

@@ -118,6 +118,8 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     },
     todayFigureRow: {
       flexDirection: 'row',
+      // Very large text pushes the high and low onto a line of their own.
+      flexWrap: 'wrap',
       alignItems: 'center',
       gap: 12,
       marginTop: 14,
@@ -128,6 +130,20 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       fontSize: 34,
       lineHeight: 40,
       color: theme.heroText,
+    },
+    todayTempLabel: {
+      color: theme.heroTextFaint,
+      ...eyebrow(theme),
+    },
+    todayRange: {
+      marginLeft: 12,
+      gap: 4,
+    },
+    todayRangeText: {
+      ...monoMeta(theme),
+      fontSize: 15,
+      lineHeight: 20,
+      color: theme.heroTextMuted,
     },
 
     // Three figures on a raised panel, the `todayScreenStyles.heroPanel` recipe.
@@ -174,11 +190,22 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     },
 
     // ─── Six days ────────────────────────────────────────────────────────────
-    sectionLabel: {
-      color: theme.textTertiary,
+    sectionRow: {
+      flexDirection: 'row',
+      gap: 10,
       paddingHorizontal: CARD_GUTTER,
       paddingTop: 22,
       paddingBottom: 10,
+    },
+    sectionLabel: {
+      flex: 1,
+      color: theme.textTertiary,
+      ...eyebrow(theme),
+    },
+    // Ends where the temperatures below it end, inside `dayCard`'s padding.
+    sectionTempLabel: {
+      color: theme.textTertiary,
+      paddingRight: 14,
       ...eyebrow(theme),
     },
     days: {

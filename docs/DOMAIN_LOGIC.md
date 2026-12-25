@@ -371,3 +371,29 @@ those as official.
 
 `wateringForecast.ts` also reads `SHOWERS_MM` and `DRY_DAY_MM`. It is built but
 not wired in yet.
+
+### How close the temperatures are
+
+"Now" on the forecast page (`temperatureNow`) is a forecast, not a thermometer
+reading: the value between the two nearest of the 48 hourly temperatures saved
+with the forecast. It follows the farm's clock, also on a phone in another time
+zone. When the saved hours run out, the page shows only the day's high and low.
+
+Checked on 25 December 2026 against the thermometers of weather offices and
+airports. Each figure is the average miss, whether too warm or too cool.
+
+| Place | Day's high | Day's low | Each hour |
+|---|---|---|---|
+| Kanyakumari | 1.5 °C | 1.4 °C | Not checked |
+| Thiruvananthapuram city | 1.1 °C | 0.9 °C | Not checked |
+| Thiruvananthapuram airport | 1.0 °C | 0.7 °C | 0.8 °C; 93% within 2 °C |
+| Singapore, three airports | 1.1 °C | 1.2 °C | 1.0 °C; 90% within 2 °C (Changi only) |
+
+- Highs and lows are for 24 September to 23 December 2026, and to 16 December
+  for the first two places. The hours are for the last 30 days.
+- The forecasts are from Open-Meteo's
+  [archive](https://open-meteo.com/en/docs/historical-forecast-api), which joins
+  the first hours of each new forecast. Later days, or a copy saved many hours
+  ago, can be further off.
+- Averaging several weather models was at best 0.2 °C closer, so the app keeps
+  the model that Open-Meteo picks for the place.

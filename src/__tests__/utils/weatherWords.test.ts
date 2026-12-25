@@ -10,6 +10,7 @@ import {
   formatRainChance,
   formatTempRange,
   selectForecastDays,
+  temperatureNow,
   weekdayLabel,
 } from '../../utils/weatherWords';
 import { makeDailyWeather, makeWeatherForecast } from '../fixtures/today.fixtures';
@@ -156,6 +157,36 @@ describe('weather formatting', () => {
 
   it('uses the semantic icon mapping for weather conditions', () => {
     expect(describeDay(makeDailyWeather({ weatherCode: 95 })).iconKey).toBe('weather.thunderstorm');
+  });
+});
+
+describe('temperatureNow', () => {
+  // 25°, 27° and 26° at 05:00, 06:00 and 07:00 in India.
+  const forecast = makeWeatherForecast([makeDailyWeather()], {
+    hourly: { startsAt: '2026-08-08T23:30:00.000Z', temperaturesC: [25, 27, 26] },
+  });
+  const at = (clock: string): number | null =>
+    temperatureNow(forecast, new Date(`2026-08-09T${clock}:00+05:30`));
+
+  it.each([
+    ['05:00', 25],
+    ['05:30', 26],
+    ['06:00', 27],
+    ['06:15', 26.75],
+    ['07:59', 26],
+  ])('at %s on the farm is %s°', (clock, temperature) => {
+    expect(at(clock)).toBeCloseTo(temperature);
+  });
+
+  it('has no answer before the first hour or after the last', () => {
+    expect(at('04:59')).toBeNull();
+    expect(at('08:00')).toBeNull();
+  });
+
+  it('has no answer without hourly temperatures', () => {
+    const now = new Date('2026-08-09T05:30:00+05:30');
+    expect(temperatureNow(makeWeatherForecast([makeDailyWeather()]), now)).toBeNull();
+    expect(temperatureNow(null, now)).toBeNull();
   });
 });
 

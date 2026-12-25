@@ -77,6 +77,7 @@ jest.mock('@/styles/weatherAttributionStyles', () => ({ createStyles: () => ({})
 
 import React from 'react';
 import { ForecastOverlay } from '@/components/today/ForecastOverlay';
+import type { WeatherForecast } from '@/types/database.types';
 import type { DayJobs } from '@/utils/upcomingJobs';
 import { makeDailyWeather, makeWeatherForecast } from '../fixtures/today.fixtures';
 
@@ -90,7 +91,7 @@ const TestRenderer = jest.requireActual('react-test-renderer') as {
   act: (callback: () => void) => void;
 };
 
-function forecast() {
+function forecast(overrides: Partial<WeatherForecast> = {}) {
   return makeWeatherForecast(
     Array.from({ length: 7 }, (_, index) =>
       makeDailyWeather({
@@ -100,7 +101,7 @@ function forecast() {
         precipitationProbabilityPct: index === 1 ? 70 : 10,
       })
     ),
-    { fetched_at: '2026-08-09T04:00:00.000Z' }
+    { fetched_at: '2026-08-09T04:00:00.000Z', ...overrides }
   );
 }
 
@@ -136,7 +137,6 @@ describe('ForecastOverlay', () => {
 
   beforeAll(() => {
     jest.useFakeTimers();
-    jest.setSystemTime(new Date('2026-08-09T06:00:00.000Z'));
     (
       globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }
     ).IS_REACT_ACT_ENVIRONMENT = true;
@@ -144,6 +144,9 @@ describe('ForecastOverlay', () => {
     // for this Node-only Jest setup and is sufficient for static host output.
     consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => undefined);
   });
+
+  // 11:30 on the farm.
+  beforeEach(() => jest.setSystemTime(new Date('2026-08-09T06:00:00.000Z')));
 
   afterAll(() => {
     consoleErrorSpy.mockRestore();
@@ -160,7 +163,7 @@ describe('ForecastOverlay', () => {
     expect(
       rendered.root.findByProps({
         accessibilityLabel:
-          'Tomorrow, Showers, 31° / 24°, 70% chance of rain, 4 mm, 2 jobs · Water',
+          'Tomorrow, Showers, high 31°, low 24°, 70% chance of rain, 4 mm, 2 jobs · Water',
       })
     ).toBeTruthy();
     expect(output).toContain('4 mm');
@@ -189,9 +192,55 @@ describe('ForecastOverlay', () => {
     expect(
       rendered.root.findByProps({
         accessibilityLabel:
-          'Today, Partly cloudy, 31° / 24°, 10% chance of rain, dry, 46 jobs · Water · 31 overdue',
+          'Today, Partly cloudy, high 31°, low 24°, 10% chance of rain, dry, 46 jobs · Water · 31 overdue',
       })
     ).toBeTruthy();
+  });
+
+  // weather.com leads with the temperature at this moment, and the app showed
+  // only the day's extremes, so the two never seemed to agree.
+  describe('the temperature now', () => {
+    // From 11:00 on the farm.
+    const hourly = { startsAt: '2026-08-09T05:30:00.000Z', temperaturesC: [26, 28, 30] };
+
+    it('leads the card, beside the high and the low', () => {
+      const rendered = render({ forecast: forecast({ hourly }) });
+      const output = JSON.stringify(rendered.toJSON());
+      expect(output).toContain('"27°"');
+      expect(output).toContain('"Now"');
+      expect(output).toContain('"High 31°"');
+      expect(output).toContain('"Low 24°"');
+      expect(
+        rendered.root.findByProps({
+          accessibilityLabel:
+            'Today, Partly cloudy, now 27°, high 31°, low 24°, 10% chance of rain, dry, no garden jobs scheduled',
+        })
+      ).toBeTruthy();
+    });
+
+    it('moves on while the page stays open', () => {
+      const rendered = render({ forecast: forecast({ hourly }) });
+      TestRenderer.act(() => {
+        jest.advanceTimersByTime(60 * 60_000);
+      });
+      const output = JSON.stringify(rendered.toJSON());
+      expect(output).toContain('"29°"');
+      expect(output).not.toContain('"27°"');
+    });
+
+    it('leaves the high and the low when the saved hours have run out', () => {
+      jest.setSystemTime(new Date('2026-08-09T10:00:00.000Z'));
+      const output = JSON.stringify(render({ forecast: forecast({ hourly }) }).toJSON());
+      expect(output).not.toContain('"Now"');
+      expect(output).toContain('"31° / 24°"');
+      expect(output).toContain('"High / Low"');
+    });
+  });
+
+  it('heads the coming days with what their two temperatures are', () => {
+    const output = JSON.stringify(render({ forecast: forecast({ hourly: undefined }) }).toJSON());
+    // Once under today's figures, once above the six days.
+    expect(output.split('"High / Low"')).toHaveLength(3);
   });
 
   // A cached forecast keeps the days it has already passed, so `selectForecastDays`

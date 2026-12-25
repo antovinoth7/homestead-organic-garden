@@ -443,11 +443,20 @@ export interface DailyWeather {
   windSpeedMaxKph?: number | null;
 }
 
+/** The forecast temperature for each hour ahead. */
+export interface HourlyTemperatures {
+  /** ISO timestamp of the first value. The others follow an hour apart. */
+  startsAt: string;
+  temperaturesC: number[];
+}
+
 export interface WeatherForecast {
   latitude: number;
   longitude: number;
   /** 7-day daily forecast, soonest first. */
   daily: DailyWeather[];
+  /** The 48 hours after the fetch, for "Now". Missing in older saved copies. */
+  hourly?: HourlyTemperatures;
   /** IANA timezone used to build the provider's daily buckets. */
   timezone: string;
   /** ISO timestamp the forecast was fetched. */

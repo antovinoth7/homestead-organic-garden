@@ -29,6 +29,8 @@ const HEAVY_RAIN_MM = 64.5;
 /** The app's own early warning for crops; IMD's "hot day" starts at 40 °C. */
 const HOT_C = 35;
 
+const HOUR_MS = 60 * 60 * 1000;
+
 function codeDescription(code: number): DayDescription {
   if (code === 0) return { id: 'clear', label: 'Clear', iconKey: 'weather.clear' };
   if (code === 1) return { id: 'clear', label: 'Mostly clear', iconKey: 'weather.clear' };
@@ -183,6 +185,20 @@ export function formatForecastDate(isoDate: string): string {
     month: 'short',
     timeZone: 'UTC',
   });
+}
+
+/**
+ * The forecast temperature at this moment, between the two nearest hours. Null
+ * when the forecast has no hourly temperatures, or `now` is outside them.
+ */
+export function temperatureNow(forecast: WeatherForecast | null, now: Date): number | null {
+  if (!forecast?.hourly) return null;
+  const { startsAt, temperaturesC } = forecast.hourly;
+  const hoursIn = (now.getTime() - Date.parse(startsAt)) / HOUR_MS;
+  const from = temperaturesC[Math.floor(hoursIn)];
+  if (from === undefined) return null;
+  const to = temperaturesC[Math.floor(hoursIn) + 1] ?? from;
+  return from + (to - from) * (hoursIn % 1);
 }
 
 /** One temperature. Separate so a caller setting the two halves in different

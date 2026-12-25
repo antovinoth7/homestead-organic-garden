@@ -96,6 +96,40 @@ describe('parseOpenMeteoForecast', () => {
     expect(forecast.daily[0]).toMatchObject({ date: '2026-08-09', precipitationMm: 0.9 });
     expect(forecast.daily[1]).toMatchObject({ weatherCode: 3, precipitationProbabilityPct: 20 });
   });
+
+  /** 05:00 to 07:00 in India. Open-Meteo names the hours in farm time, without an offset. */
+  const withHours = (overrides: Record<string, unknown> = {}) => ({
+    ...validResponse(),
+    utc_offset_seconds: 19_800,
+    hourly: {
+      time: ['2026-08-09T05:00', '2026-08-09T06:00', '2026-08-09T07:00'],
+      temperature_2m: [25.6, 25.4, 26.8],
+    },
+    ...overrides,
+  });
+  const hours = (time: unknown, temperature_2m: unknown) => ({ hourly: { time, temperature_2m } });
+
+  it('reads the hourly temperatures and turns their start into an instant', () => {
+    expect(parseOpenMeteoForecast(withHours()).hourly).toEqual({
+      startsAt: '2026-08-08T23:30:00.000Z',
+      temperaturesC: [25.6, 25.4, 26.8],
+    });
+  });
+
+  // They only feed "Now". The days are complete without them.
+  it.each([
+    ['no hours', { hourly: undefined }],
+    ['no UTC offset', { utc_offset_seconds: undefined }],
+    ['an empty list', hours([], [])],
+    ['hours without a temperature each', hours(['2026-08-09T05:00'], [25.6, 25.4])],
+    ['a missing temperature', hours(['2026-08-09T05:00', '2026-08-09T06:00'], [25.6, null])],
+    ['an impossible temperature', hours(['2026-08-09T05:00'], [99])],
+    ['an unreadable start', hours(['05:00'], [25.6])],
+  ])('keeps the days and leaves the hours out for %s', (_label, overrides) => {
+    const forecast = parseOpenMeteoForecast(withHours(overrides));
+    expect(forecast.hourly).toBeUndefined();
+    expect(forecast.daily).toHaveLength(2);
+  });
 });
 
 describe('normalizeCachedForecast', () => {
@@ -244,6 +278,27 @@ describe('normalizeCachedForecast', () => {
     expect(
       normalizeCachedForecast(cached([cachedDay('2026-08-09')], { timezone: '  ' }))?.timezone
     ).toBe('Asia/Kolkata');
+  });
+
+  const startsAt = '2026-08-08T23:30:00.000Z';
+
+  it('keeps the saved hourly temperatures', () => {
+    const hourly = { startsAt, temperaturesC: [25.6, 25.4] };
+    expect(
+      normalizeCachedForecast(cached([cachedDay('2026-08-09')], { hourly }))?.hourly
+    ).toEqual(hourly);
+  });
+
+  it.each([
+    ['no hours, as an older version saved it', undefined],
+    ['an unreadable start', { startsAt: 'soon', temperaturesC: [25] }],
+    ['a temperature that is not a number', { startsAt, temperaturesC: [25, null] }],
+    ['no temperatures', { startsAt, temperaturesC: [] }],
+    ['a list that is not one', { startsAt, temperaturesC: '25' }],
+  ])('still opens a saved forecast with %s', (_label, hourly) => {
+    const forecast = normalizeCachedForecast(cached([cachedDay('2026-08-09')], { hourly }));
+    expect(forecast?.daily).toHaveLength(1);
+    expect(forecast?.hourly).toBeUndefined();
   });
 });
 

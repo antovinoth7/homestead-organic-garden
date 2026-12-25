@@ -1,6 +1,6 @@
 /** Open-Meteo seven-day forecast with validated cache-first/offline behavior. */
 
-import { WeatherForecast, DailyWeather } from '@/types/database.types';
+import { WeatherForecast, DailyWeather, HourlyTemperatures } from '@/types/database.types';
 import { safeGetAllKeys, safeGetItem, safeMultiRemove, safeSetItem } from '@/utils/safeStorage';
 import { KEYS } from '@/lib/storage';
 import { DEFAULT_COORDINATES } from '@/config/zones/districtCoordinates';
@@ -22,6 +22,11 @@ interface OpenMeteoResponse {
   latitude?: unknown;
   longitude?: unknown;
   timezone?: unknown;
+  utc_offset_seconds?: unknown;
+  hourly?: {
+    time?: unknown;
+    temperature_2m?: unknown;
+  };
   daily?: {
     time?: unknown;
     weather_code?: unknown;
@@ -63,6 +68,9 @@ function buildUrl(lat: number, lng: number): string {
       'weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,wind_speed_10m_max',
     timezone: FARM_TIMEZONE,
     forecast_days: '7',
+    // For "Now". In the same request, so it costs no extra one.
+    hourly: 'temperature_2m',
+    forecast_hours: '48',
   });
   return `${OPEN_METEO_FORECAST_URL}?${params.toString()}`;
 }
@@ -96,6 +104,30 @@ function asOptionalNumberArray(value: unknown, length: number, name: string): (n
     throw new Error(`Open-Meteo ${name} length does not match daily.time`);
   }
   return value.map((item) => (typeof item === 'number' && Number.isFinite(item) ? item : null));
+}
+
+/**
+ * Hourly temperatures the app can use, else undefined. They only feed "Now", so
+ * a gap in them leaves that out instead of rejecting the forecast.
+ */
+function normalizeHourly(value: unknown): HourlyTemperatures | undefined {
+  const { startsAt, temperaturesC } = (value ?? {}) as Partial<HourlyTemperatures>;
+  if (typeof startsAt !== 'string' || Number.isNaN(Date.parse(startsAt))) return undefined;
+  if (!Array.isArray(temperaturesC) || temperaturesC.length === 0) return undefined;
+  if (temperaturesC.some((item) => numberInRange(item, -100, 70) === null)) return undefined;
+  return { startsAt, temperaturesC };
+}
+
+function parseHourly(json: OpenMeteoResponse): HourlyTemperatures | undefined {
+  const times = json.hourly?.time;
+  const temperaturesC = json.hourly?.temperature_2m;
+  const offset = json.utc_offset_seconds;
+  if (!Array.isArray(times) || !Array.isArray(temperaturesC)) return undefined;
+  if (times.length !== temperaturesC.length || typeof offset !== 'number') return undefined;
+  // Open-Meteo writes the hours in farm time, without saying so in the text.
+  const start = new Date(Date.parse(`${times[0]}:00Z`) - offset * 1000);
+  if (Number.isNaN(start.getTime())) return undefined;
+  return normalizeHourly({ startsAt: start.toISOString(), temperaturesC });
 }
 
 export function parseOpenMeteoForecast(value: unknown): WeatherForecast {
@@ -183,6 +215,7 @@ export function parseOpenMeteoForecast(value: unknown): WeatherForecast {
     timezone:
       typeof json.timezone === 'string' && json.timezone.trim() ? json.timezone : FARM_TIMEZONE,
     daily,
+    hourly: parseHourly(json),
     fetched_at: new Date().toISOString(),
   };
 }
@@ -306,6 +339,7 @@ function normalizeForecastObject(value: object): WeatherForecast | null {
     timezone:
       typeof raw.timezone === 'string' && raw.timezone.trim() ? raw.timezone : FARM_TIMEZONE,
     daily,
+    hourly: normalizeHourly(raw.hourly),
     fetched_at: raw.fetched_at,
   };
 }
