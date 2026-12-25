@@ -97,8 +97,14 @@ task, so the distinction is not cosmetic: a banana stand and a mango tree are bo
 - Expected harvest dates
 - Companion planting
 - Pest and disease suggestions
-- Coconut age-based care guidance
-- Coconut nutrient deficiency guidance
+
+Coconut has its own module, `src/utils/coconutCare.ts`, over three data files in `src/config/`:
+
+- `coconutCultivars.ts`: palm type, origin, months to first flowers and published yield per variety, each with a source. `origin` starts with the place; the palm page shows it, and so does the variety picker (`buildVarietyPickerItems`), whose search reads it. Every variety on the catalog row needs a row here (tested). `resolveCoconutPalm` also reads abbreviations, crosses and the plain Dwarf / Tall / Hybrid labels; anything else counts as a tall palm, and the plant page says so.
+- `coconutCalendar.ts`: work by month, filtered by whether the palm bears and is irrigated.
+- `coconutNutrients.ts`: deficiency signs and organic corrections.
+
+`getCoconutAgeInfo(plantingDate, variety)` gives the stage and the first-harvest date (first flowers plus 12 months). Ages count whole calendar months (`calendarMonthsBetweenKeys` in `farmDate.ts`), so the label, stage, manure share and first-harvest date all turn over on the anniversary itself. `getYearsOld` counts the same way for every plant. It returns **no care intervals**: those come from the Coconut care profile, like every other plant.
 
 `src/utils/plantCareDefaults/` (directory module — type defaults, variety lists, per-category override shards in `overrides/`, pruning data; assembled by its `index.ts`) provides:
 
@@ -215,9 +221,16 @@ nine appears in `TAMIL_NADU_PLANTING_RULES`, so unlike the crops there they have
 no per-establishment-window maturity to reconcile against. Closing that is part
 of **G5**.
 
-What *is* regionally grounded: `getCoconutAgeInfo` (`plantHelpers.ts`) follows
-TNAU age stages and supplies the coconut harvest cadence, and
-`getDefaultHarvestSeason` returns Tamil Nadu season strings.
+What *is* regionally grounded: coconut stages and bearing ages
+(`coconutCare.ts`, from CPCRI and TNAU figures), and
+`getDefaultHarvestSeason`, which returns Tamil Nadu season strings.
+
+**A palm's harvests run on its task, never on `expected_harvest_date`.** The
+task exists from the day the palm is saved, dated to its first ripe nuts, then
+repeats every 45 days (`harvest_frequency_days` overrides it) from the later of
+`last_harvest_date` and `last_climbing_date`. The stored date is the first
+harvest only, so on an old palm it is years past; Today, Harvest Ready and the
+plant page ignore it for `coconut_tree`.
 
 Until that gap is closed, harvest date estimates are presented only where the
 crop's own maturity data exists — an unrecognised variety shows no estimate

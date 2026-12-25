@@ -1051,3 +1051,113 @@ fruit-tree batch.
 - **Watering by soil texture**: coconut shows the interval should depend on soil, as it likely
   does for other crops, but care profiles carry one interval. A soil-aware schedule would be a
   feature, not a data fix.
+
+## Coconut: care, bearing age, pests and diseases, 25 December 2026
+
+A check of everything the app does for coconut against TNAU's organic package of practices (POP)
+and CPCRI's bulletins. The POP wins where sources differ, as elsewhere in this file.
+
+### Sources
+
+- TNAU, [Organic Package of Practices, coconut](https://agritech.tnau.ac.in/org_farm/pdf/Horticulture5_231009_094153.pdf) (POP)
+- CPCRI, [Bulletin 87, varieties](https://cpcri.gov.in/filemgr/webfs/publication/CPCRI_Tech_Bull_No_87.pdf),
+  [Bulletin 91, root wilt](https://cpcri.gov.in/filemgr/webfs/publication/2_RWD_of_Coconut.pdf)
+  and the [variety page](https://cpcri.gov.in/page/article/Coconut_Varieties)
+- TNAU, [rugose spiralling whitefly, April 2025](https://agritech.tnau.ac.in/crop_protection/pdf/RSW%20in%20coocnut%2017.04.2025-English.pdf)
+- TNAU coconut pages: [manuring](https://agritech.tnau.ac.in/horticulture/horti_pcrops_coconut_manuring.html),
+  [harvest](https://agritech.tnau.ac.in/horticulture/horti_pcrops_coconut_harvest.html),
+  [major disorders](https://agritech.tnau.ac.in/horticulture/horti_pcrops_coconut_phy_dis_major.html),
+  [diseases](https://agritech.tnau.ac.in/horticulture/horti_pcrops_coconut_dis_mgnt.html),
+  [pests](https://agritech.tnau.ac.in/crop_protection/crop_prot_crop_insect_oil_coconut.html)
+
+Each cultivar row in `src/config/coconutCultivars.ts` carries its own source link, and an `origin`
+line saying where it comes from. The variety picker and the palm page both show that line.
+
+### Added: varieties
+
+Eleven, in two groups. The CPCRI ones come from Kerala and are here mainly for root wilt, which is
+found in parts of Kanyakumari; the TNAU ones are Tamil Nadu's own releases.
+
+| Variety | Released by | From | First flowers | Nuts a year |
+| --- | --- | --- | --- | --- |
+| VPM 3 | [TNAU Veppankulam](https://tnau.ac.in/site/research-crs-veppankulam/?p=15), 1994 | Andaman Ordinary Tall | 63 months | 92 |
+| VPM 4 | TNAU Veppankulam, 2009 | West Coast Tall | [58 months](https://agritech.tnau.ac.in/horticulture/coconut_varieties/coconut_tall_VPM-4.html) | 140 |
+| VPM 5 | TNAU Veppankulam, 2015 | Laccadive Ordinary Tall × Cochin China Tall | 45 months | 161 |
+| VPM 6 | TNAU Veppankulam, 2023 | [Adirampattinam local](https://agritech.tnau.ac.in/pdf/TNAU-SVRC%202024-Salient%20Features%20of%20Crop%20Varieties%20(ENGLISH)-03.02.2024.pdf) | not published; tall figure, 72 | 120–173 |
+| ALR 2 | [TNAU Aliyar Nagar](https://tnau.ac.in/site/crs-aliyarnagar/varieties-released/), 2010 | Tiptur Tall | 54 months, from [bearing at 5½ years](https://agritech.tnau.ac.in/horticulture/horti_TNAU_varieties_plantationcrops.html) | 109 |
+| ALR 3 | TNAU Aliyar Nagar, 2012 | Kenthali Dwarf | [29 months](https://doi.org/10.29321/MAJ.10.000484) | 86 |
+| ALR 4 | TNAU Aliyar Nagar, 2025 | Palms at Madhusudhanapuram, Kanyakumari district | 56 months | 137 |
+| Kalpa Haritha | CPCRI | Palms collected at Kulasekharam | 45 months | 118 |
+| Kalpasree | CPCRI Kayamkulam | Chowghat Green Dwarf | 30 months | none shown |
+| Kalparaksha | CPCRI Kayamkulam | Malayan Green Dwarf | 55 months | 88 |
+| Kalpa Sankara | CPCRI | Chowghat Green Dwarf × West Coast Tall | 36 months | 84–112 |
+
+East Coast Tall now has [its own figures](https://agritech.tnau.ac.in/horticulture/coconut_varieties/coconut_tall_eastcoast.html):
+70 nuts, not the 80–100 average for tall palms.
+
+### Changed: schedule and bearing age
+
+| What | Old → new | Why |
+| --- | --- | --- |
+| Care intervals | an age table (2/30 to 10/90) competing with the care profile → the profile alone: water 8 (7 for two years), manure 90, crown 180 | Whichever filled the form last won, and an interval saved for a seedling stayed for life |
+| Coconut type default | 5/75 → 8/90, with the young-palm schedule | Same figures as the profile |
+| Bearing age | 3 years for every palm → by variety: first flowers, plus 12 months for the nuts to ripen | CPCRI flowering ages; TNAU harvests nuts at 12 months |
+| Harvest interval | by age, 30–60 days → 45 days, or the grower's own | TNAU: "at the interval of 30-45 days", eight harvests a year on average |
+| Days to harvest | 60–90 → 330–365 | From flower bunch to ripe nut. The old range was a gap between harvests |
+| Years to first harvest | 6 → 7 | Tall palms, the default |
+| Planting depth | 20 → 60 cm | POP: pits "filled up with topsoil to a height 60 cm below the ground" |
+| Soil pH | 5.5–7.0 → 5.0–8.0 | POP: "a wide range of pH from 5.0-8.0" |
+| Pruning tip | "never cut green or yellowing fronds" → cut dry fronds; leave a 120 cm stalk on a green one | The POP itself allows the lowest 3–5 leaves to be cut in a drought |
+
+### Changed: pest and disease records
+
+| Record | Change |
+| --- | --- |
+| Red Palm Weevil | Trunk injection removed. Trap density, bait renewal and siting, leaf-axil filling, 120 cm stalk |
+| Rhinoceros Beetle | One trap per 2 ha; 250 g neem cake with sand in April–May and September–October; June–September peak |
+| Eriophyid Mite | Azadirachtin 1% at 4–5 ml/L, 2% neem oil with garlic, or wettable sulphur 4 g/L, in three rounds. "Coconut Mite" was the same mite under a second name and is now an alias |
+| Black-Headed Caterpillar | *Goniozus* at 3,000/ha under the palm from January; burn the first affected leaves |
+| Coconut Mealybug, Termites | Clear dried bunches and barren buttons; 5% neem oil on the trunk up to 2 m |
+| Bud Rot | Paste was half strength: now 100 g + 100 g in 1 litre in total. Neighbouring palms sprayed too |
+| Stem Bleeding | Burn the chips; 5 kg neem cake and 50 g *Trichoderma* |
+| Thanjavur Wilt | Trunk drilling removed. Manure, quarterly 40-litre Bordeaux drench, isolation trench |
+| Root Wilt | Inward-bending leaflets as the sign; mulch and green manure in place of "clear all debris"; tolerant varieties |
+| Nut Fall | Sulphur mixed with neem oil removed; borax goes in the basin, not on the bunches; weevil is not a cause |
+| Spiralling Whitefly | Coconut removed as a host; its whitefly is the rugose one |
+| Leaf Blight | Jasmine only. Coconut has its own record, with its own fungus |
+
+Added: Rugose Spiralling Whitefly, White Grub, Coreid Bug, Rats, Leaf Rot, Coconut Leaf Blight,
+Grey Leaf Spot and Fruit Rot (Mahali). They have no reference photo yet.
+
+The journal's suggested treatments now come from these records. A second copy in `plantHelpers.ts`
+had drifted: it offered mite sprays for termites and malathion for fruit fly.
+
+### Where sources disagree
+
+- **Borax.** TNAU pages give anything from 30–50 g every two years to 500 g a year for a grown
+  palm. The app uses 50 g a year, near the low end, because excess boron harms the palm.
+- **VHC 2 and VHC 3 yield.** TNAU's variety pages give 107 and 127 nuts, its oilseeds page 142 and
+  156. The app shows the lower pair.
+- **VPM 4 yield.** 140 nuts on the Veppankulam station's page and 152 on TNAU's variety page. The
+  app shows 140.
+- **ALR 2.** The Aliyar Nagar station and TNAU's plantation crops page both name Tiptur Tall as the
+  parent; its variety page says Arasampatti Tall, in text that matches the ALR 1 page. Yield is 109
+  nuts at the station and 140 on the plantation crops page. The app shows 109.
+- **Kalpasree yield.** 55 nuts in Bulletin 91 and 90–107 on CPCRI's variety page, both from root
+  wilt areas. None is shown.
+- **King Coconut flowering.** The 60 months rests on one Sri Lankan study, seen only as a search
+  extract. A second source was not found.
+
+### Kept, but not confirmed by either source
+
+Left as they were, so a later review knows to look for a source: entomopathogenic nematodes for
+red palm weevil, Bt spray for black-headed caterpillar, *Cryptolaemus* and soapnut for coconut
+mealybug, neem cake and *Beauveria* for termites, and germination in 90–150 days.
+
+### Gaps (left unchanged)
+
+- **Watering by soil** is still one figure. The palm page states the others (3–4 days on sand, 7–8
+  on loam, 9 on silty clay).
+- **Bearing age by care.** The flowering ages are the early end of published ranges for well-kept
+  palms. A neglected or rainfed palm will be later; the grower can postpone the first check.
+- **Regional yield.** Published averages come from research stations, not Kanyakumari homesteads.

@@ -22,6 +22,12 @@
 > - **Care Plan**: an unchanged reload re-ran the whole derivation chain; `useCalendarData` and `getTaskTemplates` now keep unchanged objects.
 > Lint baseline 47 → 45 (removed mount loads); tests 201 / 2547. Follow-ups (per-key AsyncStorage queue, collection growth) are in `docs/BEST_PRACTICES.md` P-10–P-12.
 > **2026-12-08 — Stale-code pass 3 (no product scope, no schema changes).** Import-graph, declaration, style-key, theme-token and props sweeps over what landed since 2026-10-13. Removed: the unused `useMinuteClock` (file renamed `useMinuteValue.ts`); three re-export shims nothing imported; the `coconut` colour token; `toPlantCatalogShape` (the PlantCatalog bridge, whose last reader was an unread memo); work behind hook outputs nobody read — the add-plant wizard's phase/section-status/section-expanded state and `useWindowDimensions` in `usePlantFormState`, the bed fetch and capacity metrics in `useFarmCapacity`, `harvestEntries`, `transcript`, `hasViolations`, `isDone`, the wizard's `reset`; 28 optional props no caller or test passed (e.g. `CollapsibleSection` `sectionStatus`/`autoFilled`, the `helpText` options on `FloatingLabelInput`/`ThemedDropdown`); 25 unused style keys. The capacity engine stays, now listed under §9 "Built, not wired". Lint baseline 45 unchanged; tests 201 / 2538.
+> **2026-12-25 — Coconut accuracy pass (schema 18 → 19).** Everything the app does for coconut checked against TNAU's organic package and CPCRI bulletins. Sources, old and new figures and open questions are in `docs/tamil-nadu-reference-audit.md`.
+> - **Schedule**: an age table and the care profile filled the same form fields; the profile is now the only source. Migration 019 corrects saved palms that still carry the app's own old numbers.
+> - **Harvest**: the task is created with the palm, dated to the first ripe nuts of its variety, and counts from the later of the last harvest and last climb (`harvest_frequency_days` overrides 45 days). A palm's stored `expected_harvest_date` is no longer read, and a postponed harvest of any crop no longer shows as late on Today.
+> - **Advice**: 13 pest and disease records corrected, 8 added, Coconut Mite merged into Eriophyid Mite, eleven varieties added (seven of them TNAU releases), each with its origin in the variety picker. The journal's treatments now come from the same records for every crop.
+> - **Still open**: per-palm tracking (G9), watering by soil type, photos for the 8 new entries.
+> Lint baseline unchanged at 45; tests 211 / 3758.
 > Older "Previous:" reconciliation notes: `docs/archive/ROADMAP_ARCHIVE.md`.
 > Status: Phase 0 / A / A2 / B / B2 / B3 / B4 / C / D / E / F shipped (Phase B with deliberate deferrals); Phase G–H planned
 > Scope: Solo developer, iterative build, Firebase free-tier
@@ -79,7 +85,7 @@
 | 4-Season Kanyakumari Model | `seasonHelpers.ts`                        | Month ranges, watering multipliers per space type, 120+ pest alerts                                    |
 | Companion Planting         | `plantHelpers.ts`                         | 130+ varieties, 770+ companion pairs, 30+ incompatibilities                                            |
 | Pest/Disease Intelligence  | `plantHelpers.ts`                         | Type-specific + 23 crop-specific profiles, 160+ organic treatments                                     |
-| Coconut Age-Based Care     | `plantHelpers.ts`                         | 6 age stages, nutrient deficiencies, yield expectations                                                |
+| Coconut Age-Based Care     | `utils/coconutCare.ts`, `config/coconut*.ts` | 5 stages by variety, first-harvest date, manure by age, monthly work, nutrient deficiencies           |
 | Pruning Techniques         | `plantCareDefaults/`                      | 40+ variety-specific guides with seasonal timing                                                       |
 | Harvest Date Estimates     | `plantCareDefaults/`, `plantHelpers.ts`   | 100 vegetables/herbs (daysToHarvest range), 23+ trees (yearsToFirstHarvest), growingSeason per variety |
 
@@ -90,7 +96,7 @@
 | Harvest Tracking      | `JournalEntry` has `harvest_quantity`, `harvest_unit`, `harvest_quality`, `harvest_notes`; harvests show on the Journal's harvest stat and each plant's History tab (`PlantHistorySection`); readiness shares one rule across Care Plan + Today, and logging a harvest closes its due task | No yield analysis, no income tracking; **harvest dates are zone-blind** — the source-reviewed `maturityDays` in `tamilNaduPlantingCalendar.ts` is not consulted by any harvest estimate (see docs/DOMAIN_LOGIC.md → Harvest Readiness) |
 | Companion Planting UI | Functions in `plantHelpers.ts`, surfaces on `PlantDetailScreen`                                                                     | No zone-aware warnings, no intercropping planner                                                         |
 | Soil Profiles         | `LocationProfile` has pH/NPK/drainage/soil_type fields                                                                              | Data stored but no recommendation engine, no amendment suggestions                                       |
-| Growth Stages         | Static `growth_stage` field on `Plant`, 6 stages defined; `getCoconutAgeInfo()` computes coconut age stages from planting date      | No auto-progression, no stage history, no per-variety stage durations, no annual cycling for fruit trees |
+| Growth Stages         | Static `growth_stage` field on `Plant`, 6 stages defined; `getCoconutAgeInfo()` computes coconut stages from planting date and variety      | No auto-progression, no stage history, no per-variety stage durations, no annual cycling for fruit trees |
 | Default Catalog       | `DEFAULT_PLANT_CATALOG` exists with ~100 Kanyakumari crops                                                                          | ✅ Tamil names, descriptions, spacing/yield data enriched (Phase A2). No planting windows yet.           |
 
 ---

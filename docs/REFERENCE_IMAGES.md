@@ -40,7 +40,7 @@ The ingest accepts `.png`, `.jpg`, `.jpeg`, and `.webp` at any resolution. It sl
 
 ## Size Budget
 
-The repository currently bundles 226 WebP assets: 142 plants (one per catalog row), 36 pests, 36 diseases, and 12 organic inputs. The ingest converts each source to an 800 x 600 cover-cropped WebP, at maximum encoder effort, stepping quality from 80 down to 60 until it fits within 160 KB, so the current set adds about 28 MB to the app bundle. Images for plants the catalog no longer offers are removed, not kept: a name that was merged into another row (Long Brinjal, the four coconut types) resolves to the surviving row's photo through the aliases. Most assets land at q80 and well under the cap; the floor exists for the few busy images that do not.
+The repository currently bundles 225 WebP assets: 142 plants (one per catalog row), 35 pests, 36 diseases, and 12 organic inputs. The ingest converts each source to an 800 x 600 cover-cropped WebP, at maximum encoder effort, stepping quality from 80 down to 60 until it fits within 160 KB, so the current set adds about 28 MB to the app bundle. Images for plants the catalog no longer offers are removed, not kept: a name that was merged into another row (Long Brinjal, the four coconut types) resolves to the surviving row's photo through the aliases. Eight coconut entries added on 25 December 2026 have no photo yet and show their icon: Rugose Spiralling Whitefly, White Grub, Coreid Bug, Rats, Leaf Rot, Coconut Leaf Blight, Grey Leaf Spot and Fruit Rot (Mahali). Most assets land at q80 and well under the cap; the floor exists for the few busy images that do not.
 
 The constants live in `scripts/reference/ingest-images.js`. `sharp` is a build-time dev dependency and does not ship to the device.
 
