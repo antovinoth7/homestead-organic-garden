@@ -262,7 +262,7 @@ export const FUNGAL_DISEASES_2: DiseaseEntry[] = [
     plantsAffected: ['Jasmine'],
   },
   {
-    // TNAU crop protection, coconut_diseases_4.html and horti_pcrops_coconut_dis_mgnt.html
+    // TNAU crop protection: agritech.tnau.ac.in/crop_protection/coconut_diseases_3.html
     id: 'coconut_leaf_blight',
     name: 'Coconut Leaf Blight',
     tamilName: 'தென்னை இலைக் கருகல்',
@@ -270,7 +270,7 @@ export const FUNGAL_DISEASES_2: DiseaseEntry[] = [
     category: 'fungal',
     emoji: '🍂',
     identification:
-      'Leaflets of the outer fronds dry from the tip down and look charred. Nuts get dark, wavy-edged patches that start near the stalk end.',
+      'Leaflets of the outer fronds dry from the tip down and look charred. Nuts get dark, wavy-edged patches that start at the end away from the stalk.',
     damageDescription:
       'Fronds dry early and affected nuts shrink or fall. It can take 10–25% of the yield, and is worst in summer.',
     organicPrevention: [
