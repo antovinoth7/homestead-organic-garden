@@ -26,7 +26,7 @@
 > - **Schedule**: an age table and the care profile filled the same form fields; the profile is now the only source. Migration 019 corrects saved palms that still carry the app's own old numbers.
 > - **Harvest**: the task is created with the palm, dated to the first ripe nuts of its variety, and counts from the later of the last harvest and last climb (`harvest_frequency_days` overrides 45 days). A palm's stored `expected_harvest_date` is no longer read, and a postponed harvest of any crop no longer shows as late on Today.
 > - **Advice**: 13 pest and disease records corrected, 8 added, Coconut Mite merged into Eriophyid Mite, eleven varieties added (seven of them TNAU releases), each with its origin in the variety picker. The journal's treatments now come from the same records for every crop.
-> - **Still open**: per-palm tracking (G9), watering by soil type, photos for the 8 new entries.
+> - **Still open**: per-palm tracking (G9), watering by soil type.
 > Lint baseline unchanged at 45; tests 211 / 3758.
 > Older "Previous:" reconciliation notes: `docs/archive/ROADMAP_ARCHIVE.md`.
 > Status: Phase 0 / A / A2 / B / B2 / B3 / B4 / C / D / E / F shipped (Phase B with deliberate deferrals); Phase G–H planned

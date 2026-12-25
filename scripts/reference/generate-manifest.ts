@@ -72,7 +72,69 @@ function excerpt(text: string, max = 180): string {
   return `${cut.slice(0, cut.lastIndexOf(' '))}…`;
 }
 
+/**
+ * Entries the shared pest wording gets wrong, by record id: a grub that lives
+ * in the soil, a rat, or a pest whose photo would look like another entry's.
+ * The scene replaces everything but the style suffix. Visual details follow
+ * the record's own sources; do not add traits that no source describes.
+ */
+const PEST_PROMPT_SCENE: Record<string, string> = {
+  // Wing bands set it apart from the Spiralling Whitefly photo (UF/IFAS IN1015).
+  rugose_spiralling_whitefly:
+    'macro field photograph of the underside of green coconut leaflets with a group of large white whiteflies ' +
+    '(Aleurodicus rugioperculatus), each with faint irregular light brown bands across the wings, among spirals of ' +
+    'white waxy eggs and fluffy white wax; the upper side of a leaflet below is coated in black sooty mould',
+  white_grub:
+    'close-up photograph of freshly dug sandy soil at the base of a coconut tree, with three fat, wrinkled, creamy ' +
+    'white C-shaped grubs with brown heads (Leucopholis coneophora) among chewed coconut roots, and one plain brown ' +
+    'beetle on the soil beside them',
+  coreid_bug:
+    'macro field photograph of one slender reddish-brown bug about 2 cm long (Paradasynus rostratus) with long legs ' +
+    'and antennae, on a small young green coconut still on its flower bunch; the husk just below the cap has narrow ' +
+    'cracks with beads of gum oozing out',
+  rats:
+    'photograph of a slim brown-black rat (Rattus rattus) on a bunch of tender green coconuts in the crown of a ' +
+    'coconut tree, beside a nut with one neat round hole gnawed through the husk near the stalk; the hole is ' +
+    'clearly visible',
+};
+
+/** Same as {@link PEST_PROMPT_SCENE}, for coconut diseases that would otherwise look alike. */
+const DISEASE_PROMPT_SCENE: Record<string, string> = {
+  leaf_rot:
+    'photograph of the centre of a coconut tree crown where the youngest leaf has just opened, its leaflet ends ' +
+    'rotted dark brown and broken away so the leaf is left as a short ragged fan, with wet brown spots on the ' +
+    'unopened spear leaf beside it and greener older fronds around',
+  coconut_leaf_blight:
+    'close-up photograph of an outer coconut frond whose long narrow leaflets are dried from the tip down, the tip ' +
+    'halves dark brown to black and charred as if burnt, the halves nearest the midrib still green',
+  grey_leaf_spot:
+    'close-up photograph of mature green coconut leaflets with many small separate spots, the young ones yellow ' +
+    'specks with a greyish band and the older ones greyish white with a yellow halo, a few joining into dry patches; ' +
+    'most of each leaflet is still green',
+  // Nuts still on the bunch: fallen nuts are already the Nut Fall photo.
+  fruit_rot_mahali:
+    'close-up photograph of a bunch of small young green coconuts still hanging on a coconut tree in wet monsoon ' +
+    'weather, several with sunken, wet, dark brown rotting patches spreading from the stalk end, and gaps on the ' +
+    'stalk where nuts have dropped',
+};
+
+/** A renamed record would otherwise fall back to the shared wording unnoticed. */
+function assertScenesMatchRecords(
+  mapName: string,
+  scenes: Record<string, string>,
+  records: readonly { id: string }[]
+): void {
+  const ids = new Set(records.map((record) => record.id));
+  const unknown = Object.keys(scenes).filter((id) => !ids.has(id));
+  if (unknown.length > 0) {
+    throw new Error(`${mapName} has ids that match no record: ${unknown.join(', ')}`);
+  }
+}
+
 function pestPrompt(p: PestEntry): string {
+  const scene = PEST_PROMPT_SCENE[p.id];
+  if (scene) return `Photorealistic ${scene}, ${STYLE_SUFFIX}`;
+
   const host = p.plantsAffected[0] ?? 'vegetable';
   const sci = p.scientificName ? ` (${p.scientificName})` : '';
   return (
@@ -83,6 +145,9 @@ function pestPrompt(p: PestEntry): string {
 }
 
 function diseasePrompt(d: DiseaseEntry): string {
+  const scene = DISEASE_PROMPT_SCENE[d.id];
+  if (scene) return `Photorealistic ${scene}, ${STYLE_SUFFIX}`;
+
   const host = d.plantsAffected[0] ?? 'vegetable';
   const sci = d.scientificName ? ` (caused by ${d.scientificName})` : '';
   return (
@@ -203,6 +268,9 @@ function isDone(kind: ManifestKind, id: string): boolean {
 }
 
 function buildEntries(): ManifestEntry[] {
+  assertScenesMatchRecords('PEST_PROMPT_SCENE', PEST_PROMPT_SCENE, getAllPests());
+  assertScenesMatchRecords('DISEASE_PROMPT_SCENE', DISEASE_PROMPT_SCENE, getAllDiseases());
+
   const entries: ManifestEntry[] = [];
 
   for (const p of getAllPests()) {
