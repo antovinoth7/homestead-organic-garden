@@ -104,6 +104,9 @@ export type PlantsStackParamList = {
         savedPlantName?: string;
       }
     | undefined;
+  /** Finished crops by year, and the ones waiting to be closed. */
+  PastCrops: undefined;
+  /** Deleted plants, for restore. Opened from Past crops. */
   ArchivedPlants: undefined;
   PlantDetail: { plantId: string };
   PlantForm:
@@ -172,6 +175,12 @@ export type PlantsScreenNavigationProp = NativeStackNavigationProp<
   'PlantsList'
 >;
 export type PlantsScreenRouteProp = RouteProp<PlantsStackParamList, 'PlantsList'>;
+
+// PastCropsScreen — navigates within PlantsStack only
+export type PastCropsScreenNavigationProp = NativeStackNavigationProp<
+  PlantsStackParamList,
+  'PastCrops'
+>;
 
 // PlantDetailScreen — navigates within PlantsStack AND to Journal tab (composite)
 export type PlantDetailScreenNavigationProp = CompositeNavigationProp<

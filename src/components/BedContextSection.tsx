@@ -8,6 +8,7 @@ import { getBed } from '@/services/beds';
 import { getPlantsByBed } from '@/services/plants';
 import { createEnrichedSectionStyles as createStyles } from '@/styles/enrichedSectionStyles';
 import { DetailCard } from '@/components/plantDetail/DetailCard';
+import { isPlantArchived } from '@/utils/plantHelpers';
 
 interface Props {
   plant: Plant;
@@ -35,7 +36,11 @@ export function BedContextSection({ plant }: Props): React.JSX.Element | null {
     };
   }, [plant.bed_id, plant.id]);
 
-  if (!plant.bed_id || !bed) return null;
+  // A finished crop outlives its bed, and a deleted bed has no screen to open.
+  if (!plant.bed_id || !bed || bed.is_deleted) return null;
+
+  // Bed-mates are the plants there now, which a finished crop never grew beside.
+  const showBedMates = bedMates.length > 0 && !isPlantArchived(plant);
 
   return (
     <DetailCard title="Bed" icon="grid-outline">
@@ -59,7 +64,7 @@ export function BedContextSection({ plant }: Props): React.JSX.Element | null {
         </View>
       )}
 
-      {bedMates.length > 0 && (
+      {showBedMates && (
         <View style={styles.bedInfoRow}>
           <Text style={styles.bedInfoLabel}>Bed-mates</Text>
           <Text style={styles.bedInfoValue}>{bedMates.map((m) => m.name).join(', ')}</Text>

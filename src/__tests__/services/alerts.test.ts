@@ -1,6 +1,10 @@
 import { getFarmAlerts, isActionable } from '@/services/alerts';
-import { sortAlerts, ATTENTION_MIN_DAYS_OVERDUE } from '@/services/alertsLogic';
-import type { FarmAlert } from '@/types/database.types';
+import {
+  sortAlerts,
+  ATTENTION_MIN_DAYS_OVERDUE,
+  MAX_CROP_FINISH_ALERTS,
+} from '@/services/alertsLogic';
+import type { FarmAlert, Plant } from '@/types/database.types';
 import { addDaysToDateKey, farmDateKey, farmDateTimeFromKey } from '@/utils/farmDate';
 import { summarizeTodayTasks } from '@/utils/taskSummary';
 import { makePlant } from '../fixtures/plant.fixtures';
@@ -42,6 +46,57 @@ describe('getFarmAlerts', () => {
     );
     const sick = alerts.find((a) => a.type === 'health_sick');
     expect(sick).toMatchObject({ severity: 'critical', plantId: 'p1' });
+  });
+
+  describe('crops past their season', () => {
+    /** An amaranthus planted `age` days before NOW; it is asked about after 59. */
+    const keerai = (id: string, age: number, extra: Partial<Plant> = {}): Plant =>
+      makePlant({
+        id,
+        name: id,
+        plant_variety: 'Amaranthus',
+        plant_type: 'spinach',
+        lifecycle_type: 'annual',
+        planting_date: addDaysToDateKey(farmDateKey(NOW) ?? '', -age),
+        ...extra,
+      });
+
+    it('asks about the longest-waiting crops, a few at a time', () => {
+      const plants = [70, 300, 90, 200, 120].map((age) => keerai(`k${age}`, age));
+      const asked = getFarmAlerts({ plants, now: NOW }).filter((a) => a.type === 'crop_finish_due');
+      expect(asked).toHaveLength(MAX_CROP_FINISH_ALERTS);
+      expect(asked.map((a) => a.plantId)).toEqual(['k300', 'k200', 'k120']);
+      expect(asked.every((a) => a.severity === 'info' && isActionable(a))).toBe(true);
+    });
+
+    it('drops the late-harvest nudge for every crop waiting, shown or not', () => {
+      const plants = [70, 300, 90, 200, 120].map((age) =>
+        keerai(`k${age}`, age, { expected_harvest_date: '2025-09-01' })
+      );
+      const alerts = getFarmAlerts({ plants, now: NOW });
+      expect(alerts.some((a) => a.type === 'harvest_due')).toBe(false);
+    });
+
+    it('still reports a sick crop that is also past its season', () => {
+      const alerts = getFarmAlerts({
+        plants: [keerai('k90', 90, { health_status: 'sick' })],
+        now: NOW,
+      });
+      const types = alerts.filter((a) => a.plantId === 'k90').map((a) => a.type);
+      expect(types).toEqual(['health_sick', 'crop_finish_due']);
+    });
+
+    it('does not ask about a crop in season, put off, or finished', () => {
+      const alerts = getFarmAlerts({
+        plants: [
+          keerai('young', 30),
+          keerai('snoozed', 90, { finish_snoozed_until: '2026-04-01' }),
+          keerai('over', 90, { archived_at: '2026-03-01T00:00:00.000Z' }),
+        ],
+        now: NOW,
+      });
+      expect(alerts.some((a) => a.type === 'crop_finish_due')).toBe(false);
+    });
   });
 
   // Care alerts are a presentation of the task schedule, not a second one.

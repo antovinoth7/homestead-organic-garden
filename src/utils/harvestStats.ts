@@ -312,6 +312,23 @@ export interface HarvestSummary {
   excludedCount: number;
 }
 
+/** A summary's total as shown: weights to one decimal, counts whole. */
+export function roundedHarvestTotal(summary: Pick<HarvestSummary, 'total' | 'unit'>): number {
+  return summary.unit === 'kg' ? Math.round(summary.total * 10) / 10 : Math.round(summary.total);
+}
+
+/**
+ * What a crop gave over its life, e.g. "4.2 kg" or "40 pcs"; the number of
+ * harvests when none had an amount. Null for a crop never harvested.
+ */
+export function harvestTotalLabel(entries: JournalEntry[]): string | null {
+  if (entries.length === 0) return null;
+  const summary = summarizeHarvests(entries);
+  const total = roundedHarvestTotal(summary);
+  if (total > 0) return `${total} ${summary.unit}`;
+  return `${summary.count} harvest${summary.count === 1 ? '' : 's'}`;
+}
+
 export function summarizeHarvests(entries: JournalEntry[]): HarvestSummary {
   const basis = getHarvestBasis(entries);
   let total = 0;

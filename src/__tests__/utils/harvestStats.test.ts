@@ -1,4 +1,5 @@
 import {
+  harvestTotalLabel,
   summarizeHarvests,
   computeHarvestsReady,
   isHarvestJournalEntry,
@@ -137,7 +138,30 @@ describe('harvestStats', () => {
     });
   });
 
-  describe('computeHarvestsReady', () => {
+  describe('harvestTotalLabel', () => {
+  const harvest = (harvest_quantity: number | null, harvest_unit: string | null): JournalEntry =>
+    makeJournalEntry({
+      entry_type: JournalEntryType.Harvest,
+      harvest_quantity,
+      harvest_unit,
+    } as Partial<JournalEntry>);
+
+  it('totals weights to one decimal, and counts whole', () => {
+    expect(harvestTotalLabel([harvest(2, 'kg'), harvest(250, 'g')])).toBe('2.3 kg');
+    expect(harvestTotalLabel([harvest(12, 'pcs'), harvest(28, 'pcs')])).toBe('40 pcs');
+  });
+
+  it('counts the harvests when none had an amount', () => {
+    expect(harvestTotalLabel([harvest(null, null)])).toBe('1 harvest');
+    expect(harvestTotalLabel([harvest(null, null), harvest(null, null)])).toBe('2 harvests');
+  });
+
+  it('is null for a crop never harvested', () => {
+    expect(harvestTotalLabel([])).toBeNull();
+  });
+});
+
+describe('computeHarvestsReady', () => {
     const NOW = new Date('2026-08-22T06:30:00.000Z'); // 22 Aug 2026, noon IST
     const coconut = makePlant({ id: 'coco-1', plant_type: 'coconut_tree', name: 'Coconut A' });
     const mango = makePlant({ id: 'mango-1', plant_type: 'fruit_tree', name: 'Mango' });

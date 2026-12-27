@@ -8,6 +8,7 @@ import { FloatingTabBarProvider, FloatingTabBar } from '../components/FloatingTa
 // Screens
 import TodayScreen from '../screens/TodayScreen';
 import PlantsScreen from '../screens/PlantsScreen';
+import PastCropsScreen from '../screens/PastCropsScreen';
 import ArchivedPlantsScreen from '../screens/ArchivedPlantsScreen';
 import PlantFormScreen from '../screens/PlantFormScreen';
 import PlantDetailScreen from '../screens/PlantDetailScreen';
@@ -55,6 +56,7 @@ const BedsStack = (): React.JSX.Element => (
 const PlantStack = (): React.JSX.Element => (
   <Stack.Navigator screenOptions={{ headerShown: false }}>
     <Stack.Screen name="PlantsList" component={PlantsScreen} />
+    <Stack.Screen name="PastCrops" component={PastCropsScreen} />
     <Stack.Screen name="ArchivedPlants" component={ArchivedPlantsScreen} />
     <Stack.Screen name="PlantDetail" component={PlantDetailScreen} />
     <Stack.Screen name="PlantForm" component={PlantFormScreen} />

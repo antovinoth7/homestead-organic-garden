@@ -149,6 +149,12 @@ function matchesSearch(plant: Plant, query: string): boolean {
   return factsOf(plant).searchFields.some((field) => field.includes(query));
 }
 
+/** The search box alone, over the same fields as the plant list. The same array when it is empty. */
+export function searchPlants(plants: Plant[], searchQuery: string): Plant[] {
+  const query = searchQuery.trim().toLowerCase();
+  return query ? plants.filter((plant) => matchesSearch(plant, query)) : plants;
+}
+
 /**
  * Applies the search box, every filter and the segment. `except` holds one
  * category back — `countFacets` uses it, nothing else should need to.

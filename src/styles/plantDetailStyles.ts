@@ -413,21 +413,4 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       color: theme.text,
       ...font(theme, 'bodyMedium'),
     },
-    clearBedHint: {
-      fontSize: 13,
-      color: theme.textSecondary,
-      marginBottom: 12,
-      lineHeight: 18,
-      ...font(theme, 'body'),
-    },
-    clearBedButton: {
-      flexDirection: 'row' as const,
-      alignItems: 'center' as const,
-      gap: 6,
-      borderWidth: 1,
-      borderRadius: radius(theme, 'button'),
-      padding: 12,
-      borderColor: theme.warning,
-      backgroundColor: theme.warning + '20',
-    },
   });

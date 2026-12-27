@@ -1199,7 +1199,11 @@ const readBedOfPlant = async (plant: Plant): Promise<{ bed: Bed; bedPlants: Plan
   return { bed, bedPlants: stored.filter((other) => other.bed_id === plant.bed_id) };
 };
 
-/** A crop is back in its bed: end the bed's rest and undo what finishing it wrote. Best effort. */
+/**
+ * A crop is back in its bed: end the bed's rest and undo what finishing it wrote.
+ * A bed deleted since comes back too, or the plant would sit in a bed nobody can
+ * open. Best effort.
+ */
 const reopenBedForPlant = async (plant: Plant): Promise<void> => {
   try {
     const context = await readBedOfPlant(plant);
@@ -1209,6 +1213,7 @@ const reopenBedForPlant = async (plant: Plant): Promise<void> => {
     const bedPatch = {
       ...updates,
       ...(endRest ? { is_resting: false, resting_until: null } : {}),
+      ...(context.bed.is_deleted ? { is_deleted: false } : {}),
     };
     if (Object.keys(bedPatch).length > 0) await updateBed(context.bed.id, bedPatch);
   } catch (error) {

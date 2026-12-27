@@ -9,7 +9,13 @@
  * Pure — no React, no Firestore — so every rule is directly unit-testable.
  */
 
-import type { Bed, CropFamily, Plant, PlantCareProfile } from '@/types/database.types';
+import type {
+  Bed,
+  CropFamily,
+  FinishReason,
+  Plant,
+  PlantCareProfile,
+} from '@/types/database.types';
 import { addDaysToDateKey, calendarDaysBetweenKeys, farmDateKey } from '@/utils/farmDate';
 import { getPlantCareProfile } from '@/utils/plantCareDefaults';
 import { deriveInstanceLifecycle, isLivePlant, isPlantArchived } from '@/utils/plantHelpers';
@@ -56,6 +62,15 @@ export function isSeasonalCrop(plant: Plant, profile: PlantCareProfile | null): 
   const lifecycle =
     plant.lifecycle_type ?? deriveInstanceLifecycle(profile?.lifecycle, plant.plant_type);
   return lifecycle === 'annual' || lifecycle === 'biennial';
+}
+
+/**
+ * The reason the Finish sheet starts on. A seasonal crop nearly always ends with
+ * its harvest; a perennial or a tree has no usual end, so nothing is presumed.
+ */
+export function defaultFinishReason(plant: Plant): FinishReason | null {
+  const profile = getPlantCareProfile(cropNameOf(plant), plant.plant_type);
+  return isSeasonalCrop(plant, profile) ? 'harvested' : null;
 }
 
 /** Days from planting after which the crop's season is taken to be over, or null if unknown. */

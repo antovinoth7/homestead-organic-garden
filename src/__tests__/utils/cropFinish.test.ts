@@ -2,6 +2,7 @@ import {
   bedEffectOfBringBack,
   bedEffectOfFinish,
   cropsAwaitingFinish,
+  defaultFinishReason,
   finishDateKey,
   finishSnoozeUntil,
   getCropFinishDue,
@@ -193,6 +194,18 @@ describe('bedEffectOfFinish', () => {
         now: NOW,
       }).updates
     ).toEqual({});
+  });
+});
+
+describe('defaultFinishReason', () => {
+  it('presumes a harvest only for a crop of one season', () => {
+    expect(defaultFinishReason(crop('Tomato', 200))).toBe('harvested');
+    // Perennial by botany, lifted whole after one season.
+    expect(defaultFinishReason(crop('Turmeric', 200, { lifecycle_type: 'perennial' }))).toBe(
+      'harvested'
+    );
+    expect(defaultFinishReason(crop('Curry Leaf', 900, { lifecycle_type: 'perennial' }))).toBeNull();
+    expect(defaultFinishReason(crop('Mango', 900, { lifecycle_type: 'permanent' }))).toBeNull();
   });
 });
 

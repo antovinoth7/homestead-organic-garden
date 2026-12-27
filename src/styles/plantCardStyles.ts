@@ -200,6 +200,13 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       gap: 4,
       backgroundColor: theme.info,
     },
+    swipeFinishAction: {
+      width: 64,
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: 4,
+      backgroundColor: theme.primary,
+    },
     swipeDeleteAction: {
       width: 64,
       alignItems: 'center',

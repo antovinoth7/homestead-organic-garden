@@ -19,6 +19,8 @@ interface PlantCardProps {
   plant: Plant;
   onPress: (plantId: string) => void;
   onEdit: (plantId: string) => void;
+  /** Opens the Finish sheet: the crop is over, and its record is kept. */
+  onFinish: (plant: Plant) => void;
   /** Gets the plant itself, so the list's handler needs no lookup (and no list dep). */
   onDelete: (plant: Plant) => void;
   searchQuery?: string;
@@ -32,6 +34,7 @@ function PlantCard({
   plant,
   onPress,
   onEdit,
+  onFinish,
   onDelete,
   searchQuery = '',
   onSwipeableOpen,
@@ -121,6 +124,18 @@ function PlantCard({
           <Text style={styles.swipeActionText}>Edit</Text>
         </TouchableOpacity>
         <TouchableOpacity
+          style={styles.swipeFinishAction}
+          onPress={() => {
+            swipeableRef.current?.close();
+            setTimeout(() => onFinish(plant), 150);
+          }}
+          accessibilityLabel="Finish plant"
+          accessibilityRole="button"
+        >
+          <Ionicons name="checkmark-done" size={20} color={theme.textInverse} />
+          <Text style={styles.swipeActionText}>Finish</Text>
+        </TouchableOpacity>
+        <TouchableOpacity
           style={styles.swipeDeleteAction}
           onPress={() => {
             swipeableRef.current?.close();
@@ -134,7 +149,7 @@ function PlantCard({
         </TouchableOpacity>
       </View>
     ),
-    [styles, theme.textInverse, onEdit, onDelete, plant]
+    [styles, theme.textInverse, onEdit, onFinish, onDelete, plant]
   );
 
   // Watering status shares the single source of truth used by the Today screen

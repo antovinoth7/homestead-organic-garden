@@ -397,7 +397,8 @@ export type FarmAlertType =
   | 'pest_spotted'
   | 'bed_resting_end'
   | 'health_sick'
-  | 'health_stressed';
+  | 'health_stressed'
+  | 'crop_finish_due';
 
 export type FarmAlertSeverity = 'info' | 'warning' | 'critical';
 

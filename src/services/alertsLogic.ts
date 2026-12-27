@@ -9,8 +9,8 @@
  * overdue `TaskTemplate`s, so no surface built on this can disagree with the
  * Care Plan about what is due. Only conditions with no template behind them are
  * derived from plant fields here — a plant marked sick, harvest readiness for
- * crops that get no harvest task, bed rotation, green manure. That split is
- * what `isActionable` keys off to separate exceptions from routine work.
+ * crops that get no harvest task, a crop past its season, bed rotation, green
+ * manure. That split is what `isActionable` keys off to separate exceptions from routine work.
  */
 
 import {
@@ -28,7 +28,8 @@ import type { VisualIconKey } from '@/types/visual.types';
 // anywhere. Its dependencies below all honour that: `harvestStats` and the
 // `farmDate`/`taskConstants` it reaches are RN-free, and the icon-bearing
 // module in that neighbourhood (`journalEntryOptions.ts`) is never on this path.
-import { isPlantArchived } from '@/utils/plantHelpers';
+import { isLivePlant } from '@/utils/plantHelpers';
+import { cropsAwaitingFinish, getCropFinishDue } from '@/utils/cropFinish';
 import { HARVEST_TASK_TYPES, isHarvestSatisfied } from '@/utils/harvestStats';
 import { calendarDaysOverdue } from '@/services/taskSchedulingLogic';
 import { getGreenManureForMonth } from '@/config/beds';
@@ -45,6 +46,13 @@ const MS_PER_DAY = 1000 * 60 * 60 * 24;
  * callers that want the schedule expressed as alerts.
  */
 export const ATTENTION_MIN_DAYS_OVERDUE = 1;
+
+/**
+ * "Is this crop finished?" cards shown at once. A farm that has never closed a
+ * crop can have dozens waiting; the rest are listed under Past crops and take
+ * their turn here as these are answered.
+ */
+export const MAX_CROP_FINISH_ALERTS = 3;
 
 /**
  * Task types that have a matching alert shape, with the wording and icon their
@@ -97,6 +105,8 @@ const EXCEPTION_TYPES = new Set<FarmAlert['type']>([
   // Rotation conflicts and harvest-gap risk. Nothing else on the screen states
   // these, so without them they are computed and shown nowhere.
   'rotation_due',
+  // A seasonal crop past its season: only the grower knows whether it is over.
+  'crop_finish_due',
 ]);
 
 export interface FarmAlertInputs {
@@ -168,19 +178,26 @@ export function getFarmAlerts(inputs: FarmAlertInputs): FarmAlert[] {
   } = inputs;
   const nowIso = new Date(now).toISOString();
 
-  // Archived plants (bed cleared after final harvest) are done — they must not
-  // keep emitting care/harvest alerts. Mirrors the filter every other surface
-  // applies (useBedData, usePlantDetail, PlantsScreen, tasks.ts).
-  const activePlants = plants.filter((p) => !p.is_deleted && !isPlantArchived(p));
+  // Finished plants are done — they must not keep emitting care/harvest alerts.
+  // Mirrors the filter every other surface applies.
+  const activePlants = plants.filter(isLivePlant);
   const plantsById = new Map(activePlants.map((p) => [p.id, p]));
 
   const care = taskAlerts(todayTasks ?? [], plantsById, bedNames, now, nowIso);
   const plantsWithHarvestTask = harvestTaskPlantIds([...(todayTasks ?? []), ...(allTasks ?? [])]);
   const greenManure = greenManureAlert(emptyOrRestingBedCount, now, nowIso);
+  const awaitingFinish = cropsAwaitingFinish(activePlants, now);
+  // Every crop waiting for an answer, not only the ones shown: "Harvest overdue
+  // by 90 days" and "Is this crop finished?" are the same question.
+  const noHarvestNudge = new Set([
+    ...plantsWithHarvestTask,
+    ...awaitingFinish.map((plant) => plant.id),
+  ]);
 
   return sortAlerts([
     ...care,
-    ...plantAlerts(activePlants, plantsWithHarvestTask, now, nowIso),
+    ...plantAlerts(activePlants, noHarvestNudge, now, nowIso),
+    ...cropFinishAlerts(awaitingFinish, now, nowIso),
     ...rotationAlerts(rotationStatuses ?? [], bedNames, nowIso),
     ...(greenManure ? [greenManure] : []),
     ...harvestGapAlerts(harvestGapWarnings ?? [], bedNames, nowIso),
@@ -273,7 +290,7 @@ function taskAlertTitle(
 /** Conditions read off each plant's own fields: marked sick, and harvest readiness. */
 function plantAlerts(
   activePlants: Plant[],
-  plantsWithHarvestTask: Set<string>,
+  noHarvestNudge: ReadonlySet<string>,
   now: number,
   nowIso: string
 ): FarmAlert[] {
@@ -301,9 +318,10 @@ function plantAlerts(
     // Harvest-ready. One-shot readiness nudge: once the plant has actually been
     // harvested on or after its expected date the prompt is done, otherwise the
     // card would sit here forever with an ever-growing overdue count. Recurring
-    // harvests (perennials, coconut) are driven by their harvest task instead —
-    // the guard below is what keeps those from being reported twice.
-    if (plantsWithHarvestTask.has(plant.id)) continue;
+    // harvests (perennials, coconut) are driven by their harvest task instead,
+    // and a crop past its season is asked about — the guard below is what keeps
+    // those from being reported twice.
+    if (noHarvestNudge.has(plant.id)) continue;
 
     const harvest = harvestReadyAlert(plant, now, nowIso);
     if (harvest) alerts.push(harvest);
@@ -345,6 +363,23 @@ function harvestReadyAlert(plant: Plant, now: number, nowIso: string): FarmAlert
     daysOverdue: toHarvest,
     created_at: nowIso,
   };
+}
+
+/** "Is this crop finished?" for the crops longest past their season. */
+function cropFinishAlerts(awaiting: Plant[], now: number, nowIso: string): FarmAlert[] {
+  return awaiting.slice(0, MAX_CROP_FINISH_ALERTS).map(
+    (plant): FarmAlert => ({
+      id: `crop_finish_${plant.id}`,
+      type: 'crop_finish_due',
+      plantId: plant.id,
+      title: plant.name,
+      message: 'Past its season. Is this crop finished?',
+      severity: 'info',
+      iconKey: 'alert.crop_finish_due',
+      daysOverdue: getCropFinishDue(plant, now)?.daysPastSeason ?? 0,
+      created_at: nowIso,
+    })
+  );
 }
 
 /** Bed rotation alerts. */

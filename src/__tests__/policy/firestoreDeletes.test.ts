@@ -119,6 +119,17 @@ describe('Firestore hard-delete policy', () => {
     );
   });
 
+  // A past crop outlives its bed: deleting the bed leaves it alone, so bringing it
+  // back must bring the bed too, or it sits in a bed nobody can open.
+  it('brings a deleted bed back with its crop', () => {
+    const source = readFileSync(join(SOURCE_ROOT, 'services/plants.ts'), 'utf8');
+    const start = source.indexOf('const reopenBedForPlant =');
+    const reopenBed = source.slice(start, source.indexOf('\n};', start));
+    expect(reopenBed).toMatch(/is_deleted \? \{ is_deleted: false \}/);
+    const unarchive = source.slice(source.indexOf('export const unarchivePlant ='));
+    expect(unarchive.slice(0, unarchive.indexOf('\n};'))).toContain('reopenBedForPlant(');
+  });
+
   // Delete is for mistakes and Finish is for crops that are over. Deleting used
   // to finish the plant first, so a restored plant came back finished, without a
   // care schedule, and its bed was left resting.

@@ -8,6 +8,7 @@ import {
   filterPlants,
   healthBucketOf,
   PlantFilterState,
+  searchPlants,
 } from '../../utils/plantFilters';
 import { makePlant } from '../fixtures/plant.fixtures';
 
@@ -225,6 +226,18 @@ describe('countSegments', () => {
       expect(countSegments(PLANTS, scoped)).toEqual(countFacets(PLANTS, scoped).segment);
     }
     expect(countSegments(PLANTS, state())).toEqual({ bed: 1, other: 5 });
+  });
+});
+
+describe('searchPlants', () => {
+  it('matches the same fields as the list, in either segment', () => {
+    expect(searchPlants(PLANTS, ' BRIN ').map((p) => p.id)).toEqual(
+      PLANTS.filter((p) => p.name === 'Brinjal').map((p) => p.id)
+    );
+  });
+
+  it('hands the array back when nothing is typed', () => {
+    expect(searchPlants(PLANTS, '  ')).toBe(PLANTS);
   });
 });
 

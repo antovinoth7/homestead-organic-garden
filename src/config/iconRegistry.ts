@@ -142,6 +142,7 @@ export const ICON_REGISTRY: Record<VisualIconKey, IconDefinition> = {
   'alert.bed_resting_end': { kind: 'ionicon', name: 'leaf' },
   'alert.health_sick': { kind: 'ionicon', name: 'medical' },
   'alert.health_stressed': { kind: 'ionicon', name: 'warning' },
+  'alert.crop_finish_due': { kind: 'ionicon', name: 'checkmark-done' },
   'weather.clear': { kind: 'ionicon', name: 'sunny' },
   'weather.partly_cloudy': { kind: 'ionicon', name: 'partly-sunny' },
   'weather.cloudy': { kind: 'ionicon', name: 'cloudy' },

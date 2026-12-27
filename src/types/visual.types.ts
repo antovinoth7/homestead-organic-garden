@@ -26,6 +26,7 @@ export type VisualIconKey =
   | 'alert.bed_resting_end'
   | 'alert.health_sick'
   | 'alert.health_stressed'
+  | 'alert.crop_finish_due'
   | 'weather.clear'
   | 'weather.partly_cloudy'
   | 'weather.cloudy'

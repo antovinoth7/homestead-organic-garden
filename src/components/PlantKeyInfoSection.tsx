@@ -4,7 +4,8 @@ import type { Theme } from '@/theme/colors';
 import type { Plant } from '@/types/database.types';
 import type { createStyles } from '@/styles/plantDetailStyles';
 import { getYearsOld, formatDateDisplay } from '@/utils/dateHelpers';
-import { CATEGORY_FULL_LABELS } from '@/utils/plantLabels';
+import { isPlantArchived } from '@/utils/plantHelpers';
+import { CATEGORY_FULL_LABELS, LIFECYCLE_LABELS } from '@/utils/plantLabels';
 import { PlantInfoRow } from '@/components/PlantInfoRow';
 
 type DetailStyles = ReturnType<typeof createStyles>;
@@ -17,6 +18,11 @@ interface Props {
 
 /** §1 — Name, variety, row badge, and the key-info rows. */
 export function PlantKeyInfoSection({ styles, theme, plant }: Props): React.JSX.Element {
+  // A finished plant stopped ageing; its banner carries the date it ended.
+  const age = isPlantArchived(plant)
+    ? ''
+    : ` (${getYearsOld(plant.planting_date ?? null) ?? 0} years old)`;
+
   return (
     <>
       {(plant.plant_variety || plant.variety) && (
@@ -69,9 +75,7 @@ export function PlantKeyInfoSection({ styles, theme, plant }: Props): React.JSX.
             styles={styles}
             icon="calendar"
             iconColor={theme.textSecondary}
-            text={`Planted: ${formatDateDisplay(plant.planting_date)} (${
-              getYearsOld(plant.planting_date) ?? 0
-            } years old)`}
+            text={`Planted: ${formatDateDisplay(plant.planting_date)}${age}`}
           />
         )}
         {plant.health_status && (
@@ -106,24 +110,7 @@ export function PlantKeyInfoSection({ styles, theme, plant }: Props): React.JSX.
             styles={styles}
             icon="time-outline"
             iconColor={theme.textSecondary}
-            text={`Lifecycle: ${
-              plant.lifecycle_type === 'annual'
-                ? 'Annual (dies after yield)'
-                : plant.lifecycle_type === 'biennial'
-                  ? 'Biennial (cleared after 2nd year)'
-                  : plant.lifecycle_type === 'perennial'
-                    ? 'Perennial (multi-year)'
-                    : 'Permanent (never cleared)'
-            }`}
-          />
-        )}
-        {plant.cleared_date && (
-          <PlantInfoRow
-            styles={styles}
-            icon="checkmark-done-circle"
-            iconColor={theme.success}
-            textStyle={{ color: theme.success }}
-            text={`Bed cleared: ${plant.cleared_date}`}
+            text={`Lifecycle: ${LIFECYCLE_LABELS[plant.lifecycle_type]}`}
           />
         )}
       </View>

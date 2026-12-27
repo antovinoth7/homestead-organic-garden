@@ -1,10 +1,10 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, Alert } from 'react-native';
+import { View, Text, ScrollView, TouchableOpacity } from 'react-native';
 import type { LayoutChangeEvent, NativeScrollEvent, NativeSyntheticEvent } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useNavigation, useRoute } from '@react-navigation/native';
-import { pinGrowthStage, unpinGrowthStage, archivePlant } from '@/services/plants';
+import { pinGrowthStage, unpinGrowthStage } from '@/services/plants';
 import { JournalEntryType } from '@/types/database.types';
 import type { GrowthStage } from '@/types/database.types';
 import { useTheme } from '@/theme';
@@ -17,18 +17,22 @@ import {
   calculateExpectedHarvestDate,
   getEffectiveGrowthStage,
   getValidStagesForPlant,
+  isPlantArchived,
 } from '@/utils/plantHelpers';
 import { getPlantCareProfile } from '@/utils/plantCareDefaults';
+import { FinishPlantSheet } from '@/components/FinishPlantSheet';
 import { ImageZoomModal } from '@/components/ImageZoomModal';
 import { PinGrowthStageModal } from '@/components/PinGrowthStageModal';
 import { SegmentedTabs } from '@/components/SegmentedTabs';
 import type { SegmentedTab } from '@/components/SegmentedTabs';
+import { FinishedPlantBanner } from '@/components/plantDetail/FinishedPlantBanner';
 import { PlantDetailCareSection } from '@/components/plantDetail/PlantDetailCareSection';
 import { PlantDetailGuideSection } from '@/components/plantDetail/PlantDetailGuideSection';
 import { PlantDetailInfoSection } from '@/components/plantDetail/PlantDetailInfoSection';
 import { PlantPicturesSection } from '@/components/plantDetail/PlantPicturesSection';
 import { PlantHistorySection } from '@/components/plantDetail/PlantHistorySection';
 import { CoconutSection } from '@/components/CoconutSection';
+import { useCropFinish } from '@/hooks/useCropFinish';
 import { usePlantDetail } from '@/hooks/usePlantDetail';
 import { useSectionScrollSpy } from '@/hooks/useSectionScrollSpy';
 import { SkeletonDetail } from '@/components/skeleton';
@@ -61,7 +65,10 @@ export default function PlantDetailScreen(): React.JSX.Element {
   const insets = useSafeAreaInsets();
 
   const { plant, tasks, journalEntries, loading, reload } = usePlantDetail(plantId);
-  const [isArchiving, setIsArchiving] = useState(false);
+  const reloadQuietly = useCallback(() => reload({ silent: true }), [reload]);
+  const { finishing, busyPlantId, openFinish, closeFinish, confirmFinish, stillGrowing, bringBack } =
+    useCropFinish(reloadQuietly);
+  const isFinishBusy = busyPlantId !== null;
   const [zoomVisible, setZoomVisible] = useState(false);
   const [pinStageVisible, setPinStageVisible] = useState(false);
   // Task logs are an uncached read — defer loading until the History section is reached.
@@ -205,30 +212,9 @@ export default function PlantDetailScreen(): React.JSX.Element {
     void reload();
   };
 
-  const handleClearBed = (): void => {
-    Alert.alert(
-      'Clear Bed',
-      'Mark this plant as harvested and clear the bed slot? The plant record will be preserved for crop rotation history.',
-      [
-        { text: 'Cancel', style: 'cancel' },
-        {
-          text: 'Clear Bed',
-          style: 'destructive',
-          onPress: async () => {
-            setIsArchiving(true);
-            try {
-              await archivePlant(plant.id);
-              await reload({ silent: true });
-            } catch (err: unknown) {
-              Alert.alert('Error', err instanceof Error ? err.message : 'Failed to clear bed');
-            } finally {
-              setIsArchiving(false);
-            }
-          },
-        },
-      ]
-    );
-  };
+  const handleFinish = (): void => openFinish(plant);
+  const handleStillGrowing = (): void => void stillGrowing(plant);
+  const handleBringBack = (): void => bringBack(plant);
 
   return (
     <View style={styles.container}>
@@ -249,6 +235,10 @@ export default function PlantDetailScreen(): React.JSX.Element {
       >
         <PlantDetailHero plant={plant} onPhotoPress={() => setZoomVisible(true)} />
 
+        {isPlantArchived(plant) && (
+          <FinishedPlantBanner plant={plant} busy={isFinishBusy} onBringBack={handleBringBack} />
+        )}
+
         {/* In-flow tab bar for the un-stuck state (sits below the hero). Once it
             scrolls under the header, the pinned copy in the overlay takes over —
             both are outside any translated sticky header, so taps never drop. */}
@@ -264,11 +254,12 @@ export default function PlantDetailScreen(): React.JSX.Element {
             effectiveStage={effectiveStage}
             careProfile={careProfile}
             isPinned={isPinned}
-            isArchiving={isArchiving}
+            isFinishBusy={isFinishBusy}
             computedHarvestDate={computedHarvestDate}
             onPin={() => setPinStageVisible(true)}
             onUnpin={handleUnpin}
-            onClearBed={handleClearBed}
+            onFinish={handleFinish}
+            onStillGrowing={handleStillGrowing}
             onRecordHarvest={openHarvestForm}
             onLogPest={openPestForm}
             onAddNote={openNoteForm}
@@ -359,6 +350,16 @@ export default function PlantDetailScreen(): React.JSX.Element {
         </View>
         {tabsStuck && <SegmentedTabs tabs={TABS} activeKey={activeKey} onChange={handleTabPress} />}
       </View>
+
+      {finishing && (
+        <FinishPlantSheet
+          key={finishing.id}
+          plant={finishing}
+          busy={isFinishBusy}
+          onClose={closeFinish}
+          onConfirm={confirmFinish}
+        />
+      )}
 
       <PinGrowthStageModal
         visible={pinStageVisible}

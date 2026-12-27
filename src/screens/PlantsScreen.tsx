@@ -26,6 +26,7 @@ import type { Theme } from '@/theme/colors';
 import { createStyles } from '@/styles/plantsStyles';
 import { getErrorMessage } from '@/utils/errorLogging';
 import { useTabBarScroll, TAB_BAR_HEIGHT, AnimatedFAB } from '@/components/FloatingTabBar';
+import { FinishPlantSheet } from '@/components/FinishPlantSheet';
 import { PlantFilterSheet } from '@/components/PlantFilterSheet';
 import { HeaderIconButton } from '@/components/header/HeaderIconButton';
 import { HeaderSearchField } from '@/components/header/HeaderSearchField';
@@ -33,6 +34,8 @@ import { UndoToast } from '@/components/UndoToast';
 import { ConfirmDeleteModal } from '@/components/modals/ConfirmDeleteModal';
 import { SkeletonList } from '@/components/skeleton';
 import { useBedOptions } from '@/hooks/useBedOptions';
+import { useCropFinish } from '@/hooks/useCropFinish';
+import type { CropFinishChange } from '@/hooks/useCropFinish';
 import { usePlantList } from '@/hooks/usePlantList';
 import { PlantSortOption, sortPlantsBy } from '@/utils/plantSort';
 import {
@@ -47,9 +50,10 @@ import {
 
 type ListItem = { kind: 'plant'; data: Plant } | { kind: 'header'; key: string; title: string };
 
-/** How long a swipe-delete stays undoable, and how long "Plant saved" shows. */
+/** How long a swipe-delete stays undoable, and how long "saved" and "finished" show. */
 const UNDO_WINDOW_MS = 4000;
 const SAVED_TOAST_MS = 2500;
+const FINISHED_TOAST_MS = 4000;
 
 const NO_HIDDEN_IDS: ReadonlySet<string> = new Set();
 const NO_ITEMS: ListItem[] = [];
@@ -182,8 +186,8 @@ export default function PlantsScreen(): React.JSX.Element {
   const undoProgress = useAnimatedValue(1);
   const undoTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const openSwipeableRef = useRef<Swipeable | null>(null);
-  // Lightweight "Plant saved" confirmation shown after returning from the form.
-  const [savedToast, setSavedToast] = useState<{ id: string; name: string } | null>(null);
+  // Lightweight confirmation, "Tomato saved" or "Tomato finished", that opens the plant.
+  const [savedToast, setSavedToast] = useState<{ id: string; message: string } | null>(null);
   const savedToastProgress = useAnimatedValue(1);
   const savedToastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -233,7 +237,7 @@ export default function PlantsScreen(): React.JSX.Element {
     setSearchQuery(searchInput);
   }, [searchInput]);
 
-  const openArchived = useCallback(() => navigation.navigate('ArchivedPlants'), [navigation]);
+  const openPastCrops = useCallback(() => navigation.navigate('PastCrops'), [navigation]);
   const openPlantForm = useCallback(() => navigation.navigate('PlantForm'), [navigation]);
 
   // Data refreshes on focus inside usePlantList; the screen only resets the bar.
@@ -265,21 +269,46 @@ export default function PlantsScreen(): React.JSX.Element {
     }
   }, [route.params, navigation, reload, resetTabBar]);
 
+  const showPlantToast = useCallback(
+    (id: string, message: string, durationMs: number) => {
+      setSavedToast({ id, message });
+      savedToastProgress.setValue(1);
+      Animated.timing(savedToastProgress, {
+        toValue: 0,
+        duration: durationMs,
+        useNativeDriver: true,
+      }).start();
+      if (savedToastTimerRef.current) clearTimeout(savedToastTimerRef.current);
+      savedToastTimerRef.current = setTimeout(() => setSavedToast(null), durationMs);
+    },
+    [savedToastProgress]
+  );
+
   // Show a brief "saved" confirmation when the plant form returns a savedPlantId.
   useEffect(() => {
     const savedPlantId = route.params?.savedPlantId;
     if (!savedPlantId) return;
-    setSavedToast({ id: savedPlantId, name: route.params?.savedPlantName || 'Plant' });
-    savedToastProgress.setValue(1);
-    Animated.timing(savedToastProgress, {
-      toValue: 0,
-      duration: SAVED_TOAST_MS,
-      useNativeDriver: true,
-    }).start();
-    if (savedToastTimerRef.current) clearTimeout(savedToastTimerRef.current);
-    savedToastTimerRef.current = setTimeout(() => setSavedToast(null), SAVED_TOAST_MS);
+    showPlantToast(
+      savedPlantId,
+      `${route.params?.savedPlantName || 'Plant'} saved`,
+      SAVED_TOAST_MS
+    );
     navigation.setParams({ savedPlantId: undefined, savedPlantName: undefined });
-  }, [route.params, navigation, savedToastProgress]);
+  }, [route.params, navigation, showPlantToast]);
+
+  // Finishing from a swipe: the row leaves the list, and the toast opens the
+  // finished plant, where it can be brought back.
+  const handleCropChanged = useCallback(
+    async (plant: Plant, change: CropFinishChange): Promise<void> => {
+      if (change === 'finished') {
+        showPlantToast(plant.id, `${plant.name} moved to Past Crops`, FINISHED_TOAST_MS);
+      }
+      await reload();
+    },
+    [reload, showPlantToast]
+  );
+  const { finishing, busyPlantId, openFinish, closeFinish, confirmFinish } =
+    useCropFinish(handleCropChanged);
 
   // Health and plot scope arrive together from a Today plot card's health count.
   // The plot lands in `parentLocation` — the filter sheet's own Location filter —
@@ -530,11 +559,21 @@ export default function PlantsScreen(): React.JSX.Element {
           onSwipeableOpen={handleSwipeableOpen}
           onPress={handleCardPress}
           onEdit={handleCardEdit}
+          onFinish={openFinish}
           onDelete={handleDelete}
         />
       );
     },
-    [handleCardPress, handleCardEdit, handleDelete, searchQuery, handleSwipeableOpen, styles, theme]
+    [
+      handleCardPress,
+      handleCardEdit,
+      openFinish,
+      handleDelete,
+      searchQuery,
+      handleSwipeableOpen,
+      styles,
+      theme,
+    ]
   );
 
   // Stable list props: an inline style, refresh control or empty state is a new
@@ -618,8 +657,8 @@ export default function PlantsScreen(): React.JSX.Element {
               />
               <HeaderIconButton
                 icon="archive"
-                onPress={openArchived}
-                accessibilityLabel="Archived plants"
+                onPress={openPastCrops}
+                accessibilityLabel="Past crops"
               />
               <HeaderIconButton
                 icon="funnel"
@@ -712,6 +751,15 @@ export default function PlantsScreen(): React.JSX.Element {
       />
 
       <AnimatedFAB onPress={openPlantForm} />
+      {finishing && (
+        <FinishPlantSheet
+          key={finishing.id}
+          plant={finishing}
+          busy={busyPlantId !== null}
+          onClose={closeFinish}
+          onConfirm={confirmFinish}
+        />
+      )}
       <ConfirmDeleteModal
         visible={confirmDelete !== null}
         title="Delete plant?"
@@ -728,7 +776,7 @@ export default function PlantsScreen(): React.JSX.Element {
       />
       <UndoToast
         visible={savedToast !== null}
-        message={`${savedToast?.name ?? 'Plant'} saved`}
+        message={savedToast?.message ?? ''}
         onUndo={handleViewSaved}
         progress={savedToastProgress}
         bottomOffset={toastBottomOffset}

@@ -1,6 +1,6 @@
 import { JournalEntry, JournalEntryType } from '../types/database.types';
 import { isActiveProblem } from './journalEntryOptions';
-import { summarizeHarvests, type HarvestBasis } from './harvestStats';
+import { roundedHarvestTotal, summarizeHarvests, type HarvestBasis } from './harvestStats';
 
 export type JournalDateFilter = 'all' | 'week' | 'month' | 'year';
 
@@ -69,13 +69,11 @@ export function computeJournalStats(
   }
 
   const harvest = summarizeHarvests(harvests);
-  const harvestTotal =
-    harvest.unit === 'kg' ? Math.round(harvest.total * 10) / 10 : Math.round(harvest.total);
 
   return {
     entries,
     harvestCount: harvest.count,
-    harvestTotal,
+    harvestTotal: roundedHarvestTotal(harvest),
     harvestUnit: harvest.unit,
     activeProblems,
   };
