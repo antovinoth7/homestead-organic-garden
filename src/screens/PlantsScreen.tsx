@@ -14,7 +14,7 @@ import {
 } from 'react-native';
 import { useAnimatedValue } from '@/hooks/useAnimatedValue';
 import Swipeable from 'react-native-gesture-handler/Swipeable';
-import { deletePlant, archivePlant } from '@/services/plants';
+import { deletePlant } from '@/services/plants';
 import { Plant, HealthStatus } from '@/types/database.types';
 import PlantCard from '@/components/PlantCard';
 import Ionicons from '@expo/vector-icons/Ionicons';
@@ -34,7 +34,6 @@ import { ConfirmDeleteModal } from '@/components/modals/ConfirmDeleteModal';
 import { SkeletonList } from '@/components/skeleton';
 import { useBedOptions } from '@/hooks/useBedOptions';
 import { usePlantList } from '@/hooks/usePlantList';
-import { isPlantArchived } from '@/utils/plantHelpers';
 import { PlantSortOption, sortPlantsBy } from '@/utils/plantSort';
 import {
   ActiveFilters,
@@ -178,7 +177,7 @@ export default function PlantsScreen(): React.JSX.Element {
     pendingDeleteRef.current = plant;
     setPendingDelete(plant);
   }, []);
-  // Active plant awaiting the themed delete-confirmation modal.
+  // Plant awaiting the themed delete-confirmation modal.
   const [confirmDelete, setConfirmDelete] = useState<Plant | null>(null);
   const undoProgress = useAnimatedValue(1);
   const undoTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -312,11 +311,9 @@ export default function PlantsScreen(): React.JSX.Element {
   const commitDelete = useCallback(
     async (plant: Plant) => {
       try {
-        // Active plants are archived first (preserving rotation history and
-        // disabling their tasks) before the soft delete.
-        if (!isPlantArchived(plant)) {
-          await archivePlant(plant.id);
-        }
+        // Delete is for a plant added by mistake, so it leaves no crop history:
+        // it used to finish the plant first, which rested the bed and made a
+        // restored plant come back finished. A crop that is over gets Finish.
         await deletePlant(plant.id);
       } catch (error: unknown) {
         Alert.alert('Error', getErrorMessage(error));
@@ -360,18 +357,7 @@ export default function PlantsScreen(): React.JSX.Element {
     [commitDelete, setPending, undoProgress]
   );
 
-  const handleDelete = useCallback(
-    (plant: Plant) => {
-      // Active plants are still deletable, but confirm first since deleting one
-      // also archives it (ends its place in the bed's rotation).
-      if (!isPlantArchived(plant)) {
-        setConfirmDelete(plant);
-        return;
-      }
-      startPendingDelete(plant);
-    },
-    [startPendingDelete]
-  );
+  const handleDelete = useCallback((plant: Plant) => setConfirmDelete(plant), []);
 
   const handleConfirmDelete = useCallback(() => {
     if (!confirmDelete) return;
@@ -729,7 +715,7 @@ export default function PlantsScreen(): React.JSX.Element {
       <ConfirmDeleteModal
         visible={confirmDelete !== null}
         title="Delete plant?"
-        message={`This archives and deletes “${confirmDelete?.name ?? ''}”. You’ll have a few seconds to undo.`}
+        message={`Delete “${confirmDelete?.name ?? ''}” if it was added by mistake. To keep the history of a crop that is over, use Finish instead. You’ll have a few seconds to undo.`}
         onCancel={handleCancelDelete}
         onConfirm={handleConfirmDelete}
       />

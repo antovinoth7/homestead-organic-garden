@@ -277,6 +277,14 @@ describe('journalPickablePlants', () => {
     ]);
   });
 
+  it('leaves finished plants out, unless the entry is linked to one', () => {
+    const done = makePlant({ ...pot, id: 'done', archived_at: '2026-01-01T00:00:00.000Z' });
+    const ids = (selected: string | null): string[] =>
+      journalPickablePlants([pot, done], selected).map((p) => p.id);
+    expect(ids(null)).toEqual(['pot']);
+    expect(ids('done')).toEqual(['pot', 'done']);
+  });
+
   it('does not duplicate a linked pot plant', () => {
     expect(journalPickablePlants(plants, 'pot').map((p) => p.id)).toEqual(['pot', 'ground']);
   });

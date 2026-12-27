@@ -13,6 +13,7 @@ import {
 import type { PickerOption } from '@/components/OptionPickerSheet';
 import { formatDate, formatTime } from '@/utils/dateFormat';
 import { locationKey, parseLocation } from '@/utils/locationHelpers';
+import { isLivePlant } from '@/utils/plantHelpers';
 
 type IoniconName = ComponentProps<typeof Ionicons>['name'];
 
@@ -601,16 +602,18 @@ function plantPlaceLabel(plant: Plant, bedNameById: ReadonlyMap<string, string>)
 /**
  * Plants the journal's "Link to plant" picker offers: pot and ground plants
  * only. Bed plants are stored per instance (a Three Sisters bed holds several
- * identical "Beans" rows), so a bed entry links to the bed instead. The
- * currently linked plant is kept even when it's a bed plant, so an older entry
- * still shows — and keeps — its link.
+ * identical "Beans" rows), so a bed entry links to the bed instead. Finished
+ * plants are out too: they live under Past crops. The currently linked plant
+ * is kept even when it's a bed or finished plant, so an older entry still shows — and keeps — its link.
  */
 export function journalPickablePlants(
   plants: readonly Plant[],
   selectedPlantId: string | null
 ): Plant[] {
   return plants.filter(
-    (plant) => (!plant.bed_id && plant.space_type !== 'bed') || plant.id === selectedPlantId
+    (plant) =>
+      (isLivePlant(plant) && !plant.bed_id && plant.space_type !== 'bed') ||
+      plant.id === selectedPlantId
   );
 }
 

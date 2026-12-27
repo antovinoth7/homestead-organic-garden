@@ -21,7 +21,7 @@ import {
   UNASSIGNED_PLOT_ID,
 } from '@/types/database.types';
 import { locationKey, parseLocation } from '@/utils/locationHelpers';
-import { isPlantArchived } from '@/utils/plantHelpers';
+import { isLivePlant } from '@/utils/plantHelpers';
 
 /** Display name for the bucket holding anything with no parent location. */
 export const UNASSIGNED_PLOT_NAME = 'Unassigned';
@@ -95,11 +95,6 @@ export function matchesPlotFilterParent(
   return trimmed.length > 0 && locationKey(trimmed) === locationKey(plotFilter);
 }
 
-/** A plant counts towards a plot only if it counts towards the health triad. */
-function isCountablePlant(plant: Plant): boolean {
-  return !plant.is_deleted && !isPlantArchived(plant);
-}
-
 function emptyGroup(id: string, name: string, isConfigured: boolean): PlotGroup {
   return { id, name, isConfigured, plants: [], bedIds: [], tasks: [], logs: [], alerts: [] };
 }
@@ -166,7 +161,7 @@ export function groupByPlot(input: PlotGroupInput): PlotResolution {
   // The plant's own location wins; a plant with none inherits its bed's plot.
   const plotIdByPlantId = new Map<string, string>();
   for (const plant of plants) {
-    if (!isCountablePlant(plant)) continue;
+    if (!isLivePlant(plant)) continue;
     const { parent } = parseLocation(plant.location);
     const plotId = parent.trim()
       ? resolveParentName(parent)

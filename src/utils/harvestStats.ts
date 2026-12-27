@@ -30,6 +30,7 @@ import {
   TaskType,
 } from '@/types/database.types';
 import { calendarDaysBetweenKeys, farmDateKey } from '@/utils/farmDate';
+import { isLivePlant } from '@/utils/plantHelpers';
 
 /**
  * Whether a journal entry records a harvest.
@@ -178,6 +179,7 @@ export function computeHarvestsReady(
 
   const items: HarvestReadyItem[] = [];
   for (const plant of plants) {
+    if (!isLivePlant(plant)) continue;
     const scheduled = scheduledByPlant.get(plant.id);
     // A palm's stored date is its first harvest, years past on an old palm, so
     // only its task can say a harvest is due.

@@ -3,7 +3,7 @@ import { useFocusEffect } from '@react-navigation/native';
 import { Bed, Plant } from '@/types/database.types';
 import { getBeds } from '@/services/beds';
 import { getAllPlants, getStoredPlants } from '@/services/plants';
-import { isPlantArchived } from '@/utils/plantHelpers';
+import { isLivePlant } from '@/utils/plantHelpers';
 import { isPlantWaterOverdue } from '@/utils/plantWatering';
 import { logError } from '@/utils/errorLogging';
 import { reuseUnchanged } from '@/utils/structuralShare';
@@ -49,7 +49,7 @@ export function useBedData(): UseBedDataResult {
       // Group plants by bed once (O(N+M)) rather than filtering all plants per bed.
       const plantsByBed = new Map<string, Plant[]>();
       for (const p of allPlants) {
-        if (p.is_deleted || !p.bed_id) continue;
+        if (!isLivePlant(p) || !p.bed_id) continue;
         const list = plantsByBed.get(p.bed_id);
         if (list) list.push(p);
         else plantsByBed.set(p.bed_id, [p]);
@@ -57,13 +57,12 @@ export function useBedData(): UseBedDataResult {
 
       const enriched = rawBeds.map((bed) => {
         const bedPlants = plantsByBed.get(bed.id) ?? [];
-        const activePlants = bedPlants.filter((p) => !isPlantArchived(p));
         return {
           ...bed,
           legume_coverage_pct: computeLegumePct(bedPlants),
           plant_count: bedPlants.length,
-          active_plant_count: activePlants.length,
-          water_overdue: activePlants.some((p) => isPlantWaterOverdue(p, now)),
+          active_plant_count: bedPlants.length,
+          water_overdue: bedPlants.some((p) => isPlantWaterOverdue(p, now)),
         };
       });
       // Newest beds first.

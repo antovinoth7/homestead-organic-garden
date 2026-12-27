@@ -1,11 +1,20 @@
 import {
+  Bed,
+  FinishReason,
   Plant,
   GrowthStage,
   GrowthStageHistoryEntry,
   PlantLifecycle,
   BedLayer,
 } from '../types/database.types';
-import { deriveInstanceLifecycle } from '../utils/plantHelpers';
+import { deriveInstanceLifecycle, isLivePlant } from '../utils/plantHelpers';
+import {
+  bedEffectOfBringBack,
+  bedEffectOfFinish,
+  finishSnoozeUntil,
+  resolveFinishDate,
+  wasFinishedByDelete,
+} from '@/utils/cropFinish';
 import { getPlantCareProfile } from '../utils/plantCareDefaults';
 import { db, auth, refreshAuthToken } from '../lib/firebase';
 import {
@@ -50,7 +59,15 @@ const PLANTS_COLLECTION = 'plants';
 const DEFAULT_PAGE_SIZE = 50;
 const FETCH_ALL_PAGE_SIZE = 100;
 
-/** Read a single plant from the AsyncStorage copy (active plants only). */
+/** Clears a finish: what a plant that is growing again holds in the finish fields. */
+const UNFINISHED_FIELDS = {
+  archived_at: null,
+  cleared_date: null,
+  finish_reason: null,
+  finish_snoozed_until: null,
+} satisfies Partial<Plant>;
+
+/** Read a single plant from the AsyncStorage copy (finished plants included, deleted ones not). */
 const getCachedPlant = async (id: string): Promise<Plant | null> => {
   const cachedPlants = await getData<Plant>(KEYS.PLANTS);
   return cachedPlants.find((p) => p.id === id) ?? null;
@@ -63,6 +80,24 @@ const patchCachedPlant = async (id: string, patch: Partial<Plant>): Promise<void
   if (index === -1) return;
   cachedPlants[index] = { ...cachedPlants[index]!, ...patch };
   await setData(KEYS.PLANTS, cachedPlants);
+};
+
+/**
+ * Apply a patch to every local copy of a plant, warm list included. Patching the
+ * warm list keeps the next read off the network: answering "finished?" for a
+ * dozen crops would otherwise re-read the whole collection a dozen times.
+ */
+const patchLocalPlant = async (id: string, patch: Partial<Plant>): Promise<void> => {
+  const warm = peekCached<Plant[]>(CACHE_KEYS.ALL_PLANTS);
+  if (warm) {
+    setCached(
+      CACHE_KEYS.ALL_PLANTS,
+      warm.map((plant) => (plant.id === id ? { ...plant, ...patch } : plant))
+    );
+  } else {
+    invalidate(CACHE_KEYS.ALL_PLANTS);
+  }
+  await patchCachedPlant(id, patch);
 };
 
 /**
@@ -809,12 +844,19 @@ export const restorePlant = async (id: string): Promise<Plant> => {
   if (!existingSnap.exists() || existingSnap.data().user_id !== user.uid) {
     throw new Error('Not authorized to restore this plant');
   }
+  const existing = existingSnap.data();
+  const reopened = wasFinishedByDelete({
+    archived_at: existing.archived_at,
+    deleted_at: convertTimestamp(existing.deleted_at),
+    finish_reason: existing.finish_reason,
+  });
 
   await withTimeoutAndRetry(
     () =>
       updateDoc(docRef, {
         is_deleted: false,
         deleted_at: null,
+        ...(reopened ? UNFINISHED_FIELDS : {}),
       }),
     { timeoutMs: FIRESTORE_READ_TIMEOUT_MS }
   );
@@ -850,6 +892,7 @@ export const restorePlant = async (id: string): Promise<Plant> => {
     cachedPlants.push(restored);
   }
   await setData(KEYS.PLANTS, cachedPlants);
+  if (reopened) await reopenBedForPlant(restored);
 
   // Bring the care schedule back. Sync rather than a blunt re-enable: the plant's
   // own care settings stay the source of truth for which task types belong on it,
@@ -883,21 +926,28 @@ export const restorePlantsForBed = async (plants: Plant[]): Promise<void> => {
 
   await refreshAuthToken();
 
-  const ids = plants.map((p) => p.id);
+  const patches = new Map<string, Partial<Plant>>(
+    plants.map((plant) => [
+      plant.id,
+      {
+        is_deleted: false,
+        deleted_at: null,
+        ...(wasFinishedByDelete(plant) ? UNFINISHED_FIELDS : {}),
+      },
+    ])
+  );
+  const restored = plants.map((plant) => ({ ...plant, ...patches.get(plant.id) }));
 
   const batch = writeBatch(db);
-  for (const id of ids) {
-    batch.update(doc(db, PLANTS_COLLECTION, id), {
-      is_deleted: false,
-      deleted_at: null,
-    });
+  for (const [id, patch] of patches) {
+    batch.update(doc(db, PLANTS_COLLECTION, id), patch);
   }
   await writeOrQueue(
-    ids.map((id) => ({
+    [...patches].map(([id, patch]) => ({
       collection: PLANTS_COLLECTION,
       docId: id,
       op: 'update' as const,
-      payload: { is_deleted: false, deleted_at: null },
+      payload: { ...patch },
     })),
     () => batch.commit()
   );
@@ -907,22 +957,17 @@ export const restorePlantsForBed = async (plants: Plant[]): Promise<void> => {
   invalidate(CACHE_KEYS.ALL_PLANTS);
 
   // Update local AsyncStorage cache once: clear the deletion flags on matching rows.
-  const idSet = new Set(ids);
   const cachedPlants = await getData<Plant>(KEYS.PLANTS);
   await setData(
     KEYS.PLANTS,
-    cachedPlants.map((p) =>
-      idSet.has(p.id) ? { ...p, is_deleted: false, deleted_at: null } : p
-    )
+    cachedPlants.map((p) => ({ ...p, ...patches.get(p.id) }))
   );
 
   // Bring each plant's care schedule back — same reasoning as `restorePlant`.
   // `rebuildCareTasksForAllPlants` is the sequential fan-out over the same sync.
   try {
     const { rebuildCareTasksForAllPlants } = await import('./tasks');
-    await rebuildCareTasksForAllPlants(
-      plants.map((p) => ({ ...p, is_deleted: false, deleted_at: null }))
-    );
+    await rebuildCareTasksForAllPlants(restored);
   } catch (error) {
     logger.warn('Failed to restore care tasks for bed plants', error as Error);
   }
@@ -1095,12 +1140,15 @@ const bedLayerRank = (l: BedLayer | null | undefined): number => {
 };
 
 /**
- * Return all active plants assigned to a given bed, ordered by layer (canopy→ground_cover)
- * then by user-controlled `sort_order` within each layer. Filters from in-memory cache.
+ * The plants growing in a given bed, ordered by layer (canopy→ground_cover) then by
+ * user-controlled `sort_order` within each layer. Filters from in-memory cache.
+ *
+ * Finished crops are left out. They used to come back too, so the bed's layout and
+ * edit form showed them as planted, and deleting the bed deleted its crop history.
  */
 export const getPlantsByBed = async (bedId: string): Promise<Plant[]> => {
   const all = await getAllPlants();
-  const filtered = all.filter((p) => p.bed_id === bedId && !p.is_deleted);
+  const filtered = all.filter((p) => p.bed_id === bedId && isLivePlant(p));
   return filtered.sort((a, b) => {
     const layerDiff = bedLayerRank(a.bed_layer) - bedLayerRank(b.bed_layer);
     if (layerDiff !== 0) return layerDiff;
@@ -1108,24 +1156,16 @@ export const getPlantsByBed = async (bedId: string): Promise<Plant[]> => {
   });
 };
 
-/**
- * Archive a Type 1 (annual) plant after final harvest.
- * - Sets cleared_date + archived_at on the plant (record preserved for rotation history)
- * - Disables all task templates for this plant
- * - Updates bed's prev_crop_family / prev_crop_season and starts a rest period
- *
- * Does NOT soft-delete the plant — it remains queryable for rotation history.
- */
-export const archivePlant = async (plantId: string): Promise<void> => {
+/** The user's own plant, from Firestore or — offline — the local copy. Throws when it is neither. */
+const readOwnPlant = async (plantId: string, action: string): Promise<Plant> => {
   const user = auth.currentUser;
   if (!user) throw new Error('Not authenticated');
 
   await refreshAuthToken();
 
-  const plantRef = doc(db, PLANTS_COLLECTION, plantId);
   let plant: Plant | null;
   try {
-    const snap = await withTimeoutAndRetry(() => getDoc(plantRef), {
+    const snap = await withTimeoutAndRetry(() => getDoc(doc(db, PLANTS_COLLECTION, plantId)), {
       timeoutMs: FIRESTORE_READ_TIMEOUT_MS,
     });
     plant =
@@ -1136,18 +1176,74 @@ export const archivePlant = async (plantId: string): Promise<void> => {
     if (!isOfflineWriteError(error)) throw error;
     plant = await getCachedPlant(plantId);
   }
-  if (!plant) throw new Error('Not authorized to archive this plant');
+  if (!plant) throw new Error(`Not authorized to ${action} this plant`);
+  return plant;
+};
 
-  const now = new Date();
-  const clearedDate = now.toISOString().split('T')[0]!;
-
-  const archivePayload = { cleared_date: clearedDate, archived_at: now.toISOString() };
+/** Write a patch to the plant (queued when offline) and to every local copy. */
+const writePlantPatch = async (plantId: string, patch: Partial<Plant>): Promise<void> => {
   await writeOrQueue(
-    { collection: PLANTS_COLLECTION, docId: plantId, op: 'update', payload: archivePayload },
-    () => updateDoc(plantRef, archivePayload as Record<string, unknown>)
+    { collection: PLANTS_COLLECTION, docId: plantId, op: 'update', payload: { ...patch } },
+    () => updateDoc(doc(db, PLANTS_COLLECTION, plantId), patch)
   );
+  await patchLocalPlant(plantId, patch);
+};
 
-  invalidate(CACHE_KEYS.ALL_PLANTS);
+/** The plant's bed with every plant on record for it, finished crops included; null without one. */
+const readBedOfPlant = async (plant: Plant): Promise<{ bed: Bed; bedPlants: Plant[] } | null> => {
+  if (!plant.bed_id) return null;
+  const { getBed } = await import('./beds');
+  const bed = await getBed(plant.bed_id);
+  if (!bed) return null;
+  const stored = await getStoredPlants();
+  return { bed, bedPlants: stored.filter((other) => other.bed_id === plant.bed_id) };
+};
+
+/** A crop is back in its bed: end the bed's rest and undo what finishing it wrote. Best effort. */
+const reopenBedForPlant = async (plant: Plant): Promise<void> => {
+  try {
+    const context = await readBedOfPlant(plant);
+    if (!context) return;
+    const { updateBed } = await import('./beds');
+    const { updates, endRest } = bedEffectOfBringBack({ plant, ...context });
+    const bedPatch = {
+      ...updates,
+      ...(endRest ? { is_resting: false, resting_until: null } : {}),
+    };
+    if (Object.keys(bedPatch).length > 0) await updateBed(context.bed.id, bedPatch);
+  } catch (error) {
+    logger.warn('Failed to reopen the bed of a plant brought back', error as Error);
+  }
+};
+
+export interface FinishPlantOptions {
+  reason?: FinishReason;
+  /** Farm date (YYYY-MM-DD) the crop ended; today when left out or still to come. */
+  finishedOn?: string;
+}
+
+/**
+ * Finish a plant of any lifecycle: it leaves the garden and keeps its record.
+ * - Sets archived_at, the finish date (`cleared_date`) and the reason
+ * - Disables its care tasks
+ * - Updates the bed's rotation history, and rests the bed once nothing grows in it
+ *
+ * Not a delete: the record moves to Past crops and can be brought back with
+ * `unarchivePlant`.
+ */
+export const archivePlant = async (
+  plantId: string,
+  options: FinishPlantOptions = {}
+): Promise<void> => {
+  const plant = await readOwnPlant(plantId, 'finish');
+  const finishedOn = resolveFinishDate(options.finishedOn);
+
+  await writePlantPatch(plantId, {
+    cleared_date: finishedOn,
+    archived_at: new Date().toISOString(),
+    finish_reason: options.reason ?? 'harvested',
+    finish_snoozed_until: null,
+  });
 
   // Disable all care task templates for this plant
   try {
@@ -1157,32 +1253,43 @@ export const archivePlant = async (plantId: string): Promise<void> => {
     logger.warn('archivePlant: failed to disable tasks', error as Error);
   }
 
-  // Update bed rotation history and start rest period
-  if (plant.bed_id) {
-    try {
-      const { markBedAsResting, updateBed } = await import('./beds');
-      const bedUpdates: Record<string, unknown> = {};
-      if (plant.crop_family) bedUpdates.prev_crop_family = plant.crop_family;
-      if (plant.harvest_season) bedUpdates.prev_crop_season = plant.harvest_season;
-      if (Object.keys(bedUpdates).length > 0) {
-        await updateBed(plant.bed_id, bedUpdates as Parameters<typeof updateBed>[1]);
-      }
-      // Default 30-day rest for annuals; adjustable per crop profile in future
-      await markBedAsResting(plant.bed_id, 30);
-    } catch (error) {
-      logger.warn('archivePlant: failed to update bed', error as Error);
-    }
+  // Update bed rotation history, and start its rest once the last crop is out
+  try {
+    const context = await readBedOfPlant(plant);
+    if (!context) return;
+    const { markBedAsResting, updateBed } = await import('./beds');
+    const { updates, restDays } = bedEffectOfFinish({ plant, finishedOn, ...context });
+    if (Object.keys(updates).length > 0) await updateBed(context.bed.id, updates);
+    if (restDays !== null) await markBedAsResting(context.bed.id, restDays);
+  } catch (error) {
+    logger.warn('archivePlant: failed to update bed', error as Error);
   }
+};
 
-  // Update local cache
-  const cachedPlants = await getData<Plant>(KEYS.PLANTS);
-  const index = cachedPlants.findIndex((p) => p.id === plantId);
-  if (index !== -1) {
-    cachedPlants[index] = {
-      ...cachedPlants[index]!,
-      cleared_date: clearedDate,
-      archived_at: now.toISOString(),
-    };
-    await setData(KEYS.PLANTS, cachedPlants);
+/**
+ * Bring a finished plant back to the garden with its care schedule, for a crop
+ * finished by mistake or one that sprouted again.
+ */
+export const unarchivePlant = async (plantId: string): Promise<void> => {
+  const plant = await readOwnPlant(plantId, 'bring back');
+
+  await writePlantPatch(plantId, UNFINISHED_FIELDS);
+  const revived: Plant = { ...plant, ...UNFINISHED_FIELDS };
+  await reopenBedForPlant(revived);
+
+  // Sync, not a blunt re-enable — same reasoning as `restorePlant`.
+  try {
+    const { syncCareTasksForPlant } = await import('./tasks');
+    await syncCareTasksForPlant(revived);
+  } catch (error) {
+    logger.warn('unarchivePlant: failed to restore care tasks', error as Error);
   }
+};
+
+/** "Still growing": hold the "Is this crop finished?" question back for a while. */
+export const snoozeCropFinish = async (plantId: string): Promise<void> => {
+  const user = auth.currentUser;
+  if (!user) throw new Error('Not authenticated');
+  await verifyPlantOwnership(plantId, user.uid, 'update');
+  await writePlantPatch(plantId, { finish_snoozed_until: finishSnoozeUntil() });
 };

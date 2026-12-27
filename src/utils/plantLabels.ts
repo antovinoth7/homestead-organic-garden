@@ -2,6 +2,7 @@ import {
   CatalogGroup,
   FeedingIntensity,
   FertiliserType,
+  FinishReason,
   GrowthStage,
   HealthStatus,
   PlantHabit,
@@ -290,7 +291,22 @@ export const LIFECYCLE_DESCRIPTIONS: Record<PlantLifecycle, string> = {
   annual: 'Completes its full life cycle in one growing season — sow, grow, harvest, then dies',
   biennial: 'Takes two growing seasons to flower and complete its life cycle',
   perennial: 'Lives for many years and regrows each season without replanting',
-  permanent: 'A permanent farm asset — never rotated or cleared from the land',
+  permanent: 'A long-lived farm asset — not part of crop rotation',
+};
+
+/** Why a plant's record was closed, as the Finish sheet and Past crops word it. */
+export const FINISH_REASON_LABELS: Record<FinishReason, string> = {
+  harvested: 'Harvested',
+  died: 'Died',
+  removed: 'Removed',
+  replaced: 'Replaced',
+};
+
+export const FINISH_REASON_DESCRIPTIONS: Record<FinishReason, string> = {
+  harvested: 'The season is over and the crop is done',
+  died: 'Lost to pests, disease or weather',
+  removed: 'Pulled out or cut down',
+  replaced: 'Making room for another plant',
 };
 
 export interface GrowingSeasonOption {

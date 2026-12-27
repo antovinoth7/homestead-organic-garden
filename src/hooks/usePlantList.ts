@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import { Alert } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import type { Plant } from '@/types/database.types';
@@ -7,10 +7,11 @@ import { getLocationConfig } from '@/services/locations';
 import { CACHE_KEYS, invalidate } from '@/lib/dataCache';
 import { getErrorMessage } from '@/utils/errorLogging';
 import { logger } from '@/utils/logger';
+import { isLivePlant } from '@/utils/plantHelpers';
 import { reuseIfSameItems } from '@/utils/structuralShare';
 
 export interface UsePlantListResult {
-  /** Active plants. Unchanged plants keep their identity across refreshes. */
+  /** Growing plants — finished ones are under Past crops. Unchanged plants keep their identity. */
   plants: Plant[];
   parentLocations: string[];
   childLocations: string[];
@@ -25,7 +26,7 @@ export interface UsePlantListResult {
 }
 
 /**
- * The Plants list's data: every active plant plus the location names its filter
+ * The Plants list's data: every growing plant plus the location names its filter
  * sheet offers, refreshed on focus.
  *
  * Built so that coming back to the tab costs nothing when nothing changed:
@@ -35,7 +36,13 @@ export interface UsePlantListResult {
  * - the location arrays are kept when their names did not change.
  */
 export function usePlantList(): UsePlantListResult {
-  const [plants, setPlants] = useState<Plant[]>([]);
+  const [allPlants, setPlants] = useState<Plant[]>([]);
+  // The fetched array keeps its identity when nothing changed, and is passed
+  // through as it is when no crop in it is finished.
+  const plants = useMemo(
+    () => (allPlants.every(isLivePlant) ? allPlants : allPlants.filter(isLivePlant)),
+    [allPlants]
+  );
   const [parentLocations, setParentLocations] = useState<string[]>([]);
   const [childLocations, setChildLocations] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);

@@ -8,6 +8,7 @@ import { getAllPlants, updatePlant } from '@/services/plants';
 import { getBed } from '@/services/beds';
 import { createStyles } from '@/styles/bedPlantPickerStyles';
 import { SkeletonList } from '@/components/skeleton';
+import { isLivePlant } from '@/utils/plantHelpers';
 import type {
   BedPlantPickerNavigationProp,
   BedPlantPickerRouteProp,
@@ -38,7 +39,7 @@ export default function BedPlantPickerScreen(): React.JSX.Element {
     Promise.all([getAllPlants(), getBed(bedId)])
       .then(([allPlants]) => {
         // Show plants not yet assigned to this bed
-        const available = allPlants.filter((p) => !p.is_deleted && p.bed_id !== bedId);
+        const available = allPlants.filter((p) => isLivePlant(p) && p.bed_id !== bedId);
         setPlants(available);
         setLoading(false);
       })

@@ -18,6 +18,7 @@ import { getPlantImage } from '@/config/referenceAssets';
 import { ReferenceThumb } from '@/components/ReferenceThumb';
 import { SkeletonList } from '@/components/skeleton';
 import { createStyles } from '@/styles/bedPlantPickerStyles';
+import { isLivePlant } from '@/utils/plantHelpers';
 import type { BedLayer, BedType, Plant, PlantEntry } from '@/types/database.types';
 import type { PlantRow } from '@/config/beds/guildTemplates';
 import type { Step2Data, Step3Data } from '@/hooks/useBedCreationWizard';
@@ -239,7 +240,7 @@ function MyPlantsTab({
   useEffect(() => {
     getAllPlants()
       .then((all) => {
-        setPlants(all.filter((p) => !p.is_deleted));
+        setPlants(all.filter(isLivePlant));
       })
       .catch(() => {})
       .finally(() => setLoading(false));

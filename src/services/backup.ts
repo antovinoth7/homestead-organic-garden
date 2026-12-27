@@ -56,15 +56,18 @@ const getAllPlantsForBackup = async (): Promise<Plant[]> => {
   let lastDoc: QueryDocumentSnapshot | undefined;
 
   while (true) {
-    const { plants, lastDoc: newLastDoc } = await getPlants(BACKUP_PLANT_PAGE_SIZE, lastDoc);
-
-    if (plants.length === 0) {
-      break;
-    }
+    const {
+      plants,
+      lastDoc: newLastDoc,
+      fetchedCount,
+    } = await getPlants(BACKUP_PLANT_PAGE_SIZE, lastDoc);
 
     paginatedPlants.push(...plants);
 
-    if (!newLastDoc || plants.length < BACKUP_PLANT_PAGE_SIZE) {
+    // Page on the raw count: `plants` leaves deleted records out, so one deleted
+    // plant in a full page used to end the loop and drop every older plant from
+    // the backup. No count means the offline copy, which is not paged.
+    if (!newLastDoc || fetchedCount === undefined || fetchedCount < BACKUP_PLANT_PAGE_SIZE) {
       break;
     }
 

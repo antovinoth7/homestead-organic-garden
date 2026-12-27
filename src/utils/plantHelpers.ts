@@ -1065,9 +1065,20 @@ export function deriveInstanceLifecycle(
   return 'annual';
 }
 
-/** Returns true when a plant has been archived (bed cleared after final harvest). */
-export function isPlantArchived(plant: Plant): boolean {
+/** Returns true when the grower has finished this plant — its record is under Past crops. */
+export function isPlantArchived(plant: Pick<Plant, 'archived_at'>): boolean {
   return !!plant.archived_at;
+}
+
+/**
+ * True for a plant that is still growing: neither deleted nor finished.
+ *
+ * `getAllPlants` returns finished plants too, because rotation, harvest totals
+ * and Past crops read them. Every surface about the garden as it stands today
+ * filters with this, or a crop pulled out last year still asks for water.
+ */
+export function isLivePlant(plant: Pick<Plant, 'archived_at' | 'is_deleted'>): boolean {
+  return !plant.is_deleted && !isPlantArchived(plant);
 }
 
 /**

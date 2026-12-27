@@ -16,6 +16,7 @@ import { SheetHandle } from '@/components/SheetHandle';
 import { getAllPlants } from '@/services/plants';
 import { DEFAULT_PLANT_CATALOG, PLANT_CATEGORIES } from '@/services/plantCatalog';
 import { createStyles } from '@/styles/plantEntryResolverStyles';
+import { isLivePlant } from '@/utils/plantHelpers';
 import type { EntryResolution, Plant, PlantEntry } from '@/types/database.types';
 
 interface Props {
@@ -88,7 +89,7 @@ export function PlantEntryResolverSheet({
       .then((all) => {
         const matchName = entry.name.toLowerCase();
         const candidates = all.filter(
-          (p) => !p.is_deleted && p.name.toLowerCase() === matchName && !p.bed_id
+          (p) => isLivePlant(p) && p.name.toLowerCase() === matchName && !p.bed_id
         );
         setLinkablePlants(candidates);
       })

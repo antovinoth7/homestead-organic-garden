@@ -57,6 +57,17 @@ describe('beds service — pure logic', () => {
       expect(status.legume_coverage_pct).toBe(50);
     });
 
+    it('leaves finished crops out of what the bed grows now', () => {
+      const status = getCrossBedStatus([makeBed({ id: 'bed-1' })], {
+        'bed-1': [
+          makePlant({ id: 'p1', crop_family: 'legume', archived_at: '2026-01-01T00:00:00.000Z' }),
+          makePlant({ id: 'p2', crop_family: 'solanaceae' }),
+        ],
+      })[0]!;
+
+      expect(status.legume_coverage_pct).toBe(0);
+    });
+
     it('reports 0% coverage for a bed with no plants', () => {
       const bed = makeBed({ id: 'bed-1' });
 

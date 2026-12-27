@@ -242,6 +242,8 @@ export type GrowthStage =
 
 export type PlantLifecycle = 'annual' | 'biennial' | 'perennial' | 'permanent';
 export type HarvestMode = 'cut_and_come_again' | 'one_shot';
+/** Why the grower closed a plant's record. Shown on Past crops. */
+export type FinishReason = 'harvested' | 'died' | 'removed' | 'replaced';
 export type ToleranceLevel = 'low' | 'medium' | 'high';
 export type FeedingIntensity = 'light' | 'medium' | 'heavy';
 
@@ -989,8 +991,14 @@ export interface Plant {
   // Lifecycle classification (Phase L)
   lifecycle_type?: PlantLifecycle | null;
   harvest_mode?: HarvestMode | null;
+  /** Farm date (YYYY-MM-DD) the crop ended. The grower can set a past date. */
   cleared_date?: string | null;
+  /** Set means finished: the record lives on under Past crops. See `isLivePlant`. */
   archived_at?: string | null;
+  /** Absent on records finished before this field existed. */
+  finish_reason?: FinishReason | null;
+  /** "Still growing" was tapped: do not ask again before this farm date (YYYY-MM-DD). */
+  finish_snoozed_until?: string | null;
   // Hybrid record discriminator. Missing on legacy docs → read as 'specimen'.
   record_kind?: 'specimen' | 'row';
   // Number of plants in a row-record. Present iff record_kind === 'row'.

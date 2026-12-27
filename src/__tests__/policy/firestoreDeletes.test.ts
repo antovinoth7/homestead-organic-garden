@@ -108,7 +108,7 @@ describe('Firestore hard-delete policy', () => {
       }
     );
 
-    it.each(['restorePlant', 'restorePlantsForBed'])(
+    it.each(['restorePlant', 'restorePlantsForBed', 'unarchivePlant'])(
       'restore (%s) brings the care schedule back',
       (name) => {
         const body = functionBody(name);
@@ -117,6 +117,17 @@ describe('Firestore hard-delete policy', () => {
         ).toBe(true);
       }
     );
+  });
+
+  // Delete is for mistakes and Finish is for crops that are over. Deleting used
+  // to finish the plant first, so a restored plant came back finished, without a
+  // care schedule, and its bed was left resting.
+  it('does not finish a plant on the way to deleting it', () => {
+    const screen = readFileSync(join(SOURCE_ROOT, 'screens/PlantsScreen.tsx'), 'utf8');
+    const start = screen.indexOf('const commitDelete =');
+    const commitDelete = screen.slice(start, screen.indexOf('const startPendingDelete =', start));
+    expect(commitDelete).toContain('deletePlant(');
+    expect(withoutComments(commitDelete)).not.toMatch(/archivePlant|finish/i);
   });
 
   it('keeps hooks and screens free of deletion cascades', () => {

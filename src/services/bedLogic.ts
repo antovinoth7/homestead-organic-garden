@@ -16,6 +16,7 @@ import {
   HarvestGapWarning,
 } from '@/types/database.types';
 import { convertTimestamp } from '@/utils/dateHelpers';
+import { isLivePlant } from '@/utils/plantHelpers';
 import { getGreenManureForMonth, checkRotationRules } from '@/config/beds';
 
 // ─── Firestore ↔ App normalisation ───────────────────────────────────────────
@@ -92,7 +93,8 @@ export function getCrossBedStatus(
   plantsByBedId: Record<string, Plant[]>
 ): RotationStatus[] {
   return beds.map((bed) => {
-    const plants = plantsByBedId[bed.id] ?? [];
+    // Finished crops are the bed's history, not what it grows now.
+    const plants = (plantsByBedId[bed.id] ?? []).filter(isLivePlant);
     const legumes = plants.filter((p) => p.crop_family === 'legume').length;
     const legume_pct = plants.length > 0 ? Math.round((legumes / plants.length) * 100) : 0;
 

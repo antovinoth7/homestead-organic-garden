@@ -159,6 +159,14 @@ describe('harvestStats', () => {
       expect(items[0]?.taskId).toBeUndefined();
     });
 
+    it('stops asking about a finished crop', () => {
+      const plant = makePlant({
+        expected_harvest_date: '2026-08-25T12:30:00.000Z',
+        archived_at: '2026-08-20T00:00:00.000Z',
+      });
+      expect(computeHarvestsReady([plant], [], NOW)).toEqual([]);
+    });
+
     it('never lists a palm from its stored first-harvest date', () => {
       const palm = makePlant({ ...coconut, expected_harvest_date: '2012-08-22' });
       expect(computeHarvestsReady([palm], [], NOW)).toEqual([]);

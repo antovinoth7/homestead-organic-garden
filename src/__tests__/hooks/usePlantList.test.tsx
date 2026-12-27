@@ -111,6 +111,16 @@ describe('usePlantList', () => {
     tree.unmount();
   });
 
+  it('leaves finished crops out — they are under Past crops', async () => {
+    const done = makePlant({ id: 'c', archived_at: '2026-11-01T00:00:00.000Z' });
+    mockGetAll.mockResolvedValue([...GARDEN, done]);
+
+    const tree = await mountAndFocus();
+
+    expect(latest.plants).toEqual(GARDEN);
+    tree.unmount();
+  });
+
   it('does not re-render on a refocus that finds the same data', async () => {
     const tree = await mountAndFocus();
     const before = renders;
