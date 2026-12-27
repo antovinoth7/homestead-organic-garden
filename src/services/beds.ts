@@ -211,6 +211,12 @@ export async function endBedRest(id: string): Promise<void> {
   await updateBed(id, { is_resting: false, resting_until: null });
 }
 
+/** A new crop went into the bed, so a rest it was given is over. No write when it was not resting. */
+export async function endBedRestForNewCrop(id: string): Promise<void> {
+  const bed = await getBed(id);
+  if (bed?.is_resting) await endBedRest(id);
+}
+
 // Bed soil-input dates (last_water_date / last_jeevamrutha_date / last_weeding_date)
 // are now stamped by completing the matching bed task in the Care Plan
 // (see markTaskDone in services/tasks.ts) — the single completion surface.

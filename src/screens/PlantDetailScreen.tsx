@@ -33,12 +33,14 @@ import { PlantPicturesSection } from '@/components/plantDetail/PlantPicturesSect
 import { PlantHistorySection } from '@/components/plantDetail/PlantHistorySection';
 import { CoconutSection } from '@/components/CoconutSection';
 import { useCropFinish } from '@/hooks/useCropFinish';
+import { usePlantAgain } from '@/hooks/usePlantAgain';
 import { usePlantDetail } from '@/hooks/usePlantDetail';
 import { useSectionScrollSpy } from '@/hooks/useSectionScrollSpy';
 import { SkeletonDetail } from '@/components/skeleton';
 import {
   PlantDetailScreenNavigationProp,
   PlantDetailScreenRouteProp,
+  PlantFormPrefill,
 } from '@/types/navigation.types';
 
 type PlantDetailTabKey = 'care' | 'guide' | 'info' | 'pictures' | 'history';
@@ -66,9 +68,21 @@ export default function PlantDetailScreen(): React.JSX.Element {
 
   const { plant, tasks, journalEntries, loading, reload } = usePlantDetail(plantId);
   const reloadQuietly = useCallback(() => reload({ silent: true }), [reload]);
-  const { finishing, busyPlantId, openFinish, closeFinish, confirmFinish, stillGrowing, bringBack } =
-    useCropFinish(reloadQuietly);
+  const {
+    finishing,
+    busyPlantId,
+    openFinish,
+    closeFinish,
+    confirmFinish,
+    stillGrowing,
+    bringBack,
+  } = useCropFinish(reloadQuietly);
   const isFinishBusy = busyPlantId !== null;
+  const openPlantAgainForm = useCallback(
+    (prefill: PlantFormPrefill) => navigation.navigate('PlantForm', { prefill }),
+    [navigation]
+  );
+  const plantAgain = usePlantAgain(openPlantAgainForm);
   const [zoomVisible, setZoomVisible] = useState(false);
   const [pinStageVisible, setPinStageVisible] = useState(false);
   // Task logs are an uncached read — defer loading until the History section is reached.
@@ -215,6 +229,7 @@ export default function PlantDetailScreen(): React.JSX.Element {
   const handleFinish = (): void => openFinish(plant);
   const handleStillGrowing = (): void => void stillGrowing(plant);
   const handleBringBack = (): void => bringBack(plant);
+  const handlePlantAgain = (): void => void plantAgain(plant);
 
   return (
     <View style={styles.container}>
@@ -236,7 +251,12 @@ export default function PlantDetailScreen(): React.JSX.Element {
         <PlantDetailHero plant={plant} onPhotoPress={() => setZoomVisible(true)} />
 
         {isPlantArchived(plant) && (
-          <FinishedPlantBanner plant={plant} busy={isFinishBusy} onBringBack={handleBringBack} />
+          <FinishedPlantBanner
+            plant={plant}
+            busy={isFinishBusy}
+            onBringBack={handleBringBack}
+            onPlantAgain={handlePlantAgain}
+          />
         )}
 
         {/* In-flow tab bar for the un-stuck state (sits below the hero). Once it

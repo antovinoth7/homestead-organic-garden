@@ -11,8 +11,8 @@ import { FINISH_REASON_LABELS } from '@/utils/plantLabels';
 
 interface Props {
   plant: Plant;
-  /** What it gave in all, e.g. "4.2 kg"; left out when nothing was harvested. */
-  harvestLabel?: string | undefined;
+  /** What it gave in all, e.g. "4.2 kg"; undefined when nothing was harvested. */
+  harvestLabel: string | undefined;
   onPress: (plantId: string) => void;
 }
 

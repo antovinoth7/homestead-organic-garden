@@ -22,7 +22,8 @@ interface MockPickerOptions {
   value: Date;
   minimumDate?: Date;
   maximumDate?: Date;
-  onChange: (event: { type: string }, date?: Date) => void;
+  onValueChange: (event: { nativeEvent: { timestamp: number } }, date: Date) => void;
+  onChange?: unknown;
 }
 const mockOpenPicker = jest.fn<void, [MockPickerOptions]>();
 jest.mock('@react-native-community/datetimepicker', () => {
@@ -195,7 +196,10 @@ describe('FinishPlantSheet', () => {
     expect(calendarDateKey(picker.maximumDate!)).toBe(TODAY);
 
     const lastMonth = addDaysToDateKey(TODAY, -30)!;
-    TestRenderer.act(() => picker.onChange({ type: 'set' }, calendarDateFromKey(lastMonth)!));
+    const picked = calendarDateFromKey(lastMonth)!;
+    TestRenderer.act(() =>
+      picker.onValueChange({ nativeEvent: { timestamp: picked.getTime() } }, picked)
+    );
     press(tree, 'Finish plant');
     expect(onConfirm).toHaveBeenCalledWith({ reason: 'harvested', finishedOn: lastMonth });
   });
@@ -203,9 +207,9 @@ describe('FinishPlantSheet', () => {
   it('keeps the date when the picker is dismissed', () => {
     const { tree, onConfirm } = open();
     press(tree, 'Finished on Today');
-    TestRenderer.act(() =>
-      mockOpenPicker.mock.calls[0]![0].onChange({ type: 'dismissed' }, new Date(2020, 0, 1))
-    );
+    // The older `onChange` gets a date even from a dismissed picker, so the
+    // sheet must not pass one.
+    expect(mockOpenPicker.mock.calls[0]![0].onChange).toBeUndefined();
     press(tree, 'Finish plant');
     expect(onConfirm).toHaveBeenCalledWith({ reason: 'harvested', finishedOn: TODAY });
   });
@@ -253,20 +257,33 @@ describe('FinishPlantCard', () => {
 describe('FinishedPlantBanner', () => {
   const over = { archived_at: '2026-06-04T06:00:00.000Z', cleared_date: '2026-06-04' };
 
-  it('says how and when the crop ended, and offers it back', () => {
+  it('says how and when the crop ended, and offers what can follow', () => {
     const onBringBack = jest.fn();
+    const onPlantAgain = jest.fn();
     const plant = makePlant({ ...over, finish_reason: 'died' });
     const tree = render(
-      <FinishedPlantBanner plant={plant} busy={false} onBringBack={onBringBack} />
+      <FinishedPlantBanner
+        plant={plant}
+        busy={false}
+        onBringBack={onBringBack}
+        onPlantAgain={onPlantAgain}
+      />
     );
     expect(allText(tree)[0]).toBe('Died on Jun 4, 2026');
     press(tree, 'Bring back');
+    press(tree, 'Plant again');
     expect(onBringBack).toHaveBeenCalledTimes(1);
+    expect(onPlantAgain).toHaveBeenCalledTimes(1);
   });
 
   it('reads "Finished" for a crop closed before reasons existed', () => {
     const tree = render(
-      <FinishedPlantBanner plant={makePlant(over)} busy={false} onBringBack={jest.fn()} />
+      <FinishedPlantBanner
+        plant={makePlant(over)}
+        busy={false}
+        onBringBack={jest.fn()}
+        onPlantAgain={jest.fn()}
+      />
     );
     expect(allText(tree)[0]).toBe('Finished on Jun 4, 2026');
   });

@@ -32,11 +32,11 @@ export interface UsePlantListResult {
  * Built so that coming back to the tab costs nothing when nothing changed:
  * - a refocus never shows the spinner — only the first load does;
  * - `getAllPlants` hands back the same objects (and array) for unchanged data,
- *   so `setPlants` bails out and memoized cards skip;
+ *   so `setAllPlants` bails out and memoized cards skip;
  * - the location arrays are kept when their names did not change.
  */
 export function usePlantList(): UsePlantListResult {
-  const [allPlants, setPlants] = useState<Plant[]>([]);
+  const [allPlants, setAllPlants] = useState<Plant[]>([]);
   // The fetched array keeps its identity when nothing changed, and is passed
   // through as it is when no crop in it is finished.
   const plants = useMemo(
@@ -64,7 +64,7 @@ export function usePlantList(): UsePlantListResult {
     async (alertOnError: boolean): Promise<void> => {
       const locations = fetchLocations();
       try {
-        setPlants(await getAllPlants());
+        setAllPlants(await getAllPlants());
       } catch (error: unknown) {
         if (alertOnError) Alert.alert('Error', getErrorMessage(error));
         else logger.warn('Plants list: background refresh failed', error as Error);
@@ -92,7 +92,7 @@ export function usePlantList(): UsePlantListResult {
       // Apply any surgical cache update (e.g. a bed deletion) at once so removed
       // plants don't linger while the revalidate runs. Same array → no render.
       const instant = getCachedPlants();
-      if (instant !== null) setPlants(instant);
+      if (instant !== null) setAllPlants(instant);
 
       if (hasLoadedRef.current) {
         void fetchAll(false);

@@ -90,6 +90,30 @@ to `PlantType` only for a plant with no care profile. The result is persisted as
 task, so the distinction is not cosmetic: a banana stand and a mango tree are both
 `fruit_tree` but only one is ratooned.
 
+### When a crop is over
+
+| Lifecycle | While growing | At the end | After that |
+| --- | --- | --- | --- |
+| Annual, biennial | In Plants | The app asks "Is this crop finished?" | Under Past Crops, by the year it ended. A new season is a new record |
+| Perennial, permanent | One record for its whole life | The grower taps Finish | Under Past Crops |
+
+Records are kept for good, because rotation, harvest totals and photos read them. Nothing closes by
+itself: `src/utils/cropFinish.ts` only decides **when to ask**, and the grower answers.
+
+`getCropFinishDue` asks once the days since planting pass the larger of the summed
+`growthStageDurations` and `daysToHarvest.max`, plus a margin: 60 days for a crop with a `fruiting`
+stage, which is picked for weeks, and 21 days for the rest. So tomato is asked about after 140 days,
+onion after 126 and amaranthus after 59. **The margins are the app's own, not a TNAU figure**, and
+decide nothing but when a question appears. It stays quiet after a harvest in the last 21 days, for 30
+days after "Still growing", and when the planting date is unknown.
+
+Ginger, turmeric, tapioca, taro, elephant yam, sweet potato, garlic and shallot are perennial in the
+catalog but lifted whole after one season, so `isSeasonalCrop` names them and they are asked about too.
+Their `lifecycle_type` is left alone, since it also decides the harvest-leaves task.
+
+Today shows the three crops longest past their season (`MAX_CROP_FINISH_ALERTS`); Past Crops lists all of
+them. A crop being asked about gets no "Harvest overdue" card, which would be the same question.
+
 ## Plant Helpers
 
 `src/utils/plantHelpers.ts` contains important domain behavior for:

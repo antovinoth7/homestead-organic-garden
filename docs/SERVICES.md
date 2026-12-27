@@ -106,6 +106,24 @@ Rules for new write functions:
     `deleteTasksForPlantIds()`, which removes the templates **and** their completion history.
   - Never hard-delete tasks from a reversible action, and never on a negative read (an id merely
     absent from a list) — doing that once emptied `task_templates` silently.
+- **Finished is not deleted.** Delete is for a plant added by mistake; finishing closes a crop that is
+  over and keeps its record for good. A finished plant has `archived_at` set, with `cleared_date` (the
+  farm date it ended, which can be in the past) and `finish_reason`.
+  - `archivePlant(id, { reason, finishedOn })` finishes, `unarchivePlant(id)` brings back,
+    `snoozeCropFinish(id)` answers "Still growing". All three queue offline and patch the warm list
+    (`patchLocalPlant`) instead of re-reading every plant.
+  - The bed rests for 30 days from the finish date only once nothing else grows in it and it is not
+    permanent; bringing a crop back ends the rest, undoes the rotation family it wrote, and restores
+    the bed if it was deleted since. The rules are pure, in `utils/cropFinish.ts`
+    (`bedEffectOfFinish`, `bedEffectOfBringBack`).
+  - `getAllPlants()` **returns finished plants too**. Anything about what is growing must filter with
+    `isLivePlant` (`utils/plantHelpers.ts`); `getPlantsByBed()` and `usePlantList` already do. Two
+    readers want every record on purpose: name numbering, so "Tomato #3" is not reused, and location
+    rename, so past crops keep the right place.
+  - Deleting a bed leaves its finished crops alone.
+  - Before 2026-12-27 a swipe-delete finished the plant first. `restorePlant` /
+    `restorePlantsForBed` repair those records (`wasFinishedByDelete`: no reason, and finished within
+    five minutes before the delete).
 
 ### `src/services/tasks.ts`
 
@@ -140,6 +158,7 @@ Two flows, both ZIP-based:
 
 Notes:
 
+- The export pages on `fetchedCount`, the raw page size. Paging on the filtered count stopped at the first page holding a deleted plant and left older plants out of the backup.
 - When importing images, matching is filename-based (`relinkImportedImages` is shared by both import flows so the matching logic never diverges).
 - All four entry points accept an optional `BackupProgressCallback` (`src/utils/zipHelper.ts`) and emit `collecting → resolving → packing → compressing → saving` on export, `extracting → saving` on restore. `SettingsScreen` renders these as button labels; a backup over a large photo set otherwise looks hung.
 - **Binary I/O must stay on the modern `expo-file-system` `File` API** (`bytes()` / `write()`). The legacy base64 reader is a fallback only, for URIs the modern API cannot open (Android `content://` MediaLibrary assets). Converting whole archives through base64 strings in JS previously made a large backup take minutes.
@@ -208,7 +227,8 @@ app implements its own durable offline writes:
   internet that NetInfo has not ruled out (`isInternetReachable !== false`).
 - **Conflict policy** — last-write-wins. Reference data services (weather, plantCatalog,
   plantCareProfiles) and `backup.ts` / `BedTaskResolver.ts` stay online-only by design.
-  `restorePlant()` is also online-only (archived plants aren't in the offline cache).
+  `restorePlant()` is also online-only (deleted plants aren't in the offline cache). Finishing a crop
+  and bringing it back work offline.
 - **Tests** — `src/__tests__/utils/offlineQueueLogic.test.ts`, `lib/offlineQueue.test.ts`,
   `lib/offlineWrite.test.ts`, `utils/firestoreTimeout.test.ts`, `services/offlineSync.test.ts` (flush mechanics via an injected executor — the Firestore SDK is
   never mocked).

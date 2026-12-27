@@ -28,6 +28,11 @@
 > - **Advice**: 13 pest and disease records corrected, 8 added, Coconut Mite merged into Eriophyid Mite, eleven varieties added (seven of them TNAU releases), each with its origin in the variety picker. The journal's treatments now come from the same records for every crop.
 > - **Still open**: per-palm tracking (G9), watering by soil type.
 > Lint baseline unchanged at 45; tests 211 / 3758.
+> **2026-12-27 — Past crops (no schema changes; two optional `Plant` fields).** Crops that are over now have somewhere to go, and stop acting like growing plants. Rules: `docs/DOMAIN_LOGIC.md` → When a crop is over.
+> - **Finish**: any plant, from its page, a swipe or Past Crops, with a reason and a date that can be in the past. A seasonal crop past its season is asked about on Today; nothing closes by itself. Bring back and Plant again undo or repeat it.
+> - **Separation**: finished crops no longer show in Plants, beds, pickers, bed counts or harvest prompts.
+> - **Bugs fixed**: a restored plant came back finished with no care tasks; deleting a bed deleted its crop history; backups left out plants past the first page holding a deleted one; finishing one crop rested a bed others were growing in; the finish date was a day early before 5:30 AM; a plant saved from the Beds tab left its form open.
+> Lint baseline unchanged at 45; tests 217 / 3842.
 > Older "Previous:" reconciliation notes: `docs/archive/ROADMAP_ARCHIVE.md`.
 > Status: Phase 0 / A / A2 / B / B2 / B3 / B4 / C / D / E / F shipped (Phase B with deliberate deferrals); Phase G–H planned
 > Scope: Solo developer, iterative build, Firebase free-tier
@@ -728,7 +733,20 @@ wiring one in is a product decision, not a cleanup.
   was never shown. Until 2026-12-08 `useFarmCapacity` still fetched every bed and
   computed these on each Profile focus for nothing. Rows G33 / G34 above.
 
-Re-checked 2026-12-08: every item above is still unwired.
+- **One-shot auto-archive** — `oneShotArchivePlantId` (`services/taskSchedulingLogic.ts`)
+  finishes a `harvest_mode: 'one_shot'` crop when its harvest task is completed. It
+  never runs, because nothing writes `harvest_mode`. Left unwired on purpose
+  (2026-12-27): the grower chose to confirm the end of every crop.
+
+Re-checked 2026-12-08: every item above it is still unwired.
+
+### Reading only growing plants
+
+`getAllPlants` reads every plant record on each refresh, finished ones included, and
+the app filters them out. That is fine at today's size, and past crops only grow by a
+season's planting each year. Revisit near 1,000 plant records: a Firestore query for
+growing plants alone needs a migration (an equality filter skips documents that lack
+the field) and a composite index.
 
 ### Documentation debt (pre-existing)
 
@@ -784,7 +802,7 @@ titles, readout numbers and sentence-case section labels.
 Still to do against the design handoff (`design_handoff_meadow_theme`):
 
 - **Screens the handoff has not drawn yet**: PlantFormScreen (edit),
-  ArchivedPlantsScreen, ManagePlantCatalogScreen, CatalogPlantDetailScreen,
+  PastCropsScreen, ArchivedPlantsScreen, ManagePlantCatalogScreen, CatalogPlantDetailScreen,
   OrganicInputList/Detail, InputRecipes, Onboarding, Auth. They have the token
   pass only; review them against the card / sheet / dialog recipes.
 - **Filter chip "on" state**: the recipe is a solid `primary` fill with

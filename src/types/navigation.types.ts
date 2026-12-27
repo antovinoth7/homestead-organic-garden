@@ -10,6 +10,8 @@ import {
   JournalEntryType,
   BedType,
   BedLayer,
+  PlantType,
+  SpaceType,
   SunlightLevel,
   TaskType,
 } from './database.types';
@@ -78,16 +80,28 @@ export type RootTabParamList = {
   More: NavigatorScreenParams<MoreStackParamList>;
 };
 
+/** A new plant's starting values, from the bed wizard or a past crop. See `plantFormPrefill.ts`. */
 export interface PlantFormPrefill {
+  /** The species, e.g. "Tomato". */
   name: string;
   variety?: string | null;
-  bedId: string;
-  bedName: string;
-  bedLayer: BedLayer;
-  spacingCm: number;
+  /** Worked out from the name when left out. */
+  plantType?: PlantType;
+  /** A bed when left out: the bed wizard creates plants for its own bed. */
+  spaceType?: SpaceType;
+  bedId?: string;
+  bedName?: string;
+  bedLayer?: BedLayer;
+  spacingCm?: number;
+  /** Plants in the row, when the record stands for a whole row. */
+  rowCount?: number;
+  potSize?: string;
   sunlight?: SunlightLevel;
   parentLocation?: string;
   childLocation?: string;
+  landmarks?: string;
+  /** Farm date (YYYY-MM-DD). */
+  plantingDate?: string;
 }
 
 export type PlantsStackParamList = {

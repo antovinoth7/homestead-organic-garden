@@ -144,9 +144,7 @@ export function resolveFinishDate(
 }
 
 /** The farm date a plant was finished on, or null while it is growing. */
-export function finishDateKey(
-  plant: Pick<Plant, 'cleared_date' | 'archived_at'>
-): string | null {
+export function finishDateKey(plant: Pick<Plant, 'cleared_date' | 'archived_at'>): string | null {
   if (!plant.archived_at) return null;
   return plant.cleared_date || farmDateKey(plant.archived_at);
 }
@@ -260,7 +258,7 @@ export function groupPastCropsByYear(plants: readonly Plant[]): PastCropYear[] {
   const groups: PastCropYear[] = [];
   for (const { plant, key } of finished) {
     const year = key.slice(0, 4);
-    const current = groups[groups.length - 1];
+    const current = groups.at(-1);
     if (current?.year === year) current.plants.push(plant);
     else groups.push({ year, plants: [plant] });
   }

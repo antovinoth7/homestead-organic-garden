@@ -9,7 +9,7 @@ import {
 } from 'react-native';
 import DateTimePicker, {
   DateTimePickerAndroid,
-  type DateTimePickerEvent,
+  type DateTimePickerChangeEvent,
 } from '@react-native-community/datetimepicker';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -62,8 +62,9 @@ export function FinishPlantSheet({
 
   const pickHandlers = useMemo(() => REASONS.map((value) => () => setReason(value)), []);
 
-  const handleDateChange = useCallback((event: DateTimePickerEvent, selected?: Date): void => {
-    const key = event.type === 'set' && selected ? calendarDateKey(selected) : null;
+  // Called only for a chosen date; dismissing the picker keeps the current one.
+  const handleDateChange = useCallback((_: DateTimePickerChangeEvent, selected: Date): void => {
+    const key = calendarDateKey(selected);
     if (key) setDateKey(key);
   }, []);
 
@@ -79,7 +80,7 @@ export function FinishPlantSheet({
 
   const openPicker = (): void => {
     if (Platform.OS === 'android') {
-      DateTimePickerAndroid.open({ ...pickerRange, mode: 'date', onChange: handleDateChange });
+      DateTimePickerAndroid.open({ ...pickerRange, mode: 'date', onValueChange: handleDateChange });
       return;
     }
     setShowInline(true);
@@ -147,7 +148,7 @@ export function FinishPlantSheet({
             {...pickerRange}
             mode="date"
             display="inline"
-            onChange={handleDateChange}
+            onValueChange={handleDateChange}
             accentColor={theme.primary}
           />
         ) : (

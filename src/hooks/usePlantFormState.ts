@@ -38,8 +38,9 @@ import { getPlantCareProfile, hasPlantCareProfile } from '../utils/plantCareDefa
 import { useTheme } from '../theme';
 import type { Theme } from '../theme/colors';
 import { getLocationConfig } from '../services/locations';
+import { endBedRestForNewCrop } from '../services/beds';
 import { usePlantFormData } from './usePlantFormData';
-import { plantTypeFromName } from '../utils/plantTypeFromName';
+import { plantFormSeeds, prefillPlantFields } from '../utils/plantFormPrefill';
 import { cropFamilyFromName } from '../utils/cropFamilyFromName';
 import { logger } from '../utils/logger';
 import { getErrorMessage } from '../utils/errorLogging';
@@ -194,30 +195,43 @@ export interface PlantFormStateReturn {
   pickImage: () => void;
 }
 
+/**
+ * A crop planted in a resting bed ends its rest. Best effort: the plant is
+ * already saved, and its bed can be reopened by hand.
+ */
+async function endRestOfReplantedBed(bedId: string | null | undefined): Promise<void> {
+  if (!bedId) return;
+  try {
+    await endBedRestForNewCrop(bedId);
+  } catch (error) {
+    logger.warn('Failed to end the rest of a replanted bed', error as Error);
+  }
+}
+
 // ─── Hook ─────────────────────────────────────────────────────────────────────
 
 export function usePlantFormState(): PlantFormStateReturn {
   const navigation = useNavigation<PlantFormScreenNavigationProp>();
   const route = useRoute<PlantFormScreenRouteProp>();
   const { plantId, prefill, returnTo } = route.params ?? {};
+  // The bed wizard sets the state of its own bed when it saves.
+  const replantedBedId = (plant: Plant): string | null | undefined =>
+    plantId || returnTo ? null : plant.bed_id;
   const theme = useTheme();
   const insets = useSafeAreaInsets();
 
   // ── Field state ────────────────────────────────────────────────────────────
-  // Prefill seed for "Create new" flow from BedCreationWizard
-  // prefill.name is the species (e.g. "Tomato") → seeds plantVariety (the "Plant"
-  // dropdown / plant_variety). prefill.variety (e.g. "Cherry Red") → seeds variety.
-  // Leave the nickname (name) empty so the app's generated unique name is used,
-  // matching the normal Add-Plant flow.
+  // Starting values from the bed wizard's "Create new" or a past crop's "Plant
+  // again" (see `plantFormSeeds`). The nickname (name) stays empty so the app's
+  // generated unique name is used, matching the normal Add-Plant flow.
+  const [seeds] = useState(() => plantFormSeeds(prefill));
   const [name, setName] = useState('');
   const [loadedGeneratedName, setLoadedGeneratedName] = useState('');
-  const [plantType, setPlantType] = useState<PlantType>(() =>
-    prefill ? plantTypeFromName(prefill.name) : 'vegetable'
-  );
-  const [plantVariety, setPlantVariety] = useState(() => prefill?.name ?? '');
-  const [spaceType, setSpaceType] = useState<SpaceType>(() => (prefill ? 'bed' : 'ground'));
-  const [parentLocation, setParentLocation] = useState(() => prefill?.parentLocation ?? '');
-  const [childLocation, setChildLocation] = useState(() => prefill?.childLocation ?? '');
+  const [plantType, setPlantType] = useState<PlantType>(seeds.plantType);
+  const [plantVariety, setPlantVariety] = useState(seeds.plantVariety);
+  const [spaceType, setSpaceType] = useState<SpaceType>(seeds.spaceType);
+  const [parentLocation, setParentLocation] = useState(seeds.parentLocation);
+  const [childLocation, setChildLocation] = useState(seeds.childLocation);
   /**
    * Derived, not stored: it is a pure function of the two halves above. As
    * state it was written by an effect on every location change, costing the
@@ -225,18 +239,18 @@ export function usePlantFormState(): PlantFormStateReturn {
    * `combinedLocation`, so nothing depends on this being a separate value.
    */
   const location = parentLocation && childLocation ? `${parentLocation} - ${childLocation}` : '';
-  const [landmarks, setLandmarks] = useState('');
-  const [bedId, setBedId] = useState(() => prefill?.bedId ?? '');
-  const [bedName, setBedName] = useState(() => prefill?.bedName ?? '');
-  const [potSize, setPotSize] = useState('');
-  const [variety, setVariety] = useState(() => prefill?.variety ?? '');
+  const [landmarks, setLandmarks] = useState(seeds.landmarks);
+  const [bedId, setBedId] = useState(seeds.bedId);
+  const [bedName, setBedName] = useState(seeds.bedName);
+  const [potSize, setPotSize] = useState(seeds.potSize);
+  const [variety, setVariety] = useState(seeds.variety);
   const [customVarietyMode, setCustomVarietyMode] = useState(false);
-  const [plantingDate, setPlantingDate] = useState('');
+  const [plantingDate, setPlantingDate] = useState(seeds.plantingDate);
   const [harvestSeason, setHarvestSeason] = useState('');
   const [notes, setNotes] = useState('');
   const [photoUri, setPhotoUri] = useState<string | null>(null);
   const [photoFilename, setPhotoFilename] = useState<string | null>(null);
-  const [sunlight, setSunlight] = useState<SunlightLevel>(() => prefill?.sunlight ?? 'full_sun');
+  const [sunlight, setSunlight] = useState<SunlightLevel>(seeds.sunlight);
   const [soilType, setSoilType] = useState<SoilType>('garden_soil');
   const [waterRequirement, setWaterRequirement] = useState<WaterRequirement>('medium');
   const [wateringFrequency, setWateringFrequency] = useState('');
@@ -752,6 +766,17 @@ export function usePlantFormState(): PlantFormStateReturn {
 
   const navigateToPlantsAfterSave = useCallback(
     (savedPlant?: Plant) => {
+      // The Beds tab has this form but not the plant list, and popTo to a screen
+      // the stack lacks does nothing: the form stayed open on a saved plant. Go
+      // to the new plant's page there, or back to the page an edit came from.
+      if (!navigation.getState().routeNames.includes('PlantsList')) {
+        navigation.dispatch(
+          savedPlant && !plantId
+            ? StackActions.replace('PlantDetail', { plantId: savedPlant.id })
+            : StackActions.pop()
+        );
+        return;
+      }
       // popTo (not navigate) removes this PlantForm entry from the stack, so a
       // hardware back-press from the plant list lands on the previous screen
       // instead of re-entering the (internally multi-step) wizard.
@@ -767,7 +792,7 @@ export function usePlantFormState(): PlantFormStateReturn {
         )
       );
     },
-    [navigation]
+    [navigation, plantId]
   );
 
   const openImageLibrary = useCallback(async () => {
@@ -871,7 +896,7 @@ export function usePlantFormState(): PlantFormStateReturn {
         location: combinedLocation,
         bed_id: bedId.trim() || null,
         bed_name: spaceType === 'bed' ? bedName.trim() || null : null,
-        ...(prefill ? { bed_layer: prefill.bedLayer, spacing_cm: prefill.spacingCm } : null),
+        ...prefillPlantFields(prefill, spaceType),
         pot_size: spaceType === 'pot' ? sanitizeNumberText(potSize) || null : null,
         variety: variety.trim() || null,
         landmarks: landmarks.trim() || null,
@@ -962,6 +987,8 @@ export function usePlantFormState(): PlantFormStateReturn {
           ]
         );
       }
+
+      await endRestOfReplantedBed(replantedBedId(savedPlant));
 
       savedSuccessfully.current = true;
       if (returnTo) {

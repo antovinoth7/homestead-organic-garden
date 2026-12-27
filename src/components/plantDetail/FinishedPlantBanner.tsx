@@ -12,13 +12,15 @@ interface Props {
   plant: Plant;
   busy: boolean;
   onBringBack: () => void;
+  onPlantAgain: () => void;
 }
 
-/** Heads a finished plant's detail: how it ended, when, and the way back. */
+/** Heads a finished plant's detail: how it ended, when, and what can follow. */
 export function FinishedPlantBanner({
   plant,
   busy,
   onBringBack,
+  onPlantAgain,
 }: Readonly<Props>): React.JSX.Element {
   const theme = useTheme();
   const styles = useMemo(() => createStyles(theme), [theme]);
@@ -35,6 +37,15 @@ export function FinishedPlantBanner({
         This is a past crop. Its photos, journal and history are kept, and it has no care tasks.
       </Text>
       <View style={styles.actions}>
+        <TouchableOpacity
+          style={[styles.action, styles.actionPrimary, busy && styles.actionBusy]}
+          onPress={onPlantAgain}
+          disabled={busy}
+          accessibilityRole="button"
+        >
+          <Ionicons name="leaf" size={16} color={theme.textInverse} />
+          <Text style={[styles.actionText, styles.actionTextPrimary]}>Plant again</Text>
+        </TouchableOpacity>
         <TouchableOpacity
           style={[styles.action, busy && styles.actionBusy]}
           onPress={onBringBack}
