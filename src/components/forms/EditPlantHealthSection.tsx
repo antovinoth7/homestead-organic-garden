@@ -97,6 +97,7 @@ export function EditPlantHealthSection({ formState }: Props): React.JSX.Element 
     setGrowthStage,
     pinnedStage,
     setPinnedStage,
+    ratoonStartedOn,
   } = formState;
 
   const styles = useMemo(() => createStyles(theme), [theme]);
@@ -113,10 +114,11 @@ export function EditPlantHealthSection({ formState }: Props): React.JSX.Element 
       plant_type: plantType,
       variety: variety || null,
       planting_date: plantingDate || null,
+      ratoon_started_on: ratoonStartedOn,
       growth_stage: growthStage,
       growth_stage_pinned: pinnedStage,
     }),
-    [plantType, variety, plantingDate, growthStage, pinnedStage]
+    [plantType, variety, plantingDate, ratoonStartedOn, growthStage, pinnedStage]
   );
 
   const effectiveStage = useMemo(

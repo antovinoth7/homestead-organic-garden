@@ -8,6 +8,7 @@ import {
 } from '../../utils/plantHelpers';
 import type { StageResolvable } from '../../utils/plantHelpers';
 import { getCoconutStageDurations } from '../../utils/coconutCare';
+import { getPlantCareProfile } from '@/utils/plantCareDefaults';
 import { DEFAULT_PROFILES_BY_TYPE } from '../../utils/plantCareDefaults/typeDefaults';
 import type {
   GrowthStageDurations,
@@ -178,6 +179,24 @@ describe('getEffectiveGrowthStage', () => {
 
   // The edit form holds loose form state, not a saved Plant, so it passes only
   // the four fields the resolver actually reads (StageResolvable).
+  it('starts the stages again from the ratoon, not from the planting', () => {
+    const daysAgo = (days: number): string => {
+      const date = new Date();
+      date.setDate(date.getDate() - days);
+      return calendarDateKey(date) ?? '';
+    };
+    const banana = {
+      plant_type: 'fruit_tree',
+      planting_date: daysAgo(900),
+      variety: 'Poovan',
+      growth_stage: 'seedling',
+    } as const;
+    const profile = getPlantCareProfile('Banana', 'fruit_tree');
+    expect(getEffectiveGrowthStage(banana, profile).stage).toBe('fruiting');
+    const ratoon = { ...banana, ratoon_started_on: daysAgo(5) };
+    expect(getEffectiveGrowthStage(ratoon, profile).stage).toBe('seedling');
+  });
+
   describe('accepts a bare StageResolvable, not just a full Plant', () => {
     const formState: StageResolvable = {
       plant_type: basePlant.plant_type,

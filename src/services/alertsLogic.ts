@@ -30,6 +30,7 @@ import type { VisualIconKey } from '@/types/visual.types';
 // module in that neighbourhood (`journalEntryOptions.ts`) is never on this path.
 import { isLivePlant } from '@/utils/plantHelpers';
 import { cropsAwaitingFinish, getCropFinishDue } from '@/utils/cropFinish';
+import { longCropsToAsk } from '@/utils/longCropEnd';
 import { farmDateKey } from '@/utils/farmDate';
 import { HARVEST_TASK_TYPES } from '@/utils/harvestStats';
 import { daysUntilHarvest, getHarvestWindow } from '@/utils/harvestWindow';
@@ -49,9 +50,9 @@ import { getGreenManureForMonth } from '@/config/beds';
 export const ATTENTION_MIN_DAYS_OVERDUE = 1;
 
 /**
- * "Is this crop finished?" cards shown at once. A farm that has never closed a
- * crop can have dozens waiting; the rest are listed under Past crops and take
- * their turn here as these are answered.
+ * End-of-crop questions shown at once. A farm that has never closed a crop can
+ * have dozens waiting; the rest take their turn here as these are answered, and
+ * each is also on its plant's page.
  */
 export const MAX_CROP_FINISH_ALERTS = 3;
 
@@ -182,7 +183,7 @@ export function getFarmAlerts(inputs: FarmAlertInputs): FarmAlert[] {
   return sortAlerts([
     ...care,
     ...plantAlerts(activePlants, noHarvestNudge, now, nowIso),
-    ...cropFinishAlerts(awaitingFinish, now, nowIso),
+    ...cropEndAlerts(awaitingFinish, activePlants, now, nowIso),
     ...rotationAlerts(rotationStatuses ?? [], bedNames, nowIso),
     ...(greenManure ? [greenManure] : []),
     ...harvestGapAlerts(harvestGapWarnings ?? [], bedNames, nowIso),
@@ -339,21 +340,42 @@ function harvestReadyAlert(plant: Plant, now: number, nowIso: string): FarmAlert
   };
 }
 
-/** "Is this crop finished?" for the crops longest past their season. */
-function cropFinishAlerts(awaiting: Plant[], now: number, nowIso: string): FarmAlert[] {
-  return awaiting.slice(0, MAX_CROP_FINISH_ALERTS).map(
-    (plant): FarmAlert => ({
-      id: `crop_finish_${plant.id}`,
-      type: 'crop_finish_due',
-      plantId: plant.id,
-      title: plant.name,
-      message: 'Past its season. Is this crop finished?',
-      severity: 'info',
-      iconKey: 'alert.crop_finish_due',
-      daysOverdue: getCropFinishDue(plant, now)?.daysPastSeason ?? 0,
-      created_at: nowIso,
-    })
-  );
+/**
+ * The end-of-crop question for the plants that have waited longest: whether a
+ * seasonal crop is finished, and what follows a long one.
+ */
+function cropEndAlerts(
+  awaitingFinish: Plant[],
+  activePlants: Plant[],
+  now: number,
+  nowIso: string
+): FarmAlert[] {
+  const seasonal = awaitingFinish.map((plant) => ({
+    plant,
+    message: 'Past its season. Is this crop finished?',
+    waitingDays: getCropFinishDue(plant, now)?.daysPastSeason ?? 0,
+  }));
+  const long = longCropsToAsk(activePlants, now).map(({ plant, end }) => ({
+    plant,
+    message: end.question === 'ratoon' ? 'Keep it as a ratoon?' : 'Time to replace it?',
+    waitingDays: end.waitingDays,
+  }));
+  return [...seasonal, ...long]
+    .sort((a, b) => b.waitingDays - a.waitingDays)
+    .slice(0, MAX_CROP_FINISH_ALERTS)
+    .map(
+      ({ plant, message, waitingDays }): FarmAlert => ({
+        id: `crop_finish_${plant.id}`,
+        type: 'crop_finish_due',
+        plantId: plant.id,
+        title: plant.name,
+        message,
+        severity: 'info',
+        iconKey: 'alert.crop_finish_due',
+        daysOverdue: waitingDays,
+        created_at: nowIso,
+      })
+    );
 }
 
 /** Bed rotation alerts. */

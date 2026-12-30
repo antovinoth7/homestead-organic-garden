@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { pinGrowthStage, unpinGrowthStage } from '@/services/plants';
 import { JournalEntryType } from '@/types/database.types';
-import type { GrowthStage } from '@/types/database.types';
+import type { GrowthStage, Plant } from '@/types/database.types';
 import { useTheme } from '@/theme';
 import { createStyles } from '@/styles/plantDetailStyles';
 import { PlantDetailHero } from '@/components/plantDetail/PlantDetailHero';
@@ -32,6 +32,7 @@ import { PlantPicturesSection } from '@/components/plantDetail/PlantPicturesSect
 import { PlantHistorySection } from '@/components/plantDetail/PlantHistorySection';
 import { CoconutSection } from '@/components/CoconutSection';
 import { useCropFinish } from '@/hooks/useCropFinish';
+import type { CropFinishChange } from '@/hooks/useCropFinish';
 import { usePlantAgain } from '@/hooks/usePlantAgain';
 import { usePlantDetail } from '@/hooks/usePlantDetail';
 import { useSectionScrollSpy } from '@/hooks/useSectionScrollSpy';
@@ -66,22 +67,32 @@ export default function PlantDetailScreen(): React.JSX.Element {
   const insets = useSafeAreaInsets();
 
   const { plant, tasks, journalEntries, loading, reload } = usePlantDetail(plantId);
-  const reloadQuietly = useCallback(() => reload({ silent: true }), [reload]);
-  const {
-    finishing,
-    busyPlantId,
-    openFinish,
-    closeFinish,
-    confirmFinish,
-    stillGrowing,
-    bringBack,
-  } = useCropFinish(reloadQuietly);
-  const isFinishBusy = busyPlantId !== null;
   const openPlantAgainForm = useCallback(
     (prefill: PlantFormPrefill) => navigation.navigate('PlantForm', { prefill }),
     [navigation]
   );
   const plantAgain = usePlantAgain(openPlantAgainForm);
+  const handleCropChanged = useCallback(
+    async (changed: Plant, change: CropFinishChange): Promise<void> => {
+      await reload({ silent: true });
+      // The old plant is closed; the form for the new one opens filled in from it.
+      if (change === 'replaced') await plantAgain(changed);
+    },
+    [reload, plantAgain]
+  );
+  const {
+    finishing,
+    isReplacing,
+    busyPlantId,
+    openFinish,
+    openReplace,
+    closeFinish,
+    confirmFinish,
+    stillGrowing,
+    keepRatoon,
+    bringBack,
+  } = useCropFinish(handleCropChanged);
+  const isFinishBusy = busyPlantId !== null;
   const [zoomVisible, setZoomVisible] = useState(false);
   const [pinStageVisible, setPinStageVisible] = useState(false);
   // Task logs are an uncached read — defer loading until the History section is reached.
@@ -221,6 +232,8 @@ export default function PlantDetailScreen(): React.JSX.Element {
 
   const handleFinish = (): void => openFinish(plant);
   const handleStillGrowing = (): void => void stillGrowing(plant);
+  const handleKeepRatoon = (): void => keepRatoon(plant);
+  const handleReplace = (): void => openReplace(plant);
   const handleBringBack = (): void => bringBack(plant);
   const handlePlantAgain = (): void => void plantAgain(plant);
 
@@ -272,6 +285,8 @@ export default function PlantDetailScreen(): React.JSX.Element {
             onUnpin={handleUnpin}
             onFinish={handleFinish}
             onStillGrowing={handleStillGrowing}
+            onKeepRatoon={handleKeepRatoon}
+            onReplace={handleReplace}
             onRecordHarvest={openHarvestForm}
             onLogPest={openPestForm}
             onAddNote={openNoteForm}
@@ -368,6 +383,7 @@ export default function PlantDetailScreen(): React.JSX.Element {
           key={finishing.id}
           plant={finishing}
           busy={isFinishBusy}
+          initialReason={isReplacing ? 'replaced' : undefined}
           onClose={closeFinish}
           onConfirm={confirmFinish}
         />

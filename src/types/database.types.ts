@@ -1002,6 +1002,10 @@ export interface Plant {
   finish_reason?: FinishReason | null;
   /** "Still growing" was tapped: do not ask again before this farm date (YYYY-MM-DD). */
   finish_snoozed_until?: string | null;
+  /** Ratoon crops taken since the planted one: 0 or absent is the planted crop itself. */
+  ratoon_number?: number | null;
+  /** Farm date (YYYY-MM-DD) the current ratoon started. Its age counts from here. */
+  ratoon_started_on?: string | null;
   // Hybrid record discriminator. Missing on legacy docs → read as 'specimen'.
   record_kind?: 'specimen' | 'row';
   // Number of plants in a row-record. Present iff record_kind === 'row'.

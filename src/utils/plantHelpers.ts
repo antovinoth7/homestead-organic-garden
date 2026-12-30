@@ -921,8 +921,24 @@ export type GrowthStageSource = 'pinned' | 'coconut' | 'annual_cycle' | 'compute
  */
 export type StageResolvable = Pick<
   Plant,
-  'plant_type' | 'planting_date' | 'variety' | 'growth_stage' | 'growth_stage_pinned'
+  | 'plant_type'
+  | 'planting_date'
+  | 'ratoon_started_on'
+  | 'variety'
+  | 'growth_stage'
+  | 'growth_stage_pinned'
 >;
+
+/**
+ * The date the crop now standing counts from: the start of its ratoon, else its
+ * planting. The plant's own age, for watering or for replacing it, still counts
+ * from `planting_date`.
+ */
+export function cropStartDate(
+  plant: Pick<Plant, 'planting_date' | 'ratoon_started_on'>
+): string | null {
+  return plant.ratoon_started_on || plant.planting_date || null;
+}
 
 export interface EffectiveGrowthStage {
   stage: GrowthStage;
@@ -977,7 +993,7 @@ export function getEffectiveGrowthStage(
     // 3. Annual cycle for mature fruit trees
     if (careProfile.annualCycleDurations && careProfile.floweringStartMonth) {
       const cycleResult = computeAnnualCycleStage(
-        plant.planting_date,
+        cropStartDate(plant),
         careProfile.yearsToFirstHarvest,
         careProfile.annualCycleDurations,
         careProfile.floweringStartMonth
@@ -995,7 +1011,7 @@ export function getEffectiveGrowthStage(
 
     // 4. Computed linear progression
     const linearResult = computeExpectedGrowthStage(
-      plant.planting_date,
+      cropStartDate(plant),
       careProfile.growthStageDurations
     );
     if (linearResult) {
@@ -1104,12 +1120,10 @@ export function checkAndAdvanceStage(
 ): GrowthStage | null {
   // Skip pinned stages and archived plants
   if (plant.growth_stage_pinned || isPlantArchived(plant)) return null;
-  if (!plant.planting_date) return null;
+  const startDate = cropStartDate(plant);
+  if (!startDate) return null;
 
-  const computed = computeExpectedGrowthStage(
-    plant.planting_date,
-    careProfile?.growthStageDurations
-  );
+  const computed = computeExpectedGrowthStage(startDate, careProfile?.growthStageDurations);
   if (!computed) return null;
 
   const current = plant.growth_stage ?? careProfile?.initialGrowthStage ?? 'seedling';

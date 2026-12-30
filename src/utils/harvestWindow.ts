@@ -35,7 +35,7 @@ import {
 import { leafHarvestInterval } from '@/utils/leafHarvest';
 import { isSamePlantName } from '@/utils/plantAliases';
 import { getPlantCareProfile, hasVarietyCareProfile } from '@/utils/plantCareDefaults';
-import { isLivePlant } from '@/utils/plantHelpers';
+import { cropStartDate, isLivePlant } from '@/utils/plantHelpers';
 
 /**
  * Days before a cut-and-come-again crop is prompted for its next picking.
@@ -45,6 +45,15 @@ export const CUT_AND_COME_AGAIN_INTERVAL_DAYS = 14;
 
 /** How long a harvest stays open when its source gives one figure, not a range. */
 const SINGLE_FIGURE_OPEN_DAYS = 30;
+
+/** A harvest this long before the window opens is that harvest, come early. */
+const EARLY_HARVEST_DAYS = 30;
+
+/**
+ * A ratoon dated only by its season is not ready in one that opens sooner than
+ * this. The app's own margin: the season is sourced, the gap is not.
+ */
+const RATOON_MIN_MONTHS = 6;
 
 export type HarvestPhase =
   /** Opens on a later day. */
@@ -79,6 +88,12 @@ const isTree = (plant: Plant): boolean =>
 const plantedKeyOf = (plant: Plant): string | null => {
   const plantedOn = plant.planting_date || plant.sow_date;
   return plantedOn ? farmDateKey(plantedOn) : null;
+};
+
+/** The farm date the crop now standing counts from: its ratoon's start, else its planting. */
+const cropStartKeyOf = (plant: Plant): string | null => {
+  const startedOn = cropStartDate(plant) || plant.sow_date;
+  return startedOn ? farmDateKey(startedOn) : null;
 };
 
 /** The later of two farm dates, either of which may be missing. */
@@ -139,10 +154,10 @@ const bearingFrom = (plant: Plant, harvestedKey: string | null): string | null =
 const monthStart = (year: number, month: number): string =>
   `${year}-${String(month).padStart(2, '0')}-01`;
 
-/** Every run of a harvest season near today, earliest first. */
-const seasonsAround = (spans: readonly MonthSpan[], todayKey: string): DateRange[] => {
-  const year = Number(todayKey.slice(0, 4));
-  return [year - 1, year, year + 1]
+/** Every run of a harvest season near a day, earliest first. */
+const seasonsAround = (spans: readonly MonthSpan[], dayKey: string): DateRange[] => {
+  const year = Number(dayKey.slice(0, 4));
+  return [year - 1, year, year + 1, year + 2]
     .flatMap((startYear) =>
       spans.map(([start, end]) => {
         const endYear = end < start ? startYear + 1 : startYear;
@@ -195,27 +210,45 @@ const seasonWindow = (
   return window({ ...current, opensOn: againOn }, againOn <= todayKey ? 'open' : 'upcoming', true);
 };
 
+const rangeOf = (opensOn: string | null, closesOn: string | null): DateRange | null => {
+  if (!opensOn || !closesOn) return null;
+  return opensOn === closesOn
+    ? { opensOn, closesOn: addDaysToDateKey(opensOn, SINGLE_FIGURE_OPEN_DAYS) ?? closesOn }
+    : { opensOn, closesOn };
+};
+
+/** The days a ratoon started on a date is ready between, or null when no source says. */
+export function ratoonHarvestRange(rule: LongCropRule, startKey: string): DateRange | null {
+  const months = rule.ratoon?.harvestMonths;
+  if (months) {
+    return rangeOf(
+      addMonthsToDateKey(startKey, months.min),
+      addMonthsToDateKey(startKey, months.max)
+    );
+  }
+  const earliest = addMonthsToDateKey(startKey, RATOON_MIN_MONTHS);
+  if (!rule.harvestSpans || !earliest) return null;
+  return (
+    seasonsAround(rule.harvestSpans, startKey).find((season) => season.opensOn >= earliest) ?? null
+  );
+}
+
 /** The days a crop harvested once is ready between, or null when nothing says. */
 const cropRange = (plant: Plant, rule: LongCropRule | null): DateRange | null => {
-  const range = (opensOn: string | null, closesOn: string | null): DateRange | null => {
-    if (!opensOn || !closesOn) return null;
-    return opensOn === closesOn
-      ? { opensOn, closesOn: addDaysToDateKey(opensOn, SINGLE_FIGURE_OPEN_DAYS) ?? closesOn }
-      : { opensOn, closesOn };
-  };
+  const startKey = cropStartKeyOf(plant);
+  if (plant.ratoon_started_on && startKey) return rule ? ratoonHarvestRange(rule, startKey) : null;
 
-  const plantedKey = plantedKeyOf(plant);
-  if (plantedKey && rule?.cropMonths) {
+  if (startKey && rule?.cropMonths) {
     const { min, max } = rule.cropMonths;
-    return range(addMonthsToDateKey(plantedKey, min), addMonthsToDateKey(plantedKey, max));
+    return rangeOf(addMonthsToDateKey(startKey, min), addMonthsToDateKey(startKey, max));
   }
 
   // A tree's `daysToHarvest` counts from flowering, so only a crop's is used. A
   // perennial vegetable (drumstick, ivy gourd) is sown and first picked like one.
   if (plant.plant_type !== 'vegetable' && !isSeasonalCrop(plant, profileOf(plant))) return null;
   const days = profileOf(plant)?.daysToHarvest;
-  if (plantedKey && days) {
-    return range(addDaysToDateKey(plantedKey, days.min), addDaysToDateKey(plantedKey, days.max));
+  if (startKey && days) {
+    return rangeOf(addDaysToDateKey(startKey, days.min), addDaysToDateKey(startKey, days.max));
   }
 
   // No planting date to count from: the date stored with the plant is all there is.
@@ -223,14 +256,37 @@ const cropRange = (plant: Plant, rule: LongCropRule | null): DateRange | null =>
   return storedKey ? { opensOn: storedKey, closesOn: storedKey } : null;
 };
 
+export interface HarvestRound extends DateRange {
+  /** Farm date of this round's newest harvest, or null while none is logged. */
+  harvestedOn: string | null;
+}
+
+/**
+ * The round a crop harvested once from its planting (or its ratoon) is on, over
+ * or not. Null for a crop with a yearly season, and when nothing dates it.
+ */
+export function getHarvestRound(
+  plant: Plant,
+  harvestedKey: string | null = plant.last_harvest_date
+    ? farmDateKey(plant.last_harvest_date)
+    : null
+): HarvestRound | null {
+  const range = harvestSpansOf(plant) ? null : cropRange(plant, getLongCropRule(plant));
+  if (!range) return null;
+  const countsFrom = addDaysToDateKey(range.opensOn, -EARLY_HARVEST_DAYS) ?? range.opensOn;
+  const isThisRound = harvestedKey !== null && harvestedKey >= countsFrom;
+  return { ...range, harvestedOn: isThisRound ? harvestedKey : null };
+}
+
 const cropWindow = (
   plant: Plant,
   rule: LongCropRule | null,
   harvestedKey: string | null,
   todayKey: string
 ): HarvestWindow | null => {
-  const range = cropRange(plant, rule);
-  if (!range) return null;
+  const round = getHarvestRound(plant, harvestedKey);
+  if (!round) return null;
+  const { harvestedOn, ...range } = round;
   const window = (phase: HarvestPhase): HarvestWindow => ({
     kind: 'crop',
     phase,
@@ -238,10 +294,10 @@ const cropWindow = (
     isRepeatPicking: false,
   });
 
-  if (harvestedKey !== null && harvestedKey >= range.opensOn) {
+  if (harvestedOn !== null) {
     // Picked again and again until the grower says the crop is finished.
     const interval = pickingInterval(plant, rule);
-    const againOn = interval ? addDaysToDateKey(harvestedKey, interval) : null;
+    const againOn = interval ? addDaysToDateKey(harvestedOn, interval) : null;
     if (!againOn) return window('done');
     return {
       kind: 'crop',

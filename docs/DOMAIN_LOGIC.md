@@ -95,7 +95,7 @@ see Harvest Readiness.
 | Lifecycle | While growing | At the end | After that |
 | --- | --- | --- | --- |
 | Annual, biennial | In Plants | The app asks "Is this crop finished?" | Under Past Crops, by the year it ended. A new season is a new record |
-| Perennial, permanent | One record for its whole life | The grower taps Finish | Under Past Crops |
+| Perennial, permanent | One record for its whole life | The grower taps Finish, or answers a question below | Under Past Crops |
 
 Records are kept for good, because rotation, harvest totals and photos read them. Nothing closes by
 itself: `src/utils/cropFinish.ts` only decides **when to ask**, and the grower answers.
@@ -111,8 +111,33 @@ Ginger, turmeric, tapioca, taro, elephant yam, sweet potato, garlic and shallot 
 catalog but lifted whole after one season, so `isSeasonalCrop` names them and they are asked about too.
 Their `lifecycle_type` is left alone, as the catalog's own word for the plant.
 
-Today shows the three crops longest past their season (`MAX_CROP_FINISH_ALERTS`); Past Crops lists all of
-them. A crop being asked about gets no "Harvest overdue" card, which would be the same question.
+Today shows the three questions that have waited longest, these and the ones below
+(`MAX_CROP_FINISH_ALERTS`); Past Crops lists every crop past its season. A crop being asked about gets no "Harvest overdue" card, which would be the same question.
+
+### Ratoon and replacement
+
+A long crop is not over after a harvest, so it is asked something else. `src/utils/longCropEnd.ts`
+decides when, from the ratoon and life figures in `src/config/longCropCalendar.ts`:
+
+| Question | Asked | Crops |
+| --- | --- | --- |
+| Keep it as a ratoon? | Once its harvest is over, up to the source's number of ratoons | Banana Poovan, Monthan, Rasthali; pineapple; drumstick PKM 1 and PKM 2 |
+| Time to replace it? | After the last ratoon | The same crops |
+| Time to replace it? | Past the age the source replaces it at | Papaya 30 months; ivy gourd and crossandra 3 years |
+
+- **When a harvest is over.** A bunch or a fruit: the day it is logged. Drumstick, picked for weeks: 21
+  days after the last picking. With no harvest logged: once the harvest window has passed.
+- **Keep as ratoon** (`startRatoon`) writes `ratoon_number` and `ratoon_started_on` on the same record,
+  and clears a pinned stage. The growth stage and the harvest window count from `cropStartDate`, which
+  is that date. The plant's own age (watering, replacing) still counts from `planting_date`. The start
+  is the harvest date for banana and pineapple, and the day of the answer for drumstick, which is cut
+  back then.
+- **Replace** opens the Finish sheet on "Replaced", then the add form filled in from the old plant.
+- **Still growing** is the same 30-day wait as for a one-season crop.
+- **Other banana varieties** get a quiet "Keep as a ratoon" button once harvested, with no question: the
+  source names only the three above.
+- A pineapple ratoon has no months of its own in the source, so it is dated by the next March–June season
+  at least six months on. The six months is the app's own margin.
 
 ## Plant Helpers
 

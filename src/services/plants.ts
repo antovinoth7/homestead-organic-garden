@@ -15,6 +15,7 @@ import {
   resolveFinishDate,
   wasFinishedByDelete,
 } from '@/utils/cropFinish';
+import { ratoonPatch } from '@/utils/longCropEnd';
 import { getPlantCareProfile } from '../utils/plantCareDefaults';
 import { db, auth, refreshAuthToken } from '../lib/firebase';
 import {
@@ -1291,7 +1292,16 @@ export const unarchivePlant = async (plantId: string): Promise<void> => {
   }
 };
 
-/** "Still growing": hold the "Is this crop finished?" question back for a while. */
+/**
+ * Keep a harvested crop as a ratoon: the same plant and record, one round
+ * further, with its stage and next harvest counted from the new start.
+ */
+export const startRatoon = async (plantId: string): Promise<void> => {
+  const plant = await readOwnPlant(plantId, 'update');
+  await writePlantPatch(plantId, ratoonPatch(plant));
+};
+
+/** "Still growing": hold the question about the end of a crop back for a while. */
 export const snoozeCropFinish = async (plantId: string): Promise<void> => {
   const user = auth.currentUser;
   if (!user) throw new Error('Not authenticated');

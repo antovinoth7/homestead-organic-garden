@@ -2,6 +2,7 @@ import {
   cropsInSeason,
   daysUntilHarvest,
   firstHarvestKey,
+  getHarvestRound,
   getHarvestWindow,
   harvestSpansOf,
   type HarvestPhase,
@@ -167,6 +168,58 @@ describe('a crop harvested once from its planting', () => {
       planting_date: '2020-07-01',
     });
     expect(getHarvestWindow(drumstick, { now: on('2026-07-01') })).toBeNull();
+  });
+});
+
+describe('a ratoon', () => {
+  const banana = plantOf('fruit_tree', 'Banana', {
+    lifecycle_type: 'perennial',
+    variety: 'Poovan',
+    planting_date: '2025-02-10',
+  });
+
+  it('is counted from its own start, not from the planting', () => {
+    // The planted crop takes 12 to 15 months, a ratoon 8 to 10.
+    expect(getHarvestRound(banana)).toMatchObject({
+      opensOn: '2026-02-10',
+      closesOn: '2026-05-10',
+    });
+    const ratoon = { ...banana, ratoon_number: 1, ratoon_started_on: '2026-04-20' };
+    expect(getHarvestRound(ratoon)).toMatchObject({
+      opensOn: '2026-12-20',
+      closesOn: '2027-02-20',
+    });
+  });
+
+  it("does not take the last round's bunch for its own", () => {
+    const ratoon = {
+      ...banana,
+      ratoon_number: 1,
+      ratoon_started_on: '2026-04-20',
+      last_harvest_date: '2026-04-24',
+    };
+    expect(getHarvestRound(ratoon)?.harvestedOn).toBeNull();
+    expect(getHarvestWindow(ratoon, { now: on('2026-12-25') })?.phase).toBe('open');
+  });
+
+  it('takes a bunch cut a few weeks early as the harvest', () => {
+    const early = { ...banana, last_harvest_date: '2026-01-20' };
+    expect(getHarvestWindow(early, { now: on('2026-02-15') })?.phase).toBe('done');
+  });
+
+  it('dates a pineapple ratoon by its season, at least half a year on', () => {
+    // No source gives months for it; the fruit comes March to June.
+    const ratoonFrom = (ratoon_started_on: string): string | undefined =>
+      getHarvestRound(
+        plantOf('fruit_tree', 'Pineapple', {
+          lifecycle_type: 'perennial',
+          planting_date: '2024-08-01',
+          ratoon_number: 1,
+          ratoon_started_on,
+        })
+      )?.opensOn;
+    expect(ratoonFrom('2026-05-10')).toBe('2027-03-01');
+    expect(ratoonFrom('2026-12-10')).toBe('2028-03-01');
   });
 });
 

@@ -8,9 +8,11 @@ import { BedContextSection } from '@/components/BedContextSection';
 import { HarvestInfoSection } from '@/components/HarvestInfoSection';
 import { PlantNotesSection } from '@/components/PlantNotesSection';
 import { FinishPlantCard } from '@/components/plantDetail/FinishPlantCard';
+import { LongCropEndCard } from '@/components/plantDetail/LongCropEndCard';
 import { PlantQuickActions } from '@/components/plantDetail/PlantQuickActions';
 import type { Plant, TaskTemplate, PlantCareProfile } from '@/types/database.types';
 import { getCropFinishDue } from '@/utils/cropFinish';
+import { canStartRatoon, getLongCropEnd } from '@/utils/longCropEnd';
 import { isPlantArchived } from '@/utils/plantHelpers';
 import type { EffectiveGrowthStage } from '@/utils/plantHelpers';
 
@@ -26,6 +28,8 @@ interface Props {
   onUnpin: () => void;
   onFinish: () => void;
   onStillGrowing: () => void;
+  onKeepRatoon: () => void;
+  onReplace: () => void;
   onRecordHarvest: () => void;
   onLogPest: () => void;
   onAddNote: () => void;
@@ -47,6 +51,8 @@ export function PlantDetailCareSection({
   onUnpin,
   onFinish,
   onStillGrowing,
+  onKeepRatoon,
+  onReplace,
   onRecordHarvest,
   onLogPest,
   onAddNote,
@@ -64,21 +70,33 @@ export function PlantDetailCareSection({
     );
   }
 
-  // The question leads the section, since Today's card opens the plant to ask
-  // it. With nothing to ask, finishing is a quiet button at the end.
+  // A question leads the section, since Today's card opens the plant to ask it.
+  // With nothing to ask, finishing is a quiet button at the end.
   const finishDue = getCropFinishDue(plant);
+  const longCropEnd = getLongCropEnd(plant);
   const finishCard = (
     <FinishPlantCard
       due={finishDue}
       busy={isFinishBusy}
+      canRatoon={longCropEnd?.question !== 'ratoon' && canStartRatoon(plant)}
       onFinish={onFinish}
       onStillGrowing={onStillGrowing}
+      onKeepRatoon={onKeepRatoon}
     />
   );
 
   return (
     <View style={styles.content}>
       {finishDue && finishCard}
+      {longCropEnd && (
+        <LongCropEndCard
+          end={longCropEnd}
+          busy={isFinishBusy}
+          onKeepRatoon={onKeepRatoon}
+          onReplace={onReplace}
+          onStillGrowing={onStillGrowing}
+        />
+      )}
 
       <PlantQuickActions
         onLogHarvest={onRecordHarvest}

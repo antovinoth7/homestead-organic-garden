@@ -31,6 +31,8 @@ import { FINISH_REASON_DESCRIPTIONS, FINISH_REASON_LABELS } from '@/utils/plantL
 interface Props {
   plant: Plant;
   busy: boolean;
+  /** Reason to start on; left out, it follows from the crop. */
+  initialReason?: FinishReason;
   onClose: () => void;
   onConfirm: (options: FinishPlantOptions) => void | Promise<void>;
 }
@@ -47,6 +49,7 @@ const REASONS: readonly FinishReason[] = ['harvested', 'died', 'removed', 'repla
 export function FinishPlantSheet({
   plant,
   busy,
+  initialReason,
   onClose,
   onConfirm,
 }: Readonly<Props>): React.JSX.Element {
@@ -55,7 +58,9 @@ export function FinishPlantSheet({
   const insets = useSafeAreaInsets();
   const { height } = useWindowDimensions();
   const todayKey = farmDateKey(new Date()) ?? '';
-  const [reason, setReason] = useState<FinishReason | null>(() => defaultFinishReason(plant));
+  const [reason, setReason] = useState<FinishReason | null>(
+    () => initialReason ?? defaultFinishReason(plant)
+  );
   const [dateKey, setDateKey] = useState(todayKey);
   // iOS shows its calendar inside the sheet; Android opens its own dialog.
   const [showInline, setShowInline] = useState(false);

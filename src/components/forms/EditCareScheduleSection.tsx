@@ -15,6 +15,7 @@ import ThemedDropdown from '../ThemedDropdown';
 import { CarePlanSummary } from './CarePlanSummary';
 import { buildCarePlanRows, scheduledPruningDays } from '@/utils/carePlanDisplay';
 import type { PlantType } from '@/types/database.types';
+import { farmDateKey } from '@/utils/farmDate';
 
 interface Props {
   formState: PlantFormStateReturn;
@@ -104,6 +105,9 @@ export function EditCareScheduleSection({ formState }: Props): React.JSX.Element
   const enrichedStyles = useMemo(() => createEnrichedSectionStyles(theme), [theme]);
 
   const [adjustExpanded, setAdjustExpanded] = useState(false);
+  const todayKey = farmDateKey(new Date()) ?? '';
+  // The date is the first harvest, so once past it says nothing about the next.
+  const isHarvestAhead = expectedHarvestDate !== '' && expectedHarvestDate >= todayKey;
   const pruningHint = pruningHintText(pruningEnabled, pruningFrequency, plantVariety, plantType);
   const hasCareErrors = showValidationErrors && validationErrors.care.length > 0;
 
@@ -480,7 +484,7 @@ export function EditCareScheduleSection({ formState }: Props): React.JSX.Element
             placeholder="Harvest Season"
           />
 
-          {expectedHarvestDate ? (
+          {isHarvestAhead ? (
             <View style={styles.infoCard}>
               <View style={styles.infoCardHeader}>
                 <Ionicons name="calendar" size={20} color={theme.warning} />

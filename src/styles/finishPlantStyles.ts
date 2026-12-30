@@ -166,6 +166,12 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     actionTextPrimary: {
       color: theme.textInverse,
     },
+    laterAction: {
+      minHeight: 44,
+      marginTop: 4,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
     quietAction: {
       minHeight: 48,
       marginBottom: 14,

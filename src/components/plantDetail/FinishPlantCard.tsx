@@ -11,8 +11,11 @@ interface Props {
   /** Set when the crop is past its season and waiting for an answer. */
   due: CropFinishDue | null;
   busy: boolean;
+  /** Its harvest is over and it can be ratooned: adds a quiet button for that. */
+  canRatoon?: boolean;
   onFinish: () => void;
   onStillGrowing: () => void;
+  onKeepRatoon?: () => void;
 }
 
 /**
@@ -22,23 +25,38 @@ interface Props {
 export function FinishPlantCard({
   due,
   busy,
+  canRatoon = false,
   onFinish,
   onStillGrowing,
+  onKeepRatoon,
 }: Readonly<Props>): React.JSX.Element {
   const theme = useTheme();
   const styles = useMemo(() => createStyles(theme), [theme]);
 
   if (!due) {
     return (
-      <TouchableOpacity
-        style={[styles.quietAction, busy && styles.actionBusy]}
-        onPress={onFinish}
-        disabled={busy}
-        accessibilityRole="button"
-      >
-        <Ionicons name="checkmark-done-outline" size={18} color={theme.textSecondary} />
-        <Text style={styles.quietActionText}>Finish this plant</Text>
-      </TouchableOpacity>
+      <>
+        {canRatoon && (
+          <TouchableOpacity
+            style={[styles.quietAction, busy && styles.actionBusy]}
+            onPress={onKeepRatoon}
+            disabled={busy}
+            accessibilityRole="button"
+          >
+            <Ionicons name="refresh-outline" size={18} color={theme.textSecondary} />
+            <Text style={styles.quietActionText}>Keep as a ratoon</Text>
+          </TouchableOpacity>
+        )}
+        <TouchableOpacity
+          style={[styles.quietAction, busy && styles.actionBusy]}
+          onPress={onFinish}
+          disabled={busy}
+          accessibilityRole="button"
+        >
+          <Ionicons name="checkmark-done-outline" size={18} color={theme.textSecondary} />
+          <Text style={styles.quietActionText}>Finish this plant</Text>
+        </TouchableOpacity>
+      </>
     );
   }
 

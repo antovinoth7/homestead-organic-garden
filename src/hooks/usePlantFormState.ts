@@ -141,6 +141,8 @@ export interface PlantFormStateReturn {
   /** Hard override of the derived growth stage; null = derive automatically. */
   pinnedStage: GrowthStage | null;
   setPinnedStage: (v: GrowthStage | null) => void;
+  /** Read only here: the plant page starts a ratoon. */
+  ratoonStartedOn: string | null;
   pruningFrequency: string;
   setPruningFrequency: (v: string) => void;
   /** Coconut only: the grower's own days between harvests. Blank = the TNAU average. */
@@ -265,6 +267,7 @@ export function usePlantFormState(): PlantFormStateReturn {
   // null means "let the app compute the stage". Applied on save via pin/unpin.
   const [pinnedStage, setPinnedStage] = useState<GrowthStage | null>(null);
   const initialPinnedStage = useRef<GrowthStage | null>(null);
+  const [ratoonStartedOn, setRatoonStartedOn] = useState<string | null>(null);
   const [pruningFrequency, setPruningFrequency] = useState('');
   const [harvestFrequency, setHarvestFrequency] = useState('');
   const [pruningNotes, setPruningNotes] = useState('');
@@ -479,6 +482,7 @@ export function usePlantFormState(): PlantFormStateReturn {
         setPestDiseaseHistory(plant.pest_disease_history || []);
         setGrowthStage(plant.growth_stage || 'seedling');
         setPinnedStage(plant.growth_stage_pinned ?? null);
+        setRatoonStartedOn(plant.ratoon_started_on ?? null);
         initialPinnedStage.current = plant.growth_stage_pinned ?? null;
         setPruningFrequency(plant.pruning_frequency_days?.toString() || '');
         setHarvestFrequency(plant.harvest_frequency_days?.toString() || '');
@@ -1079,6 +1083,7 @@ export function usePlantFormState(): PlantFormStateReturn {
     setGrowthStage,
     pinnedStage,
     setPinnedStage,
+    ratoonStartedOn,
     pruningFrequency,
     setPruningFrequency,
     harvestFrequency,

@@ -78,6 +78,14 @@ export function PlantKeyInfoSection({ styles, theme, plant }: Props): React.JSX.
             text={`Planted: ${formatDateDisplay(plant.planting_date)}${age}`}
           />
         )}
+        {plant.ratoon_number && plant.ratoon_started_on ? (
+          <PlantInfoRow
+            styles={styles}
+            icon="refresh"
+            iconColor={theme.textSecondary}
+            text={`Ratoon ${plant.ratoon_number}, from ${formatDateDisplay(plant.ratoon_started_on)}`}
+          />
+        ) : null}
         {plant.health_status && (
           <PlantInfoRow
             styles={styles}

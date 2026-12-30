@@ -70,6 +70,36 @@ describe('getFarmAlerts', () => {
       expect(asked.every((a) => a.severity === 'info' && isActionable(a))).toBe(true);
     });
 
+    it('asks what follows a long crop in the same queue', () => {
+      const long = (name: string, overrides: Partial<Plant>): Plant =>
+        makePlant({
+          id: name,
+          name,
+          plant_variety: name,
+          plant_type: 'fruit_tree',
+          lifecycle_type: 'perennial',
+          ...overrides,
+        });
+      const plants = [
+        long('Papaya', { planting_date: '2023-01-10' }),
+        long('Banana', {
+          variety: 'Poovan',
+          planting_date: '2025-02-01',
+          last_harvest_date: '2026-03-10',
+        }),
+        keerai('k200', 200),
+        keerai('k90', 90),
+      ];
+      const asked = getFarmAlerts({ plants, now: NOW }).filter((a) => a.type === 'crop_finish_due');
+      expect(asked.map((a) => [a.plantId, a.message])).toEqual([
+        ['Papaya', 'Time to replace it?'],
+        ['k200', 'Past its season. Is this crop finished?'],
+        ['k90', 'Past its season. Is this crop finished?'],
+      ]);
+      const alone = getFarmAlerts({ plants: [plants[1]!], now: NOW });
+      expect(alone.find((a) => a.type === 'crop_finish_due')?.message).toBe('Keep it as a ratoon?');
+    });
+
     it('drops the late-harvest nudge for every crop waiting, shown or not', () => {
       const plants = [70, 300, 90, 200, 120].map((age) =>
         keerai(`k${age}`, age, { expected_harvest_date: '2025-09-01' })

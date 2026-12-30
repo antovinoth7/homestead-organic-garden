@@ -62,6 +62,7 @@ import React from 'react';
 import { FinishPlantSheet } from '@/components/FinishPlantSheet';
 import { FinishPlantCard } from '@/components/plantDetail/FinishPlantCard';
 import { FinishedPlantBanner } from '@/components/plantDetail/FinishedPlantBanner';
+import { LongCropEndCard } from '@/components/plantDetail/LongCropEndCard';
 import {
   addDaysToDateKey,
   calendarDateFromKey,
@@ -188,6 +189,21 @@ describe('FinishPlantSheet', () => {
     expect(onConfirm).toHaveBeenCalledWith({ reason: 'died', finishedOn: TODAY });
   });
 
+  it('starts on Replaced when it is opened to put another plant in', () => {
+    const onConfirm = jest.fn();
+    const tree = render(
+      <FinishPlantSheet
+        plant={mango}
+        busy={false}
+        initialReason="replaced"
+        onClose={jest.fn()}
+        onConfirm={onConfirm}
+      />
+    );
+    press(tree, 'Finish plant');
+    expect(onConfirm).toHaveBeenCalledWith({ reason: 'replaced', finishedOn: TODAY });
+  });
+
   it('takes a past date, between planting and today', () => {
     const { tree, onConfirm } = open();
     press(tree, 'Finished on Today');
@@ -251,6 +267,47 @@ describe('FinishPlantCard', () => {
     expect(tree.root.findAll((n) => n.type === 'TouchableOpacity')).toHaveLength(1);
     press(tree, 'Finish this plant');
     expect(handlers.onFinish).toHaveBeenCalledTimes(1);
+  });
+
+  it('adds a quiet ratoon button for a harvested crop that can be kept', () => {
+    const onKeepRatoon = jest.fn();
+    const tree = render(
+      <FinishPlantCard
+        due={null}
+        busy={false}
+        canRatoon
+        onKeepRatoon={onKeepRatoon}
+        {...handlers}
+      />
+    );
+    press(tree, 'Keep as a ratoon');
+    expect(onKeepRatoon).toHaveBeenCalledTimes(1);
+    expect(handlers.onFinish).not.toHaveBeenCalled();
+  });
+});
+
+describe('LongCropEndCard', () => {
+  const handlers = { onKeepRatoon: jest.fn(), onReplace: jest.fn(), onStillGrowing: jest.fn() };
+  beforeEach(() => jest.clearAllMocks());
+  const titleOf = (tree: RenderedTree): string | undefined =>
+    tree.root.findAll((n) => n.type === 'DetailCard')[0]?.props.title;
+
+  it('offers a ratoon, a new plant, or to wait', () => {
+    const end = { question: 'ratoon', waitingDays: 3, message: 'Keep one sucker.' } as const;
+    const tree = render(<LongCropEndCard end={end} busy={false} {...handlers} />);
+    expect(titleOf(tree)).toBe('Keep it as a ratoon?');
+    expect(allText(tree)).toContain('Keep one sucker.');
+    press(tree, 'Keep as ratoon');
+    press(tree, 'Replace');
+    press(tree, 'Still growing');
+    for (const handler of Object.values(handlers)) expect(handler).toHaveBeenCalledTimes(1);
+  });
+
+  it('offers no ratoon once it is time to replace the plant', () => {
+    const end = { question: 'replace', waitingDays: 3, message: 'It is 5 years old.' } as const;
+    const tree = render(<LongCropEndCard end={end} busy={false} {...handlers} />);
+    expect(titleOf(tree)).toBe('Time to replace it?');
+    expect(() => button(tree, 'Keep as ratoon')).toThrow();
   });
 });
 
