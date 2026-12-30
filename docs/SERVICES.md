@@ -110,7 +110,8 @@ Rules for new write functions:
   over and keeps its record for good. A finished plant has `archived_at` set, with `cleared_date` (the
   farm date it ended, which can be in the past) and `finish_reason`.
   - `archivePlant(id, { reason, finishedOn })` finishes, `unarchivePlant(id)` brings back,
-    `snoozeCropFinish(id)` answers "Still growing". All three queue offline and patch the warm list
+    `snoozeCropFinish(id)` answers "Still growing", `startRatoon(id)` keeps a harvested crop as its
+    next ratoon. All four queue offline and patch the warm list
     (`patchLocalPlant`) instead of re-reading every plant.
   - The bed rests for 30 days from the finish date only once nothing else grows in it and it is not
     permanent; bringing a crop back ends the rest, undoes the rotation family it wrote, and restores

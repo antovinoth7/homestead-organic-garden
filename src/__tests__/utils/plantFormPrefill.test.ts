@@ -1,6 +1,11 @@
 import type { PlantFormPrefill } from '@/types/navigation.types';
 import { farmDateTimeFromKey } from '@/utils/farmDate';
-import { plantAgainPrefill, plantFormSeeds, prefillPlantFields } from '@/utils/plantFormPrefill';
+import {
+  nextCropPrefill,
+  plantAgainPrefill,
+  plantFormSeeds,
+  prefillPlantFields,
+} from '@/utils/plantFormPrefill';
 import { makePlant } from '../fixtures/plant.fixtures';
 
 /** What `BedCreationWizardScreen` passes: a bed and no space, type or date. */
@@ -122,6 +127,36 @@ describe('plantAgainPrefill', () => {
       bedId: '',
       bedName: 'Back bed',
     });
+  });
+});
+
+describe('nextCropPrefill', () => {
+  const bed = {
+    id: 'b1',
+    name: 'North bed',
+    sunlight: 'partial_sun',
+    parent_location: 'Home',
+    child_location: null,
+    is_resting: false,
+  } as const;
+
+  it('puts the crop in its bed, planted today', () => {
+    const now = farmDateTimeFromKey('2026-12-30', 9)!;
+    expect(plantFormSeeds(nextCropPrefill('Radish', bed, now))).toMatchObject({
+      plantType: 'vegetable',
+      plantVariety: 'Radish',
+      spaceType: 'bed',
+      bedId: 'b1',
+      bedName: 'North bed',
+      parentLocation: 'Home',
+      childLocation: '',
+      sunlight: 'partial_sun',
+      plantingDate: '2026-12-30',
+    });
+  });
+
+  it('leaves the planting date open while the bed rests', () => {
+    expect(nextCropPrefill('Radish', { ...bed, is_resting: true }).plantingDate).toBe('');
   });
 });
 

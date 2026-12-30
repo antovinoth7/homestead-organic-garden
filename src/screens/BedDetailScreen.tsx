@@ -6,6 +6,8 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { GardenIcon } from '@/components/GardenIcon';
 import { useTheme } from '@/theme';
 import { useBedDetail } from '@/hooks/useBedDetail';
+import { useNextCrops } from '@/hooks/useNextCrops';
+import { BedNextCrops } from '@/components/BedNextCrops';
 import { RotationStatusCard } from '@/components/RotationStatusCard';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { BedTopDownMap } from '@/components/BedTopDownMap';
@@ -17,7 +19,7 @@ import {
   getTransitionInputs,
   getHarvestGapWarnings,
 } from '@/services/beds';
-import { getSmartNextCrops, getGuildTemplate } from '@/config/beds';
+import { getGuildTemplate } from '@/config/beds';
 import { getLayerColor } from '@/config/beds/layerMeta';
 import { BED_TYPE_NAME } from '@/config/beds/bedTypeMeta';
 import { BED_TYPE_ICON_KEYS } from '@/config/iconRegistry';
@@ -25,6 +27,7 @@ import { computeRowLayout } from '@/utils/rowLayoutEngine';
 import type { RowLayoutResult } from '@/utils/rowLayoutEngine';
 import { mapPlantEntriesToRowInputs } from '@/utils/plantEntryMapper';
 import { plantToLayoutEntries } from '@/utils/bedEditReconcile';
+import { nextCropPrefill } from '@/utils/plantFormPrefill';
 import { getPlantImage } from '@/config/referenceAssets';
 import { createStyles } from '@/styles/bedDetailStyles';
 import { logger } from '@/utils/logger';
@@ -133,10 +136,13 @@ export default function BedDetailScreen(): React.JSX.Element {
     return getHarvestGapWarnings([bed]).filter((w) => w.bed_id === bed.id);
   }, [bed]);
 
-  const nextCropSuggestions = useMemo(() => {
-    if (!bed) return [];
-    return getSmartNextCrops(bed, plants);
-  }, [bed, plants]);
+  const nextCrops = useNextCrops(bed, plants);
+  const handleNextCrop = useCallback(
+    (cropName: string) => {
+      if (bed) navigation.navigate('PlantForm', { prefill: nextCropPrefill(cropName, bed) });
+    },
+    [bed, navigation]
+  );
 
   const goBack = useCallback(() => navigation.goBack(), [navigation]);
 
@@ -304,19 +310,7 @@ export default function BedDetailScreen(): React.JSX.Element {
           </View>
         )}
 
-        {/* Next-crop chips */}
-        {nextCropSuggestions.length > 0 && (
-          <View style={styles.section}>
-            <Text style={styles.sectionTitle}>Suggested Next Crops</Text>
-            <View style={styles.chipRow}>
-              {nextCropSuggestions.map((crop) => (
-                <View key={crop} style={styles.nextCropChip}>
-                  <Text style={styles.nextCropChipText}>{crop}</Text>
-                </View>
-              ))}
-            </View>
-          </View>
-        )}
+        <BedNextCrops nextCrops={nextCrops} onSelect={handleNextCrop} />
 
         {/* Rotation status */}
         {rotationStatus && (

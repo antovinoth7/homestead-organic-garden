@@ -17,6 +17,7 @@ export type { CompanionValidation } from './companionRules';
 export { checkRotationRules } from './rotationRules';
 
 export { getSmartNextCrops } from './bedPlantCatalog';
+export type { NextCrops } from './bedPlantCatalog';
 
 export { getSoilPrepSteps } from './soilPrepEngine';
 

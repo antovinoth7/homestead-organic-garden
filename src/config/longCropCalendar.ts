@@ -1,3 +1,4 @@
+import { isEvidenceCurrent } from '@/config/tamilNaduPlantingCalendar';
 import type { AgroClimaticZoneId } from '@/config/zones';
 import type { NumericRange, PlantType } from '@/types/database.types';
 import { getCanonicalPlantKey, toLookupKey } from '@/utils/plantAliases';
@@ -537,4 +538,43 @@ export function climateSuitsZone(
   const isWet = zoneId === 'hilly' || zoneId === 'high_rainfall';
   if (climate === 'humid') return isWet;
   return climate !== 'dry' || !isWet;
+}
+
+/** Months left in the span a month falls in, that month included. */
+const monthsLeftIn = (month: number, [, end]: MonthSpan): number => ((end - month + 12) % 12) + 1;
+
+/**
+ * Whether a long crop is planted in a month in this zone. `unknown` when no
+ * source gives its planting months, or the source is due another review.
+ */
+export function longCropPlantingStatus(
+  rule: LongCropRule,
+  zoneId: AgroClimaticZoneId,
+  date: Date
+): 'open' | 'closed' | 'unknown' {
+  if (!rule.plantingSpans || !rule.evidenceIds.every((id) => isEvidenceCurrent(id, date))) {
+    return 'unknown';
+  }
+  const month = date.getMonth() + 1;
+  const isOpen =
+    climateSuitsZone(rule.climate, zoneId) &&
+    rule.plantingSpans.some((span) => monthInSpan(month, span));
+  return isOpen ? 'open' : 'closed';
+}
+
+/** Long crops to plant this month in a zone, those whose months end soonest first. */
+export function getLongCropPlantingWindows(
+  zoneId: AgroClimaticZoneId,
+  date: Date = new Date()
+): LongCropRule[] {
+  const month = date.getMonth() + 1;
+  const monthsLeft = (rule: LongCropRule): number =>
+    Math.max(
+      ...(rule.plantingSpans ?? [])
+        .filter((span) => monthInSpan(month, span))
+        .map((span) => monthsLeftIn(month, span))
+    );
+  return LONG_CROP_RULES.filter(
+    (rule) => longCropPlantingStatus(rule, zoneId, date) === 'open'
+  ).sort((a, b) => monthsLeft(a) - monthsLeft(b) || a.plantName.localeCompare(b.plantName));
 }

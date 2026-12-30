@@ -33,6 +33,7 @@ import { PlantHistorySection } from '@/components/plantDetail/PlantHistorySectio
 import { CoconutSection } from '@/components/CoconutSection';
 import { useCropFinish } from '@/hooks/useCropFinish';
 import type { CropFinishChange } from '@/hooks/useCropFinish';
+import { useLiveBed } from '@/hooks/useLiveBed';
 import { usePlantAgain } from '@/hooks/usePlantAgain';
 import { usePlantDetail } from '@/hooks/usePlantDetail';
 import { useSectionScrollSpy } from '@/hooks/useSectionScrollSpy';
@@ -93,6 +94,8 @@ export default function PlantDetailScreen(): React.JSX.Element {
     bringBack,
   } = useCropFinish(handleCropChanged);
   const isFinishBusy = busyPlantId !== null;
+  // A finished crop links to its bed, where the next one is suggested.
+  const nextCropBed = useLiveBed(plant && isPlantArchived(plant) ? plant.bed_id : null);
   const [zoomVisible, setZoomVisible] = useState(false);
   const [pinStageVisible, setPinStageVisible] = useState(false);
   // Task logs are an uncached read — defer loading until the History section is reached.
@@ -236,6 +239,11 @@ export default function PlantDetailScreen(): React.JSX.Element {
   const handleReplace = (): void => openReplace(plant);
   const handleBringBack = (): void => bringBack(plant);
   const handlePlantAgain = (): void => void plantAgain(plant);
+  // The same call from either stack this page sits in, as in `BedContextSection`.
+  const openNextCropBed = nextCropBed
+    ? (): void =>
+        navigation.navigate('Beds', { screen: 'BedDetail', params: { bedId: nextCropBed.id } })
+    : undefined;
 
   return (
     <View style={styles.container}>
@@ -262,6 +270,7 @@ export default function PlantDetailScreen(): React.JSX.Element {
             busy={isFinishBusy}
             onBringBack={handleBringBack}
             onPlantAgain={handlePlantAgain}
+            onPlanNext={openNextCropBed}
           />
         )}
 

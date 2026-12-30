@@ -333,6 +333,23 @@ describe('FinishedPlantBanner', () => {
     expect(onPlantAgain).toHaveBeenCalledTimes(1);
   });
 
+  it('links to the bed for the next crop, only when there is a bed to open', () => {
+    const banner = (onPlanNext?: () => void): RenderedTree =>
+      render(
+        <FinishedPlantBanner
+          plant={makePlant(over)}
+          busy={false}
+          onBringBack={jest.fn()}
+          onPlantAgain={jest.fn()}
+          onPlanNext={onPlanNext}
+        />
+      );
+    const onPlanNext = jest.fn();
+    press(banner(onPlanNext), 'What to plant next');
+    expect(onPlanNext).toHaveBeenCalledTimes(1);
+    expect(() => button(banner(), 'What to plant next')).toThrow();
+  });
+
   it('reads "Finished" for a crop closed before reasons existed', () => {
     const tree = render(
       <FinishedPlantBanner

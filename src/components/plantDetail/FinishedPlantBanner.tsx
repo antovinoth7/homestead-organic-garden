@@ -13,6 +13,8 @@ interface Props {
   busy: boolean;
   onBringBack: () => void;
   onPlantAgain: () => void;
+  /** Opens the crop's bed for its next crop. Left out when there is no bed to open. */
+  onPlanNext?: () => void;
 }
 
 /** Heads a finished plant's detail: how it ended, when, and what can follow. */
@@ -21,6 +23,7 @@ export function FinishedPlantBanner({
   busy,
   onBringBack,
   onPlantAgain,
+  onPlanNext,
 }: Readonly<Props>): React.JSX.Element {
   const theme = useTheme();
   const styles = useMemo(() => createStyles(theme), [theme]);
@@ -56,6 +59,16 @@ export function FinishedPlantBanner({
           <Text style={styles.actionText}>{busy ? 'Bringing back…' : 'Bring back'}</Text>
         </TouchableOpacity>
       </View>
+      {onPlanNext && (
+        <TouchableOpacity
+          style={styles.laterAction}
+          onPress={onPlanNext}
+          accessibilityRole="button"
+          accessibilityHint="Opens the bed it grew in"
+        >
+          <Text style={styles.actionText}>What to plant next</Text>
+        </TouchableOpacity>
+      )}
     </View>
   );
 }

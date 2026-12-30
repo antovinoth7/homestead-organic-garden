@@ -1,6 +1,7 @@
 /**
  * What a new-plant form starts with when it is opened for a known crop: from the
- * bed wizard ("create this one in the form") or from a past crop ("Plant again").
+ * bed wizard ("create this one in the form"), from a past crop ("Plant again") or
+ * from a bed's suggested next crops.
  *
  * Pure — no React, no services — so both callers are directly unit-testable.
  */
@@ -64,6 +65,24 @@ export function prefillPlantFields(
     fields.plant_count = prefill.rowCount;
   }
   return fields;
+}
+
+/** A suggested next crop in its bed. A bed still resting leaves the planting date open. */
+export function nextCropPrefill(
+  name: string,
+  bed: Pick<Bed, 'id' | 'name' | 'sunlight' | 'parent_location' | 'child_location' | 'is_resting'>,
+  now: Date | number = Date.now()
+): PlantFormPrefill {
+  return {
+    name,
+    spaceType: 'bed',
+    bedId: bed.id,
+    bedName: bed.name,
+    sunlight: bed.sunlight,
+    parentLocation: bed.parent_location ?? '',
+    childLocation: bed.child_location ?? '',
+    plantingDate: bed.is_resting ? '' : (farmDateKey(now) ?? ''),
+  };
 }
 
 /**

@@ -80,7 +80,10 @@ export type RootTabParamList = {
   More: NavigatorScreenParams<MoreStackParamList>;
 };
 
-/** A new plant's starting values, from the bed wizard or a past crop. See `plantFormPrefill.ts`. */
+/**
+ * A new plant's starting values, from the bed wizard, a past crop or a bed's
+ * suggested next crops. See `plantFormPrefill.ts`.
+ */
 export interface PlantFormPrefill {
   /** The species, e.g. "Tomato". */
   name: string;

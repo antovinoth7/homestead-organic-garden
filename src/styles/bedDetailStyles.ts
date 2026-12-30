@@ -200,13 +200,31 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
     },
     // Next-crop chips
     chipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+    nextCropGroup: { marginBottom: 14 },
+    nextCropGroupTitle: {
+      fontSize: 14,
+      color: theme.text,
+      marginBottom: 8,
+      ...font(theme, 'bodyStrong'),
+    },
+    nextCropHint: {
+      fontSize: 13,
+      color: theme.textSecondary,
+      marginTop: -4,
+      marginBottom: 8,
+      ...font(theme, 'body'),
+    },
     nextCropChip: {
+      minHeight: 44,
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 4,
       backgroundColor: theme.primaryLight,
       borderRadius: radius(theme, 'chip'),
-      paddingHorizontal: 12,
-      paddingVertical: 6,
+      paddingLeft: 10,
+      paddingRight: 14,
     },
-    nextCropChipText: { fontSize: 12, color: theme.primary, ...font(theme, 'bodyStrong') },
+    nextCropChipText: { fontSize: 14, color: theme.primary, ...font(theme, 'bodyStrong') },
     // Progress bar
     progressBarContainer: {
       height: 6,

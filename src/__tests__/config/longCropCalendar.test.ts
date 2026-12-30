@@ -2,10 +2,12 @@ import {
   LONG_CROP_RULES,
   PICKING_INTERVALS,
   climateSuitsZone,
+  getLongCropPlantingWindows,
   getLongCropRule,
   monthInSpan,
 } from '@/config/longCropCalendar';
 import { TAMIL_NADU_PLANTING_RULES, TODAY_AGRONOMY_EVIDENCE } from '@/config/tamilNaduPlantingCalendar';
+import type { AgroClimaticZoneId } from '@/config/zones';
 import { PLANT_CATALOG_ENTRIES } from '@/config/plantCatalog';
 import { hasVarietyCareProfile } from '@/utils/plantCareDefaults';
 
@@ -96,6 +98,32 @@ describe('monthInSpan', () => {
       true,
       false,
     ]);
+  });
+});
+
+describe('getLongCropPlantingWindows', () => {
+  const names = (zoneId: AgroClimaticZoneId, date: Date): string[] =>
+    getLongCropPlantingWindows(zoneId, date).map((rule) => rule.plantName);
+
+  it('lists the crops planted this month, soonest to close first', () => {
+    // Amla closes with August; mango and guava run to December.
+    const august = names('southern', new Date(2026, 7, 10));
+    expect(august.indexOf('Amla')).toBeLessThan(august.indexOf('Mango'));
+    expect(august).not.toContain('Ginger');
+    // Banana, on garden land, runs across the new year.
+    expect(names('southern', new Date(2027, 0, 10))).toContain('Banana');
+  });
+
+  it('leaves out crops the zone is too dry, too wet or too low for', () => {
+    const july = new Date(2026, 6, 10);
+    expect(names('southern', july)).not.toContain('Black Pepper');
+    expect(names('high_rainfall', july)).toContain('Black Pepper');
+    expect(names('high_rainfall', july)).not.toContain('Cardamom');
+    expect(names('hilly', july)).toContain('Cardamom');
+  });
+
+  it('gives no advice once a source is due a review', () => {
+    expect(names('southern', new Date(2029, 7, 10))).toEqual([]);
   });
 });
 

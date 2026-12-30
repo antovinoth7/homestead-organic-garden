@@ -231,7 +231,8 @@ export interface TamilNaduPlantingWindows {
   evidence: AgronomyEvidence[];
 }
 
-function isEvidenceCurrent(evidenceId: string, date: Date): boolean {
+/** Whether a source was reviewed recently enough for planting advice to rest on it. */
+export function isEvidenceCurrent(evidenceId: string, date: Date): boolean {
   const evidence = TODAY_AGRONOMY_EVIDENCE[evidenceId];
   if (!evidence) return false;
   const validThrough = new Date(`${evidence.validUntil}T23:59:59`);

@@ -1,3 +1,9 @@
+import { LONG_CROP_RULES, longCropPlantingStatus } from '@/config/longCropCalendar';
+import {
+  TAMIL_NADU_PLANTING_RULES,
+  getTamilNaduPlantingWindows,
+} from '@/config/tamilNaduPlantingCalendar';
+import type { AgroClimaticZoneId } from '@/config/zones';
 import { Bed, BedType, Plant } from '@/types/database.types';
 import { cropFamilyFromName } from '@/utils/cropFamilyFromName';
 import { LOW_LEGUME_THRESHOLD } from '@/utils/filterAndSortBeds';
@@ -82,23 +88,57 @@ export const BED_PLANT_CATALOG: Record<BedType, string[]> = {
   ],
 };
 
+/** The most crops listed in each group. */
+const MAX_NEXT_CROPS = 5;
+
+export interface NextCrops {
+  /** Its planting months are on record and include the month asked about. */
+  plantNow: string[];
+  /** Suits the bed, with no planting month on record to judge it by. */
+  alsoSuits: string[];
+}
+
+/** Whether a crop of the bed catalog is planted in this month and zone. */
+const plantingStatus = (
+  name: string,
+  zoneId: AgroClimaticZoneId,
+  date: Date
+): 'open' | 'closed' | 'unknown' => {
+  const longCrop = LONG_CROP_RULES.find((rule) => rule.plantName === name);
+  if (longCrop) return longCropPlantingStatus(longCrop, zoneId, date);
+
+  const isListed = TAMIL_NADU_PLANTING_RULES.some(
+    (rule) => rule.plantName === name && rule.zones.includes(zoneId)
+  );
+  const windows = getTamilNaduPlantingWindows(zoneId, date);
+  if (!isListed || windows.state === 'review_expired') return 'unknown';
+  return windows.current.some((rule) => rule.plantName === name) ? 'open' : 'closed';
+};
+
 /**
- * Rotation/companion-aware "next crop" suggestions for a bed. Starts from the bed-type catalog
- * and removes crops that are already planted, repeat last season's family (`prev_crop_family`),
- * or antagonise a current plant. When the bed expects legumes and coverage is low, legumes are
- * surfaced first. Per-crop calendar data doesn't exist, so this is rotation/companion/legume
- * aware rather than literal month filtering.
+ * What to plant next in a bed. Starts from the bed-type catalog and removes crops
+ * that are already planted, repeat last season's family (`prev_crop_family`), or
+ * antagonise a current plant. The rest are split by the planting calendar for the
+ * farm's zone, and a crop whose months are over is left out. When the bed expects
+ * legumes and coverage is low, legumes come first.
+ *
+ * `zoneId` is null when the farm's district is not set: no month can then be judged.
  */
-export function getSmartNextCrops(bed: Bed, plants: Plant[]): string[] {
+export function getSmartNextCrops(
+  bed: Bed,
+  plants: Plant[],
+  { zoneId, date }: { zoneId: AgroClimaticZoneId | null; date: Date }
+): NextCrops {
   const candidates = BED_PLANT_CATALOG[bed.type] ?? [];
-  const currentNames = new Set(plants.map((p) => p.name));
+  // The crop, not the record: a plant is usually named "Tomato #2".
+  const currentNames = new Set(plants.map((p) => p.plant_variety || p.name));
   const prevFamily = bed.prev_crop_family ?? null;
 
   const filtered = candidates.filter((name) => {
     if (currentNames.has(name)) return false; // already in the bed
     if (prevFamily && cropFamilyFromName(name) === prevFamily) return false; // rotation
     // Drop antagonists of any current plant.
-    return plants.every((p) => validateCompanionPair(name, p.name).valid);
+    return [...currentNames].every((current) => validateCompanionPair(name, current).valid);
   });
 
   const legumePct = plants.length
@@ -114,5 +154,14 @@ export function getSmartNextCrops(bed: Bed, plants: Plant[]): string[] {
       )
     : filtered;
 
-  return ordered.slice(0, 5);
+  const withStatus = ordered.map((name) => ({
+    name,
+    status: zoneId ? plantingStatus(name, zoneId, date) : 'unknown',
+  }));
+  const namesOf = (status: string): string[] =>
+    withStatus
+      .filter((crop) => crop.status === status)
+      .map((crop) => crop.name)
+      .slice(0, MAX_NEXT_CROPS);
+  return { plantNow: namesOf('open'), alsoSuits: namesOf('unknown') };
 }

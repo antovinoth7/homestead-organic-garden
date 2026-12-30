@@ -139,6 +139,20 @@ decides when, from the ratoon and life figures in `src/config/longCropCalendar.t
 - A pineapple ratoon has no months of its own in the source, so it is dated by the next March–June season
   at least six months on. The six months is the app's own margin.
 
+### What to plant next
+
+`getSmartNextCrops` (`src/config/beds/bedPlantCatalog.ts`) starts from the bed type's crops, drops what is
+already there, last season's family and bad neighbours, then splits the rest by the planting calendar for
+the farm's zone:
+
+- **Plant now**: the crop's sourced months, from `TAMIL_NADU_PLANTING_RULES` or `longCropCalendar.ts`,
+  include this month. For a resting bed it is the month the rest ends.
+- **Also suits this bed**: no planting month on record, and the page says so. With no district set, or
+  the sources due a review, every crop lands here.
+- A crop whose months are over, or that the zone does not suit, is left out.
+
+A tap opens the plant form with the crop and bed filled in. A finished crop's page links to its bed.
+
 ## Plant Helpers
 
 `src/utils/plantHelpers.ts` contains important domain behavior for:
