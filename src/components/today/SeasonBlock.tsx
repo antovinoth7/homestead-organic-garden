@@ -56,6 +56,13 @@
  * as the "Plant now in …" heading is, so the section reads as the same
  * instruction moved to a later date rather than as a different kind of fact.
  *
+ * Trees and slow crops get a third row, "Plant for years ahead". Their two
+ * figures take a line each, because "12–15 months · ⇄1.5–2.1 m" does not fit on
+ * one, and the row's hint says the wait is to the first harvest. Where the
+ * planting months depend on the land or on irrigation the row says so beneath
+ * it: a banana planted in March is a different variety from one planted in May,
+ * and the catalog entry does not carry that.
+ *
  * What the season is doing to the crops already planted is stated after the
  * suggestions rather than buried in them, because it qualifies them.
  *
@@ -80,6 +87,7 @@ import { ReferenceThumb } from '@/components/ReferenceThumb';
 import { getPlantImage } from '@/config/referenceAssets';
 import { formatSpacingFigure } from '@/utils/growSpecFormat';
 import {
+  LongCropRecommendation,
   PerennialCareBrief,
   PlantNowRecommendation,
   PlantingRecommendationState,
@@ -101,6 +109,8 @@ interface Props {
   zoneLabel: string | null;
   plantingState: PlantingRecommendationState;
   recommendations: PlantNowRecommendation[];
+  /** Trees and slow crops to plant this month. */
+  longCrops: LongCropRecommendation[];
   /** Crop names whose window opens next month — context, not tiles. */
   openingNext: string[];
   /** The month those windows open in, e.g. "September". */
@@ -126,6 +136,9 @@ const ACTION_TITLE: Record<PlantNowRecommendation['action'], string> = {
   transplant: 'Transplant',
 };
 
+const LONG_CROP_TITLE = 'Plant for years ahead';
+const LONG_CROP_HINT = 'Trees and slow crops. The time is to the first harvest.';
+
 /**
  * `daysRemaining` counts the days after today, so the last day of a season is 0
  * rather than 1 and has to be named instead of counted.
@@ -136,8 +149,80 @@ function daysLeftLabel(daysRemaining: number): string {
   return `${daysRemaining} days left`;
 }
 
+/** What a tile shows and says, whichever row it is in. */
+interface TileContent {
+  key: string;
+  label: string;
+  plantType: PlantType;
+  /** The figures under the name, one string a line. */
+  meta: string[];
+  spoken: string;
+}
+
+const present = (part: string | null): part is string => part !== null && part.length > 0;
+
+/**
+ * The window, the harvest month and the conditions are spoken even though
+ * nothing on screen marks them: they left the card for density, not because they
+ * stopped being true.
+ *
+ * The time to yield leads the meta line because it is the figure that decides
+ * whether the crop fits the bed and the season that is left; the spacing follows
+ * it, marked with an arrow rather than spelled "apart". The word cost six of the
+ * eighteen or so characters the card has room for, which is what used to push
+ * the line into an ellipsis; the mark says the same thing in one and keeps the
+ * figure from being read as a height. `formatSpacingFigure` owns both the mark
+ * and the choice of number.
+ *
+ * Where a crop's spacing is a sentence with two pitches in it, only the first —
+ * the distance between plants — reaches the card. The row pitch is still spoken.
+ * The whole line is dropped rather than placeheld when both figures are silent,
+ * so a profile-less crop is still a name and a photo, and still opens its entry.
+ */
+function seasonCropTile(item: PlantNowRecommendation): TileContent {
+  const line = [item.daysToHarvest, formatSpacingFigure(item.spacingCm, item.spacingLabel)]
+    .filter(present)
+    .join(' · ');
+  return {
+    key: item.key,
+    label: item.label,
+    plantType: item.plantType,
+    meta: line ? [line] : [],
+    spoken: [
+      item.label,
+      item.closing ? 'last month to start' : null,
+      item.daysToHarvest !== null ? `yield in ${item.daysToHarvest}` : null,
+      item.harvestByLabel,
+      // The spoken form keeps the catalog's full phrasing — "150 cm apart" is a
+      // sentence, where the card's "150 cm" is a column of figures.
+      item.spacingLabel,
+      item.windowLabel,
+      item.conditions.map((condition) => condition.replace(/[.\s]+$/, '')).join('. '),
+    ]
+      .filter((part): part is string => part !== null)
+      .join(', '),
+  };
+}
+
+function longCropTile(item: LongCropRecommendation): TileContent {
+  return {
+    key: item.key,
+    label: item.label,
+    plantType: item.plantType,
+    meta: [item.firstHarvest, formatSpacingFigure(null, item.spacingLabel)].filter(present),
+    spoken: [
+      item.label,
+      item.closing ? 'last month to plant' : null,
+      item.firstHarvest !== null ? `first harvest in ${item.firstHarvest}` : null,
+      item.spacingLabel,
+    ]
+      .filter(present)
+      .join(', '),
+  };
+}
+
 interface CropTileProps {
-  item: PlantNowRecommendation;
+  item: TileContent;
   onPress: (plantName: string, plantType: PlantType) => void;
   styles: ReturnType<typeof createStyles>;
   /** The tile's width at this screen width — see `cropTileWidth`. */
@@ -154,23 +239,7 @@ const COUNT_FROM = 3;
 /**
  * One crop. The photo is decorative — the tile speaks as a single label, so a
  * screen reader hears the crop, its figures and its deadline as one sentence
- * rather than as fragments and an image. The window, the harvest month and the
- * conditions are spoken even though nothing on screen marks them: they left the
- * card for density, not because they stopped being true.
- *
- * The time to yield leads the meta line because it is the figure that decides
- * whether the crop fits the bed and the season that is left; the spacing follows
- * it, marked with an arrow rather than spelled "apart". The word cost six of the
- * eighteen or so characters the card has room for, which is what used to push
- * the line into an ellipsis; the mark says the same thing in one and keeps the
- * figure from being read as a height. `formatSpacingFigure` owns both the mark
- * and the choice of number.
- *
- * Where a crop's spacing is a sentence with two pitches in it, only the first —
- * the distance between plants — reaches the card. The row pitch is still spoken
- * below and still stated in full by the entry this tile opens. The whole line is
- * dropped rather than placeheld when both figures are silent, so a profile-less
- * crop is still a name and a photo, and still opens its entry.
+ * rather than as fragments and an image.
  */
 const CropTile = React.memo(function CropTile({
   item,
@@ -184,39 +253,23 @@ const CropTile = React.memo(function CropTile({
     [onPress, item.label, item.plantType]
   );
 
-  const spacing = formatSpacingFigure(item.spacingCm, item.spacingLabel);
-  const meta = [item.daysToHarvest, spacing]
-    .filter((part): part is string => part !== null)
-    .join(' · ');
-
-  const spoken = [
-    item.label,
-    item.closing ? 'last month to start' : null,
-    item.daysToHarvest !== null ? `yield in ${item.daysToHarvest}` : null,
-    item.harvestByLabel,
-    // The spoken form keeps the catalog's full phrasing — "150 cm apart" is a
-    // sentence, where the card's "150 cm" is a column of figures.
-    item.spacingLabel,
-    item.windowLabel,
-    item.conditions.map((condition) => condition.replace(/[.\s]+$/, '')).join('. '),
-  ]
-    .filter((part): part is string => part !== null)
-    .join(', ');
-
   return (
     <TouchableOpacity
       style={[styles.tile, sizeStyle]}
       onPress={handlePress}
       activeOpacity={0.7}
       accessibilityRole="button"
-      accessibilityLabel={`${spoken}. Opens the catalog entry.`}
+      accessibilityLabel={`${item.spoken}. Opens the catalog entry.`}
     >
       <ReferenceThumb
         source={getPlantImage(item.label)}
         variant="square"
         recyclingKey={item.key}
       />
-      <View style={styles.tileScrim} pointerEvents="none">
+      <View
+        style={item.meta.length > 1 ? styles.tileScrimTall : styles.tileScrim}
+        pointerEvents="none"
+      >
         <Svg width="100%" height="100%">
           <Defs>
             <SvgLinearGradient id="cropTileScrim" x1="0" y1="0" x2="0" y2="1">
@@ -232,11 +285,11 @@ const CropTile = React.memo(function CropTile({
         <Text style={styles.tileName} numberOfLines={1}>
           {item.label}
         </Text>
-        {meta.length > 0 && (
-          <Text style={styles.tileMeta} numberOfLines={1}>
-            {meta}
+        {item.meta.map((line) => (
+          <Text key={line} style={styles.tileMeta} numberOfLines={1}>
+            {line}
           </Text>
-        )}
+        ))}
       </View>
     </TouchableOpacity>
   );
@@ -252,6 +305,7 @@ export const SeasonBlock = React.memo(function SeasonBlock({
   zoneLabel,
   plantingState,
   recommendations,
+  longCrops,
   openingNext,
   openingNextLabel,
   perennialCare,
@@ -265,10 +319,24 @@ export const SeasonBlock = React.memo(function SeasonBlock({
   const tileSize = useMemo(() => ({ width: cropTileWidth(width) }), [width]);
   const elapsed = season.elapsedFraction;
 
-  const sown = recommendations.filter((recommendation) => recommendation.action === 'sow');
-  const transplanted = recommendations.filter(
-    (recommendation) => recommendation.action === 'transplant'
-  );
+  const { sown, transplanted } = useMemo(() => {
+    const items = plantingState === 'available' ? recommendations : [];
+    return {
+      sown: items.filter((item) => item.action === 'sow').map(seasonCropTile),
+      transplanted: items.filter((item) => item.action === 'transplant').map(seasonCropTile),
+    };
+  }, [plantingState, recommendations]);
+
+  // Shown in a month with no one-season crop to plant, but not before the
+  // district is set: the line asking for it would be lost.
+  const { trees, plantingNotes } = useMemo(() => {
+    const items =
+      plantingState === 'available' || plantingState === 'no_current_window' ? longCrops : [];
+    return {
+      trees: items.map(longCropTile),
+      plantingNotes: items.filter((item) => item.plantingNote !== null),
+    };
+  }, [plantingState, longCrops]);
 
   /** Withheld rather than blanked: an unset district leaves no caption to write. */
   const subtitle = zoneLabel ?? '';
@@ -279,10 +347,7 @@ export const SeasonBlock = React.memo(function SeasonBlock({
   // zone means no crops to list — but it keeps the heading off "Plant in ".
   const openingNextTitle = openingNextLabel ? `Plant in ${openingNextLabel}` : 'Plant next month';
 
-  const renderGroup = (
-    action: PlantNowRecommendation['action'],
-    items: PlantNowRecommendation[]
-  ): React.JSX.Element | null => {
+  const renderGroup = (title: string, hint: string, items: TileContent[]): React.JSX.Element | null => {
     if (items.length === 0) return null;
     const overflows = items.length >= COUNT_FROM;
     return (
@@ -295,14 +360,14 @@ export const SeasonBlock = React.memo(function SeasonBlock({
           accessibilityRole="header"
           accessibilityLabel={
             overflows
-              ? `${ACTION_TITLE[action]}, ${items.length} crops. Scrolls sideways.`
-              : ACTION_TITLE[action]
+              ? `${title}, ${items.length} crops. Scrolls sideways.`
+              : title
           }
         >
-          <Text style={styles.plantAction}>{ACTION_TITLE[action]}</Text>
+          <Text style={styles.plantAction}>{title}</Text>
           {overflows && <Text style={styles.plantActionCount}>{items.length} crops</Text>}
         </View>
-        <Text style={styles.plantActionHint}>{ACTION_HINT[action]}</Text>
+        <Text style={styles.plantActionHint}>{hint}</Text>
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
@@ -374,14 +439,20 @@ export const SeasonBlock = React.memo(function SeasonBlock({
         </>
       )}
 
-      {plantingState === 'available' && recommendations.length > 0 ? (
+      {sown.length + transplanted.length + trees.length > 0 ? (
         <>
           <Text style={styles.sowTitle}>
             {district ? `Plant now in ${district}` : 'Plant now'}
           </Text>
 
-          {renderGroup('sow', sown)}
-          {renderGroup('transplant', transplanted)}
+          {renderGroup(ACTION_TITLE.sow, ACTION_HINT.sow, sown)}
+          {renderGroup(ACTION_TITLE.transplant, ACTION_HINT.transplant, transplanted)}
+          {renderGroup(LONG_CROP_TITLE, LONG_CROP_HINT, trees)}
+          {plantingNotes.map((item) => (
+            <Text key={item.key} style={styles.plantingNote}>
+              {item.label}: {item.plantingNote}
+            </Text>
+          ))}
 
           {openingNext.length > 0 && (
             <View

@@ -634,6 +634,21 @@ export interface SeasonProgress {
 /** How a crop should be established in the current month. */
 export type PlantNowAction = 'sow' | 'transplant';
 
+/** A tree or slow crop to plant this month, for the Today screen's seasonal card. */
+export interface LongCropRecommendation {
+  key: string;
+  /** Catalog plant name: resolves the photo and the entry the tile opens. */
+  label: string;
+  plantType: PlantType;
+  /** Wait to the first harvest, e.g. "2–3 years". Null when no source states it. */
+  firstHarvest: string | null;
+  spacingLabel: string | null;
+  /** What the planting months depend on, e.g. the variety or irrigation. */
+  plantingNote: string | null;
+  /** True in the last month to plant it. */
+  closing: boolean;
+}
+
 /**
  * One curated crop tile in the Today screen's seasonal card.
  *
@@ -727,6 +742,8 @@ export interface TodayBrief {
   zoneLabel: string | null;
   plantingState: PlantingRecommendationState;
   plantNow: PlantNowRecommendation[];
+  /** Trees and slow crops whose planting months include this one. */
+  plantLongCrops: LongCropRecommendation[];
   /** Crop names whose window opens next month — one line, no tiles. */
   openingNext: string[];
   /** The month those windows open in, e.g. "September". Empty when no zone resolves. */

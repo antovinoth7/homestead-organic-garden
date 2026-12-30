@@ -53,6 +53,8 @@ export interface LongCropRule {
   plantType: PlantType;
   /** Page of the guide's PDF holding the crop's main figures. */
   guidePage: number;
+  /** Distance between plants, then between rows where the two differ. */
+  spacing?: string;
   plantingSpans?: readonly MonthSpan[];
   /** What the planting months depend on, e.g. the variety. */
   plantingNote?: string;
@@ -83,6 +85,7 @@ export const LONG_CROP_RULES: readonly LongCropRule[] = [
     plantName: 'Mango',
     plantType: 'fruit_tree',
     guidePage: 19,
+    spacing: '7–10 m apart',
     plantingSpans: [[7, 12]],
     harvestSpans: [[3, 6]],
     evidenceIds: GUIDE,
@@ -92,6 +95,7 @@ export const LONG_CROP_RULES: readonly LongCropRule[] = [
     plantType: 'fruit_tree',
     guidePage: 21,
     // Wet lands February-May by variety; garden lands November-February.
+    spacing: '1.5–2.1 m apart',
     plantingSpans: [[11, 5]],
     plantingNote:
       'Garden land: November to February. Wet land: February to April for Poovan, Rasthali and Monthan, April to May for Nendran and Robusta.',
@@ -111,6 +115,7 @@ export const LONG_CROP_RULES: readonly LongCropRule[] = [
     plantName: 'Guava',
     plantType: 'fruit_tree',
     guidePage: 43,
+    spacing: '5–6 m apart',
     plantingSpans: [[6, 12]],
     harvestSpans: [
       [2, 7],
@@ -123,6 +128,7 @@ export const LONG_CROP_RULES: readonly LongCropRule[] = [
     plantName: 'Pineapple',
     plantType: 'fruit_tree',
     guidePage: 45,
+    spacing: '30 cm apart in rows 60 cm apart',
     plantingSpans: [[7, 9]],
     cropMonths: { min: 18, max: 24 },
     // The fruiting table's season: it dates a ratoon, which has no figure of its own.
@@ -141,6 +147,7 @@ export const LONG_CROP_RULES: readonly LongCropRule[] = [
     plantName: 'Chikoo',
     plantType: 'fruit_tree',
     guidePage: 45,
+    spacing: '8 m apart',
     plantingSpans: [[6, 12]],
     harvestSpans: [
       [2, 6],
@@ -152,6 +159,7 @@ export const LONG_CROP_RULES: readonly LongCropRule[] = [
     plantName: 'Papaya',
     plantType: 'fruit_tree',
     guidePage: 48,
+    spacing: '1.8 m apart',
     plantingSpans: [[6, 9]],
     lifeMonths: { min: 24, max: 30 },
     evidenceIds: GUIDE,
@@ -160,6 +168,7 @@ export const LONG_CROP_RULES: readonly LongCropRule[] = [
     plantName: 'Pomegranate',
     plantType: 'fruit_tree',
     guidePage: 50,
+    spacing: '2.5–3 m apart',
     plantingSpans: [[6, 12]],
     harvestSpans: [[10, 1]],
     evidenceIds: GUIDE,
@@ -168,6 +177,7 @@ export const LONG_CROP_RULES: readonly LongCropRule[] = [
     plantName: 'Jackfruit',
     plantType: 'fruit_tree',
     guidePage: 53,
+    spacing: '8 m apart',
     plantingSpans: [[6, 12]],
     harvestSpans: [[3, 7]],
     // Grafts from the fifth year, seedlings from the eighth.
@@ -178,6 +188,7 @@ export const LONG_CROP_RULES: readonly LongCropRule[] = [
     plantName: 'Indian Jujube',
     plantType: 'fruit_tree',
     guidePage: 53,
+    spacing: '7 m apart',
     plantingSpans: [[7, 8]],
     harvestSpans: [[10, 11]],
     evidenceIds: GUIDE,
@@ -186,6 +197,7 @@ export const LONG_CROP_RULES: readonly LongCropRule[] = [
     plantName: 'Amla',
     plantType: 'fruit_tree',
     guidePage: 55,
+    spacing: '6 m apart',
     plantingSpans: [[7, 8]],
     harvestSpans: [
       [1, 2],
@@ -197,6 +209,7 @@ export const LONG_CROP_RULES: readonly LongCropRule[] = [
     plantName: 'Orange',
     plantType: 'fruit_tree',
     guidePage: 31,
+    spacing: '7 m apart',
     plantingSpans: [[7, 9]],
     climate: 'dry',
     firstHarvestMonths: years(5),
@@ -207,6 +220,7 @@ export const LONG_CROP_RULES: readonly LongCropRule[] = [
     plantName: 'Sweet Lime',
     plantType: 'fruit_tree',
     guidePage: 31,
+    spacing: '7 m apart',
     plantingSpans: [[7, 9]],
     climate: 'dry',
     firstHarvestMonths: years(5),
@@ -271,6 +285,7 @@ export const LONG_CROP_RULES: readonly LongCropRule[] = [
     plantName: 'Mangosteen',
     plantType: 'fruit_tree',
     guidePage: 62,
+    spacing: '7 m apart',
     plantingSpans: [[6, 7]],
     climate: 'humid',
     harvestSpans: [
@@ -294,6 +309,7 @@ export const LONG_CROP_RULES: readonly LongCropRule[] = [
     plantName: 'Tamarind',
     plantType: 'fruit_tree',
     guidePage: 197,
+    spacing: '8 m apart',
     plantingSpans: [[6, 11]],
     harvestSpans: [[3, 4]],
     firstHarvestMonths: years(4, 6),
@@ -304,6 +320,7 @@ export const LONG_CROP_RULES: readonly LongCropRule[] = [
     plantName: 'Cashew',
     plantType: 'fruit_tree',
     guidePage: 217,
+    spacing: '7 m apart',
     plantingSpans: [[6, 12]],
     harvestSpans: [[3, 5]],
     firstHarvestMonths: years(3),
@@ -313,6 +330,7 @@ export const LONG_CROP_RULES: readonly LongCropRule[] = [
     plantName: 'Cocoa',
     plantType: 'fruit_tree',
     guidePage: 221,
+    spacing: '3 m apart',
     plantingSpans: [
       [6, 7],
       [9, 10],
@@ -330,6 +348,7 @@ export const LONG_CROP_RULES: readonly LongCropRule[] = [
     plantName: 'Arecanut',
     plantType: 'fruit_tree',
     guidePage: 238,
+    spacing: '2.75 m apart',
     plantingSpans: [[6, 12]],
     firstHarvestMonths: years(5),
     evidenceIds: GUIDE,
@@ -338,6 +357,7 @@ export const LONG_CROP_RULES: readonly LongCropRule[] = [
     plantName: 'Betel Leaf',
     plantType: 'herb',
     guidePage: 244,
+    spacing: '45 cm apart',
     plantingSpans: [[11, 2]],
     evidenceIds: GUIDE,
   },
@@ -346,6 +366,7 @@ export const LONG_CROP_RULES: readonly LongCropRule[] = [
     plantName: 'Black Pepper',
     plantType: 'herb',
     guidePage: 181,
+    spacing: '2–3 m apart',
     plantingSpans: [[6, 12]],
     climate: 'humid',
     harvestSpans: [[11, 3]],
@@ -356,6 +377,7 @@ export const LONG_CROP_RULES: readonly LongCropRule[] = [
     plantName: 'Cardamom',
     plantType: 'herb',
     guidePage: 184,
+    spacing: '2–3 m apart',
     plantingSpans: [[6, 12]],
     climate: 'hills',
     firstHarvestMonths: years(3),
@@ -365,6 +387,7 @@ export const LONG_CROP_RULES: readonly LongCropRule[] = [
     plantName: 'Clove',
     plantType: 'herb',
     guidePage: 191,
+    spacing: '6 m apart',
     plantingSpans: [[6, 12]],
     climate: 'humid',
     firstHarvestMonths: years(6),
@@ -374,6 +397,7 @@ export const LONG_CROP_RULES: readonly LongCropRule[] = [
     plantName: 'Nutmeg',
     plantType: 'fruit_tree',
     guidePage: 193,
+    spacing: '8 m apart',
     plantingSpans: [[6, 12]],
     climate: 'humid',
     // Grafts at four to five years, seedlings at seven to eight.
@@ -384,6 +408,7 @@ export const LONG_CROP_RULES: readonly LongCropRule[] = [
     plantName: 'Cinnamon',
     plantType: 'herb',
     guidePage: 195,
+    spacing: '2 m apart',
     plantingSpans: [[6, 12]],
     climate: 'hills',
     harvestSpans: [
@@ -397,6 +422,7 @@ export const LONG_CROP_RULES: readonly LongCropRule[] = [
     plantName: 'Ginger',
     plantType: 'herb',
     guidePage: 189,
+    spacing: '20 cm apart in rows 40 cm apart',
     plantingSpans: [[5, 6]],
     cropMonths: { min: 8, max: 9 },
     evidenceIds: GUIDE,
@@ -405,6 +431,7 @@ export const LONG_CROP_RULES: readonly LongCropRule[] = [
     plantName: 'Turmeric',
     plantType: 'herb',
     guidePage: 185,
+    spacing: '15 cm apart in rows 45 cm apart',
     plantingSpans: [[5, 6]],
     cropMonths: { min: 9, max: 9 },
     evidenceIds: [...GUIDE, 'tnau_turmeric'],
@@ -414,6 +441,7 @@ export const LONG_CROP_RULES: readonly LongCropRule[] = [
     plantName: 'Tapioca',
     plantType: 'vegetable',
     guidePage: 156,
+    spacing: '60–90 cm apart',
     plantingSpans: [[4, 4]],
     plantingNote: 'April for a rain-fed crop. With irrigation, any month.',
     cropMonths: { min: 9, max: 11 },
@@ -423,6 +451,7 @@ export const LONG_CROP_RULES: readonly LongCropRule[] = [
     plantName: 'Elephant Yam',
     plantType: 'vegetable',
     guidePage: 157,
+    spacing: '45 cm apart in rows 90 cm apart',
     plantingSpans: [[4, 5]],
     cropMonths: { min: 8, max: 9 },
     evidenceIds: GUIDE,
@@ -431,6 +460,7 @@ export const LONG_CROP_RULES: readonly LongCropRule[] = [
     plantName: 'Taro',
     plantType: 'vegetable',
     guidePage: 160,
+    spacing: '45 cm apart',
     plantingSpans: [[4, 6]],
     plantingNote: 'April to June for a rain-fed crop. With irrigation, any month.',
     cropMonths: { min: 6, max: 8 },
@@ -440,6 +470,7 @@ export const LONG_CROP_RULES: readonly LongCropRule[] = [
     plantName: 'Drumstick',
     plantType: 'vegetable',
     guidePage: 130,
+    spacing: '2.5 m apart',
     plantingSpans: [[7, 10]],
     ratoon: {
       varieties: ['PKM 1', 'PKM 2'],
@@ -465,6 +496,7 @@ export const LONG_CROP_RULES: readonly LongCropRule[] = [
     plantName: 'Jasmine',
     plantType: 'flower',
     guidePage: 265,
+    spacing: '1.25 m apart',
     plantingSpans: [[6, 11]],
     // The catalog's jasmine is Jasminum sambac, the guide's Malli.
     harvestSpans: [[3, 10]],
@@ -482,6 +514,7 @@ export const LONG_CROP_RULES: readonly LongCropRule[] = [
     plantName: 'Arali',
     plantType: 'flower',
     guidePage: 275,
+    spacing: '2 m apart',
     plantingSpans: [[6, 7]],
     evidenceIds: GUIDE,
   },
@@ -562,19 +595,27 @@ export function longCropPlantingStatus(
   return isOpen ? 'open' : 'closed';
 }
 
+/** Planting months left, this one included, or 0 outside them. */
+export function monthsLeftToPlant(rule: LongCropRule, date: Date): number {
+  const month = date.getMonth() + 1;
+  return Math.max(
+    0,
+    ...(rule.plantingSpans ?? [])
+      .filter((span) => monthInSpan(month, span))
+      .map((span) => monthsLeftIn(month, span))
+  );
+}
+
 /** Long crops to plant this month in a zone, those whose months end soonest first. */
 export function getLongCropPlantingWindows(
   zoneId: AgroClimaticZoneId,
   date: Date = new Date()
 ): LongCropRule[] {
-  const month = date.getMonth() + 1;
-  const monthsLeft = (rule: LongCropRule): number =>
-    Math.max(
-      ...(rule.plantingSpans ?? [])
-        .filter((span) => monthInSpan(month, span))
-        .map((span) => monthsLeftIn(month, span))
-    );
   return LONG_CROP_RULES.filter(
     (rule) => longCropPlantingStatus(rule, zoneId, date) === 'open'
-  ).sort((a, b) => monthsLeft(a) - monthsLeft(b) || a.plantName.localeCompare(b.plantName));
+  ).sort(
+    (a, b) =>
+      monthsLeftToPlant(a, date) - monthsLeftToPlant(b, date) ||
+      a.plantName.localeCompare(b.plantName)
+  );
 }

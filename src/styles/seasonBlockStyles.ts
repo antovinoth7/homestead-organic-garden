@@ -237,6 +237,14 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       bottom: 0,
       height: '55%',
     },
+    // For a tile whose two figures take a line each.
+    tileScrimTall: {
+      position: 'absolute',
+      left: 0,
+      right: 0,
+      bottom: 0,
+      height: '75%',
+    },
     // Tighter than a flat inset: with a square photo above it, the padding
     // should not compete with the picture for the tile's height. The extra
     // point at the foot keeps the meta line off the card's bottom radius.
@@ -270,6 +278,15 @@ export const createStyles = (theme: Theme): ReturnType<typeof StyleSheet.create>
       textShadowColor: theme.shadow,
       textShadowOffset: { width: 0, height: 1 },
       textShadowRadius: 3,
+    },
+
+    // When a long crop's planting months depend on the land or on irrigation.
+    plantingNote: {
+      fontSize: 12.5,
+      lineHeight: 18,
+      color: theme.textSecondary,
+      marginTop: 9,
+      ...font(theme, 'body'),
     },
 
     // Next month is context, not work, so it takes the same shape as perennial

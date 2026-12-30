@@ -377,6 +377,7 @@ export default function TodayScreen(): React.JSX.Element {
         zoneLabel={brief.zoneLabel}
         plantingState={brief.plantingState}
         recommendations={brief.plantNow}
+        longCrops={brief.plantLongCrops}
         openingNext={brief.openingNext}
         openingNextLabel={brief.openingNextLabel}
         perennialCare={brief.perennialCare}

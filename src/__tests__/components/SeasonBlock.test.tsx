@@ -61,7 +61,11 @@ jest.mock('@/styles/seasonBlockStyles', () => ({
 import React from 'react';
 import { SeasonBlock } from '@/components/today/SeasonBlock';
 import { cropTileWidth } from '@/styles/seasonBlockStyles';
-import { PlantNowRecommendation, SeasonProgress } from '@/types/database.types';
+import {
+  LongCropRecommendation,
+  PlantNowRecommendation,
+  SeasonProgress,
+} from '@/types/database.types';
 
 interface RenderedNode {
   type: unknown;
@@ -147,9 +151,38 @@ const fiveSows = ['Amaranthus', 'Ladies Finger', 'Ash Gourd', 'Pumpkin', 'Snake 
   crop({ key: `vegetable:${label}`, label })
 );
 
+const guava: LongCropRecommendation = {
+  key: 'fruit_tree:Guava',
+  label: 'Guava',
+  plantType: 'fruit_tree',
+  firstHarvest: '2–3 years',
+  spacingLabel: '5–6 m apart',
+  plantingNote: null,
+  closing: false,
+};
+
+const banana: LongCropRecommendation = {
+  ...guava,
+  key: 'fruit_tree:Banana',
+  label: 'Banana',
+  firstHarvest: '12–15 months',
+  spacingLabel: '1.5–2.1 m apart',
+  plantingNote: 'Garden land: November to February.',
+  closing: true,
+};
+
+const mango: LongCropRecommendation = {
+  ...guava,
+  key: 'fruit_tree:Mango',
+  label: 'Mango',
+  firstHarvest: null,
+  spacingLabel: '7–10 m apart',
+};
+
 interface Overrides {
   season?: SeasonProgress;
   recommendations?: PlantNowRecommendation[];
+  longCrops?: LongCropRecommendation[];
   district?: string | null;
   zoneLabel?: string | null;
   tip?: string;
@@ -182,6 +215,7 @@ function render(overrides: Overrides = {}): RenderedTree {
         zoneLabel={overrides.zoneLabel === undefined ? 'High Rainfall Zone' : overrides.zoneLabel}
         plantingState={overrides.plantingState ?? 'available'}
         recommendations={overrides.recommendations ?? [crop(), snakeGourd, brinjal]}
+        longCrops={overrides.longCrops ?? []}
         openingNext={overrides.openingNext ?? []}
         openingNextLabel={overrides.openingNextLabel ?? 'September'}
         perennialCare={overrides.perennialCare ?? null}
@@ -395,6 +429,62 @@ describe('SeasonBlock at the calendar\'s widest', () => {
     expect(tiles(rendered)).toHaveLength(6);
     expect(hostText(rendered, 'plantAction')).toEqual(['Sow', 'Transplant']);
   });
+});
+
+describe('SeasonBlock trees and slow crops', () => {
+  it('gives them a row of their own after Sow and Transplant', () => {
+    const rendered = render({ longCrops: [guava, mango] });
+    expect(hostText(rendered, 'plantAction')).toEqual([
+      'Sow',
+      'Transplant',
+      'Plant for years ahead',
+    ]);
+    expect(hostText(rendered, 'plantActionHint')).toContain(
+      'Trees and slow crops. The time is to the first harvest.'
+    );
+  });
+
+  it('gives each figure a line, and drops the one no source states', () => {
+    const rendered = render({ recommendations: [], longCrops: [guava, mango] });
+    expect(hostText(rendered, 'tileMeta')).toEqual(['2–3 years', '⇄5–6 m', '⇄7–10 m']);
+  });
+
+  it('speaks the wait and the spacing, and opens the catalog entry', () => {
+    const onPressCrop = jest.fn();
+    const rendered = render({ recommendations: [], longCrops: [banana], onPressCrop });
+    const [tile] = tiles(rendered);
+    expect(tile?.props.accessibilityLabel).toBe(
+      'Banana, last month to plant, first harvest in 12–15 months, 1.5–2.1 m apart. Opens the catalog entry.'
+    );
+    TestRenderer.act(() => tile?.props.onPress?.());
+    expect(onPressCrop).toHaveBeenCalledWith('Banana', 'fruit_tree');
+  });
+
+  it('prints what the planting months depend on, for the crops that need it', () => {
+    const rendered = render({ longCrops: [guava, banana] });
+    expect(hostText(rendered, 'plantingNote')).toEqual([
+      ['Banana', ': ', 'Garden land: November to February.'],
+    ]);
+  });
+
+  it('still shows them in a month with no one-season crop to plant', () => {
+    const rendered = render({
+      plantingState: 'no_current_window',
+      recommendations: [],
+      longCrops: [guava],
+    });
+    expect(hostText(rendered, 'plantAction')).toEqual(['Plant for years ahead']);
+    expect(hostText(rendered, 'emptyText')).toEqual([]);
+  });
+
+  it.each(['missing_district', 'unsupported_district', 'review_expired'] as const)(
+    'holds them back when planting advice is %s',
+    (plantingState) => {
+      const rendered = render({ plantingState, recommendations: [], longCrops: [guava] });
+      expect(tiles(rendered)).toHaveLength(0);
+      expect(hostText(rendered, 'emptyText')).toHaveLength(1);
+    }
+  );
 });
 
 describe('SeasonBlock scroll cue', () => {

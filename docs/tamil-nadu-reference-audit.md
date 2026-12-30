@@ -1238,6 +1238,52 @@ Leaf crops: curry leaf is first cut at 10–12 months, then every 4 months, and 
 fourth year; mint after a month; basella (Pasalai Keerai) after two. Brinjal is picked every 4–5 days
 (`tnau_brinjal`).
 
+### Spacing
+
+The guide's own spacing, shown on Today's **Plant for years ahead** tiles. The last column is the
+spacing in the app's care profiles (catalog page, bed planning), where it is more than a tenth
+outside the guide's. Those are unchanged.
+
+| Crop | Guide | App's care profile |
+| --- | --- | --- |
+| Mango | 7–10 m | – |
+| Banana | 1.5–2.1 m | 3 m |
+| Guava | 5–6 m | – |
+| Pineapple | 30 cm in rows 60 cm | 60 cm |
+| Chikoo | 8 m | – |
+| Papaya | 1.8 m | 2.5 m |
+| Pomegranate | 2.5–3 m | 4 m |
+| Jackfruit | 8 m | 10 m |
+| Indian Jujube | 7 m | 6 m |
+| Amla | 6 m | – |
+| Orange | 7 m | 5 m |
+| Sweet Lime | 7 m | 5 m |
+| Mangosteen | 7 m | 8 m |
+| Tamarind | 8 m | 10 m |
+| Cashew | 7 m | 8 m |
+| Cocoa | 3 m | – |
+| Arecanut | 2.75 m | – |
+| Betel Leaf | 45 cm | – |
+| Black Pepper | 2–3 m | – |
+| Cardamom | 2–3 m | – |
+| Clove | 6 m | – |
+| Nutmeg | 8 m | 6 m |
+| Cinnamon | 2 m | – |
+| Ginger | 20 cm in rows 40 cm | 25 cm |
+| Turmeric | 15 cm in rows 45 cm | 30 cm |
+| Tapioca | 60–90 cm | 1 m |
+| Elephant Yam | 45 cm in rows 90 cm | 90 cm |
+| Taro | 45 cm | 60 cm |
+| Drumstick | 2.5 m | 3 m |
+| Jasmine | 1.25 m | – |
+| Arali | 2 m | 1.5 m |
+
+- **Mango** can also be planted at 5 m or closer, with heavier pruning. The conventional 7 or 10 m is used.
+- **Tapioca** is 60 cm rain-fed, 75 or 90 cm irrigated, and 90 cm in Kanyakumari.
+- **Pepper** is 2–3 m, and 3 m for Panniyur 1. **Cardamom** is 2 m Malabar, 2.4 m Vazhukka, 3 m Mysore.
+- **Banana** is 1.5 m for Robusta, Nendran and Dwarf Cavendish, 1.8–2.1 m for most others, and 3.6 m
+  for hill bananas grown with coffee.
+
 ### Where sources disagree
 
 - **Cocoa.** TNAU's web page gives September–January and June–August, the guide April–May and

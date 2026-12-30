@@ -37,6 +37,7 @@ Every Tamil Nadu zone uses the IMD meteorological boundaries: Winter (`cool_dry`
 - `tamilNaduPlantingCalendar.ts` is the source-reviewed rule registry. Rules carry zone scope, establishment action, window, conditions, maturity measured from that action, evidence IDs, and review date.
 - Evidence expires closed: Today hides recommendations when the review date has lapsed.
 - Citations live in `TODAY_AGRONOMY_EVIDENCE` and are mirrored in `docs/tamil-nadu-reference-audit.md`. In the app they surface on the catalog plant detail screen, which every Today crop tile opens; the Today card itself prints no source line.
+- Trees and slow crops come from `longCropCalendar.ts` instead, through `getLongCropTiles` (`src/utils/longCropTiles.ts`), and get their own row, **Plant for years ahead**. It lists every crop whose planting months include this one in the farm's zone, soonest to close first, with the guide's spacing and the wait to the first harvest where a source states it. A planting note (banana, tapioca, taro) is printed under the row. The row stays in a month with no one-season crop, and is held back until the district is set.
 - `todaySeasonalAdvisories.ts` contains non-diagnostic risk rules. A rule must match the resolved zone, current season, and an active host crop.
 - Seasonal possibilities never enter `FarmAlert` as `pest_spotted`; that stream is reserved for actual observations.
 - Missing values remain omitted. Images are illustrative and are never diagnostic evidence.

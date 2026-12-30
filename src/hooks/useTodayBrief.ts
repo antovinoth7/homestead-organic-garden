@@ -42,6 +42,7 @@ import { useWeatherLocations, WeatherPlot } from '@/hooks/useWeatherLocations';
 import { advanceDay, advanceStaleCheck } from '@/utils/briefClock';
 import { getErrorMessage } from '@/utils/errorLogging';
 import { locationKey } from '@/utils/locationHelpers';
+import { getLongCropTiles } from '@/utils/longCropTiles';
 import { isNetworkAvailable } from '@/utils/networkState';
 import { buildNeedsActionItems } from '@/utils/needsActionItems';
 import { filterPotAndGround, getPlantHealthSummary } from '@/utils/plantHealth';
@@ -484,6 +485,11 @@ export function useTodayBrief(): UseTodayBriefResult {
     });
   }, [windows, lookupProfile]);
 
+  const plantLongCrops = useMemo(
+    () => (activeZone ? getLongCropTiles(activeZone.id as AgroClimaticZoneId, today) : []),
+    [today, activeZone]
+  );
+
   // Names only — next month's crops are context for planning, not tiles to act
   // on today, so they get a labelled line and no artwork.
   const openingNext = useMemo(
@@ -557,6 +563,7 @@ export function useTodayBrief(): UseTodayBriefResult {
       zoneLabel: activeZone?.name ?? null,
       plantingState,
       plantNow,
+      plantLongCrops,
       openingNext,
       openingNextLabel,
       perennialCare,
@@ -575,6 +582,7 @@ export function useTodayBrief(): UseTodayBriefResult {
       activeZone,
       plantingState,
       plantNow,
+      plantLongCrops,
       openingNext,
       openingNextLabel,
       perennialCare,
