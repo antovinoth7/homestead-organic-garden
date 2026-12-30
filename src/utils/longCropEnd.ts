@@ -61,9 +61,12 @@ const isRatoonAdvised = (plant: Plant, ratoon: RatoonRule): boolean =>
 const roundOverOn = (plant: Plant, singleHarvest: boolean, todayKey: string): string | null => {
   const round = getHarvestRound(plant);
   if (!round) return null;
+  const margin = singleHarvest
+    ? { logged: 0, unlogged: 1 }
+    : { logged: RECENT_HARVEST_DAYS, unlogged: FRUITING_FINISH_MARGIN_DAYS };
   const overOn = round.harvestedOn
-    ? addDaysToDateKey(round.harvestedOn, singleHarvest ? 0 : RECENT_HARVEST_DAYS)
-    : addDaysToDateKey(round.closesOn, singleHarvest ? 1 : FRUITING_FINISH_MARGIN_DAYS);
+    ? addDaysToDateKey(round.harvestedOn, margin.logged)
+    : addDaysToDateKey(round.closesOn, margin.unlogged);
   return overOn !== null && overOn <= todayKey ? overOn : null;
 };
 

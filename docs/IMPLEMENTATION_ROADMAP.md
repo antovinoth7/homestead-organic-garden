@@ -33,6 +33,12 @@
 > - **Separation**: finished crops no longer show in Plants, beds, pickers, bed counts or harvest prompts.
 > - **Bugs fixed**: a restored plant came back finished with no care tasks; deleting a bed deleted its crop history; backups left out plants past the first page holding a deleted one; finishing one crop rested a bed others were growing in; the finish date was a day early before 5:30 AM; a plant saved from the Beds tab left its form open.
 > Lint baseline unchanged at 45; tests 217 / 3842.
+> **2026-12-30 — Long crops (schema 19 → 20; two optional `Plant` fields).** Crops that stand for years, or for most of one, now follow sourced planting, harvest and replacement figures. Calendar: `src/config/longCropCalendar.ts` (41 crops). Rules: `docs/DOMAIN_LOGIC.md` → Harvest Readiness, Ratoon and replacement, What to plant next. Sources and gaps: `docs/tamil-nadu-reference-audit.md` → Long crops.
+> - **Harvest prompts**: a tree is prompted in its season every year, not once in its life. "Harvest Leaves" is for leaf crops only; migration 020 switches it off on saved trees.
+> - **Ratoon and replacement**: banana, pineapple and drumstick are asked about a ratoon after harvest, papaya about replacement after 30 months. A ratoon restarts the growth stage and the next harvest.
+> - **What to plant next**: a bed's suggestions follow the planting month, and a tap opens the form filled in. Today gets a **Plant for years ahead** row.
+> - **Still open**: crops with no sourced harvest months; care-profile spacing that differs from the guide (both listed in the audit); harvest seasons by zone.
+> Lint baseline unchanged at 45; tests 225 / 4100.
 > Older "Previous:" reconciliation notes: `docs/archive/ROADMAP_ARCHIVE.md`.
 > Status: Phase 0 / A / A2 / B / B2 / B3 / B4 / C / D / E / F shipped (Phase B with deliberate deferrals); Phase G–H planned
 > Scope: Solo developer, iterative build, Firebase free-tier
@@ -142,8 +148,8 @@
 | G2  | Default Catalog Seeding (Tamil names, spacing, yield)           | Partial defaults exist                                         | High-Value           | M      | High      | Phase A2                            |
 | G3  | Season-Aware Planting Calendar ("What to Plant Now")            | Season model exists, no planting windows                       | High-Value           | S      | High      | Phase C                             |
 | G4  | Weather Integration (Open-Meteo)                                | ✅ Shipped (7-day forecast per plot, rain and wind advice)     | High-Value           | S      | Medium    | Phase C ✅                          |
-| G5  | Enhanced Harvest Tracking & Yield Dashboard                     | Readiness + logging unified; no yield analysis, no zone-aware maturity | High-Value           | M      | High      | Phase B                             |
-| G6  | Growth Stage Progression (Auto + Annual Cycling)                | Static field, no history, no auto-computation                  | High-Value           | M      | High      | Phase B                             |
+| G5  | Enhanced Harvest Tracking & Yield Dashboard                     | Readiness + logging unified; yearly seasons for long crops; no yield analysis, no zone-aware maturity | High-Value           | M      | High      | Phase B                             |
+| G6  | Growth Stage Progression (Auto + Annual Cycling)                | Computed from planting, restarts with a ratoon; no history     | High-Value           | M      | High      | Phase B                             |
 | G7  | Multi-Layer / Zone-Based Planting                               | No zone concept                                                | High-Value           | L      | High      | Phase B2 ✅                         |
 | G8  | Organic Pest & Disease Advisor (enriched)                       | 160+ treatments exist, no recipes/calendar                     | High-Value           | M      | Medium    | Phase A (done) / A3 (deferred)      |
 | G9  | Coconut Individual Tree Tracking                                | Coconut fields exist, per-tree not streamlined                 | High-Value           | M      | High      | Phase B                             |

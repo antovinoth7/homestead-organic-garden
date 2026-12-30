@@ -142,6 +142,8 @@ describe('getLastCareDate', () => {
     expect(getLastCareDate(plant, 'fertilise')).toBe('2026-03-01T00:00:00.000Z');
     expect(getLastCareDate(plant, 'prune')).toBe('2026-02-01T00:00:00.000Z');
     expect(getLastCareDate(plant, 'harvest')).toBe('2026-01-15T00:00:00.000Z');
+    // Cutting leaves is logged as a harvest, so it dates the leaf task too.
+    expect(getLastCareDate(plant, 'harvest_leaves')).toBe('2026-01-15T00:00:00.000Z');
   });
 
   it('reads a palm’s harvest from its last climb when that is later', () => {
@@ -153,7 +155,6 @@ describe('getLastCareDate', () => {
   });
 
   it('returns null for task types without a plant last-care field', () => {
-    expect(getLastCareDate(plant, 'harvest_leaves')).toBeNull();
     expect(getLastCareDate(plant, 'weeding')).toBeNull();
   });
 });

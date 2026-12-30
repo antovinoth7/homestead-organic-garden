@@ -14,7 +14,8 @@ function formatWait({ min, max }: NumericRange): string {
   const inYears =
     min >= 2 * MONTHS_PER_YEAR && min % MONTHS_PER_YEAR === 0 && max % MONTHS_PER_YEAR === 0;
   const [from, to] = inYears ? [min / MONTHS_PER_YEAR, max / MONTHS_PER_YEAR] : [min, max];
-  return `${from === to ? to : `${from}–${to}`} ${inYears ? 'years' : 'months'}`;
+  const figure = from === to ? String(to) : `${from}–${to}`;
+  return `${figure} ${inYears ? 'years' : 'months'}`;
 }
 
 export function getLongCropTiles(
