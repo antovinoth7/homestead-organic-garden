@@ -124,6 +124,14 @@ describe('section summaries', () => {
     expect(growingInfoSummary(makeCareForm())).toBe('Harvest timing, spacing, and germination');
   });
 
+  it('adds the row distance to the bundled spacing, not to one the grower typed', () => {
+    const ginger = { bundledSpacingCm: '20', bundledRowSpacingCm: '40' };
+    expect(growingInfoSummary(makeCareForm({ ...ginger, spacingCm: '20' }))).toBe(
+      'Spacing 20 cm, rows 40 cm'
+    );
+    expect(growingInfoSummary(makeCareForm({ ...ginger, spacingCm: '25' }))).toBe('Spacing 25 cm');
+  });
+
   it('digests Tolerances, including pet safety in both states', () => {
     expect(
       toleranceSummary({ heatToleranceLabel: 'High', droughtToleranceLabel: 'Low' }, true)

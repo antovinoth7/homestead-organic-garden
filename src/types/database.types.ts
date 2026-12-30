@@ -816,6 +816,8 @@ export interface PlantCareProfile {
   yearsToFirstHarvest?: number;
   heightCm?: NumericRange;
   spacingCm?: number;
+  /** Distance between rows, for a crop whose rows are wider apart than its plants. */
+  rowSpacingCm?: number;
   plantingDepthCm?: number;
   growingSeason?: string;
   germinationDays?: NumericRange;

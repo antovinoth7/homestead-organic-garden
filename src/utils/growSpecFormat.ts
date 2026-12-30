@@ -35,6 +35,11 @@ export function harvestRangeInYears(range: NumericRange): NumericRange | null {
   };
 }
 
+/** "60 cm", or "45 cm, rows 90 cm" for a crop whose rows are wider apart. */
+export function formatSpacing(spacingCm: number | string, rowSpacingCm?: number | string): string {
+  return rowSpacingCm ? `${spacingCm} cm, rows ${rowSpacingCm} cm` : `${spacingCm} cm`;
+}
+
 /**
  * The distance mark that stands in for the word "apart".
  *

@@ -2,7 +2,7 @@
 import { getPlantCareProfile, hasPlantCareProfile } from '../../utils/plantCareDefaults';
 import { BOTANICAL_IDENTITY_OVERRIDES } from '../../utils/plantCareDefaults/overrides/botanicalIdentity';
 import { TAMIL_NADU_AGRONOMY_GAP_OVERRIDES } from '../../utils/plantCareDefaults/overrides/tamilNaduAgronomyGaps';
-import type { PlantType } from '../../types/database.types';
+import type { PlantCareProfiles, PlantType } from '../../types/database.types';
 
 describe('plantCareDefaults A2 enrichment', () => {
   describe('enriched profiles', () => {
@@ -56,6 +56,17 @@ describe('plantCareDefaults A2 enrichment', () => {
           hasPlantCareProfile(variety, type as Parameters<typeof hasPlantCareProfile>[1])
         ).toBe(true);
       }
+    });
+  });
+
+  describe('row spacing', () => {
+    it('is dropped once the grower sets their own plant distance', () => {
+      const own = (spacingCm: number): Partial<PlantCareProfiles> => ({
+        herb: { Ginger: { spacingCm } },
+      });
+      expect(getPlantCareProfile('Ginger', 'herb')?.rowSpacingCm).toBe(40);
+      expect(getPlantCareProfile('Ginger', 'herb', own(20))?.rowSpacingCm).toBe(40);
+      expect(getPlantCareProfile('Ginger', 'herb', own(25))?.rowSpacingCm).toBeUndefined();
     });
   });
 

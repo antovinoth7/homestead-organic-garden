@@ -52,7 +52,7 @@ export const FLOWER_OVERRIDES: Record<string, PlantCareProfile> = {
       'Intensely fragrant evergreen shrub whose white flowers are integral to Tamil culture. Prune after each flush to shape the bush and stimulate the next bloom cycle.',
     daysToHarvest: { min: 180, max: 365 },
     heightCm: { min: 100, max: 300 },
-    spacingCm: 120,
+    spacingCm: 125,
     plantingDepthCm: 5,
     growingSeason: 'Year Round',
     germinationDays: { min: 14, max: 28 },

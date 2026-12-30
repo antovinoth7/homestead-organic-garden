@@ -1,4 +1,5 @@
 import {
+  formatSpacing,
   formatSpacingFigure,
   harvestRangeInYears,
   isStatedHarvestRange,
@@ -28,6 +29,13 @@ describe('harvestRangeInYears', () => {
 
   it('leaves a wait under a year in days', () => {
     expect(harvestRangeInYears({ min: 300, max: 400 })).toBeNull();
+  });
+});
+
+describe('formatSpacing', () => {
+  it('states the row distance only for a crop that has one', () => {
+    expect(formatSpacing(60)).toBe('60 cm');
+    expect(formatSpacing('45', '90')).toBe('45 cm, rows 90 cm');
   });
 });
 

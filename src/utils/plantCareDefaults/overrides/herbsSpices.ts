@@ -49,7 +49,8 @@ export const HERB_SPICE_OVERRIDES: Record<string, PlantCareProfile> = {
       'Shade-tolerant tropical rhizome producing the queen of spices; intercropped under forest canopy',
     daysToHarvest: { min: 900, max: 1095 },
     heightCm: { min: 150, max: 400 },
-    spacingCm: 180,
+    // Horticulture guide: 2 m is the Malabar type; Vazhukka takes 2.4 m, Mysore 3 m.
+    spacingCm: 200,
     plantingDepthCm: 5,
     growingSeason: 'SW Monsoon (Jun–Sep)',
     germinationDays: { min: 30, max: 60 },

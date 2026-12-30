@@ -9,7 +9,7 @@ import {
 import { TAMIL_NADU_PLANTING_RULES, TODAY_AGRONOMY_EVIDENCE } from '@/config/tamilNaduPlantingCalendar';
 import type { AgroClimaticZoneId } from '@/config/zones';
 import { PLANT_CATALOG_ENTRIES } from '@/config/plantCatalog';
-import { hasVarietyCareProfile } from '@/utils/plantCareDefaults';
+import { getPlantCareProfile, hasVarietyCareProfile } from '@/utils/plantCareDefaults';
 
 const rows = LONG_CROP_RULES.map((rule) => [rule.plantName, rule] as const);
 
@@ -98,6 +98,32 @@ describe('monthInSpan', () => {
       true,
       false,
     ]);
+  });
+});
+
+describe('long crop spacing', () => {
+  const withSpacing = LONG_CROP_RULES.filter((rule) => rule.spacing).map(
+    (rule) => [rule.plantName, rule] as const
+  );
+  /** "1.5–2.1 m apart" or "30 cm apart in rows 60 cm apart", in centimetres. */
+  const parse = (text: string): { min: number; max: number; row: number | undefined } => {
+    const match = /^([\d.]+)(?:–([\d.]+))? (c?m) apart(?: in rows (\d+) cm apart)?$/.exec(text);
+    if (!match) throw new Error(`Unreadable spacing: ${text}`);
+    const scale = match[3] === 'm' ? 100 : 1;
+    return {
+      min: Number(match[1]) * scale,
+      max: Number(match[2] ?? match[1]) * scale,
+      row: match[4] ? Number(match[4]) : undefined,
+    };
+  };
+
+  // Today's tile shows the guide's figure and opens the catalog page, so the two must agree.
+  it.each(withSpacing)('%s has the same spacing on its catalog page', (name, rule) => {
+    const profile = getPlantCareProfile(name, rule.plantType);
+    const { min, max, row } = parse(rule.spacing ?? '');
+    expect(profile?.spacingCm).toBeGreaterThanOrEqual(min);
+    expect(profile?.spacingCm).toBeLessThanOrEqual(max);
+    expect(profile?.rowSpacingCm).toBe(row);
   });
 });
 

@@ -51,7 +51,7 @@ export const INTERCROP_FRUIT_TREE_OVERRIDES: Record<string, PlantCareProfile> = 
       'Aromatic tropical tree yielding two spices — nutmeg seed and mace aril; 7–8 years to first harvest',
     yearsToFirstHarvest: 8,
     heightCm: { min: 500, max: 2000 },
-    spacingCm: 600,
+    spacingCm: 800,
     plantingDepthCm: 10,
     growingSeason: 'SW Monsoon (Jun–Sep)',
     germinationDays: { min: 30, max: 60 },

@@ -1,6 +1,6 @@
 import type { CareFormState } from '@/utils/catalogDraft';
 import type { NumericRange } from '@/types/database.types';
-import { harvestRangeInYears, isStatedHarvestRange } from '@/utils/growSpecFormat';
+import { formatSpacing, harvestRangeInYears, isStatedHarvestRange } from '@/utils/growSpecFormat';
 import { growingSeasonLabel } from '@/utils/plantLabels';
 
 /**
@@ -52,9 +52,16 @@ export function growingInfoSummary(careForm: CareFormState | null): string {
       growingSeasonLabel(careForm?.growingSeason) || undefined,
       // Same wording as the list row, and in years for a slow tree.
       harvestSummary(careForm),
-      careForm?.spacingCm ? `Spacing ${careForm.spacingCm} cm` : undefined,
+      careForm?.spacingCm ? `Spacing ${spacingLabel(careForm)}` : undefined,
     ]) ?? 'Harvest timing, spacing, and germination'
   );
+}
+
+/** The spacing with its row distance, which a figure of the grower's own drops. */
+export function spacingLabel(careForm: CareFormState): string {
+  if (!careForm.spacingCm) return '';
+  const isBundled = careForm.spacingCm === careForm.bundledSpacingCm;
+  return formatSpacing(careForm.spacingCm, isBundled ? careForm.bundledRowSpacingCm : undefined);
 }
 
 function harvestSummary(careForm: CareFormState | null): string | undefined {

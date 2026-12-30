@@ -53,6 +53,9 @@ export type CareFormState = {
   heightCmMin: string;
   heightCmMax: string;
   spacingCm: string;
+  /** The bundled plant and row distance. Shown, never edited or saved. */
+  bundledSpacingCm?: string;
+  bundledRowSpacingCm?: string;
   plantingDepthCm: string;
   germinationDaysMin: string;
   germinationDaysMax: string;
@@ -249,6 +252,8 @@ export function buildCareForm(
     heightCmMin: htMin,
     heightCmMax: htMax,
     spacingCm: merged.spacingCm?.toString() ?? '',
+    bundledSpacingCm: base?.spacingCm?.toString(),
+    bundledRowSpacingCm: base?.rowSpacingCm?.toString(),
     plantingDepthCm: merged.plantingDepthCm?.toString() ?? '',
     germinationDaysMin: gdMin,
     germinationDaysMax: gdMax,

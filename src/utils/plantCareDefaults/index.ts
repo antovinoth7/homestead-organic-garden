@@ -54,10 +54,9 @@ const applyOverrides = (
   const override = overrides[plantType]?.[plantVariety];
   if (!override) return base;
 
-  return {
-    ...base,
-    ...override,
-  };
+  const merged = { ...base, ...override };
+  // The row distance goes with the bundled plant distance, not the grower's own.
+  return merged.spacingCm === base.spacingCm ? merged : { ...merged, rowSpacingCm: undefined };
 };
 
 /**

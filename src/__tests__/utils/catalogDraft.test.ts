@@ -225,6 +225,19 @@ describe('buildCareForm — catalog text', () => {
   });
 });
 
+describe('buildCareForm — spacing', () => {
+  it('carries the bundled row distance beside a figure of the grower’s own', () => {
+    const stored = makePlantProfiles([
+      makePlantProfile({ plantType: 'herb', name: 'Ginger', spacingCm: 25 }),
+    ]);
+    expect(buildCareForm(stored, 'Ginger', 'herb', false)).toMatchObject({
+      spacingCm: '25',
+      bundledSpacingCm: '20',
+      bundledRowSpacingCm: '40',
+    });
+  });
+});
+
 describe('buildCareForm — creating', () => {
   it('starts from the plant type’s defaults, so Save is not blocked by blank intervals', () => {
     const form = buildCareForm(makePlantProfiles([]), '', 'vegetable', true);

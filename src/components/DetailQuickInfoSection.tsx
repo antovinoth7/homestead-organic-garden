@@ -2,7 +2,7 @@ import React, { useMemo } from 'react';
 import { View, Text } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { growingSeasonLabel } from '@/utils/plantLabels';
-import { isStatedHarvestRange } from '@/utils/growSpecFormat';
+import { formatSpacing, isStatedHarvestRange } from '@/utils/growSpecFormat';
 import { createEnrichedSectionStyles } from '@/styles/enrichedSectionStyles';
 import { getPlantCareProfile } from '@/utils/plantCareDefaults';
 import { coconutYearsToFirstHarvest, resolveCoconutPalm } from '@/utils/coconutCare';
@@ -95,8 +95,13 @@ export function DetailQuickInfoSection({
   // Horizontal, to sit beside the depth figure's vertical arrow and to match the
   // mark the Today tiles use. Not `grid-outline`: that is the app's bed icon
   // everywhere else, and spacing is a distance, not a place.
-  const spacing = formatNumber(profile.spacingCm, 'cm');
-  if (spacing) stats.push({ icon: 'swap-horizontal-outline', label: 'Spacing', value: spacing });
+  if (profile.spacingCm != null) {
+    stats.push({
+      icon: 'swap-horizontal-outline',
+      label: 'Spacing',
+      value: formatSpacing(profile.spacingCm, profile.rowSpacingCm),
+    });
+  }
 
   const depth = formatNumber(profile.plantingDepthCm, 'cm');
   if (depth) stats.push({ icon: 'arrow-down-outline', label: 'Planting Depth', value: depth });

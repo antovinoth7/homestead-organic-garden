@@ -5,6 +5,7 @@ import { CatalogRangeRow } from '@/components/catalog/CatalogRangeRow';
 import type { CatalogEditor } from '@/components/catalog/catalogEditor';
 import { sanitizeDecimal, sanitizeNum } from '@/utils/catalogDraft';
 import { CATALOG_FIELD_HELP } from '@/utils/catalogFieldHelp';
+import { spacingLabel } from '@/utils/catalogSummaries';
 import {
   GROWING_SEASON_OPTIONS,
   growingSeasonLabel,
@@ -198,7 +199,7 @@ export function GrowingInfoSection({ editor }: Readonly<Props>): React.JSX.Eleme
       <CatalogDetailRow
         kind="text"
         label="Spacing"
-        value={careForm.spacingCm ? `${careForm.spacingCm} cm` : ''}
+        value={spacingLabel(careForm)}
         helpText={CATALOG_FIELD_HELP.spacingCm}
         onPress={onSpacing}
       />

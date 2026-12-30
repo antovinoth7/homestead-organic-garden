@@ -121,7 +121,7 @@ export const TAMIL_NADU_SHRUB_OVERRIDES: Record<string, PlantCareProfile> = {
       'Temple flowering shrub, drought-hardy and long-blooming. Every part is toxic if eaten and the milky sap irritates skin — wear gloves to prune, never burn the trimmings, and keep it away from children, pets and the vegetable beds.',
     daysToHarvest: { min: 210, max: 300 },
     heightCm: { min: 150, max: 400 },
-    spacingCm: 150,
+    spacingCm: 200,
     plantingDepthCm: 10,
     growingSeason: 'Year Round',
     germinationDays: { min: 15, max: 30 },

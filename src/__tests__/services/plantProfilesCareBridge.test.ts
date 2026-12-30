@@ -54,6 +54,7 @@ const EVERY_CARE_FIELD: Required<PlantCareProfile> = {
   yearsToFirstHarvest: 2,
   heightCm: { min: 40, max: 120 },
   spacingCm: 45,
+  rowSpacingCm: 90,
   plantingDepthCm: 4,
   growingSeason: 'Year Round',
   germinationDays: { min: 5, max: 9 },

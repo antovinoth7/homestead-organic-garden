@@ -37,8 +37,9 @@
 > - **Harvest prompts**: a tree is prompted in its season every year, not once in its life. "Harvest Leaves" is for leaf crops only; migration 020 switches it off on saved trees.
 > - **Ratoon and replacement**: banana, pineapple and drumstick are asked about a ratoon after harvest, papaya about replacement after 30 months. A ratoon restarts the growth stage and the next harvest.
 > - **What to plant next**: a bed's suggestions follow the planting month, and a tap opens the form filled in. Today gets a **Plant for years ahead** row.
-> - **Still open**: crops with no sourced harvest months; care-profile spacing that differs from the guide (both listed in the audit); harvest seasons by zone.
-> Lint baseline unchanged at 45; tests 225 / 4100.
+> - **Spacing**: 22 catalog figures corrected to the guide, with the row distance where rows are wider apart.
+> - **Still open**: crops with no sourced harvest months, listed in the audit; harvest seasons by zone.
+> Lint baseline unchanged at 45; tests 225 / 4135.
 > Older "Previous:" reconciliation notes: `docs/archive/ROADMAP_ARCHIVE.md`.
 > Status: Phase 0 / A / A2 / B / B2 / B3 / B4 / C / D / E / F shipped (Phase B with deliberate deferrals); Phase G–H planned
 > Scope: Solo developer, iterative build, Firebase free-tier

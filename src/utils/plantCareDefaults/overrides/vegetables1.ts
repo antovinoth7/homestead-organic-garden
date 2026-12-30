@@ -138,7 +138,8 @@ export const VEGETABLE_OVERRIDES_1: Record<string, PlantCareProfile> = {
     description: 'Starchy root crop grown widely in Kanyakumari for kappa and traditional dishes',
     daysToHarvest: { min: 240, max: 300 },
     heightCm: { min: 150, max: 400 },
-    spacingCm: 100,
+    // Horticulture guide: 90 cm is the guide's figure for Kanyakumari; 60 cm rain-fed elsewhere.
+    spacingCm: 90,
     plantingDepthCm: 10,
     growingSeason: 'SW Monsoon (Jun–Sep)',
     germinationDays: { min: 7, max: 14 },
@@ -167,7 +168,7 @@ export const VEGETABLE_OVERRIDES_1: Record<string, PlantCareProfile> = {
     description: 'Fast-growing tropical tree providing nutrient-dense pods, leaves, and flowers',
     daysToHarvest: { min: 150, max: 210 },
     heightCm: { min: 300, max: 1000 },
-    spacingCm: 300,
+    spacingCm: 250,
     plantingDepthCm: 5,
     growingSeason: 'Year Round',
     germinationDays: { min: 7, max: 14 },
