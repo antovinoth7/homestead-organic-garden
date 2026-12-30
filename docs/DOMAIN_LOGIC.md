@@ -86,9 +86,9 @@ old catalog pills read wrong.
 
 `deriveInstanceLifecycle` reads the catalog's own `lifecycle` first and falls back
 to `PlantType` only for a plant with no care profile. The result is persisted as
-`lifecycle_type`, and only `perennial` plants get the recurring harvest-leaves
-task, so the distinction is not cosmetic: a banana stand and a mango tree are both
-`fruit_tree` but only one is ratooned.
+`lifecycle_type`, so a banana stand and a mango tree are both `fruit_tree` but only
+one is `perennial`. Being perennial no longer earns a harvest-leaves task by itself:
+see Harvest Readiness.
 
 ### When a crop is over
 
@@ -109,7 +109,7 @@ days after "Still growing", and when the planting date is unknown.
 
 Ginger, turmeric, tapioca, taro, elephant yam, sweet potato, garlic and shallot are perennial in the
 catalog but lifted whole after one season, so `isSeasonalCrop` names them and they are asked about too.
-Their `lifecycle_type` is left alone, since it also decides the harvest-leaves task.
+Their `lifecycle_type` is left alone, as the catalog's own word for the plant.
 
 Today shows the three crops longest past their season (`MAX_CROP_FINISH_ALERTS`); Past Crops lists all of
 them. A crop being asked about gets no "Harvest overdue" card, which would be the same question.
@@ -197,15 +197,34 @@ the variety, then the plant type.
 
 ## Harvest Readiness
 
-Two surfaces prompt a harvest, and they now share one rule. `isHarvestSatisfied`
-in `src/utils/harvestStats.ts` is the single definition of "already harvested",
-called by both `computeHarvestsReady` (the Care Plan's Harvest Ready section)
-and `alertsLogic.ts` (the Today screen's `harvest_due` card). Each caller keeps
-its own day arithmetic — the alerts path measures from device-local midnight,
-the Care Plan from farm-timezone date keys — so the shared helper takes day
-offsets rather than dates.
+What prompts a harvest depends on how the crop is picked:
 
-A harvest reaches both surfaces from either write path: the journal entry the
+| Crop | Prompted by | Late? |
+| --- | --- | --- |
+| Coconut tree | Its `harvest` task, every 45 days once it bears | After its due date |
+| Leaf crop (mint, curry leaf, tulsi, perennial greens) | Its `harvest_leaves` task | After its due date |
+| Tree with sourced harvest months | Its season, every year, once old enough | Never |
+| Crop lifted or cut once (ginger, banana, onion) | Its window from planting | After the last day |
+| Anything else | Nothing | – |
+
+- **Leaf crops** are named in `src/utils/leafHarvest.ts`. Older builds gave the task to every
+  perennial, so `desiredCareTasks` still lists it, switched off, for the rest; migration 020 did the
+  same for saved plants. The first task waits for the crop's own first cut. A perennial herb or green
+  the grower added has no catalog entry and keeps the task.
+- **Windows** come from `getHarvestWindow` (`src/utils/harvestWindow.ts`), the one rule read by the
+  Care Plan's harvest round, Today and the plant page. A `season` window comes round every year from
+  `longCropCalendar.ts`; a `crop` window is counted from planting, using the sourced months or the
+  care profile's `daysToHarvest` range.
+- **Where they show.** A season is one line on Today's season card ("In harvest season") and a row in
+  the harvest round. Only a one-season crop raises a `harvest_due` alert, calm while its window is open
+  and late after it closes.
+- **Logging a harvest** clears a season until next year, or until the next picking where a source
+  gives an interval (cocoa, brinjal). A crop picked every few days is ready only on the day.
+
+`isHarvestSatisfied` in `src/utils/harvestStats.ts` now covers harvest *tasks* only: it is the
+backstop for a completed task whose new date is still queued offline.
+
+A harvest reaches these from either write path: the journal entry the
 farmer logs, or `last_harvest_date` stamped when a harvest task is completed.
 Creating a harvest journal entry also stamps the plant and closes any
 already-due harvest task through `markTaskDone` (`applyHarvestSideEffects` in
@@ -214,13 +233,14 @@ the other.
 
 ### Regional scope — a known gap
 
-**Harvest dates are zone-blind.** Neither `calculateExpectedHarvestDate`
+**Harvest dates are zone-blind.** The sourced seasons are one set for all of Tamil
+Nadu. Neither `calculateExpectedHarvestDate`
 (`plantHelpers.ts`) nor `getDaysToHarvestRange` (`timelineHarvest.ts`) receives a
 district, zone, or sowing window, so the same crop predicts the same harvest date
 in the Nilgiris and in Kanyakumari. The readiness constants —
 `READY_WITHIN_DAYS` (7), `HARVEST_HORIZON_DAYS` (30),
-`CUT_AND_COME_AGAIN_INTERVAL_DAYS` (14), the `harvest_leaves` cadence in
-`tasks.ts` (14), and the 55–75 day fallback range — are fixed values with no
+`CUT_AND_COME_AGAIN_INTERVAL_DAYS` (14), the `harvest_leaves` cadence of a leaf
+crop with no sourced one (`LEAF_HARVEST_INTERVAL_DAYS`, 14), and the 55–75 day fallback range — are fixed values with no
 agronomic citation and no zone parameterisation.
 
 `TAMIL_NADU_PLANTING_RULES` (`src/config/tamilNaduPlantingCalendar.ts`) already

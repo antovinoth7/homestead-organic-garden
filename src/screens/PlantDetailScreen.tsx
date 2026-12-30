@@ -14,7 +14,6 @@ import { PlantSectionHeader } from '@/components/plantDetail/PlantSectionHeader'
 import {
   getCompanionSuggestions,
   getIncompatiblePlants,
-  calculateExpectedHarvestDate,
   getEffectiveGrowthStage,
   getValidStagesForPlant,
   isPlantArchived,
@@ -204,12 +203,6 @@ export default function PlantDetailScreen(): React.JSX.Element {
 
   const companions = getCompanionSuggestions(plant.plant_variety || plant.name);
   const incompatible = getIncompatiblePlants(plant.plant_variety || plant.name);
-  const computedHarvestDate = calculateExpectedHarvestDate(
-    plant.plant_variety || plant.name,
-    plant.planting_date,
-    plant.plant_type,
-    plant.variety
-  );
   const careProfile = getPlantCareProfile(plant.plant_variety || '', plant.plant_type);
   const effectiveStage = careProfile ? getEffectiveGrowthStage(plant, careProfile) : null;
   const isPinned = Boolean(plant.growth_stage_pinned);
@@ -275,7 +268,6 @@ export default function PlantDetailScreen(): React.JSX.Element {
             careProfile={careProfile}
             isPinned={isPinned}
             isFinishBusy={isFinishBusy}
-            computedHarvestDate={computedHarvestDate}
             onPin={() => setPinStageVisible(true)}
             onUnpin={handleUnpin}
             onFinish={handleFinish}

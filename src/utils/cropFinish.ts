@@ -41,7 +41,7 @@ export const BED_REST_AFTER_FINISH_DAYS = 30;
 /**
  * Perennial by botany, so the catalog says so, but lifted whole after one
  * season: the record is over once the crop is dug up. Their lifecycle is left
- * alone — it also decides the recurring harvest-leaves task.
+ * alone, as the catalog's own word for the plant.
  */
 const LIFTED_AFTER_ONE_SEASON: ReadonlySet<string> = new Set([
   'ginger',

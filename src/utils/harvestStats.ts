@@ -13,13 +13,14 @@
  * `journalEntryOptions.ts`, which pulls in `@expo/vector-icons`. That is why the
  * unit-conversion helpers live here and are re-exported from there.
  *
- * Regional scope: none of the constants below are zone-aware. `READY_WITHIN_DAYS`,
- * `HARVEST_HORIZON_DAYS` and `CUT_AND_COME_AGAIN_INTERVAL_DAYS` are fixed values
- * with no agronomic citation, and the harvest-date estimates these sit alongside
- * never see a district or sowing window — a Nilgiris and a Kanyakumari tomato
- * predict the same date. `TAMIL_NADU_PLANTING_RULES` already carries
- * source-reviewed `maturityDays` per crop per establishment window; wiring it in
- * is tracked as G5 in docs/IMPLEMENTATION_ROADMAP.md.
+ * When a plant with no harvest task can be harvested is decided in
+ * `harvestWindow.ts`, which both of those surfaces read.
+ *
+ * Regional scope: none of the constants below are zone-aware. `READY_WITHIN_DAYS`
+ * and `HARVEST_HORIZON_DAYS` are fixed values with no agronomic citation, and a
+ * one-season crop's range never sees a district or sowing window — a Nilgiris
+ * and a Kanyakumari tomato predict the same dates. Tracked as G5 in
+ * docs/IMPLEMENTATION_ROADMAP.md.
  */
 import {
   HarvestMode,
@@ -30,6 +31,13 @@ import {
   TaskType,
 } from '@/types/database.types';
 import { calendarDaysBetweenKeys, farmDateKey } from '@/utils/farmDate';
+import { monthOfDateKey } from '@/utils/harvestLabels';
+import {
+  CUT_AND_COME_AGAIN_INTERVAL_DAYS,
+  daysUntilHarvest,
+  getHarvestWindow,
+  latestDateKey,
+} from '@/utils/harvestWindow';
 import { isLivePlant } from '@/utils/plantHelpers';
 
 /**
@@ -46,6 +54,8 @@ export function isHarvestJournalEntry(entry: Pick<JournalEntry, 'entry_type'>): 
   return entry.entry_type === JournalEntryType.Harvest;
 }
 
+export { CUT_AND_COME_AGAIN_INTERVAL_DAYS };
+
 /** Within this many days of a supported date, a crop needs a harvest check. */
 export const READY_WITHIN_DAYS = 7;
 /** How far ahead the Harvest Ready section looks before an entry is just noise. */
@@ -58,23 +68,10 @@ export const HARVEST_TASK_TYPES: ReadonlySet<TaskType> = new Set<TaskType>([
 ]);
 
 /**
- * Days before a cut-and-come-again crop is prompted for its next picking.
- * Mirrors the `harvest_leaves` template cadence in `tasks.ts` (currently 14).
- */
-export const CUT_AND_COME_AGAIN_INTERVAL_DAYS = 14;
-
-/**
- * Whether a recorded harvest has already satisfied a due/expected harvest date.
+ * Whether a recorded harvest has already satisfied a harvest task's due date.
  *
- * The one definition shared by the Care Plan's Harvest Ready section and the
- * Today screen's `harvest_due` alert. Those two used to state the rule
- * separately and read different signals, so logging a harvest cleared one
- * surface while the other kept counting overdue days forever.
- *
- * Expressed in plain day offsets rather than dates so each caller keeps its own
- * day arithmetic: the alerts path measures from device-local midnight, the Care
- * Plan from farm-timezone date keys, and forcing either onto the other's clock
- * would shift results at the day boundary.
+ * A task that was completed has moved on by itself; this is the backstop for one
+ * whose advance is still queued offline.
  *
  * @param harvestMode          The plant's harvest mode; only `cut_and_come_again` re-arms.
  * @param daysFromDueToHarvest Calendar days from the due date to the latest recorded
@@ -103,21 +100,49 @@ export function isHarvestSatisfied(
 export interface HarvestReadyItem {
   plant: Plant;
   nextDate: Date;
+  /** 0 while a harvest window is open; negative only for one that has closed, or a late task. */
   daysUntil: number;
   isReady: boolean;
-  source: 'farmer_date' | 'scheduled_task';
+  /** A harvest task, a crop's own maturity range, or a season that comes every year. */
+  source: 'scheduled_task' | 'estimate' | 'season';
+  /** The month an open season ends in, e.g. "June". */
+  seasonEnds?: string;
   /** The harvest task this check stands for, when it comes from one. */
   taskId?: string;
 }
 
+/** The check for a plant with no harvest task, or null when none is near. */
+function windowItem(
+  plant: Plant,
+  harvestedKey: string | null,
+  now: Date,
+  todayKey: string
+): HarvestReadyItem | null {
+  const window = getHarvestWindow(plant, { harvestedKey, now });
+  if (!window || window.phase === 'done') return null;
+  const daysUntil = daysUntilHarvest(window, todayKey);
+  if (daysUntil === null || daysUntil > HARVEST_HORIZON_DAYS) return null;
+  const isOpenSeason = window.kind === 'season' && window.phase === 'open';
+  // Looking a week early suits a first harvest. A crop picked every five days
+  // would then never leave the list, even on the day it was picked.
+  const readyWithin = window.isRepeatPicking ? 0 : READY_WITHIN_DAYS;
+  return {
+    plant,
+    nextDate: new Date(window.opensOn),
+    daysUntil,
+    isReady: daysUntil <= readyWithin,
+    source: window.kind === 'season' ? 'season' : 'estimate',
+    ...(isOpenSeason ? { seasonEnds: monthOfDateKey(window.closesOn) } : {}),
+  };
+}
+
 /**
  * Crops whose next harvest check is due or nearly due. A supported date must
- * come from the farmer's expected date or an enabled harvest task; journal
- * history alone never invents a generic crop cycle.
+ * come from an enabled harvest task or the plant's own harvest window
+ * (`getHarvestWindow`); journal history alone never invents a crop cycle.
  *
- * `daysUntil` may be negative: a harvest window that opened in the past has not
- * closed, so those count as ready rather than falling through to a "ready in
- * N days" branch that would then render a negative countdown.
+ * `daysUntil` may be negative: a late harvest still counts as ready rather than
+ * falling through to a "ready in N days" branch with a negative countdown.
  *
  * Returned most-urgent-first. Callers are expected to split on `isReady`: only
  * that half is due or overdue and earns a pinned "Harvest Ready" section, while
@@ -179,20 +204,6 @@ export function computeHarvestsReady(
 
   const items: HarvestReadyItem[] = [];
   for (const plant of plants.filter(isLivePlant)) {
-    const scheduled = scheduledByPlant.get(plant.id);
-    // A palm's stored date is its first harvest, years past on an old palm, so
-    // only its task can say a harvest is due.
-    const farmerDate = plant.plant_type === 'coconut_tree' ? null : plant.expected_harvest_date;
-    const rawDate = scheduled?.next_due_at ?? farmerDate;
-    const source = scheduled ? 'scheduled_task' : 'farmer_date';
-    if (!rawDate) continue;
-
-    const nextDate = new Date(rawDate);
-    // Keyed from the raw string, not the Date: farmDateKey only caches string
-    // inputs, and this is the one call in here that runs per plant.
-    const nextKey = farmDateKey(rawDate);
-    if (!nextKey || Number.isNaN(nextDate.getTime())) continue;
-
     // A harvest reaches this from either write path: the journal entry the
     // farmer logs, or `last_harvest_date` stamped when a harvest task is
     // completed. Reading only one of them is what let a completed task and a
@@ -201,18 +212,24 @@ export function computeHarvestsReady(
     // Compare against the newest of them explicitly rather than trusting the
     // caller's sort — an out-of-order list would otherwise silently predict
     // from an old harvest.
-    const journalKey = latestHarvestKeyByPlant.get(plant.id) ?? null;
-    const stampedKey = plant.last_harvest_date ? farmDateKey(plant.last_harvest_date) : null;
-    const latestHarvestKey =
-      journalKey !== null && stampedKey !== null
-        ? journalKey > stampedKey
-          ? journalKey
-          : stampedKey
-        : (journalKey ?? stampedKey);
+    const latestHarvestKey = latestDateKey(
+      latestHarvestKeyByPlant.get(plant.id) ?? null,
+      plant.last_harvest_date ? farmDateKey(plant.last_harvest_date) : null
+    );
 
-    // Applies to a scheduled task too, not just a farmer's date. A task that
-    // did advance has a later `nextKey` and stays visible on its own; this is
-    // the backstop for one whose advance is still queued offline.
+    const scheduled = scheduledByPlant.get(plant.id);
+    if (!scheduled) {
+      const item = windowItem(plant, latestHarvestKey, now, todayKey);
+      if (item) items.push(item);
+      continue;
+    }
+
+    const nextDate = new Date(scheduled.next_due_at);
+    // Keyed from the raw string, not the Date: farmDateKey only caches string
+    // inputs, and this is the one call in here that runs per plant.
+    const nextKey = farmDateKey(scheduled.next_due_at);
+    if (!nextKey || Number.isNaN(nextDate.getTime())) continue;
+
     if (
       latestHarvestKey !== null &&
       isHarvestSatisfied(
@@ -235,8 +252,8 @@ export function computeHarvestsReady(
       nextDate,
       daysUntil,
       isReady: daysUntil <= READY_WITHIN_DAYS,
-      source,
-      ...(scheduled ? { taskId: scheduled.id } : {}),
+      source: 'scheduled_task',
+      taskId: scheduled.id,
     });
   }
   // Ordered here rather than at each call site: the list came back in `plants`

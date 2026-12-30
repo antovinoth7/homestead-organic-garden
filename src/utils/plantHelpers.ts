@@ -30,6 +30,8 @@ import {
   getCoconutAgeInfo,
   getCoconutStageDurations,
 } from './coconutCare';
+import { getLongCropRule } from '@/config/longCropCalendar';
+import { addMonthsToDateKey } from './farmDate';
 import { logger } from './logger';
 
 // Companion planting data
@@ -208,6 +210,14 @@ export function calculateExpectedHarvestDate(
   if (Number.isNaN(plantDate.getTime())) return null;
 
   let daysToAdd = 0;
+
+  // A long crop's sourced figure comes before the catalog's: the middle of the
+  // range for one harvested once, the early end for one that then bears yearly.
+  const longCrop = getLongCropRule({ plant_type: plantType, plant_variety: plantVariety });
+  const sourcedMonths = longCrop?.cropMonths
+    ? Math.round((longCrop.cropMonths.min + longCrop.cropMonths.max) / 2)
+    : longCrop?.firstHarvestMonths?.min;
+  if (sourcedMonths) return addMonthsToDateKey(plantingDate, sourcedMonths);
 
   const profile = getPlantCareProfile(plantVariety, plantType);
 
@@ -1046,8 +1056,8 @@ export function getValidStagesForPlant(
  * `permanent` before the catalog was consulted, which threw away a correct
  * value for 36 plants and made a banana stand or a pineapple crop
  * indistinguishable from a mango tree. They are not: a banana is ratooned and a
- * pineapple replanted, so they are `perennial` and earn the recurring
- * harvest-leaves task that `permanent` plants are excluded from.
+ * pineapple replanted, so they are `perennial`. (Being perennial no longer earns
+ * a harvest-leaves task by itself: see `leafHarvest.ts`.)
  *
  * The type is now only a fallback, for a plant the user added that has no care
  * profile. A tree type still defaults to `permanent` there, since an unknown

@@ -106,6 +106,8 @@ interface Props {
   /** The month those windows open in, e.g. "September". */
   openingNextLabel: string;
   perennialCare: PerennialCareBrief | null;
+  /** The grower's own crops whose yearly harvest season is on. */
+  inHarvestSeason: string[];
   onPressCrop: (plantName: string, plantType: PlantType) => void;
   onPressDistrict: () => void;
 }
@@ -253,6 +255,7 @@ export const SeasonBlock = React.memo(function SeasonBlock({
   openingNext,
   openingNextLabel,
   perennialCare,
+  inHarvestSeason,
   onPressCrop,
   onPressDistrict,
 }: Props): React.JSX.Element {
@@ -426,6 +429,13 @@ export const SeasonBlock = React.memo(function SeasonBlock({
             {tipTitle.length > 0 && <Text style={styles.riskTitle}>{tipTitle}</Text>}
             <Text style={styles.riskText}>{tip}</Text>
           </View>
+        </View>
+      )}
+
+      {inHarvestSeason.length > 0 && (
+        <View style={styles.perennialCare}>
+          <Text style={styles.perennialTitle}>In harvest season</Text>
+          <Text style={styles.perennialText}>{inHarvestSeason.join(', ')}</Text>
         </View>
       )}
 

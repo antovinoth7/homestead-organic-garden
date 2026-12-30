@@ -22,7 +22,6 @@ interface Props {
   isPinned: boolean;
   /** A finish or "still growing" is being saved. */
   isFinishBusy: boolean;
-  computedHarvestDate: string | null;
   onPin: () => void;
   onUnpin: () => void;
   onFinish: () => void;
@@ -44,7 +43,6 @@ export function PlantDetailCareSection({
   careProfile,
   isPinned,
   isFinishBusy,
-  computedHarvestDate,
   onPin,
   onUnpin,
   onFinish,
@@ -104,12 +102,7 @@ export function PlantDetailCareSection({
 
       <BedContextSection plant={plant} />
 
-      <HarvestInfoSection
-        styles={styles}
-        theme={theme}
-        plant={plant}
-        computedHarvestDate={computedHarvestDate}
-      />
+      <HarvestInfoSection styles={styles} theme={theme} plant={plant} />
 
       <PlantNotesSection styles={styles} plant={plant} />
 

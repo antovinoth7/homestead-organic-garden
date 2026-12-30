@@ -695,7 +695,7 @@ citations — they are recorded here and shown in the app on the catalog plant d
 every Today crop tile opens. `src/__tests__/policy/agronomyEvidenceDocs.test.ts` fails if the two
 drift apart.
 
-All four are published by Tamil Nadu Agricultural University, accessed and reviewed on
+These four are published by Tamil Nadu Agricultural University, accessed and reviewed on
 2026-08-16, and valid until 2027-08-16.
 
 | `id` | Title | URL | Published | Scope |
@@ -704,6 +704,17 @@ All four are published by Tamil Nadu Agricultural University, accessed and revie
 | `tnau_home_garden` | Home and roof garden crop selection and raising | <https://agritech.tnau.ac.in/horticulture/horti_Landscaping_types%20of%20garden.html> | undated | Tamil Nadu home and roof gardens |
 | `tnau_kitchen_garden` | Kitchen gardening | <https://agritech.tnau.ac.in/horticulture/horti_Landscaping_kitchengarden.html> | undated | Tamil Nadu kitchen gardens |
 | `tnau_horticulture_guide` | Crop Production Guide — Horticulture | <https://www.agritech.tnau.ac.in/pdf/HORTICULTURE.pdf> | undated | Tamil Nadu horticultural crops |
+
+These four are also published by Tamil Nadu Agricultural University, accessed and reviewed on
+2026-12-30, and valid until 2027-12-30. They support the long-crop rules described at the end of
+this document.
+
+| `id` | Title | URL | Published | Scope |
+| --- | --- | --- | --- | --- |
+| `tnau_banana_organic` | Organic banana cultivation project report | <https://agritech.tnau.ac.in/banking/pdf/Banana.pdf> | undated | Organic banana farms in Maharashtra |
+| `tnau_brinjal` | Brinjal: harvest and yield | <https://agritech.tnau.ac.in/horticulture/horti_vegetables_brinjal_yield.html> | undated | Tamil Nadu brinjal crops |
+| `tnau_cocoa` | Plantation crops: cocoa | <https://agritech.tnau.ac.in/horticulture/horti_plantation%20crops_cocoa.html> | undated | Tamil Nadu cocoa crops |
+| `tnau_turmeric` | Spice crops: turmeric | <https://agritech.tnau.ac.in/horticulture/horti_spice%20crops_turmeric.html> | undated | Tamil Nadu turmeric crops |
 
 The code records this as `source_reviewed`, not as an agronomist's approval. A Tamil Nadu
 agronomist or TNAU/KVK-equivalent reviewer must still sign off before the content is represented
@@ -1161,3 +1172,95 @@ mealybug, neem cake and *Beauveria* for termites, and germination in 90–150 da
 - **Bearing age by care.** The flowering ages are the early end of published ranges for well-kept
   palms. A neglected or rainfed palm will be later; the grower can postpone the first check.
 - **Regional yield.** Published averages come from research stations, not Kanyakumari homesteads.
+
+## Long crops: planting, harvest season, ratoon and replacement, 30 December 2026
+
+The planting calendar covered one-season crops only, and a long crop's harvest was one date worked
+out from its planting. `src/config/longCropCalendar.ts` now holds what the sources say about crops
+that stay for years, or for most of one.
+
+### Source and rule
+
+- **Source.** The Crop Production Guide, Horticulture (`tnau_horticulture_guide`), unless another id
+  is named. "Page" below is the page of its PDF.
+- **Chapter before table.** The guide also has a table of fruiting seasons (PDF pages 357–358). Where
+  a crop's chapter and the table disagree, the chapter is used.
+- **No figure, no prompt.** A dash means no source was found and the app says nothing.
+- **Expiry.** An expired review hides planting advice. It does not stop harvest prompts on trees the
+  grower already has.
+
+### Figures
+
+| Crop | Page | Plant in | Harvest months | First harvest | After that |
+| --- | --- | --- | --- | --- | --- |
+| Mango | 19 | Jul–Dec | Mar–Jun | – | – |
+| Banana | 21 | Nov–May, by land and variety | – | 12–15 months | up to 2 ratoons: Poovan, Monthan, Rasthali |
+| Guava | 43 | Jun–Dec | Feb–Jul, Sep–Jan | 2–3 years | – |
+| Pineapple | 45 | Jul–Sep | Mar–Jun, for a ratoon | 18–24 months | 2 ratoons, Mauritius 4 |
+| Chikoo (sapota) | 45 | Jun–Dec | Feb–Jun, Sep–Oct | – | – |
+| Papaya | 48 | Jun–Sep | – | – | replace after 24–30 months |
+| Pomegranate | 50 | Jun–Dec | Oct–Jan | – | – |
+| Jackfruit | 53 | Jun–Dec | Mar–Jul | 5 years graft, 8 seedling | – |
+| Indian Jujube | 53 | Jul–Aug | Oct–Nov | – | – |
+| Amla | 55 | Jul–Aug | Jan–Feb, Aug–Sep | – | – |
+| Orange, Sweet Lime | 31 | Jul–Sep | – | 5 years | – |
+| Custard Apple | 357 | – | Sep–Nov | – | – |
+| Jamun | 358 | – | Aug–Sep | – | – |
+| Wood Apple | 358 | – | Jan–Mar | – | – |
+| Passion Fruit | 358 | – | Jun–Jul, Sep–Oct | – | – |
+| Star Fruit | 358 | – | Jul–Sep, Nov–Feb | – | – |
+| Fig | 358 | – | Feb–Sep | – | – |
+| Avocado | 68 | – | Aug–Sep | – | – |
+| Mangosteen | 62 | Jun–Jul | Apr–Jun, Aug–Oct | – | – |
+| Breadfruit | 175 | – | Feb–Mar, Jun–Aug | 5–6 years | – |
+| Tamarind | 197 | Jun–Nov | Mar–Apr | 4–6 years | – |
+| Cashew | 217 | Jun–Dec | Mar–May | 3 years | – |
+| Cocoa | 221 | Jun–Jul, Sep–Oct | Apr–May, Nov–Dec, every 10–15 days | 3 years | – |
+| Arecanut | 238 | Jun–Dec | – | 5 years | – |
+| Betel Leaf | 244 | Nov–Feb | – | – | – |
+| Black Pepper | 181 | Jun–Dec | Nov–Mar | 3 years | – |
+| Cardamom | 184 | Jun–Dec | – | 3 years | – |
+| Clove | 191 | Jun–Dec | – | 6 years | – |
+| Nutmeg | 193 | Jun–Dec | – | 4–5 years graft, 7–8 seedling | – |
+| Cinnamon | 195 | Jun–Dec | May, November | 4–5 years | – |
+| Ginger | 189 | May–Jun | – | 8–9 months | – |
+| Turmeric | 185 | May–Jun | – | 9 months | – |
+| Tapioca | 156 | Apr rain-fed, any month irrigated | – | 9–11 months | – |
+| Elephant Yam | 157 | Apr–May | – | 8–9 months | – |
+| Taro | 160 | Apr–Jun rain-fed, any month irrigated | – | 6–8 months | – |
+| Drumstick PKM 1, PKM 2 | 130 | Jul–Oct | – | – | cut back to 90 cm, harvest again in 4–5 months, 2 ratoons |
+| Ivy Gourd | 174 | – | – | – | replace after 3 years |
+| Jasmine | 265 | Jun–Nov | Malli Mar–Oct, Mullai Apr–Nov, Jathi Malli May–Oct | – | – |
+| Crossandra | 269 | – | – | – | replace after 3 years |
+| Arali | 275 | Jun–Jul | – | – | – |
+
+Leaf crops: curry leaf is first cut at 10–12 months, then every 4 months, and every 3 months from the
+fourth year; mint after a month; basella (Pasalai Keerai) after two. Brinjal is picked every 4–5 days
+(`tnau_brinjal`).
+
+### Where sources disagree
+
+- **Cocoa.** TNAU's web page gives September–January and June–August, the guide April–May and
+  November–December. The guide's months are used, with the web page's picking interval.
+- **Rambutan.** The guide gives June–August in one place and September and December in another. No
+  season is used.
+
+### Figures from outside Tamil Nadu
+
+**Banana ratoon timing** (8–10 months to the next bunch) is from a report on TNAU's site that
+describes organic farms in Maharashtra. The guide says which varieties are ratooned but not when the
+next bunch is ready. The app names the region in the advice it shows.
+
+### Gaps (left out, no source found)
+
+- **Harvest months:** Arecanut, Cardamom, Clove, Nutmeg, Orange, Sweet Lime, Rambutan, Lemon.
+- **Nothing at all:** Water Apple, Soursop, Batoko Plum, Lychee, Citron, Palm Tree (palmyra),
+  Hibiscus, Rose, Ixora and the timber trees.
+- **Lemon.** The guide's chapter is for acid lime (*Citrus aurantiifolia*), a different species from
+  the app's Lemon, so none of it is used.
+- **Lemongrass and mint oil.** The guide's lemongrass is the oil crop, a different species from the
+  kitchen one, and so is its oil mint. Lemongrass keeps the app's own 14 days; mint uses the guide's
+  figure for the kitchen species.
+- **First harvest of mango, chikoo, pomegranate, amla and jujube** is not stated, so the catalog's
+  own `yearsToFirstHarvest` decides when a young tree is first asked about.
+- **Zones.** The guide gives one statewide season for each crop. Kanyakumari may run earlier or later.

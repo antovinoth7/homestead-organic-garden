@@ -19,7 +19,20 @@ interface Props {
   onLogHarvest: (item: HarvestReadyItem) => void;
 }
 
+/** Where a check's date comes from. An open season needs none: its status says it. */
+const SOURCE_LABEL: Record<HarvestReadyItem['source'], string> = {
+  scheduled_task: ' · Scheduled',
+  estimate: ' · Estimate',
+  season: ' · Yearly season',
+};
+
 const plural = (n: number, word: string): string => `${n} ${word}${n === 1 ? '' : 's'}`;
+
+function checkStatus({ isReady, daysUntil, seasonEnds }: HarvestReadyItem): string {
+  if (seasonEnds) return `In season until ${seasonEnds}`;
+  if (!isReady) return `Check in ${plural(daysUntil, 'day')}`;
+  return daysUntil < 0 ? `Overdue by ${plural(-daysUntil, 'day')}` : 'Ready to check';
+}
 
 /** "Pick before 9 AM" — the harvest window, from the same table the cards use. */
 const PICK_BEFORE = `Pick ${(TASK_BEST_TIME.harvest?.label ?? 'Before 9 AM').replace(/^Before/, 'before')}`;
@@ -99,11 +112,7 @@ export function HarvestRoundRow({
 
   const harvest = row.item;
   const isLate = harvest.isReady && harvest.daysUntil < 0;
-  const status = harvest.isReady
-    ? isLate
-      ? `Overdue by ${plural(-harvest.daysUntil, 'day')}`
-      : 'Ready to check'
-    : `Check in ${plural(harvest.daysUntil, 'day')}`;
+  const status = checkStatus(harvest);
   return (
     <View style={[...frame, styles.roundItem]}>
       <ReferenceThumb
@@ -125,9 +134,9 @@ export function HarvestRoundRow({
           numberOfLines={1}
         >
           {status}
-          <Text style={styles.roundItemSource}>
-            {harvest.source === 'farmer_date' ? ' · Your date' : ' · Scheduled'}
-          </Text>
+          {!harvest.seasonEnds && (
+            <Text style={styles.roundItemSource}>{SOURCE_LABEL[harvest.source]}</Text>
+          )}
         </Text>
       </View>
       <TouchableOpacity

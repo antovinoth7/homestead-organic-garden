@@ -110,10 +110,32 @@ describe('desiredCareTasks', () => {
     expect(tasks.map((t) => t.taskType)).not.toContain('harvest');
   });
 
-  it('adds a 14-day leaf-harvest task for a perennial, after the care types', () => {
-    const tasks = desiredCareTasks(makePlant({ lifecycle_type: 'perennial' }));
+  const perennial = (type: PlantType, variety: string): Plant =>
+    makePlant({
+      name: variety,
+      plant_variety: variety,
+      plant_type: type,
+      lifecycle_type: 'perennial',
+    });
+
+  it('adds a 14-day leaf-harvest task for a leaf crop, after the care types', () => {
+    const tasks = desiredCareTasks(perennial('herb', 'Mint'));
     expect(tasks.map((t) => t.taskType)).toEqual(['water', 'fertilise', 'prune', 'harvest_leaves']);
     expect(tasks[3]).toEqual({ taskType: 'harvest_leaves', frequency: 14, enabled: true });
+  });
+
+  it.each([
+    ['fruit_tree', 'Banana'],
+    ['fruit_tree', 'Cashew'],
+    ['fruit_tree', 'Tamarind'],
+    ['herb', 'Black Pepper'],
+    ['flower', 'Jasmine'],
+  ] as const)('lists the leaf-harvest task of a %s (%s) switched off', (type, variety) => {
+    // Left out instead, the one an older build made would never be turned off.
+    const task = desiredCareTasks(perennial(type, variety)).find(
+      (item) => item.taskType === 'harvest_leaves'
+    );
+    expect(task?.enabled).toBe(false);
   });
 });
 
@@ -295,6 +317,14 @@ describe('careTemplateUpdates', () => {
     it('is left alone for a type the plant doc cannot record (leaf harvest)', () => {
       const leaves = makeTaskTemplate({ ...late, task_type: 'harvest_leaves', frequency_days: 14 });
       expect(careTemplateUpdates(leaves, neverCared, 'harvest_leaves', 14, NEXT_DUE)).toEqual({});
+    });
+
+    it('keeps a leaf cut made just now when only the interval changes', () => {
+      // The completion moved the task on but left no date on the plant.
+      const leaves = makeTaskTemplate({ ...late, task_type: 'harvest_leaves', frequency_days: 14 });
+      expect(careTemplateUpdates(leaves, neverCared, 'harvest_leaves', 120, NEXT_DUE)).toEqual({
+        frequency_days: 120,
+      });
     });
 
     it('is left alone once the plant has a last-care date', () => {

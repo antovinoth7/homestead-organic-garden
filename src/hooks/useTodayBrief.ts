@@ -47,6 +47,7 @@ import { buildNeedsActionItems } from '@/utils/needsActionItems';
 import { filterPotAndGround, getPlantHealthSummary } from '@/utils/plantHealth';
 import { getPlantCareProfile } from '@/utils/plantCareDefaults';
 import { isPlantArchived } from '@/utils/plantHelpers';
+import { cropsInSeason } from '@/utils/harvestWindow';
 import { getPerennialCareBrief } from '@/utils/perennialCare';
 import { countBedLifecycles } from '@/utils/plotBedCounts';
 import { buildPlotBriefLine } from '@/utils/plotBriefLine';
@@ -513,6 +514,8 @@ export function useTodayBrief(): UseTodayBriefResult {
     [plants, season.seasonId, activeZone]
   );
 
+  const inHarvestSeason = useMemo(() => cropsInSeason(plants, today), [plants, today]);
+
   // Seasonal possibilities are a separate, non-diagnostic stream. They only
   // render after zone, season, and an active host crop all match a reviewed rule.
   const seasonTip = useMemo<{ title: string; message: string }>(() => {
@@ -557,6 +560,7 @@ export function useTodayBrief(): UseTodayBriefResult {
       openingNext,
       openingNextLabel,
       perennialCare,
+      inHarvestSeason,
     }),
     [
       today,
@@ -574,6 +578,7 @@ export function useTodayBrief(): UseTodayBriefResult {
       openingNext,
       openingNextLabel,
       perennialCare,
+      inHarvestSeason,
     ]
   );
 

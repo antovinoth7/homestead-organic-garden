@@ -30,11 +30,12 @@ import type { VisualIconKey } from '@/types/visual.types';
 // module in that neighbourhood (`journalEntryOptions.ts`) is never on this path.
 import { isLivePlant } from '@/utils/plantHelpers';
 import { cropsAwaitingFinish, getCropFinishDue } from '@/utils/cropFinish';
-import { HARVEST_TASK_TYPES, isHarvestSatisfied } from '@/utils/harvestStats';
+import { farmDateKey } from '@/utils/farmDate';
+import { HARVEST_TASK_TYPES } from '@/utils/harvestStats';
+import { daysUntilHarvest, getHarvestWindow } from '@/utils/harvestWindow';
 import { calendarDaysOverdue } from '@/services/taskSchedulingLogic';
 import { getGreenManureForMonth } from '@/config/beds';
 
-const MS_PER_DAY = 1000 * 60 * 60 * 24;
 
 /**
  * How far a task must have slipped before it earns a care alert. Work due
@@ -140,22 +141,6 @@ export interface FarmAlertInputs {
   now?: number;
 }
 
-/**
- * Whole days from a plant's date field to today, both floored to device-local
- * midnight. For plant fields only (see `isHarvestSatisfied` on why that clock
- * is kept) — task due dates go through `calendarDaysOverdue`.
- */
-function daysSince(dateValue: string | null | undefined, now: number): number | null {
-  if (!dateValue) return null;
-  const date = new Date(dateValue);
-  if (Number.isNaN(date.getTime())) return null;
-  const start = new Date(date);
-  start.setHours(0, 0, 0, 0);
-  const today = new Date(now);
-  today.setHours(0, 0, 0, 0);
-  return Math.floor((today.getTime() - start.getTime()) / MS_PER_DAY);
-}
-
 function plural(n: number): string {
   return n === 1 ? '' : 's';
 }
@@ -253,9 +238,9 @@ function taskAlert(
   const shape = TASK_ALERT_SHAPE[template.task_type];
   if (!shape) return null;
 
-  // Counted in farm calendar days by the Care Plan's own function, not
-  // `daysSince`: due dates are stamped in farm wall-clock time, so device-local
-  // midnight puts them on the wrong day on a phone set to another timezone.
+  // Counted in farm calendar days by the Care Plan's own function: due dates
+  // are stamped in farm wall-clock time, so device-local midnight puts them on
+  // the wrong day on a phone set to another timezone.
   const daysOverdue = calendarDaysOverdue(template, new Date(now));
   if (daysOverdue === null || daysOverdue < ATTENTION_MIN_DAYS_OVERDUE) return null;
 
@@ -315,12 +300,9 @@ function plantAlerts(
     // their task templates, so a care type switched off (which disables its
     // template) can no longer keep firing a card the Care Plan has dropped.
 
-    // Harvest-ready. One-shot readiness nudge: once the plant has actually been
-    // harvested on or after its expected date the prompt is done, otherwise the
-    // card would sit here forever with an ever-growing overdue count. Recurring
-    // harvests (perennials, coconut) are driven by their harvest task instead,
-    // and a crop past its season is asked about — the guard below is what keeps
-    // those from being reported twice.
+    // Harvest-ready, for a crop with no harvest task. Leaf crops and coconut
+    // trees have one, and a crop past its season is asked about — the guard
+    // below is what keeps those from being reported twice.
     if (noHarvestNudge.has(plant.id)) continue;
 
     const harvest = harvestReadyAlert(plant, now, nowIso);
@@ -329,38 +311,30 @@ function plantAlerts(
   return alerts;
 }
 
-/** The harvest-readiness nudge for a plant with no harvest task, or null. */
+/**
+ * The harvest-readiness nudge for a plant with no harvest task, or null.
+ *
+ * Only a crop harvested once from its planting is late or waiting. A tree in
+ * its yearly season is neither: it is listed in the season card and the Care
+ * Plan's harvest round, as is a crop ready for another picking.
+ */
 function harvestReadyAlert(plant: Plant, now: number, nowIso: string): FarmAlert | null {
-  // A palm's harvests run on its task. Its stored date is the first harvest,
-  // which on an old palm is years past.
-  if (plant.plant_type === 'coconut_tree') return null;
+  const window = getHarvestWindow(plant, { now });
+  const todayKey = farmDateKey(now);
+  if (!window || !todayKey || window.kind === 'season' || window.isRepeatPicking) return null;
+  if (window.phase !== 'open' && window.phase !== 'late') return null;
 
-  const toHarvest = daysSince(plant.expected_harvest_date, now);
-  // `daysSince` counts back from today, so a *later* date yields a *smaller*
-  // number: the gap between the two is how far the harvest fell after the
-  // expected date, which is what `isHarvestSatisfied` reads. That rule is
-  // shared with the Care Plan's Harvest Ready section — cut-and-come-again
-  // crops get no care task of their own, so it is the only thing re-arming
-  // their prompt one picking cycle on.
-  const sinceHarvest = daysSince(plant.last_harvest_date, now);
-  const alreadyHarvested = isHarvestSatisfied(
-    plant.harvest_mode,
-    sinceHarvest !== null && toHarvest !== null ? toHarvest - sinceHarvest : null,
-    sinceHarvest
-  );
-  if (toHarvest === null || toHarvest < 0 || alreadyHarvested) return null;
+  const isLate = window.phase === 'late';
+  const daysLate = isLate ? -(daysUntilHarvest(window, todayKey) ?? 0) : 0;
   return {
     id: `harvest_${plant.id}`,
     type: 'harvest_due',
     plantId: plant.id,
     title: plant.name,
-    message:
-      toHarvest === 0
-        ? 'Ready to harvest today'
-        : `Harvest overdue by ${toHarvest} day${plural(toHarvest)}`,
-    severity: 'warning',
+    message: isLate ? `Harvest overdue by ${daysLate} day${plural(daysLate)}` : 'Ready to harvest',
+    severity: isLate ? 'warning' : 'info',
     iconKey: 'alert.harvest_due',
-    daysOverdue: toHarvest,
+    daysOverdue: daysLate,
     created_at: nowIso,
   };
 }

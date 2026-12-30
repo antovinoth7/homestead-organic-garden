@@ -380,6 +380,7 @@ export default function TodayScreen(): React.JSX.Element {
         openingNext={brief.openingNext}
         openingNextLabel={brief.openingNextLabel}
         perennialCare={brief.perennialCare}
+        inHarvestSeason={brief.inHarvestSeason}
         onPressCrop={goToCatalogEntry}
         onPressDistrict={goToMyFarm}
       />

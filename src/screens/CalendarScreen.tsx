@@ -44,9 +44,7 @@ import { useWeatherLocations } from '@/hooks/useWeatherLocations';
 import { useWeatherByPlot } from '@/hooks/useWeatherByPlot';
 import { useFarmDay } from '@/hooks/useFarmDay';
 import { useOnReturn } from '@/hooks/useOnReturn';
-import { calculateExpectedHarvestDate } from '../utils/plantHelpers';
-import { getDaysToHarvestRange, isTreeLikePlant } from '@/utils/timelineHarvest';
-import { hasVarietyCareProfile } from '@/utils/plantCareDefaults';
+import { harvestLines } from '@/utils/harvestLabels';
 import { describeWateringCycle } from '../utils/plantWatering';
 import CreateTaskModal from '../components/modals/CreateTaskModal';
 import TaskCompletionModal from '../components/modals/TaskCompletionModal';
@@ -1198,68 +1196,14 @@ export default function CalendarScreen(): React.JSX.Element {
     [detailTask, loadData]
   );
 
-  // Estimated harvest date for harvest tasks, from enriched (A2) care data.
-  //
-  // Only ever states a date it can support. The farmer's own expected date wins;
-  // failing that an estimate is shown solely where the crop's own maturity data
-  // exists. It used to fall through to `calculateExpectedHarvestDate` for
-  // everything, which resolves care profiles with a type-level fallback — so an
-  // unrecognised fruit tree was given a confident "Estimated" date derived from
-  // the whole category's `yearsToFirstHarvest: 4`.
-  //
-  // Note the estimate is a plain day count from planting: it never consults the
-  // farm's district, zone or sowing window, so the same crop predicts the same
-  // date across Tamil Nadu. See the note in `harvestStats.ts`.
+  // What the plant page says about its harvest, under a harvest task. A palm's
+  // task is already dated to its first ripe nuts, then its cycle.
   const computeHarvestHint = useCallback(
     (task: TaskTemplate): string | null => {
       if (task.task_type !== 'harvest' && task.task_type !== 'harvest_leaves') return null;
-      if (!task.plant_id) return null;
-      const plant = plantMap.get(task.plant_id);
-      if (!plant) return null;
-      // A palm's task is already dated to its first ripe nuts, then its cycle.
-      if (plant.plant_type === 'coconut_tree') return null;
-      if (plant.expected_harvest_date) {
-        const farmerDate = new Date(plant.expected_harvest_date);
-        if (!Number.isNaN(farmerDate.getTime())) {
-          return `Expected: ${formatFarmDueDate(farmerDate, {
-            month: 'short',
-            day: 'numeric',
-          })}`;
-        }
-      }
-      if (!plant.planting_date) return null;
-      const day = (date: Date): string =>
-        formatFarmDueDate(date, { month: 'short', day: 'numeric' });
-
-      // Trees measure years to *first* harvest, and their catalog `daysToHarvest`
-      // is a recurring picking interval rather than a sow-to-harvest duration
-      // (see `isTreeLikePlant`), so the range below would be meaningless for them.
-      if (isTreeLikePlant(plant)) {
-        if (!hasVarietyCareProfile(plant.plant_variety, plant.plant_type)) return null;
-        const iso = calculateExpectedHarvestDate(
-          plant.plant_variety,
-          plant.planting_date,
-          plant.plant_type
-        );
-        if (!iso) return null;
-        const treeDate = new Date(iso);
-        return Number.isNaN(treeDate.getTime()) ? null : `Estimated: ${day(treeDate)}`;
-      }
-
-      // `known: false` is the generic 55–75 day band standing in for a crop we
-      // have no maturity data on — a window, not a fact, so it stays unsaid.
-      const range = getDaysToHarvestRange(plant);
-      if (!range.known) return null;
-      const plantedKey = farmDateKey(plant.planting_date);
-      if (!plantedKey) return null;
-      const fromKey = addDaysToDateKey(plantedKey, range.min);
-      const toKey = addDaysToDateKey(plantedKey, range.max);
-      const from = fromKey ? calendarDateFromKey(fromKey) : null;
-      const to = toKey ? calendarDateFromKey(toKey) : null;
-      if (!from || !to) return null;
-      return range.min === range.max
-        ? `Estimated: ${day(from)}`
-        : `Estimated: ${day(from)} – ${day(to)}`;
+      const plant = task.plant_id ? plantMap.get(task.plant_id) : undefined;
+      if (!plant || plant.plant_type === 'coconut_tree') return null;
+      return harvestLines(plant)[0] ?? null;
     },
     [plantMap]
   );

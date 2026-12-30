@@ -6,6 +6,7 @@ import {
 } from '@/services/alertsLogic';
 import type { FarmAlert, Plant } from '@/types/database.types';
 import { addDaysToDateKey, farmDateKey, farmDateTimeFromKey } from '@/utils/farmDate';
+import { getPlantCareProfile } from '@/utils/plantCareDefaults';
 import { summarizeTodayTasks } from '@/utils/taskSummary';
 import { makePlant } from '../fixtures/plant.fixtures';
 import { makeTaskTemplate } from '../fixtures/task.fixtures';
@@ -349,8 +350,46 @@ describe('getFarmAlerts', () => {
       expect(alerts.some((a) => a.type === 'harvest_due' && a.plantId === 'p3')).toBe(true);
     });
 
+    const harvestAlert = (plant: Plant): FarmAlert | undefined =>
+      getFarmAlerts({ plants: [plant], now: NOW }).find((a) => a.type === 'harvest_due');
+
+    it('is calm while the harvest is open, and late only after its last day', () => {
+      const range = getPlantCareProfile('Onion', 'vegetable')!.daysToHarvest!;
+      const plantedDaysAgo = (days: number): Plant =>
+        makePlant({
+          id: 'onion',
+          name: 'Onion',
+          plant_variety: 'Onion',
+          lifecycle_type: 'annual',
+          planting_date: addDaysToDateKey(farmDateKey(NOW)!, -days),
+        });
+      expect(harvestAlert(plantedDaysAgo(range.min - 1))).toBeUndefined();
+      expect(harvestAlert(plantedDaysAgo(range.max))).toMatchObject({
+        severity: 'info',
+        message: 'Ready to harvest',
+      });
+      expect(harvestAlert(plantedDaysAgo(range.max + 3))).toMatchObject({
+        severity: 'warning',
+        message: 'Harvest overdue by 3 days',
+      });
+    });
+
+    it('never calls a tree late', () => {
+      // Planted years ago and in its season: this once read "overdue by 5692 days".
+      const mango = makePlant({
+        id: 'mango',
+        name: 'Mango',
+        plant_variety: 'Mango',
+        plant_type: 'fruit_tree',
+        lifecycle_type: 'permanent',
+        planting_date: '2010-07-01',
+        expected_harvest_date: '2014-06-30',
+      });
+      expect(harvestAlert(mango)).toBeUndefined();
+    });
+
     it('defers to the harvest task when the plant has one', () => {
-      // Coconuts and perennials get a real harvest template; without this guard
+      // Coconut trees and leaf crops get a real harvest template; without this guard
       // they would be reported twice, once by each path.
       const plant = makePlant({
         id: 'p3e',
@@ -441,55 +480,24 @@ describe('getFarmAlerts', () => {
     });
   });
 
-  // Cut-and-come-again crops get no harvest care task of their own, so the
-  // alert is the only thing that re-prompts the next picking.
-  describe('cut-and-come-again re-arming', () => {
+  // A crop ready for another picking is listed in the Care Plan's harvest round.
+  // It is not late work, so it stays out of the alerts.
+  describe('after the first harvest', () => {
     const expected = '2026-01-10T00:00:00.000Z';
 
-    it('re-alerts once a full picking cycle has passed since the last harvest', () => {
-      const plant = makePlant({
-        id: 'cc1',
-        harvest_mode: 'cut_and_come_again',
-        expected_harvest_date: expected,
-        last_harvest_date: '2026-02-23T09:00:00.000Z', // 20 days before NOW
-      });
-      const alerts = getFarmAlerts({ plants: [plant], now: NOW });
-      expect(alerts.some((a) => a.type === 'harvest_due' && a.plantId === 'cc1')).toBe(true);
-    });
-
-    it('re-alerts on the boundary day (interval is inclusive)', () => {
-      const plant = makePlant({
-        id: 'cc2',
-        harvest_mode: 'cut_and_come_again',
-        expected_harvest_date: expected,
-        last_harvest_date: '2026-03-01T09:00:00.000Z', // exactly 14 days before NOW
-      });
-      const alerts = getFarmAlerts({ plants: [plant], now: NOW });
-      expect(alerts.some((a) => a.type === 'harvest_due' && a.plantId === 'cc2')).toBe(true);
-    });
-
-    it('stays silent inside the picking cycle', () => {
-      const plant = makePlant({
-        id: 'cc3',
-        harvest_mode: 'cut_and_come_again',
-        expected_harvest_date: expected,
-        last_harvest_date: '2026-03-12T09:00:00.000Z', // 3 days before NOW
-      });
-      const alerts = getFarmAlerts({ plants: [plant], now: NOW });
-      expect(alerts.some((a) => a.type === 'harvest_due')).toBe(false);
-    });
-
-    it('measures daysOverdue from the expected date, not the last harvest', () => {
-      const plant = makePlant({
-        id: 'cc4',
-        harvest_mode: 'cut_and_come_again',
-        expected_harvest_date: expected, // 64 days before NOW
-        last_harvest_date: '2026-02-23T09:00:00.000Z', // 20 days before NOW
-      });
-      const alerts = getFarmAlerts({ plants: [plant], now: NOW });
-      const harvest = alerts.find((a) => a.type === 'harvest_due');
-      expect(harvest?.daysOverdue).toBe(64);
-    });
+    it.each(['2026-02-23T09:00:00.000Z', '2026-03-01T09:00:00.000Z', '2026-03-12T09:00:00.000Z'])(
+      'raises no alert for the next picking of a crop picked on %s',
+      (last_harvest_date) => {
+        const plant = makePlant({
+          id: 'cc1',
+          harvest_mode: 'cut_and_come_again',
+          expected_harvest_date: expected,
+          last_harvest_date,
+        });
+        const alerts = getFarmAlerts({ plants: [plant], now: NOW });
+        expect(alerts.some((a) => a.type === 'harvest_due')).toBe(false);
+      }
+    );
 
     it.each([
       ['one_shot' as const, 'os1'],

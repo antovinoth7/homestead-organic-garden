@@ -274,6 +274,25 @@ describe('HarvestRoundRow', () => {
     );
   });
 
+  it.each([
+    [{ daysUntil: 0, isReady: true, seasonEnds: 'June' }, 'In season until June'],
+    [{ daysUntil: 12, isReady: false }, 'Check in 12 days · Yearly season'],
+  ])('states a yearly season as months, never as a countdown of lateness', (fields, status) => {
+    const row: CarePlanRow = {
+      key: 'harvest-p1',
+      kind: 'harvest',
+      item: {
+        plant: makePlant({ id: 'p1', name: 'Mango' }),
+        nextDate: new Date('2026-03-01T00:00:00.000Z'),
+        source: 'season',
+        ...fields,
+      },
+      first: false,
+      last: false,
+    };
+    expect(text(render(<HarvestRoundRow {...rowProps} row={row} />))).toBe(`Mango${status}+ Log`);
+  });
+
   it('spans the look-ahead harvests in days', () => {
     const row: CarePlanRow = {
       key: 'harvest-soon-toggle',

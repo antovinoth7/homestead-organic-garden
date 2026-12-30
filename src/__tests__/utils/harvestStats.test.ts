@@ -6,6 +6,7 @@ import {
   isHarvestSatisfied,
   getHarvestBasis,
   CUT_AND_COME_AGAIN_INTERVAL_DAYS,
+  type HarvestReadyItem,
 } from '@/utils/harvestStats';
 import type { JournalEntry } from '@/types/database.types';
 import { JournalEntryType } from '@/types/database.types';
@@ -169,7 +170,7 @@ describe('computeHarvestsReady', () => {
     const harvestedOn = (plantId: string, date: Date, id = `h-${plantId}`): JournalEntry =>
       makeJournalEntry({ id, plant_id: plantId, created_at: date.toISOString() });
 
-    it('uses a farmer-entered expected date and labels its source', () => {
+    it('falls back on the stored date of a crop with no planting date', () => {
       const plant = makePlant({
         id: 'tomato-1',
         plant_type: 'vegetable',
@@ -179,7 +180,7 @@ describe('computeHarvestsReady', () => {
       expect(items).toHaveLength(1);
       expect(items[0]?.isReady).toBe(true);
       expect(items[0]?.daysUntil).toBe(3);
-      expect(items[0]?.source).toBe('farmer_date');
+      expect(items[0]?.source).toBe('estimate');
       expect(items[0]?.taskId).toBeUndefined();
     });
 
@@ -343,9 +344,9 @@ describe('computeHarvestsReady', () => {
           next_due_at: null as unknown as string,
         }),
       ]);
-      // Falls back to the farmer's date instead of being suppressed or crashing.
+      // Falls back to the crop's own dates instead of being suppressed or crashing.
       expect(items).toHaveLength(1);
-      expect(items[0]?.source).toBe('farmer_date');
+      expect(items[0]?.source).toBe('estimate');
     });
 
     it('does not let another plant’s harvest suppress this one', () => {
@@ -435,14 +436,13 @@ describe('computeHarvestsReady', () => {
         harvest_mode: 'cut_and_come_again' as const,
         expected_harvest_date: '2026-08-01T12:30:00.000Z',
       };
-      // Picked 3 days ago — still satisfied, nothing to prompt.
-      expect(
-        computeHarvestsReady(
-          [makePlant({ ...base, last_harvest_date: '2026-08-19T06:30:00.000Z' })],
-          [],
-          NOW
-        )
-      ).toEqual([]);
+      // Picked 3 days ago — listed as coming, but nothing to do yet.
+      const [resting] = computeHarvestsReady(
+        [makePlant({ ...base, last_harvest_date: '2026-08-19T06:30:00.000Z' })],
+        [],
+        NOW
+      );
+      expect(resting).toMatchObject({ isReady: false, daysUntil: 11 });
       // Picked 15 days ago — due for the next picking.
       const items = computeHarvestsReady(
         [makePlant({ ...base, last_harvest_date: '2026-08-07T06:30:00.000Z' })],
@@ -451,6 +451,38 @@ describe('computeHarvestsReady', () => {
       );
       expect(items).toHaveLength(1);
       expect(items[0]?.isReady).toBe(true);
+    });
+
+    it('takes a crop picked every few days off the ready list once it is picked', () => {
+      const brinjal = makePlant({
+        id: 'brinjal-3',
+        name: 'Brinjal',
+        plant_variety: 'Brinjal',
+        plant_type: 'vegetable',
+        planting_date: '2026-04-20',
+      });
+      const pickedOn = (day: string): HarvestReadyItem | undefined =>
+        computeHarvestsReady([{ ...brinjal, last_harvest_date: day }], [], NOW)[0];
+      expect(pickedOn('2026-08-22')).toMatchObject({ isReady: false, daysUntil: 5 });
+      expect(pickedOn('2026-08-17')).toMatchObject({ isReady: true, daysUntil: 0 });
+    });
+
+    it('lists a tree in its harvest months, and says when they end', () => {
+      const guava = makePlant({
+        id: 'guava-1',
+        name: 'Guava',
+        plant_variety: 'Guava',
+        plant_type: 'fruit_tree',
+        planting_date: '2020-07-01',
+      });
+      // Guava is picked February to July and September to January.
+      expect(computeHarvestsReady([guava], [], NOW)[0]).toMatchObject({
+        source: 'season',
+        daysUntil: 10,
+        isReady: false,
+      });
+      const inSeason = computeHarvestsReady([guava], [], new Date('2026-06-10T06:30:00.000Z'));
+      expect(inSeason[0]).toMatchObject({ isReady: true, daysUntil: 0, seasonEnds: 'July' });
     });
 
     it('does not re-arm a one_shot crop after its harvest', () => {

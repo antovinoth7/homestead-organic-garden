@@ -156,6 +156,7 @@ interface Overrides {
   tipTitle?: string;
   openingNext?: string[];
   openingNextLabel?: string;
+  inHarvestSeason?: string[];
   perennialCare?: {
     count: number;
     message: string;
@@ -184,6 +185,7 @@ function render(overrides: Overrides = {}): RenderedTree {
         openingNext={overrides.openingNext ?? []}
         openingNextLabel={overrides.openingNextLabel ?? 'September'}
         perennialCare={overrides.perennialCare ?? null}
+        inHarvestSeason={overrides.inHarvestSeason ?? []}
         onPressCrop={overrides.onPressCrop ?? jest.fn()}
         onPressDistrict={overrides.onPressDistrict ?? jest.fn()}
       />
@@ -572,6 +574,18 @@ describe('SeasonBlock seasonal risk', () => {
     const rendered = render({ tip: 'Check drainage.', tipTitle: '' });
     expect(hostText(rendered, 'riskTitle')).toEqual([]);
     expect(hostText(rendered, 'riskText')).toEqual(['Check drainage.']);
+  });
+});
+
+describe('SeasonBlock harvest season', () => {
+  it('names the crops whose season is on, in one line', () => {
+    const rendered = render({ inHarvestSeason: ['Jackfruit', 'Mango'] });
+    expect(hostText(rendered, 'perennialTitle')).toEqual(['In harvest season']);
+    expect(hostText(rendered, 'perennialText')).toEqual(['Jackfruit, Mango']);
+  });
+
+  it('says nothing when none is', () => {
+    expect(hostText(render({ inHarvestSeason: [] }), 'perennialTitle')).toEqual([]);
   });
 });
 

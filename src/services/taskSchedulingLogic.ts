@@ -15,6 +15,11 @@ import {
   isCoconutBearing,
   lastCoconutHarvestKey,
 } from '@/utils/coconutCare';
+import {
+  LEAF_HARVEST_INTERVAL_DAYS,
+  firstLeafCutKey,
+  leafHarvestInterval,
+} from '@/utils/leafHarvest';
 import { isPlantArchived } from '@/utils/plantHelpers';
 import { getEffectiveWateringIntervalDays, wateringBaseForAge } from '@/utils/plantWatering';
 
@@ -49,6 +54,8 @@ const isPalmHarvest = (plant: Plant, taskType: TaskType): boolean =>
 export const getLastCareDate = (plant: Plant, taskType: TaskType): string | null | undefined => {
   // A palm's harvest is recorded as a harvest or as a climb, whichever is later.
   if (isPalmHarvest(plant, taskType)) return lastCoconutHarvestKey(plant);
+  // Completing the task leaves no mark on the plant, but a logged harvest does.
+  if (taskType === 'harvest_leaves') return plant.last_harvest_date;
   const field = TASK_TYPE_TO_PLANT_LAST_CARE_FIELD[taskType];
   return field ? plant[field] : null;
 };
@@ -335,19 +342,24 @@ export const desiredCareTasks = (plant: Plant): DesiredCareTask[] => {
     });
   }
 
-  // For perennial plants (Type 2), maintain a recurring "harvest_leaves" task
-  // so the user is prompted to log leaf/produce weight on a fixed cycle.
-  // Default 14-day cycle; permanent plants use their own harvest cadence (coconut above).
+  // A perennial grown for its leaves is cut on a fixed cycle. Every other
+  // perennial is listed switched off, because older builds gave them all this
+  // task: left out, the one on a cashew or a banana would stay on for ever.
   if (plant.lifecycle_type === 'perennial') {
+    const interval = leafHarvestInterval(plant);
     desired.push({
       taskType: 'harvest_leaves',
-      frequency: 14,
-      enabled: true,
+      frequency: interval ?? LEAF_HARVEST_INTERVAL_DAYS,
+      enabled: interval !== null,
     });
   }
 
   return desired.map((item) => ({ ...item, frequency: positiveOrNull(item.frequency) }));
 };
+
+/** The first cut of a leaf crop no harvest has been logged for, or null. */
+const pendingFirstCutKey = (plant: Plant, taskType: TaskType): string | null =>
+  taskType === 'harvest_leaves' && !plant.last_harvest_date ? firstLeafCutKey(plant) : null;
 
 /**
  * When a sync-owned template of this type should next come due.
@@ -380,6 +392,10 @@ export const careNextDueAt = (
     const firstDue = firstKey ? farmDateTimeFromKey(firstKey, dueHour) : null;
     if (firstDue) return firstDue.toISOString();
   }
+  // A leaf crop never cut waits for the plant to be big enough, not one cycle.
+  const firstCutKey = pendingFirstCutKey(plant, taskType);
+  const firstCut = firstCutKey ? farmDateTimeFromKey(firstCutKey, dueHour) : null;
+  if (firstCut && firstCut > now) return firstCut.toISOString();
   const effectiveFrequency =
     taskType === 'water'
       ? (getEffectiveWateringIntervalDays(plant, now.getTime(), frequency) ?? frequency)
@@ -423,6 +439,7 @@ const isPalmHarvestDateStale = (
  * date, so a never-completed task due later than it should be is pulled back
  * into agreement. That applies only to task types with a plant last-care field:
  * completions of other types (harvest_leaves) are invisible on the plant doc.
+ * What can be told of a leaf harvest is that it is due before the first cut.
  */
 const isDueDateStale = (
   existingDueDate: Date,
@@ -435,6 +452,11 @@ const isDueDateStale = (
   if (isPalmHarvest(plant, taskType)) {
     const dueKey = farmDateKey(existingDueDate);
     return dueKey !== null && isPalmHarvestDateStale(dueKey, plant, frequency, now);
+  }
+  const firstCutKey = pendingFirstCutKey(plant, taskType);
+  if (firstCutKey) {
+    const dueKey = farmDateKey(existingDueDate);
+    return dueKey !== null && dueKey < firstCutKey;
   }
   return (
     TASK_TYPE_TO_PLANT_LAST_CARE_FIELD[taskType] !== undefined &&
@@ -456,9 +478,14 @@ export const careTemplateUpdates = (
   now: Date = new Date()
 ): Partial<TaskTemplate> => {
   const updates: Partial<TaskTemplate> = {};
+  const existingDueDate = parseDateValue(existing.next_due_at);
   if (existing.frequency_days !== frequency) {
     updates.frequency_days = frequency;
-    updates.next_due_at = nextDueAt;
+    // With no harvest logged, the stored date may be the only trace of a leaf
+    // cut just made. A new interval must not bring that task forward to today.
+    const isLastCutUnknown = taskType === 'harvest_leaves' && !plant.last_harvest_date;
+    const isDueLater = existingDueDate !== null && existingDueDate > new Date(nextDueAt);
+    if (!isLastCutUnknown || !isDueLater) updates.next_due_at = nextDueAt;
   }
   if (!existing.enabled) {
     // Re-enabling always means the schedule is resuming after a pause — a
@@ -471,7 +498,6 @@ export const careTemplateUpdates = (
     updates.next_due_at = nextDueAt;
   }
   const plantCreatedAt = parseDateValue(plant.created_at);
-  const existingDueDate = parseDateValue(existing.next_due_at);
   if (
     // No usable due date stored.
     !existingDueDate ||

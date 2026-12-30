@@ -732,6 +732,8 @@ export interface TodayBrief {
   /** The month those windows open in, e.g. "September". Empty when no zone resolves. */
   openingNextLabel: string;
   perennialCare: PerennialCareBrief | null;
+  /** Crops in the garden whose yearly harvest season is on, by name. */
+  inHarvestSeason: string[];
 }
 
 export interface VarietyDetail {
