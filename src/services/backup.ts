@@ -25,6 +25,7 @@ import { Plant, JournalEntry, Bed, TaskTemplate, TaskLog } from '../types/databa
 import { QueryDocumentSnapshot, writeBatch, doc, collection } from 'firebase/firestore';
 import { db, auth, refreshAuthToken } from '../lib/firebase';
 import { LATEST_SCHEMA_VERSION } from '../migrations';
+import { withLeafTasksCorrected } from '../migrations/leafHarvestTaskLogic';
 import { invalidateAll } from '../lib/dataCache';
 import { withTimeoutAndRetry, FIRESTORE_WRITE_TIMEOUT_MS } from '../utils/firestoreTimeout';
 import {
@@ -542,7 +543,10 @@ export const importFullBackup = async (
 
     const plants = asArray<Plant>(manifest.data.plants);
     const beds = asArray<Bed>(manifest.data.beds);
-    const taskTemplates = asArray<TaskTemplate>(manifest.data.taskTemplates);
+    const taskTemplates = withLeafTasksCorrected(
+      asArray<TaskTemplate>(manifest.data.taskTemplates),
+      plants
+    );
     const taskLogs = asArray<TaskLog>(manifest.data.taskLogs);
     const journal = asArray<JournalEntry>(manifest.data.journal);
 

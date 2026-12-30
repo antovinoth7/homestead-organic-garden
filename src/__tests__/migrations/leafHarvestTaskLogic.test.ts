@@ -1,4 +1,4 @@
-import { plannedLeafTaskFix } from '@/migrations/leafHarvestTaskLogic';
+import { plannedLeafTaskFix, withLeafTasksCorrected } from '@/migrations/leafHarvestTaskLogic';
 import type { Plant, PlantType, TaskTemplate } from '@/types/database.types';
 import { farmDateKey, farmDateTimeFromKey } from '@/utils/farmDate';
 import { makePlant } from '../fixtures/plant.fixtures';
@@ -83,5 +83,25 @@ describe('plannedLeafTaskFix', () => {
       fix(plantOf('fruit_tree', 'Banana', { archived_at: '2026-12-01T00:00:00.000Z' }))
     ).toBeNull();
     expect(fix(undefined)).toBeNull();
+  });
+});
+
+describe('withLeafTasksCorrected', () => {
+  it('corrects the old tasks of a restored backup and returns the rest as they were', () => {
+    const banana = plantOf('fruit_tree', 'Banana', { id: 'banana' });
+    const mint = plantOf('herb', 'Mint', { id: 'mint', planting_date: '2026-06-01' });
+    const onBanana = leafTask({ id: 't1', plant_id: 'banana' });
+    const onMint = leafTask({ id: 't2', plant_id: 'mint' });
+    const onBed = leafTask({ id: 't3', plant_id: null, task_type: 'weeding' });
+
+    const restored = withLeafTasksCorrected([onBanana, onMint, onBed], [banana, mint], NOW);
+
+    expect(restored[0]).toEqual({ ...onBanana, enabled: false });
+    expect(restored[1]).toBe(onMint);
+    expect(restored[2]).toBe(onBed);
+  });
+
+  it('copes with a backup that has no tasks', () => {
+    expect(withLeafTasksCorrected([], [], NOW)).toEqual([]);
   });
 });

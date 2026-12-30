@@ -49,3 +49,19 @@ export function plannedLeafTaskFix(
   );
   return Object.keys(updates).length > 0 ? updates : null;
 }
+
+/**
+ * The same correction over a restored backup. One made before it carries the old
+ * tasks, and the migration does not run a second time.
+ */
+export function withLeafTasksCorrected(
+  templates: readonly TaskTemplate[],
+  plants: readonly Plant[],
+  now: Date = new Date()
+): TaskTemplate[] {
+  const plantsById = new Map(plants.map((plant) => [plant.id, plant]));
+  return templates.map((template) => {
+    const patch = plannedLeafTaskFix(template, plantsById.get(template.plant_id ?? ''), now);
+    return patch ? { ...template, ...patch } : template;
+  });
+}
