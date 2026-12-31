@@ -1,9 +1,9 @@
 /**
- * Pure function to scale organic input recipe ingredient quantities
- * based on the user's farm configuration (land area in cents).
+ * Pure functions that work out how much of each ingredient a recipe needs, and
+ * how to show it.
  */
 
-import type { OrganicInputRecipe, RecipeIngredient } from '@/config/organicInputs';
+import type { OrganicInputRecipe } from '@/config/organicInputs';
 
 export interface ScaledIngredient {
   name: string;
@@ -13,32 +13,34 @@ export interface ScaledIngredient {
 }
 
 /**
- * Scales a recipe's ingredient quantities by land area in cents.
- * Returns an array of scaled ingredients with formatted quantities.
+ * The ingredient quantities to show, to the nearest gram or millilitre.
  *
- * @param recipe - The organic input recipe to scale
- * @param landCents - Farm land area in cents (1 cent = 40.47 sqm)
- * @returns Array of ingredients with scaled quantities
+ * @param recipe - The organic input recipe
+ * @param landCents - Farm land area in cents (1 cent = 40.47 sqm). It scales a
+ *   `land` recipe only; a `batch` recipe keeps the quantities of one batch.
  */
 export function scaleRecipe(recipe: OrganicInputRecipe, landCents: number): ScaledIngredient[] {
-  const effectiveCents = Math.max(0, landCents);
+  const factor = recipe.basis === 'land' ? Math.max(0, landCents) : 1;
 
-  return recipe.ingredients
-    .filter((ing: RecipeIngredient) => ing.baseQtyPerCent > 0)
-    .map((ing: RecipeIngredient) => ({
-      name: ing.name,
-      quantity: Math.round(ing.baseQtyPerCent * effectiveCents * 10) / 10,
-      unit: ing.unit,
-      notes: ing.notes,
-    }));
+  return recipe.ingredients.map((ing) => ({
+    name: ing.name,
+    quantity: Math.round(ing.baseQty * factor * 1000) / 1000,
+    unit: ing.unit,
+    notes: ing.notes,
+  }));
 }
 
+/** Units with a smaller one to use below 1, so 0.02 kg is shown as 20 g. */
+const SMALL_UNIT: Record<string, string> = { kg: 'g', L: 'mL' };
+
 /**
- * Format a scaled quantity for display (e.g., "10.5 L", "2 kg").
+ * Format a scaled quantity for display (e.g., "10.5 L", "2 kg", "20 g").
  */
 export function formatQuantity(quantity: number, unit: string): string {
-  if (quantity === 0) return `0 ${unit}`;
-  if (quantity >= 100) return `${Math.round(quantity)} ${unit}`;
-  if (Number.isInteger(quantity)) return `${quantity} ${unit}`;
-  return `${quantity.toFixed(1)} ${unit}`;
+  const smallUnit = SMALL_UNIT[unit];
+  if (smallUnit && quantity > 0 && quantity < 1) {
+    return `${Math.round(quantity * 1000)} ${smallUnit}`;
+  }
+  const rounded = quantity >= 100 ? Math.round(quantity) : Math.round(quantity * 10) / 10;
+  return `${rounded} ${unit}`;
 }

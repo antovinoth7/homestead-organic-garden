@@ -90,7 +90,7 @@ const SOIL_BASE_STEPS: Partial<Record<SoilType, { text: string; detail: string }
 
 const PEST_ADDITIONS: Record<string, { text: string; detail: string }> = {
   'Root Knot Nematode': {
-    text: 'Neem cake 500g/sqm',
+    text: 'Neem cake 250g/sqm',
     detail: 'Kills nematode larvae in top 10cm.',
   },
   'Fusarium Wilt': {
@@ -102,7 +102,7 @@ const PEST_ADDITIONS: Record<string, { text: string; detail: string }> = {
     detail: 'Raises pH, suppresses bacterial wilt pathogens.',
   },
   'White Grubs': {
-    text: 'Neem cake 500g/sqm + Beauveria bassiana',
+    text: 'Neem cake 250g/sqm + Beauveria bassiana',
     detail: 'Biological control for white grub larvae.',
   },
 };

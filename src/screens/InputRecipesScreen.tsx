@@ -83,13 +83,22 @@ function RecipePanel({
         <Text style={styles.recipeDescription}>{recipe.description}</Text>
       </View>
 
-      <RecipeScaler
-        cents={landCents}
-        canDecrement={landCents > MIN_CENTS}
-        canIncrement={landCents < MAX_CENTS}
-        onDecrement={onDecrement}
-        onIncrement={onIncrement}
-      />
+      {recipe.basis === 'land' ? (
+        <RecipeScaler
+          cents={landCents}
+          canDecrement={landCents > MIN_CENTS}
+          canIncrement={landCents < MAX_CENTS}
+          onDecrement={onDecrement}
+          onIncrement={onIncrement}
+        />
+      ) : (
+        <View style={styles.scaler}>
+          <View style={styles.scalerBody}>
+            <Text style={styles.scalerLabel}>ONE BATCH</Text>
+            <Text style={styles.scalerValue}>{recipe.batchLabel}</Text>
+          </View>
+        </View>
+      )}
 
       <Text style={styles.sectionLabel}>Ingredients</Text>
       <View style={styles.ingredientCard}>
@@ -191,7 +200,7 @@ export default function InputRecipesScreen(): React.JSX.Element {
           <View style={styles.headerTitleGroup}>
             <Text style={styles.headerTitle}>Make your own</Text>
             <Text style={styles.headerSubtitle}>
-              {ORGANIC_RECIPES.length} recipes · scaled to your farm
+              {ORGANIC_RECIPES.length} recipes for your farm
             </Text>
           </View>
         </View>

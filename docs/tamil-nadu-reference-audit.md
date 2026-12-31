@@ -1313,3 +1313,43 @@ next bunch is ready. The app names the region in the advice it shows.
 - **First harvest of mango, chikoo, pomegranate, amla and jujube** is not stated, so the catalog's
   own `yearsToFirstHarvest` decides when a young tree is first asked about.
 - **Zones.** The guide gives one statewide season for each crop. Kanyakumari may run earlier or later.
+
+## Wrong reference data corrected, 31 December 2026
+
+A check of all 142 catalog crops, the planting calendars, the bed templates and the organic recipes
+against each other and against official sources. The horticulture guide below is TNAU and the
+Directorate's *Crop Production Guide, Horticulture Crops 2020*. Where another TNAU page disagrees
+with a crop chapter in it, the chapter wins.
+
+### Pet safety
+
+| Crop | Was | Now | Source |
+|---|---|---|---|
+| Mint | safe | toxic | [ASPCA: Mint](https://www.aspca.org/pet-care/animal-poison-control/toxic-and-non-toxic-plants/mint) |
+| Purslane | safe | toxic | ASPCA plant list, *Portulaca oleracea* |
+| Karpooravalli | safe | toxic | [ASPCA: Spanish thyme](https://www.aspca.org/pet-care/animal-poison-control/toxic-and-non-toxic-plants/spanish-thyme), *Coleus amboinicus* |
+| Cocoa | safe | toxic | [Merck Veterinary Manual: chocolate](https://www.merckvetmanual.com/toxicology/food-hazards/chocolate-toxicosis-in-animals), hulls and beans |
+| Sweet Lime | safe | toxic | ASPCA lists [orange](https://www.aspca.org/pet-care/animal-poison-control/toxic-and-non-toxic-plants/orange), [lemon](https://www.aspca.org/pet-care/animal-poison-control/toxic-and-non-toxic-plants/lemon) and [lime](https://www.aspca.org/pet-care/animal-poison-control/toxic-and-non-toxic-plants/lime); sweet lime itself is not listed |
+| Chilli | safe | toxic | The same species as Capsicum, already marked toxic |
+
+Most of the other crops marked `petToxicity: false` were never checked, so the page now says "Not
+listed as toxic" in a neutral colour instead of a green "Safe for pets". Nutmeg and Clove could not
+be checked against a source.
+
+### Organic input recipes and rates
+
+| Item | Was | Now | Source |
+|---|---|---|---|
+| Jeevamrutha, per acre | 200 kg dung, 200 L urine, 40 kg jaggery, 40 kg flour, 4000 L water | 10 kg, 10 L, 2 kg, 2 kg, 200 L | MANAGE natural farming material; NITI Aayog manual |
+| Jeevamrutha rate on its input page | 200 L a hectare | 200 L an acre | same |
+| Beejamrutha | per cent of land, seed soaked 8–12 hours | for 10 kg of seed, coated and dried in shade; one tenth of the lime | MANAGE, for 100 kg of seed; TNAU Technical Bulletin 3 agrees on the method |
+| Panchagavya | per cent of land, water missing, 21 days | one batch with its water, 30 days | TNAU organic farming page |
+| Vermiwash | per cent of land, no source | one 200 L drum, collected after 30 days, diluted 1:5 | Horticulture guide |
+| Farmyard manure | 5–10 t/ha | 25 t/ha | Horticulture guide, most vegetables |
+| Compost | 2–4 t/ha | 1–3 kg/m², which is 10–30 t/ha | The app's own bed preparation steps |
+| Neem cake against nematodes and white grubs | 500 g/m² | 250 g/m² | The app's own nematode page (200–300 g/m²) |
+
+Only Jeevamrutha is spread over land, so only it scales with the farm. The 5% Panchagavya soil
+drench and the 1:10 vermiwash spray were dropped, as no source was found for them. The guide's own
+neem cake rates are lower still (25–40 g/m² in most chapters, 100 g/m² for one nematode case), so
+250 g/m² is an upper figure for small beds.

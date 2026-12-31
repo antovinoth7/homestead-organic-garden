@@ -81,7 +81,7 @@ export function toleranceSummary(labels: SummaryLabels, petToxicity?: boolean): 
     joinSummary([
       labels.heatToleranceLabel ? `Heat ${labels.heatToleranceLabel}` : undefined,
       labels.droughtToleranceLabel ? `Drought ${labels.droughtToleranceLabel}` : undefined,
-      petToxicity !== undefined ? (petToxicity ? 'Toxic to pets' : 'Safe for pets') : undefined,
+      petToxicity !== undefined ? (petToxicity ? 'Toxic to pets' : 'Not listed as toxic') : undefined,
     ]) ?? 'Stress tolerance and safety info'
   );
 }

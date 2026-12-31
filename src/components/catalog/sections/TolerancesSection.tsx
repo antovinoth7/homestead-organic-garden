@@ -64,9 +64,9 @@ export function TolerancesSection({ editor, petToxicity }: Readonly<Props>): Rea
         <CatalogDetailRow
           kind="badge"
           label="Animal safety"
-          value={petToxicity ? 'Toxic to pets' : 'Safe for pets'}
-          badgeTone={petToxicity ? 'error' : 'success'}
-          badgeIcon={petToxicity ? 'general.warning' : 'general.success'}
+          value={petToxicity ? 'Toxic to pets' : 'Not listed as toxic'}
+          badgeTone={petToxicity ? 'error' : 'neutral'}
+          badgeIcon={petToxicity ? 'general.warning' : undefined}
           helpText={CATALOG_FIELD_HELP.petToxicity}
           isLast
         />

@@ -4,59 +4,42 @@ import { getRecipeById } from '@/config/organicInputs/recipes';
 describe('Recipe Quantity Engine', () => {
   const jeevamrutha = getRecipeById('jeevamrutha')!;
 
+  const amount = (cents: number, name: string): string => {
+    const found = scaleRecipe(jeevamrutha, cents).find((i) => i.name === name)!;
+    return formatQuantity(found.quantity, found.unit);
+  };
+
   describe('scaleRecipe', () => {
-    it('scales ingredients by land_cents correctly', () => {
-      const scaled = scaleRecipe(jeevamrutha, 5);
-      // Cow dung: baseQtyPerCent=2, 2*5=10
-      const cowDung = scaled.find((i) => i.name === 'Desi cow dung');
-      expect(cowDung).toBeDefined();
-      expect(cowDung!.quantity).toBe(10);
-      expect(cowDung!.unit).toBe('kg');
+    // MANAGE and NITI Aayog give these for one acre, which is 100 cents.
+    it('gives the published amounts for an acre', () => {
+      expect(amount(100, 'Desi cow dung')).toBe('10 kg');
+      expect(amount(100, 'Desi cow urine')).toBe('10 L');
+      expect(amount(100, 'Jaggery')).toBe('2 kg');
+      expect(amount(100, 'Pulse flour (besan)')).toBe('2 kg');
+      expect(amount(100, 'Water')).toBe('200 L');
     });
 
-    it('handles 1 cent (minimum reasonable farm)', () => {
-      const scaled = scaleRecipe(jeevamrutha, 1);
-      const water = scaled.find((i) => i.name === 'Water');
-      expect(water).toBeDefined();
-      // Water baseQtyPerCent=40, 40*1=40
-      expect(water!.quantity).toBe(40);
+    it('scales down in proportion', () => {
+      expect(amount(10, 'Desi cow dung')).toBe('1 kg');
+      expect(amount(10, 'Water')).toBe('20 L');
     });
 
-    it('handles 0 cents (edge case)', () => {
-      const scaled = scaleRecipe(jeevamrutha, 0);
-      scaled.forEach((ing) => {
-        expect(ing.quantity).toBe(0);
-      });
+    it('never rounds an ingredient away on one cent', () => {
+      expect(amount(1, 'Jaggery')).toBe('20 g');
+      expect(amount(1, 'Desi cow urine')).toBe('100 mL');
+      for (const ing of scaleRecipe(jeevamrutha, 1)) expect(ing.quantity).toBeGreaterThan(0);
     });
 
-    it('handles large farm (100 cents)', () => {
-      const scaled = scaleRecipe(jeevamrutha, 100);
-      const cowDung = scaled.find((i) => i.name === 'Desi cow dung');
-      // 2 * 100 = 200
-      expect(cowDung!.quantity).toBe(200);
+    it.each([0, -5])('treats %d cents as no land', (cents) => {
+      for (const ing of scaleRecipe(jeevamrutha, cents)) expect(ing.quantity).toBe(0);
     });
 
-    it('handles negative cents gracefully (treated as 0)', () => {
-      const scaled = scaleRecipe(jeevamrutha, -5);
-      scaled.forEach((ing) => {
-        expect(ing.quantity).toBe(0);
-      });
-    });
-
-    it('filters out zero-baseQty ingredients (reusable items)', () => {
-      const vermiwash = getRecipeById('vermiwash')!;
-      const scaled = scaleRecipe(vermiwash, 5);
-      // Collection container has baseQtyPerCent=0, should be filtered
-      const container = scaled.find((i) => i.name === 'Collection container');
-      expect(container).toBeUndefined();
-    });
-
-    it('rounds to 1 decimal place', () => {
-      // Lime powder baseQtyPerCent=0.1, 0.1 * 3 = 0.3
-      const beejamrutha = getRecipeById('beejamrutha')!;
-      const scaled = scaleRecipe(beejamrutha, 3);
-      const lime = scaled.find((i) => i.name === 'Lime powder');
-      expect(lime!.quantity).toBe(0.3);
+    it.each(['beejamrutha', 'panchagavya', 'vermiwash'])('keeps %s as one batch', (id) => {
+      const recipe = getRecipeById(id)!;
+      expect(scaleRecipe(recipe, 1)).toEqual(scaleRecipe(recipe, 100));
+      expect(scaleRecipe(recipe, 100).map((i) => i.quantity)).toEqual(
+        recipe.ingredients.map((i) => i.baseQty)
+      );
     });
   });
 
@@ -71,6 +54,15 @@ describe('Recipe Quantity Engine', () => {
 
     it('formats large quantities as rounded integers', () => {
       expect(formatQuantity(150.7, 'L')).toBe('151 L');
+    });
+
+    it('uses the smaller unit below 1 kg or 1 L', () => {
+      expect(formatQuantity(0.005, 'kg')).toBe('5 g');
+      expect(formatQuantity(0.1, 'L')).toBe('100 mL');
+    });
+
+    it('drops a trailing zero after rounding', () => {
+      expect(formatQuantity(1.02, 'kg')).toBe('1 kg');
     });
 
     it('formats zero', () => {

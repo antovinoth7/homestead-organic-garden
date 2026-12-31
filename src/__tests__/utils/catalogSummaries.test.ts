@@ -136,7 +136,7 @@ describe('section summaries', () => {
     expect(
       toleranceSummary({ heatToleranceLabel: 'High', droughtToleranceLabel: 'Low' }, true)
     ).toBe('Heat High • Drought Low • Toxic to pets');
-    expect(toleranceSummary({}, false)).toBe('Safe for pets');
+    expect(toleranceSummary({}, false)).toBe('Not listed as toxic');
     expect(toleranceSummary({}, undefined)).toBe('Stress tolerance and safety info');
   });
 

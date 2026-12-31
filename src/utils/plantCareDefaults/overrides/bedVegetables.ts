@@ -26,7 +26,8 @@ export const BED_VEGETABLE_OVERRIDES: Record<string, PlantCareProfile> = {
     soilPhRange: { min: 5.5, max: 7.5 },
     heatTolerance: 'high',
     droughtTolerance: 'high',
-    petToxicity: false,
+    // ASPCA lists Portulaca oleracea as toxic to dogs, cats and horses.
+    petToxicity: true,
     feedingIntensity: 'light',
     growthStageDurations: { seedling: 7, vegetative: 15, mature: 8 },
   },

@@ -250,7 +250,8 @@ export const TAMIL_NADU_HERB_OVERRIDES: Record<string, PlantCareProfile> = {
     heatTolerance: 'high',
     droughtTolerance: 'medium',
     waterloggingTolerance: 'low',
-    petToxicity: false,
+    // ASPCA lists Coleus amboinicus as toxic to dogs, cats and horses.
+    petToxicity: true,
     feedingIntensity: 'light',
     growthStageDurations: { seedling: 20, vegetative: 55, flowering: 40, mature: 90 },
   },

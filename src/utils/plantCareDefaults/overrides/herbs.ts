@@ -56,7 +56,8 @@ export const HERB_OVERRIDES: Record<string, PlantCareProfile> = {
     soilPhRange: { min: 6.0, max: 7.0 },
     heatTolerance: 'low',
     droughtTolerance: 'low',
-    petToxicity: false,
+    // ASPCA lists Mentha species as toxic to dogs, cats and horses.
+    petToxicity: true,
     feedingIntensity: 'light',
     growthStageDurations: { seedling: 14, vegetative: 30, mature: 16 },
   },

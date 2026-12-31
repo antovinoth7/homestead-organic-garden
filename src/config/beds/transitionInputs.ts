@@ -76,7 +76,7 @@ const DEFAULT_TRANSITION: string[] = [
 
 const PEST_HISTORY_ADDITIONS: Record<string, string[]> = {
   'Root Knot Nematode': [
-    'Apply neem cake (500 g/sqm)',
+    'Apply neem cake (250 g/sqm)',
     'Sow Marigold as trap crop before planting',
   ],
   'Fusarium Wilt': [
@@ -90,7 +90,7 @@ const PEST_HISTORY_ADDITIONS: Record<string, string[]> = {
     'Avoid overhead irrigation',
   ],
   'White Grubs': [
-    'Apply neem cake (500 g/sqm)',
+    'Apply neem cake (250 g/sqm)',
     'Hand-pick during bed preparation',
     'Apply Beauveria bassiana',
   ],

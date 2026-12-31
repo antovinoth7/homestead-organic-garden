@@ -559,7 +559,8 @@ export const TAMIL_NADU_EDIBLE_FRUIT_TREE_OVERRIDES: Record<string, PlantCarePro
     heatTolerance: 'high',
     droughtTolerance: 'low',
     waterloggingTolerance: 'low',
-    petToxicity: false,
+    // ASPCA lists orange, lemon and lime as toxic; this is the same group.
+    petToxicity: true,
     feedingIntensity: 'heavy',
     growthStageDurations: { seedling: 180, vegetative: 915 },
     annualCycleDurations: { flowering: 45, fruiting: 240, dormant: 80 },

@@ -178,7 +178,7 @@ export function OrganicInputListView({
         <View style={styles.recipeBannerBody}>
           <Text style={styles.recipeBannerTitle}>Make your own</Text>
           <Text style={styles.recipeBannerSubtitle} numberOfLines={2}>
-            {recipeCount} recipes, scaled to your {centsLabel}
+            {recipeCount} recipes. Jeevamrutha is sized for your {centsLabel}
           </Text>
         </View>
         <Ionicons name="chevron-forward" size={16} color={theme.textInverse} />

@@ -117,7 +117,8 @@ export const VEGETABLE_OVERRIDES_1: Record<string, PlantCareProfile> = {
     soilPhRange: { min: 6.0, max: 7.0 },
     heatTolerance: 'high',
     droughtTolerance: 'medium',
-    petToxicity: false,
+    // The same species as Capsicum, which is also marked toxic.
+    petToxicity: true,
     feedingIntensity: 'medium',
     growthStageDurations: { seedling: 21, vegetative: 25, flowering: 14, fruiting: 20 },
   },

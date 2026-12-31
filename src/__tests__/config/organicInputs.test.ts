@@ -1,5 +1,6 @@
 import { ORGANIC_RECIPES, getRecipeById } from '@/config/organicInputs/recipes';
 import type { RecipeId } from '@/config/organicInputs/recipes';
+import { getAllOrganicInputs } from '@/config/organicInputs';
 
 describe('Organic Input Recipes — Config Data', () => {
   it('should have exactly 4 recipes', () => {
@@ -44,17 +45,28 @@ describe('Organic Input Recipes — Config Data', () => {
     });
   });
 
-  it.each(RECIPE_IDS)(
-    'recipe "%s" ingredients have positive baseQtyPerCent or are zero (reusable items)',
-    (id) => {
-      const recipe = getRecipeById(id)!;
-      recipe.ingredients.forEach((ing) => {
-        expect(ing.baseQtyPerCent).toBeGreaterThanOrEqual(0);
-        expect(ing.name).toBeTruthy();
-        expect(ing.unit).toBeTruthy();
-      });
+  it.each(RECIPE_IDS)('recipe "%s" gives an amount for every ingredient', (id) => {
+    getRecipeById(id)!.ingredients.forEach((ing) => {
+      expect(ing.baseQty).toBeGreaterThan(0);
+      expect(ing.name).toBeTruthy();
+      expect(ing.unit).toBeTruthy();
+    });
+  });
+
+  it('says what a batch makes, and only for a batch', () => {
+    for (const recipe of ORGANIC_RECIPES) {
+      expect(Boolean(recipe.batchLabel)).toBe(recipe.basis === 'batch');
     }
-  );
+  });
+
+  it('uses the same names as the input pages', () => {
+    for (const input of getAllOrganicInputs()) {
+      const recipe = getRecipeById(input.recipeId);
+      if (!recipe) continue;
+      expect(input.name).toBe(recipe.name);
+      expect(input.tamilName).toBe(recipe.tamilName);
+    }
+  });
 
   it('getRecipeById returns undefined for unknown ID', () => {
     expect(getRecipeById('unknown' as RecipeId)).toBeUndefined();

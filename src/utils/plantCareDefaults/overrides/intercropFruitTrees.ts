@@ -28,7 +28,8 @@ export const INTERCROP_FRUIT_TREE_OVERRIDES: Record<string, PlantCareProfile> = 
     soilPhRange: { min: 6.0, max: 7.0 },
     heatTolerance: 'medium',
     droughtTolerance: 'low',
-    petToxicity: false,
+    // Merck Veterinary Manual: beans and husks hold the methylxanthines behind chocolate poisoning.
+    petToxicity: true,
     feedingIntensity: 'medium',
     growthStageDurations: { seedling: 180, vegetative: 1270 },
     annualCycleDurations: { flowering: 60, fruiting: 120, dormant: 185 },
