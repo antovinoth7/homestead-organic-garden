@@ -36,6 +36,7 @@ import {
   getTodayBriefSources,
   TodayBriefSources,
 } from '@/services/todayBrief';
+import { withOpenFeedings } from '@/services/taskSchedulingLogic';
 import { resolveWeatherCoords, WEATHER_FRESH_MS } from '@/services/weather';
 import { useWeatherByPlot } from '@/hooks/useWeatherByPlot';
 import { useWeatherLocations, WeatherPlot } from '@/hooks/useWeatherLocations';
@@ -241,7 +242,17 @@ export function useTodayBrief(): UseTodayBriefResult {
 
   // ─── Derived ───────────────────────────────────────────────────────────────
 
-  const { tasks, logs, allTemplates, plants, beds, locationConfig, farmConfig, profiles } = sources;
+  const { logs, plants, beds, locationConfig, farmConfig, profiles } = sources;
+  const plantsById = useMemo(() => new Map(plants.map((p) => [p.id, p])), [plants]);
+  // A tree's feeding is on time for as long as its months are open.
+  const tasks = useMemo(
+    () => withOpenFeedings(sources.tasks, plantsById, today),
+    [sources.tasks, plantsById, today]
+  );
+  const allTemplates = useMemo(
+    () => withOpenFeedings(sources.allTemplates, plantsById, today),
+    [sources.allTemplates, plantsById, today]
+  );
   const district = farmConfig.district ?? null;
   const activeZone = useMemo(() => resolveActiveZone(farmConfig), [farmConfig]);
 
@@ -259,8 +270,6 @@ export function useTodayBrief(): UseTodayBriefResult {
   // `PlotGroup` carries bed ids, not beds; the plot line needs the records
   // themselves for their `last_*` dates.
   const bedsById = useMemo(() => new Map(beds.map((b) => [b.id, b])), [beds]);
-
-  const plantsById = useMemo(() => new Map(plants.map((p) => [p.id, p])), [plants]);
 
   // "Empty" means no *active* plants, matching `BedWithCoverage.active_plant_count`
   // that the previous screen passed here.

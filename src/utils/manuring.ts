@@ -13,7 +13,7 @@ import {
   type MonthSpan,
 } from '@/config/longCropCalendar';
 import type { Plant } from '@/types/database.types';
-import { addDaysToDateKey } from '@/utils/farmDate';
+import { addDaysToDateKey, addMonthsToDateKey } from '@/utils/farmDate';
 import { monthSpansText } from '@/utils/monthNames';
 
 type ManuredPlant = Pick<Plant, 'plant_type' | 'plant_variety'> & { name?: string | null };
@@ -60,7 +60,10 @@ export function nextManuringKey(
 ): string | null {
   const { spans } = rule;
   if (!spans) return null;
-  const next = nextOpeningAfter(spans, addDaysToDateKey(lastFedKey, EARLY_ROUND_DAYS) ?? lastFedKey);
+  const next = nextOpeningAfter(
+    spans,
+    addDaysToDateKey(lastFedKey, EARLY_ROUND_DAYS) ?? lastFedKey
+  );
   if (next >= todayKey) return next;
   const month = Number(todayKey.slice(5, 7));
   return spans.some((span) => monthInSpan(month, span))
@@ -68,12 +71,27 @@ export function nextManuringKey(
     : nextOpeningAfter(spans, todayKey);
 }
 
+/**
+ * The last day of the months a round due on `dueKey` belongs to: until then it
+ * is on time. Null when the source names no months, or the round was put off
+ * past them.
+ */
+export function manuringOpenUntilKey(rule: ManuringRule, dueKey: string): string | null {
+  const month = Number(dueKey.slice(5, 7));
+  const span = rule.spans?.find((candidate) => monthInSpan(month, candidate));
+  if (!span) return null;
+  const monthsLeft = (span[1] - month + 12) % 12;
+  const nextMonth = addMonthsToDateKey(`${dueKey.slice(0, 7)}-01`, monthsLeft + 1);
+  return nextMonth ? addDaysToDateKey(nextMonth, -1) : null;
+}
+
 /** "Manure in March and October: 50 kg of farmyard manure a year for a grown tree, half each time." */
 export function manuringText(rule: ManuringRule): string {
   const when = rule.spans ? `in ${monthSpansText(rule.spans)}` : 'twice a year';
   const stages = rule.stages ? `, ${rule.stages}` : '';
   if (!rule.amount) return `Manure ${when}${stages}.`;
-  const share = rule.rounds === 2 ? ' a year for a grown tree, half each time' : ' for a grown tree';
+  const share =
+    rule.rounds === 2 ? ' a year for a grown tree, half each time' : ' for a grown tree';
   return `Manure ${when}${stages}: ${rule.amount}${share}.`;
 }
 

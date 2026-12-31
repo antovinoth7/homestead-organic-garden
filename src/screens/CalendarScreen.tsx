@@ -19,6 +19,7 @@ import { markTaskDone, skipTaskTemplate, updateTaskTemplate } from '../services/
 import {
   calendarDaysOverdue,
   computeSkipDate,
+  feedingOpenUntilKey,
   isEarlyCompletionBlocked,
   isFutureTask,
   isSkipBlocked,
@@ -1267,6 +1268,27 @@ export default function CalendarScreen(): React.JSX.Element {
     [undoOneCompletion]
   );
 
+  // The last day a tree's feeding is on time, while its months are open.
+  const feedingOpenUntil = useCallback(
+    (task: TaskTemplate): Date | null => {
+      if (isFutureTask(task) || calendarDaysOverdue(task) !== null) return null;
+      const key = feedingOpenUntilKey(task, task.plant_id ? plantMap.get(task.plant_id) : null);
+      return key ? calendarDateFromKey(key) : null;
+    },
+    [plantMap]
+  );
+
+  const taskDueText = useCallback(
+    (task: TaskTemplate, overdueDays: number | null): string => {
+      if (overdueDays !== null) return `${overdueDays}d late`;
+      const openUntil = feedingOpenUntil(task);
+      return openUntil
+        ? `Until ${formatFarmDate(openUntil, { month: 'short', day: 'numeric' })}`
+        : formatFarmDueDate(task.next_due_at, { month: 'short', day: 'numeric' });
+    },
+    [feedingOpenUntil]
+  );
+
   const renderTaskCard = useCallback(
     (
       task: TaskTemplate,
@@ -1290,11 +1312,7 @@ export default function CalendarScreen(): React.JSX.Element {
           task={task}
           subject={taskSubjectLabel(task)}
           context={`${plotName ? ` · ${plotName}` : ''}${bedLabel ? ` · ${bedLabel}` : ''}`}
-          dueText={
-            overdueDays !== null
-              ? `${overdueDays}d late`
-              : formatFarmDueDate(task.next_due_at, { month: 'short', day: 'numeric' })
-          }
+          dueText={taskDueText(task, overdueDays)}
           overdue={overdueDays !== null}
           priority={getTaskPriority(task)}
           advisoryText={advisory?.label ?? null}
@@ -1318,6 +1336,7 @@ export default function CalendarScreen(): React.JSX.Element {
       getForecastForTask,
       farmDay,
       taskSubjectLabel,
+      taskDueText,
       getTaskPriority,
       computeHarvestHint,
       selectionMode,
@@ -2507,6 +2526,7 @@ export default function CalendarScreen(): React.JSX.Element {
             plotName={taskPlotName(detailTask)}
             priority={getTaskPriority(detailTask)}
             overdueDays={calendarDaysOverdue(detailTask)}
+            openUntil={feedingOpenUntil(detailTask)}
             wateringCycle={describeWateringCycle(
               detailTask.plant_id ? plantMap.get(detailTask.plant_id) : undefined,
               detailTask.task_type,

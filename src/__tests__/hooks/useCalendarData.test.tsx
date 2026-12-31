@@ -236,4 +236,42 @@ describe('useCalendarData', () => {
     expect(ids(latest.tasksForDisplay)).toEqual(['thu']);
     tree.unmount();
   });
+
+  it('keeps a tree feeding in today, not late, while its months are open', async () => {
+    const mango = makePlant({
+      id: 'p1',
+      name: 'Mango',
+      plant_type: 'fruit_tree',
+      plant_variety: 'Mango',
+      location: 'Home',
+    });
+    const feeding = makeTaskTemplate({
+      id: 'feed',
+      plant_id: 'p1',
+      task_type: 'fertilise',
+      frequency_days: 365,
+      next_due_at: '2026-09-01T12:30:00.000Z',
+    });
+    (getTaskTemplates as jest.Mock).mockResolvedValue([feeding]);
+    (getAllPlants as jest.Mock).mockResolvedValue([mango]);
+    const ids = (tasks: TaskTemplate[]): string[] => tasks.map((task) => task.id);
+
+    let tree!: TestTree;
+    await TestRenderer.act(async () => {
+      tree = TestRenderer.create(<Probe beds={BEDS} farmDay={new Date('2026-10-31T02:30:00Z')} />);
+    });
+    await TestRenderer.act(async () => {
+      await latest.loadData({ force: true });
+    });
+    expect(ids(latest.todayTasks)).toEqual(['feed']);
+    expect(ids(latest.overdueTasks)).toEqual([]);
+    expect([...latest.tasksByDateKey.keys()]).toEqual(['2026-10-31']);
+
+    await TestRenderer.act(async () => {
+      tree.update(<Probe beds={BEDS} farmDay={new Date('2026-11-01T02:30:00Z')} />);
+    });
+    expect(ids(latest.todayTasks)).toEqual([]);
+    expect(ids(latest.overdueTasks)).toEqual(['feed']);
+    tree.unmount();
+  });
 });

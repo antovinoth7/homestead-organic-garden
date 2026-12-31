@@ -35,12 +35,12 @@
 > Lint baseline unchanged at 45; tests 217 / 3842.
 > **2026-12-31 — Wrong reference data corrected (schema 20 → 21).** Every catalog crop, planting calendar, bed template and organic recipe was compared with the others and with TNAU's Crop Production Guide 2020. Figures, sources and gaps: `docs/tamil-nadu-reference-audit.md` → Wrong reference data corrected.
 > - **Safety**: six plants shown as safe for pets are marked toxic, and "Safe for pets" is now "Not listed as toxic". Jeevamrutha, Beejamrutha, Panchagavya and farmyard manure quantities corrected.
-> - **Trees**: planting months, years to harvest and stages corrected; 14 fruit trees are fed in the guide's manuring months (`src/utils/manuring.ts`).
+> - **Trees**: planting months, years to harvest and stages corrected; 14 fruit trees are fed in the guide's manuring months (`src/utils/manuring.ts`), on time until those months end.
 > - **Vegetables**: harvest days, sowing months and spacing corrected; the Today calendar and the catalog page are tested to agree.
 > - **Names**: bed templates use catalog names, so crops added from them get care data.
 > - **Saved data**: migration 021, and the same corrections on restore.
-> - **Still open**: companion lists, vegetable feeding intervals and tree manuring with no source, listed in the audit. A tree's feeding is due on the first day of its months, so it reads as overdue from the second day though the months are still open.
-> Lint baseline unchanged at 45; tests 228 / 4484.
+> - **Still open**: companion lists, vegetable feeding intervals and tree manuring with no source, listed in the audit.
+> Lint baseline unchanged at 45; tests 228 / 4501.
 > **2026-12-30 — Long crops (schema 19 → 20; two optional `Plant` fields).** Crops that stand for years, or for most of one, now follow sourced planting, harvest and replacement figures. Calendar: `src/config/longCropCalendar.ts` (41 crops). Rules: `docs/DOMAIN_LOGIC.md` → Harvest Readiness, Ratoon and replacement, What to plant next. Sources and gaps: `docs/tamil-nadu-reference-audit.md` → Long crops.
 > - **Harvest prompts**: a tree is prompted in its season every year, not once in its life. "Harvest Leaves" is for leaf crops only; migration 020 switches it off on saved trees.
 > - **Ratoon and replacement**: banana, pineapple and drumstick are asked about a ratoon after harvest, papaya about replacement after 30 months. A ratoon restarts the growth stage and the next harvest.

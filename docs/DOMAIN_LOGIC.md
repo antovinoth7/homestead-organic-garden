@@ -209,8 +209,11 @@ the variety, then the plant type.
   years, then every 10 days after fruit set; coconut seedlings "once in 4 days"
   for two years, then every 5 days on sandy loam).
 - **Feeding a fruit tree** follows the guide's manuring months (`manuring` in `LONG_CROP_RULES`,
-  `utils/manuring.ts`), once or twice a year. The next round is due on the first day of its months; a
-  round given up to 30 days early counts, and a missed one is not owed. It applies only while the
+  `utils/manuring.ts`), once or twice a year. The next round is stored on the first day of its months; a
+  round given up to 30 days early counts, and a missed one is not owed. While its months are open it is
+  due today, not late, and it is late only from the day after they end. `withOpenFeedings` in
+  `taskSchedulingLogic.ts` moves the date for display where tasks enter the Care Plan and Today; the
+  moved date is never saved. It applies only while the
   plant's interval is the guide's own (365 or 180 days): an interval the farmer set, or a task they
   made by hand, keeps counting days.
 - **Pruning** is the bare interval: no season multiplier.

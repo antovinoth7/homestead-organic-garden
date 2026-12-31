@@ -29,6 +29,8 @@ interface Props {
   priority: TaskPriority;
   /** Whole days late, or null when it is not overdue. */
   overdueDays: number | null;
+  /** The last day it is still on time, for a tree fed in the guide's months. */
+  openUntil: Date | null;
   /** Water cycles rarely run at the base interval — what this one is and why. */
   wateringCycle: { iconKey: VisualIconKey; text: string } | null;
   /** Full weather advice for the due day, when the forecast has any. */
@@ -57,6 +59,7 @@ export function TaskDetailSheet({
   plotName,
   priority,
   overdueDays,
+  openUntil,
   wateringCycle,
   weatherNote,
   blocked,
@@ -86,6 +89,13 @@ export function TaskDetailSheet({
   const color = taskColor(theme, task.task_type);
   const bestTime = taskBestTime(task);
   const timeLabel = preferredTimeLabel(task.preferred_time);
+  const dueDay = formatFarmDate(openUntil ?? new Date(task.next_due_at), {
+    weekday: 'short',
+    month: 'short',
+    day: 'numeric',
+  });
+  const onTimeText = openUntil ? `Any day until ${dueDay}` : dueDay;
+  const dueText = overdueDays === null ? onTimeText : `${overdueDays}d overdue`;
   const amount = task.amount?.trim() ?? '';
 
   const startEditing = useCallback(() => {
@@ -210,13 +220,7 @@ export function TaskDetailSheet({
             <Text style={styles.label}>Due</Text>
             <View style={styles.valueBlock}>
               <Text style={[styles.value, overdueDays !== null && styles.valueOverdue]}>
-                {overdueDays !== null
-                  ? `${overdueDays}d overdue`
-                  : formatFarmDate(new Date(task.next_due_at), {
-                      weekday: 'short',
-                      month: 'short',
-                      day: 'numeric',
-                    })}
+                {dueText}
               </Text>
             </View>
           </View>

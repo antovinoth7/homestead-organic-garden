@@ -1,13 +1,13 @@
 # Codemap
 
 > **Generated file — do not edit.** Regenerate with `npm run codemap`.
-> Snapshot: 2026-12-31 — src/: 858 files, 155,740 lines.
+> Snapshot: 2026-12-31 — src/: 858 files, 155,982 lines.
 >
 > Files marked ⚠️ exceed 800 lines: search inside them (Grep) instead of reading them whole.
 
 ## Large files (search, don't read whole)
 
-- src/screens/CalendarScreen.tsx (2567)
+- src/screens/CalendarScreen.tsx (2587)
 - src/styles/bedCreationWizardStyles.ts (1652)
 - src/services/tasks.ts (1520)
 - src/services/plants.ts (1311)
@@ -95,10 +95,10 @@
 - bed.fixtures.ts (23)
 - journal.fixtures.ts (16)
 
-### src/__tests__/hooks/ — 17 files, 2,907 lines
+### src/__tests__/hooks/ — 17 files, 2,945 lines
 
 - usePlantCatalogManager.test.tsx (315)
-- useCalendarData.test.tsx (240)
+- useCalendarData.test.tsx (278)
 - usePlantDetail.test.tsx (228)
 - usePlantFormState.prefill.test.tsx (228)
 - useCatalogEntryForm.varieties.test.tsx (219)
@@ -185,7 +185,7 @@
 - ThemeProvider.test.tsx (121)
 - themes.test.ts (120)
 
-### src/__tests__/utils/ — 111 files, 17,199 lines
+### src/__tests__/utils/ — 111 files, 17,304 lines
 
 - journalEntryOptions.test.ts (734)
 - careTaskFilters.test.ts (568)
@@ -208,6 +208,7 @@
 - harvestWindow.test.ts (263)
 - plotGrouping.test.ts (263)
 - weatherWords.test.ts (253)
+- manuring.test.ts (251)
 - upcomingJobs.test.ts (242)
 - filterAndSortBeds.test.ts (228)
 - catalogValidation.test.ts (224)
@@ -228,7 +229,6 @@
 - plantHistory.test.ts (153)
 - farmDate.test.ts (150)
 - offlineQueueLogic.test.ts (149)
-- manuring.test.ts (146)
 - plantPickerItems.test.ts (145)
 - structuralShare.test.ts (145)
 - taskTimeWindow.test.ts (144)
@@ -360,9 +360,9 @@
 - PlantNotesSection.tsx (33)
 - FieldErrorText.tsx (29)
 
-### src/components/calendar/ — 9 files, 1,314 lines
+### src/components/calendar/ — 9 files, 1,318 lines
 
-- TaskDetailSheet.tsx (306)
+- TaskDetailSheet.tsx (310)
 - CarePlanBand.tsx (242)
 - CarePlanTaskCard.tsx (225)
 - HarvestRoundRow.tsx (153)
@@ -606,13 +606,13 @@
 - types.ts (33)
 - activeZone.ts (26)
 
-### src/hooks/ — 48 files, 8,507 lines
+### src/hooks/ — 48 files, 8,518 lines
 
 - usePlantFormState.ts (1136) ⚠️ large — Grep/search inside, do not read whole
 - useBedCreationWizard.ts (912) ⚠️ large — Grep/search inside, do not read whole
 - useCatalogEntryForm.ts (736)
-- useTodayBrief.ts (651)
-- useCalendarData.ts (624)
+- useTodayBrief.ts (660)
+- useCalendarData.ts (626)
 - useLocationManager.ts (560)
 - usePlantCatalogManager.ts (356)
 - useVoiceInput.ts (216)
@@ -714,9 +714,9 @@
 
 - AppNavigator.tsx (206)
 
-### src/screens/ — 29 files, 12,336 lines
+### src/screens/ — 29 files, 12,356 lines
 
-- CalendarScreen.tsx (2567) ⚠️ large — Grep/search inside, do not read whole
+- CalendarScreen.tsx (2587) ⚠️ large — Grep/search inside, do not read whole
 - JournalFormScreen.tsx (1092) ⚠️ large — Grep/search inside, do not read whole
 - CatalogPlantDetailScreen.tsx (1070) ⚠️ large — Grep/search inside, do not read whole
 - PlantsScreen.tsx (789)
@@ -755,12 +755,12 @@
 - BedConfirmStep.tsx (226)
 - BedTypeStep.tsx (154)
 
-### src/services/ — 18 files, 7,925 lines
+### src/services/ — 18 files, 7,971 lines
 
 - tasks.ts (1520) ⚠️ large — Grep/search inside, do not read whole
 - plants.ts (1311) ⚠️ large — Grep/search inside, do not read whole
+- taskSchedulingLogic.ts (708)
 - plantProfiles.ts (663)
-- taskSchedulingLogic.ts (662)
 - backup.ts (630)
 - journal.ts (614)
 - weather.ts (502)
@@ -896,7 +896,7 @@
 - offline.types.ts (49)
 - react-native-extensions.d.ts (20)
 
-### src/utils/ — 111 files, 16,979 lines
+### src/utils/ — 111 files, 16,997 lines
 
 - plantHelpers.ts (1162) ⚠️ large — Grep/search inside, do not read whole
 - journalEntryOptions.ts (759)
@@ -950,6 +950,7 @@
 - plantSort.ts (108)
 - plantNameGenerator.ts (107)
 - sowNowChips.ts (107)
+- manuring.ts (106)
 - referencePlantCoverage.ts (106)
 - dateFormat.ts (105)
 - backupManifest.ts (103)
@@ -958,7 +959,6 @@
 - networkState.ts (98)
 - taskConstants.ts (98)
 - seasonProgress.ts (90)
-- manuring.ts (88)
 - growSpecFormat.ts (86)
 - plantEntryMapper.ts (86)
 - dateHelpers.ts (82)
@@ -1046,7 +1046,7 @@
 - CODEMAP.md (1059)
 - COMPONENTS.md (120)
 - CONVENTIONS.md (302)
-- DOMAIN_LOGIC.md (504)
+- DOMAIN_LOGIC.md (507)
 - ENTERPRISE_AUDIT.md (444)
 - IMAGE_STORAGE.md (55)
 - IMPLEMENTATION_ROADMAP.md (835)

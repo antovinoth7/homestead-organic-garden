@@ -20,7 +20,7 @@ import {
   firstLeafCutKey,
   leafHarvestInterval,
 } from '@/utils/leafHarvest';
-import { manuringFor, nextManuringKey } from '@/utils/manuring';
+import { manuringFor, manuringOpenUntilKey, nextManuringKey } from '@/utils/manuring';
 import { isPlantArchived } from '@/utils/plantHelpers';
 import { getEffectiveWateringIntervalDays, wateringBaseForAge } from '@/utils/plantWatering';
 
@@ -591,6 +591,52 @@ export const computeSkipDate = (task: TaskTemplate, days: number, now: Date = ne
   const baseKey = farmDateKey(skipBaseDate(task, now)) ?? farmDateKey(now);
   const nextKey = baseKey ? addDaysToDateKey(baseKey, days) : null;
   return (nextKey ? farmDateTimeFromKey(nextKey, dueHourForTemplate(task)) : null) ?? new Date(now);
+};
+
+/**
+ * The last day a tree's feeding is still on time: the end of the guide's months
+ * it is due in. Null for every other task, including one the farmer made.
+ */
+export const feedingOpenUntilKey = (
+  task: TaskTemplate,
+  plant: Plant | null | undefined
+): string | null => {
+  if (task.task_type !== 'fertilise' || !plant || !isSyncOwnedTemplate(task)) return null;
+  const rule = manuringFor(plant, task.frequency_days);
+  const dueKey = farmDateKey(task.next_due_at);
+  return rule && dueKey ? manuringOpenUntilKey(rule, dueKey) : null;
+};
+
+/**
+ * The tasks as the schedule should read them today. A tree's feeding is stored
+ * on the first day of its months but can go in on any day of them, so while they
+ * are open it is due today, and it is late only from the day after they end.
+ *
+ * For display: every "due", "late" and "upcoming" check downstream reads
+ * `next_due_at`, so correcting it once keeps them in step. Never save these.
+ * Returns the same array when no date moves.
+ */
+export const withOpenFeedings = (
+  tasks: TaskTemplate[],
+  plantsById: ReadonlyMap<string, Plant>,
+  now: Date = new Date()
+): TaskTemplate[] => {
+  const todayKey = farmDateKey(now);
+  if (!todayKey) return tasks;
+
+  let moved = false;
+  const next = tasks.map((task) => {
+    const dueKey = farmDateKey(task.next_due_at);
+    if (!dueKey || dueKey >= todayKey) return task;
+    const untilKey = feedingOpenUntilKey(task, plantsById.get(task.plant_id ?? ''));
+    if (!untilKey) return task;
+    const shownKey = untilKey < todayKey ? untilKey : todayKey;
+    const shown = farmDateTimeFromKey(shownKey, dueHourForTemplate(task));
+    if (!shown || shownKey === dueKey) return task;
+    moved = true;
+    return { ...task, next_due_at: shown.toISOString() };
+  });
+  return moved ? next : tasks;
 };
 
 /**

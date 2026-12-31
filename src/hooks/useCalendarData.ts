@@ -12,7 +12,7 @@ import { getHarvestJournalMetadata, getStoredHarvestJournalMetadata } from '../s
 import { CACHE_KEYS, invalidate } from '@/lib/dataCache';
 import { Bed, TaskTemplate, Plant, JournalEntry, TaskLog } from '../types/database.types';
 import { computeHarvestsReady, type HarvestReadyItem } from '../utils/harvestStats';
-import { calendarDaysOverdue } from '../services/taskSchedulingLogic';
+import { calendarDaysOverdue, withOpenFeedings } from '../services/taskSchedulingLogic';
 import { isNetworkAvailable } from '../utils/networkState';
 import { resolveTaskBedId, isBedLevelOrphanTask } from '../utils/taskBed';
 import { logger } from '../utils/logger';
@@ -336,10 +336,12 @@ export function useCalendarData({
   // priority map and the filter context are all built from it.
   // Drop bed-level tasks whose bed was deleted so they never surface in the
   // lists, calendar cells, or segment counts (they're also being self-healed).
-  const visibleTasks = useMemo(
-    () => (orphanBedTaskIds.size > 0 ? tasks.filter((t) => !orphanBedTaskIds.has(t.id)) : tasks),
-    [tasks, orphanBedTaskIds]
-  );
+  // A tree's feeding is on time for as long as its months are open.
+  const visibleTasks = useMemo(() => {
+    const known =
+      orphanBedTaskIds.size > 0 ? tasks.filter((t) => !orphanBedTaskIds.has(t.id)) : tasks;
+    return withOpenFeedings(known, plantMap, farmDay);
+  }, [tasks, orphanBedTaskIds, plantMap, farmDay]);
 
   const bedNames = useMemo(() => new Map((beds ?? []).map((bed) => [bed.id, bed.name])), [beds]);
 

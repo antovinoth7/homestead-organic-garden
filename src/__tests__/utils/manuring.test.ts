@@ -5,10 +5,19 @@ import {
   manuringFor,
   manuringIntervalDays,
   manuringNote,
+  manuringOpenUntilKey,
   nextManuringKey,
 } from '@/utils/manuring';
 import { getPlantCareProfile } from '@/utils/plantCareDefaults';
-import { computeNextDueAt, computeScheduleAfterCompletion } from '@/services/taskSchedulingLogic';
+import {
+  calendarDaysOverdue,
+  computeNextDueAt,
+  computeScheduleAfterCompletion,
+  feedingOpenUntilKey,
+  isFutureTask,
+  withOpenFeedings,
+} from '@/services/taskSchedulingLogic';
+import { summarizeTodayTasks } from '@/utils/taskSummary';
 
 const tree = (plant_variety: string, over: Partial<Plant> = {}): Plant =>
   ({
@@ -70,10 +79,106 @@ describe('nextManuringKey', () => {
   });
 });
 
+describe('manuringOpenUntilKey', () => {
+  it.each([
+    ['Mango', '2026-09-01', '2026-10-31'],
+    ['Mango', '2026-10-12', '2026-10-31'],
+    ['Guava', '2026-03-01', '2026-03-31'],
+    ['Guava', '2026-10-01', '2026-10-31'],
+    ['Indian Jujube', '2028-02-01', '2028-03-31'],
+    ['Arecanut', '2028-01-01', '2028-02-29'],
+  ])('%s due %s is on time until %s', (name, due, until) => {
+    expect(manuringOpenUntilKey(manuringOf(name), due)).toBe(until);
+  });
+
+  it('is null for a round put off past its months, or placed by stage', () => {
+    expect(manuringOpenUntilKey(manuringOf('Mango'), '2026-11-05')).toBeNull();
+    expect(manuringOpenUntilKey(manuringOf('Tamarind'), '2026-10-01')).toBeNull();
+  });
+
+  it('follows months that run across the new year', () => {
+    const rule = { rounds: 1, spans: [[12, 1]] } as const;
+    expect(manuringOpenUntilKey(rule, '2026-12-01')).toBe('2027-01-31');
+    expect(manuringOpenUntilKey(rule, '2027-01-10')).toBe('2027-01-31');
+  });
+});
+
+describe('a feeding while its months are open', () => {
+  const plants = new Map([
+    ['p1', tree('Mango')],
+    ['p2', tree('Tamarind', { id: 'p2' })],
+  ]);
+  const task = (over: Partial<TaskTemplate> = {}): TaskTemplate =>
+    ({
+      id: 't1',
+      plant_id: 'p1',
+      task_type: 'fertilise',
+      frequency_days: 365,
+      preferred_time: null,
+      enabled: true,
+      next_due_at: '2026-09-01T12:30:00.000Z',
+      ...over,
+    }) as TaskTemplate;
+  const noonOn = (key: string): Date => new Date(`${key}T06:30:00Z`);
+  const shownOn = (key: string, over: Partial<TaskTemplate> = {}): TaskTemplate =>
+    withOpenFeedings([task(over)], plants, noonOn(key))[0]!;
+
+  it.each(['2026-09-01', '2026-09-02', '2026-10-15', '2026-10-31'])(
+    'is due, not late, on %s',
+    (day) => {
+      const shown = shownOn(day);
+      expect(farmDateKey(shown.next_due_at)).toBe(day);
+      expect(calendarDaysOverdue(shown, noonOn(day))).toBeNull();
+      expect(isFutureTask(shown, noonOn(day))).toBe(false);
+    }
+  );
+
+  it('is late only from the day after its months end', () => {
+    expect(calendarDaysOverdue(shownOn('2026-11-01'), noonOn('2026-11-01'))).toBe(1);
+    expect(calendarDaysOverdue(shownOn('2026-11-10'), noonOn('2026-11-10'))).toBe(10);
+  });
+
+  it('stays ahead of its months, and on the day the farmer put it off to', () => {
+    expect(farmDateKey(shownOn('2026-08-20').next_due_at)).toBe('2026-09-01');
+    const putOff = { next_due_at: '2026-10-20T12:30:00.000Z' };
+    expect(farmDateKey(shownOn('2026-10-10', putOff).next_due_at)).toBe('2026-10-20');
+    const past = { next_due_at: '2026-11-05T12:30:00.000Z' };
+    expect(calendarDaysOverdue(shownOn('2026-11-07', past), noonOn('2026-11-07'))).toBe(2);
+  });
+
+  it('counts as due today in the Today totals', () => {
+    const now = noonOn('2026-10-15');
+    const before = summarizeTodayTasks([task()], [], now.getTime());
+    expect([before.todayTasks.length, before.overdueCount]).toEqual([0, 1]);
+    const after = summarizeTodayTasks([shownOn('2026-10-15')], [], now.getTime());
+    expect([after.todayTasks.length, after.overdueCount]).toEqual([1, 0]);
+  });
+
+  it('leaves every other task late as before, and the same list when none moves', () => {
+    const others = [
+      task({ source: 'manual' }),
+      task({ frequency_days: 45 }),
+      task({ task_type: 'prune' }),
+      task({ plant_id: 'p2', frequency_days: 180 }),
+      task({ plant_id: 'gone' }),
+      task({ plant_id: null }),
+    ];
+    expect(withOpenFeedings(others, plants, noonOn('2026-10-15'))).toBe(others);
+    expect(
+      others.map((other) => feedingOpenUntilKey(other, plants.get(other.plant_id ?? '')))
+    ).toEqual(others.map(() => null));
+  });
+});
+
 describe('feeding dates', () => {
   const NOW = new Date('2026-04-10T06:00:00Z');
   const feed = (over: Partial<TaskTemplate> = {}): TaskTemplate =>
-    ({ task_type: 'fertilise', frequency_days: 365, preferred_time: null, ...over }) as TaskTemplate;
+    ({
+      task_type: 'fertilise',
+      frequency_days: 365,
+      preferred_time: null,
+      ...over,
+    }) as TaskTemplate;
 
   it('dates a mango’s next round to September', () => {
     const plant = tree('Mango', { last_fertilised_date: '2025-10-02T06:00:00Z' });
