@@ -136,7 +136,7 @@ exports[`data registry snapshots care profiles and pruning defaults for every va
         "max": 35,
         "min": 25,
       },
-      "growingSeason": "Year Round",
+      "growingSeason": "June–July",
       "growthStageDurations": {
         "flowering": 60,
         "mature": 120,
@@ -440,7 +440,7 @@ exports[`data registry snapshots care profiles and pruning defaults for every va
         "max": 30,
         "min": 25,
       },
-      "growingSeason": "Year Round",
+      "growingSeason": "June–November",
       "growthStageDurations": {
         "flowering": 140,
         "seedling": 45,
@@ -749,7 +749,7 @@ exports[`data registry snapshots care profiles and pruning defaults for every va
         "max": 35,
         "min": 25,
       },
-      "growingSeason": "Oct–Feb",
+      "growingSeason": "July–August",
       "growthStageDurations": {
         "seedling": 180,
         "vegetative": 1645,
@@ -814,10 +814,10 @@ exports[`data registry snapshots care profiles and pruning defaults for every va
         "max": 35,
         "min": 25,
       },
-      "growingSeason": "Year Round",
+      "growingSeason": "June–December",
       "growthStageDurations": {
         "seedling": 365,
-        "vegetative": 1825,
+        "vegetative": 1460,
       },
       "heatTolerance": "medium",
       "heightCm": {
@@ -842,7 +842,7 @@ exports[`data registry snapshots care profiles and pruning defaults for every va
       "taxonomicFamily": "Arecaceae",
       "waterRequirement": "high",
       "wateringFrequencyDays": 3,
-      "yearsToFirstHarvest": 6,
+      "yearsToFirstHarvest": 5,
     },
     "pruning": {
       "tips": [
@@ -915,8 +915,8 @@ exports[`data registry snapshots care profiles and pruning defaults for every va
   "fruit_tree:Banana": {
     "profile": {
       "daysToHarvest": {
-        "max": 365,
-        "min": 270,
+        "max": 455,
+        "min": 365,
       },
       "description": "Fast-growing tropical fruit producing large bunches rich in potassium. Thrives in Kanyakumari's warm, humid climate with consistent moisture and organic feeding.",
       "droughtTolerance": "low",
@@ -930,12 +930,12 @@ exports[`data registry snapshots care profiles and pruning defaults for every va
         "max": 30,
         "min": 20,
       },
-      "growingSeason": "Year Round",
+      "growingSeason": "November–May",
       "growthStageDurations": {
         "flowering": 30,
         "fruiting": 90,
         "seedling": 45,
-        "vegetative": 140,
+        "vegetative": 200,
       },
       "heatTolerance": "high",
       "heightCm": {
@@ -1119,7 +1119,7 @@ exports[`data registry snapshots care profiles and pruning defaults for every va
         "max": 35,
         "min": 25,
       },
-      "growingSeason": "Year Round",
+      "growingSeason": "June–December",
       "growthStageDurations": {
         "seedling": 180,
         "vegetative": 915,
@@ -1190,7 +1190,7 @@ exports[`data registry snapshots care profiles and pruning defaults for every va
         "max": 35,
         "min": 25,
       },
-      "growingSeason": "Year Round",
+      "growingSeason": "June–December",
       "growthStageDurations": {
         "seedling": 180,
         "vegetative": 1645,
@@ -1309,10 +1309,10 @@ exports[`data registry snapshots care profiles and pruning defaults for every va
         "max": 28,
         "min": 24,
       },
-      "growingSeason": "SW Monsoon (Jun–Sep)",
+      "growingSeason": "June–July and September–October",
       "growthStageDurations": {
         "seedling": 180,
-        "vegetative": 1270,
+        "vegetative": 915,
       },
       "heatTolerance": "medium",
       "heightCm": {
@@ -1337,7 +1337,7 @@ exports[`data registry snapshots care profiles and pruning defaults for every va
       "taxonomicFamily": "Malvaceae",
       "waterRequirement": "high",
       "wateringFrequencyDays": 3,
-      "yearsToFirstHarvest": 4,
+      "yearsToFirstHarvest": 3,
     },
     "pruning": {
       "tips": [
@@ -1493,7 +1493,7 @@ exports[`data registry snapshots care profiles and pruning defaults for every va
         "max": 35,
         "min": 25,
       },
-      "growingSeason": "Year Round",
+      "growingSeason": "June–December",
       "growthStageDurations": {
         "seedling": 120,
         "vegetative": 975,
@@ -1562,7 +1562,7 @@ exports[`data registry snapshots care profiles and pruning defaults for every va
         "max": 35,
         "min": 25,
       },
-      "growingSeason": "NE Monsoon + Winter (Oct–Feb)",
+      "growingSeason": "July–August",
       "growthStageDurations": {
         "seedling": 180,
         "vegetative": 550,
@@ -1629,7 +1629,7 @@ exports[`data registry snapshots care profiles and pruning defaults for every va
         "max": 35,
         "min": 25,
       },
-      "growingSeason": "Mar–Sep",
+      "growingSeason": "June–December",
       "growthStageDurations": {
         "seedling": 180,
         "vegetative": 1645,
@@ -1895,7 +1895,7 @@ exports[`data registry snapshots care profiles and pruning defaults for every va
         "max": 35,
         "min": 24,
       },
-      "growingSeason": "Mar–Jul",
+      "growingSeason": "July–December",
       "growthStageDurations": {
         "seedling": 180,
         "vegetative": 1645,
@@ -1966,7 +1966,7 @@ exports[`data registry snapshots care profiles and pruning defaults for every va
         "max": 32,
         "min": 25,
       },
-      "growingSeason": "Jun–Sep",
+      "growingSeason": "June–July",
       "growthStageDurations": {
         "seedling": 365,
         "vegetative": 2555,
@@ -2023,7 +2023,7 @@ exports[`data registry snapshots care profiles and pruning defaults for every va
         "max": 32,
         "min": 24,
       },
-      "growingSeason": "SW Monsoon (Jun–Sep)",
+      "growingSeason": "June–December",
       "growthStageDurations": {
         "seedling": 365,
         "vegetative": 2555,
@@ -2084,10 +2084,10 @@ exports[`data registry snapshots care profiles and pruning defaults for every va
         "max": 32,
         "min": 25,
       },
-      "growingSeason": "Nov–Mar",
+      "growingSeason": "July–September",
       "growthStageDurations": {
         "seedling": 120,
-        "vegetative": 975,
+        "vegetative": 1705,
       },
       "heatTolerance": "medium",
       "heightCm": {
@@ -2112,7 +2112,7 @@ exports[`data registry snapshots care profiles and pruning defaults for every va
       "taxonomicFamily": "Rutaceae",
       "waterRequirement": "medium",
       "wateringFrequencyDays": 5,
-      "yearsToFirstHarvest": 4,
+      "yearsToFirstHarvest": 5,
     },
     "pruning": {
       "tips": [
@@ -2208,7 +2208,7 @@ exports[`data registry snapshots care profiles and pruning defaults for every va
         "max": 35,
         "min": 25,
       },
-      "growingSeason": "Year Round",
+      "growingSeason": "June–September",
       "growthStageDurations": {
         "seedling": 60,
         "vegetative": 305,
@@ -2319,8 +2319,8 @@ exports[`data registry snapshots care profiles and pruning defaults for every va
         "fruiting": 150,
       },
       "daysToHarvest": {
-        "max": 180,
-        "min": 150,
+        "max": 730,
+        "min": 545,
       },
       "description": "Low-growing monocarpic bromeliad producing sweet, acidic tropical fruits. Planted from crown or suckers; thrives in Kanyakumari's red laterite soils with good drainage. Fruits in 18 months.",
       "droughtTolerance": "medium",
@@ -2335,7 +2335,7 @@ exports[`data registry snapshots care profiles and pruning defaults for every va
         "max": 32,
         "min": 22,
       },
-      "growingSeason": "Year Round",
+      "growingSeason": "July–September",
       "growthStageDurations": {
         "seedling": 60,
         "vegetative": 670,
@@ -2398,7 +2398,7 @@ exports[`data registry snapshots care profiles and pruning defaults for every va
         "max": 35,
         "min": 25,
       },
-      "growingSeason": "Jun–Nov",
+      "growingSeason": "June–December",
       "growthStageDurations": {
         "seedling": 120,
         "vegetative": 975,
@@ -2635,8 +2635,8 @@ exports[`data registry snapshots care profiles and pruning defaults for every va
         "fruiting": 240,
       },
       "daysToHarvest": {
-        "max": 1460,
-        "min": 1095,
+        "max": 1825,
+        "min": 1825,
       },
       "description": "Mild low-acid citrus grown for juice. Needs free-draining soil and steady, even watering — irregular watering splits the fruit, and water standing at the collar brings on foot rot.",
       "droughtTolerance": "low",
@@ -2651,10 +2651,10 @@ exports[`data registry snapshots care profiles and pruning defaults for every va
         "max": 34,
         "min": 24,
       },
-      "growingSeason": "Year Round",
+      "growingSeason": "July–September",
       "growthStageDurations": {
         "seedling": 180,
-        "vegetative": 915,
+        "vegetative": 1645,
       },
       "heatTolerance": "high",
       "heightCm": {
@@ -2680,7 +2680,7 @@ exports[`data registry snapshots care profiles and pruning defaults for every va
       "waterRequirement": "medium",
       "wateringFrequencyDays": 4,
       "waterloggingTolerance": "low",
-      "yearsToFirstHarvest": 3,
+      "yearsToFirstHarvest": 5,
     },
     "pruning": {
       "shapePruning": {
@@ -2718,7 +2718,7 @@ exports[`data registry snapshots care profiles and pruning defaults for every va
         "max": 35,
         "min": 25,
       },
-      "growingSeason": "Year Round",
+      "growingSeason": "June–November",
       "growthStageDurations": {
         "seedling": 365,
         "vegetative": 1095,
@@ -3244,7 +3244,7 @@ exports[`data registry snapshots care profiles and pruning defaults for every va
         "max": 30,
         "min": 25,
       },
-      "growingSeason": "Year Round",
+      "growingSeason": "November–February",
       "growthStageDurations": {
         "mature": 60,
         "seedling": 30,
@@ -3300,7 +3300,7 @@ exports[`data registry snapshots care profiles and pruning defaults for every va
         "max": 32,
         "min": 24,
       },
-      "growingSeason": "SW Monsoon (Jun–Sep)",
+      "growingSeason": "June–December",
       "growthStageDurations": {
         "flowering": 60,
         "fruiting": 210,
@@ -3422,7 +3422,7 @@ exports[`data registry snapshots care profiles and pruning defaults for every va
         "max": 28,
         "min": 22,
       },
-      "growingSeason": "SW Monsoon (Jun–Sep)",
+      "growingSeason": "June–December",
       "growthStageDurations": {
         "mature": 365,
         "seedling": 180,
@@ -3527,8 +3527,8 @@ exports[`data registry snapshots care profiles and pruning defaults for every va
   "herb:Cinnamon": {
     "profile": {
       "daysToHarvest": {
-        "max": 1460,
-        "min": 1095,
+        "max": 1825,
+        "min": 1460,
       },
       "description": "Coppiced spice tree harvested for its inner bark, not left to grow tall. Cut the stool back hard once established and peel the straight re-shoots; leaves are also used whole as bay-like flavouring.",
       "droughtTolerance": "medium",
@@ -3542,10 +3542,10 @@ exports[`data registry snapshots care profiles and pruning defaults for every va
         "max": 33,
         "min": 22,
       },
-      "growingSeason": "SW Monsoon (Jun–Sep)",
+      "growingSeason": "June–December",
       "growthStageDurations": {
         "seedling": 180,
-        "vegetative": 915,
+        "vegetative": 1280,
       },
       "heatTolerance": "high",
       "heightCm": {
@@ -3571,7 +3571,7 @@ exports[`data registry snapshots care profiles and pruning defaults for every va
       "waterRequirement": "medium",
       "wateringFrequencyDays": 4,
       "waterloggingTolerance": "low",
-      "yearsToFirstHarvest": 3,
+      "yearsToFirstHarvest": 4,
     },
     "pruning": {
       "shapePruning": {
@@ -3609,7 +3609,7 @@ exports[`data registry snapshots care profiles and pruning defaults for every va
         "max": 32,
         "min": 22,
       },
-      "growingSeason": "SW Monsoon (Jun–Sep)",
+      "growingSeason": "June–December",
       "growthStageDurations": {
         "seedling": 365,
         "vegetative": 1825,
@@ -3887,8 +3887,8 @@ exports[`data registry snapshots care profiles and pruning defaults for every va
   "herb:Ginger": {
     "profile": {
       "daysToHarvest": {
-        "max": 240,
-        "min": 210,
+        "max": 270,
+        "min": 240,
       },
       "description": "Pungent rhizome staple in South Indian cooking and Ayurvedic medicine. Plant rhizome pieces with 2–3 eye buds in filtered shade; mulch heavily to retain moisture.",
       "droughtTolerance": "low",
@@ -3902,7 +3902,7 @@ exports[`data registry snapshots care profiles and pruning defaults for every va
         "max": 35,
         "min": 25,
       },
-      "growingSeason": "Year Round",
+      "growingSeason": "May–June",
       "growthStageDurations": {
         "dormant": 25,
         "mature": 80,
@@ -4476,7 +4476,7 @@ exports[`data registry snapshots care profiles and pruning defaults for every va
     "profile": {
       "daysToHarvest": {
         "max": 270,
-        "min": 240,
+        "min": 270,
       },
       "description": "Tropical rhizomatous herb yielding the golden spice of Indian cooking. Plant finger-sized rhizome pieces with buds in loose, humus-rich soil; harvest when leaves turn yellow.",
       "droughtTolerance": "low",
@@ -4490,7 +4490,7 @@ exports[`data registry snapshots care profiles and pruning defaults for every va
         "max": 35,
         "min": 25,
       },
-      "growingSeason": "Year Round",
+      "growingSeason": "May–June",
       "growthStageDurations": {
         "dormant": 30,
         "mature": 90,
@@ -6658,7 +6658,7 @@ exports[`data registry snapshots care profiles and pruning defaults for every va
         "max": 35,
         "min": 25,
       },
-      "growingSeason": "Year Round",
+      "growingSeason": "July–October",
       "growthStageDurations": {
         "flowering": 30,
         "fruiting": 60,
@@ -6705,7 +6705,7 @@ exports[`data registry snapshots care profiles and pruning defaults for every va
     "profile": {
       "daysToHarvest": {
         "max": 270,
-        "min": 200,
+        "min": 240,
       },
       "description": "Large tropical tuber crop valued in South Indian cuisine. Requires minimal maintenance once established, thriving in Kanyakumari's monsoon season with rich organic soil.",
       "droughtTolerance": "medium",
@@ -6719,7 +6719,7 @@ exports[`data registry snapshots care profiles and pruning defaults for every va
         "max": 35,
         "min": 25,
       },
-      "growingSeason": "SW Monsoon (Jun–Sep)",
+      "growingSeason": "April–May",
       "growthStageDurations": {
         "mature": 70,
         "seedling": 30,
@@ -7933,8 +7933,8 @@ exports[`data registry snapshots care profiles and pruning defaults for every va
   "vegetable:Tapioca": {
     "profile": {
       "daysToHarvest": {
-        "max": 300,
-        "min": 240,
+        "max": 335,
+        "min": 270,
       },
       "description": "Starchy root crop grown widely in Kanyakumari for kappa and traditional dishes",
       "droughtTolerance": "high",
@@ -7948,7 +7948,7 @@ exports[`data registry snapshots care profiles and pruning defaults for every va
         "max": 35,
         "min": 25,
       },
-      "growingSeason": "SW Monsoon (Jun–Sep)",
+      "growingSeason": "April",
       "growthStageDurations": {
         "mature": 90,
         "seedling": 30,
@@ -7992,7 +7992,7 @@ exports[`data registry snapshots care profiles and pruning defaults for every va
   "vegetable:Taro": {
     "profile": {
       "daysToHarvest": {
-        "max": 270,
+        "max": 240,
         "min": 180,
       },
       "description": "Tropical tuber crop with edible corms and leaves. Thrives in Kanyakumari's monsoon moisture with partial shade and consistently wet, humus-rich soil.",
@@ -8007,7 +8007,7 @@ exports[`data registry snapshots care profiles and pruning defaults for every va
         "max": 30,
         "min": 22,
       },
-      "growingSeason": "SW Monsoon (Jun–Sep)",
+      "growingSeason": "April–June",
       "growthStageDurations": {
         "mature": 55,
         "seedling": 25,

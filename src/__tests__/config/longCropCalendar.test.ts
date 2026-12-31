@@ -5,9 +5,12 @@ import {
   getLongCropPlantingWindows,
   getLongCropRule,
   monthInSpan,
+  usualHarvestSpans,
 } from '@/config/longCropCalendar';
 import { TAMIL_NADU_PLANTING_RULES, TODAY_AGRONOMY_EVIDENCE } from '@/config/tamilNaduPlantingCalendar';
 import type { AgroClimaticZoneId } from '@/config/zones';
+import type { PlantType } from '@/types/database.types';
+import { monthSpansText } from '@/utils/monthNames';
 import { PLANT_CATALOG_ENTRIES } from '@/config/plantCatalog';
 import { getPlantCareProfile, hasVarietyCareProfile } from '@/utils/plantCareDefaults';
 
@@ -124,6 +127,58 @@ describe('long crop spacing', () => {
     expect(profile?.spacingCm).toBeGreaterThanOrEqual(min);
     expect(profile?.spacingCm).toBeLessThanOrEqual(max);
     expect(profile?.rowSpacingCm).toBe(row);
+  });
+});
+
+describe('long crop figures on the catalog page', () => {
+  it.each(rows.filter(([, rule]) => rule.plantingSpans))(
+    '%s has the same planting months',
+    (name, rule) => {
+      const profile = getPlantCareProfile(name, rule.plantType);
+      expect(profile?.growingSeason).toBe(monthSpansText(rule.plantingSpans ?? []));
+    }
+  );
+
+  it.each(rows.filter(([, rule]) => rule.cropMonths))(
+    '%s has the same time to harvest',
+    (name, rule) => {
+      const days = getPlantCareProfile(name, rule.plantType)?.daysToHarvest;
+      const { min = 0, max = 0 } = rule.cropMonths ?? {};
+      // A week of rounding: nine months may read as 270 or 275 days.
+      expect(Math.abs((days?.min ?? 0) - min * 30.4)).toBeLessThanOrEqual(8);
+      expect(Math.abs((days?.max ?? 0) - max * 30.4)).toBeLessThanOrEqual(8);
+    }
+  );
+
+  it.each(rows.filter(([, rule]) => rule.firstHarvestMonths))(
+    '%s has a first harvest within the sourced ages',
+    (name, rule) => {
+      const years = getPlantCareProfile(name, rule.plantType)?.yearsToFirstHarvest;
+      if (years === undefined) return;
+      expect(years * 12).toBeGreaterThanOrEqual(rule.firstHarvestMonths?.min ?? 0);
+      expect(years * 12).toBeLessThanOrEqual(rule.firstHarvestMonths?.max ?? 0);
+    }
+  );
+});
+
+describe('usualHarvestSpans', () => {
+  const spansOf = (plant_type: PlantType, plant_variety: string): unknown => {
+    const rule = getLongCropRule({ plant_type, plant_variety });
+    return rule && usualHarvestSpans(rule);
+  };
+
+  it('gives the sourced season of a tree', () => {
+    expect(spansOf('fruit_tree', 'Mango')).toEqual([[3, 6]]);
+  });
+
+  it('counts on from the planting months of a crop lifted once', () => {
+    // Planted May-June, lifted 8 to 9 months later.
+    expect(spansOf('herb', 'Ginger')).toEqual([[1, 3]]);
+    expect(spansOf('vegetable', 'Taro')).toEqual([[10, 2]]);
+  });
+
+  it('is null when no source supports one', () => {
+    expect(spansOf('fruit_tree', 'Arecanut')).toBeNull();
   });
 });
 

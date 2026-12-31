@@ -65,6 +65,15 @@ describe('plantHelpers A2 enrichment', () => {
       expect(typeof season).toBe('string');
     });
 
+    it('gives a long crop its harvest months, not its planting months', () => {
+      expect(getDefaultHarvestSeason('Mango', 'fruit_tree')).toBe('March–June');
+      expect(getDefaultHarvestSeason('Ginger', 'herb')).toBe('January–March');
+    });
+
+    it('claims no season for a tree no source dates', () => {
+      expect(getDefaultHarvestSeason('Arecanut', 'fruit_tree')).toBeNull();
+    });
+
     it('returns type-level fallback for unknown plant', () => {
       const season = getDefaultHarvestSeason('UnknownVeg', 'vegetable');
       expect(season).toBe('Year Round');

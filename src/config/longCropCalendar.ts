@@ -562,6 +562,39 @@ export function monthInSpan(month: number, [start, end]: MonthSpan): boolean {
   return start <= end ? month >= start && month <= end : month >= start || month <= end;
 }
 
+/** The harvest season a source gives a crop, by variety where that differs. */
+export function sourcedHarvestSpans(
+  rule: LongCropRule,
+  variety?: string | null
+): readonly MonthSpan[] | null {
+  return byVariety(rule.harvestSpansByVariety, variety) ?? rule.harvestSpans ?? null;
+}
+
+/**
+ * The months a crop is usually harvested in: its sourced season, else what its
+ * planting months and its length give. Null when neither is known.
+ */
+export function usualHarvestSpans(rule: LongCropRule): readonly MonthSpan[] | null {
+  const season = sourcedHarvestSpans(rule);
+  const { cropMonths, plantingSpans } = rule;
+  if (season || !cropMonths || !plantingSpans) return season;
+  const later = (month: number, by: number): number => ((month - 1 + by) % 12) + 1;
+  return plantingSpans.map(([start, end]) => [
+    later(start, cropMonths.min),
+    later(end, cropMonths.max),
+  ]);
+}
+
+/** Whether a source says a crop is harvested in this month (1 to 12). */
+export function isSourcedHarvestMonth(
+  plant: { plant_type: PlantType; plant_variety?: string | null; variety?: string | null },
+  month: number
+): boolean {
+  const rule = getLongCropRule(plant);
+  const spans = rule && sourcedHarvestSpans(rule, plant.variety);
+  return spans?.some((span) => monthInSpan(month, span)) ?? false;
+}
+
 /** Whether a crop's stated climate suits a zone. No stated limit suits every zone. */
 export function climateSuitsZone(
   climate: LongCropClimate | undefined,

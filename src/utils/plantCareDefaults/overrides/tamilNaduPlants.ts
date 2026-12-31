@@ -123,7 +123,7 @@ export const TAMIL_NADU_SHRUB_OVERRIDES: Record<string, PlantCareProfile> = {
     heightCm: { min: 150, max: 400 },
     spacingCm: 200,
     plantingDepthCm: 10,
-    growingSeason: 'Year Round',
+    growingSeason: 'June–July',
     germinationDays: { min: 15, max: 30 },
     germinationTempC: { min: 25, max: 35 },
     soilPhRange: { min: 6.0, max: 8.0 },

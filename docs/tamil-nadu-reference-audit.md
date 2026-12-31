@@ -1353,3 +1353,34 @@ Only Jeevamrutha is spread over land, so only it scales with the farm. The 5% Pa
 drench and the 1:10 vermiwash spray were dropped, as no source was found for them. The guide's own
 neem cake rates are lower still (25–40 g/m² in most chapters, 100 g/m² for one nematode case), so
 250 g/m² is an upper figure for small beds.
+
+### Long crops: planting season, time to harvest and stage
+
+The catalog page's planting season is now the same text as the planting months in
+`LONG_CROP_RULES`, for all 31 crops that have them, and a test keeps the two in step. Before, 15 said
+"Year Round" and 8 gave the wrong months (Amla said October–February; the guide plants it in
+July–August). Time to harvest follows the same rules:
+
+| Crop | Was | Now |
+|---|---|---|
+| Banana | 270–365 days | 365–455 (12–15 months) |
+| Pineapple | 150–180 days, which is from flowering | 545–730 (18–24 months from planting) |
+| Tapioca | 240–300 | 270–335 (9–11 months) |
+| Ginger | 210–240 | 240–270 (8–9 months) |
+| Turmeric | 240–270 | 270 (9 months) |
+| Elephant Yam | 200–270 | 240–270 (8–9 months) |
+| Taro | 180–270 | 180–240 (6–8 months) |
+| First harvest, Orange | 4 years | 5 |
+| First harvest, Sweet Lime | 3 years | 5 |
+| First harvest, Cocoa | 4 years | 3 |
+| First harvest, Arecanut | 6 years | 5 |
+| First harvest, Cinnamon | 3 years | 4 |
+
+**Stage.** A tree's yearly cycle has one fruiting stretch counted from an estimated flowering month,
+so 19 trees read as "Dormant" in months the guide harvests them. A bearing tree now shows "Fruiting"
+in every sourced harvest month. The dormant text for these trees no longer says to cut watering back;
+ginger and turmeric, which do die back, keep it.
+
+**Harvest season.** The add-plant form filled a plant's harvest season from its planting season. It
+now uses the sourced harvest months, or planting months plus crop length, and stays empty for a tree
+no source dates.

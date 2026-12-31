@@ -9,6 +9,8 @@ import {
 import type { StageResolvable } from '../../utils/plantHelpers';
 import { getCoconutStageDurations } from '../../utils/coconutCare';
 import { getPlantCareProfile } from '@/utils/plantCareDefaults';
+import { growthStageDescription } from '@/utils/plantLabels';
+import { LONG_CROP_RULES, monthInSpan } from '@/config/longCropCalendar';
 import { DEFAULT_PROFILES_BY_TYPE } from '../../utils/plantCareDefaults/typeDefaults';
 import type {
   GrowthStageDurations,
@@ -293,6 +295,70 @@ describe('getEffectiveGrowthStage', () => {
     const result = getEffectiveGrowthStage(treePlant, DEFAULT_PROFILES_BY_TYPE.fruit_tree);
     expect(result.source).toBe('annual_cycle');
     expect(['flowering', 'fruiting', 'dormant']).toContain(result.stage);
+  });
+});
+
+describe('a bearing tree in its sourced harvest months', () => {
+  afterEach(() => jest.useRealTimers());
+
+  const trees = LONG_CROP_RULES.filter(
+    (rule) =>
+      rule.harvestSpans &&
+      getPlantCareProfile(rule.plantName, rule.plantType)?.annualCycleDurations
+  ).map((rule) => [rule.plantName, rule] as const);
+
+  const stageIn = (name: string, plantType: Plant['plant_type'], month: number): string => {
+    jest.useFakeTimers().setSystemTime(new Date(2026, month - 1, 15, 12));
+    const plant: StageResolvable = {
+      plant_type: plantType,
+      plant_variety: name,
+      planting_date: '2000-06-15',
+      growth_stage: 'seedling',
+      growth_stage_pinned: null,
+    };
+    return getEffectiveGrowthStage(plant, getPlantCareProfile(name, plantType)).stage;
+  };
+
+  it('covers the trees with a season', () => {
+    expect(trees.length).toBeGreaterThanOrEqual(19);
+  });
+
+  it.each(trees)('%s shows fruiting', (name, rule) => {
+    for (let month = 1; month <= 12; month += 1) {
+      if (!rule.harvestSpans?.some((span) => monthInSpan(month, span))) continue;
+      expect([month, stageIn(name, rule.plantType, month)]).toEqual([month, 'fruiting']);
+    }
+  });
+
+  it('still rests outside them', () => {
+    // Mango is picked March to June and flowers from December.
+    expect(stageIn('Mango', 'fruit_tree', 9)).toBe('dormant');
+  });
+
+  it('leaves a young tree growing', () => {
+    jest.useFakeTimers().setSystemTime(new Date(2026, 3, 15, 12));
+    const young: StageResolvable = {
+      plant_type: 'fruit_tree',
+      plant_variety: 'Mango',
+      planting_date: '2025-07-01',
+      growth_stage: 'seedling',
+      growth_stage_pinned: null,
+    };
+    const profile = getPlantCareProfile('Mango', 'fruit_tree');
+    expect(getEffectiveGrowthStage(young, profile).stage).toBe('vegetative');
+  });
+});
+
+describe('growthStageDescription', () => {
+  it('keeps a resting tree on its normal watering', () => {
+    const text = growthStageDescription('dormant', getPlantCareProfile('Mango', 'fruit_tree'));
+    expect(text).toContain('normal watering');
+    expect(text).not.toContain('Cut watering');
+  });
+
+  it('tells a grower to dry off a rhizome that has died back', () => {
+    const text = growthStageDescription('dormant', getPlantCareProfile('Ginger', 'herb'));
+    expect(text).toContain('Cut watering back');
   });
 });
 

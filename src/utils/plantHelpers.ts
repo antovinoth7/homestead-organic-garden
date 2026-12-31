@@ -30,7 +30,12 @@ import {
   getCoconutAgeInfo,
   getCoconutStageDurations,
 } from './coconutCare';
-import { getLongCropRule } from '@/config/longCropCalendar';
+import {
+  getLongCropRule,
+  isSourcedHarvestMonth,
+  usualHarvestSpans,
+} from '@/config/longCropCalendar';
+import { monthSpansText } from '@/utils/monthNames';
 import { addMonthsToDateKey } from './farmDate';
 import { logger } from './logger';
 
@@ -719,6 +724,15 @@ export function getDefaultHarvestSeason(
 ): string | null {
   if (!plantType) return null;
 
+  // A long crop's page gives its planting months, which are not its harvest.
+  const rule = getLongCropRule({ plant_type: plantType, plant_variety: plantVariety });
+  if (rule?.plantingSpans) {
+    const spans = usualHarvestSpans(rule);
+    if (spans) return monthSpansText(spans);
+    // No source gives this tree's months, and the default for trees is a guess.
+    return plantType === 'fruit_tree' ? null : DEFAULT_HARVEST_SEASON_BY_TYPE[plantType];
+  }
+
   if (plantVariety) {
     const profile = getPlantCareProfile(plantVariety, plantType);
     if (profile?.growingSeason) {
@@ -922,6 +936,7 @@ export type GrowthStageSource = 'pinned' | 'coconut' | 'annual_cycle' | 'compute
 export type StageResolvable = Pick<
   Plant,
   | 'plant_type'
+  | 'plant_variety'
   | 'planting_date'
   | 'ratoon_started_on'
   | 'variety'
@@ -952,7 +967,7 @@ export interface EffectiveGrowthStage {
  * Return the effective growth stage for a plant using the priority chain:
  *   1. Pinned override (user set)
  *   2. Coconut age and variety (coconut_tree)
- *   3. Annual cycle (mature fruit trees)
+ *   3. Annual cycle (mature fruit trees), fruiting in every sourced harvest month
  *   4. Computed linear progression
  *   5. Manual fallback (plant.growth_stage)
  */
@@ -998,6 +1013,15 @@ export function getEffectiveGrowthStage(
         careProfile.annualCycleDurations,
         careProfile.floweringStartMonth
       );
+      // The cycle has one fruiting stretch a year and only an estimated start. A
+      // source's harvest months are firmer, and some trees have two seasons.
+      if (
+        cycleResult &&
+        cycleResult.stage !== 'fruiting' &&
+        isSourcedHarvestMonth(plant, new Date().getMonth() + 1)
+      ) {
+        return { stage: 'fruiting', source: 'annual_cycle' };
+      }
       if (cycleResult) {
         return {
           stage: cycleResult.stage,

@@ -7,9 +7,9 @@ import { useTheme } from '@/theme';
 import { BottomSheetModal } from '@/components/BottomSheetModal';
 import { SheetHandle } from '@/components/SheetHandle';
 import { createStyles } from '@/styles/stagePickerSheetStyles';
-import { GROWTH_STAGE_DESCRIPTIONS, GROWTH_STAGE_LABELS } from '@/utils/plantLabels';
+import { GROWTH_STAGE_LABELS, growthStageDescription } from '@/utils/plantLabels';
 import { GROWTH_STAGE_ICON_KEYS } from '@/config/iconRegistry';
-import type { GrowthStage } from '@/types/database.types';
+import type { GrowthStage, PlantCareProfile } from '@/types/database.types';
 
 interface Props {
   visible: boolean;
@@ -18,6 +18,7 @@ interface Props {
   effectiveStage: GrowthStage;
   pinnedStage: GrowthStage | null;
   automaticHint: string;
+  careProfile: PlantCareProfile | null;
   onSelectStage: (stage: GrowthStage) => void;
   onSelectAutomatic: () => void;
 }
@@ -30,6 +31,7 @@ export function StagePickerSheet({
   effectiveStage,
   pinnedStage,
   automaticHint,
+  careProfile,
   onSelectStage,
   onSelectAutomatic,
 }: Props): React.JSX.Element {
@@ -113,7 +115,7 @@ export function StagePickerSheet({
                   )}
                 </View>
                 <Text style={styles.rowDescription} numberOfLines={2}>
-                  {GROWTH_STAGE_DESCRIPTIONS[stage]}
+                  {growthStageDescription(stage, careProfile)}
                 </Text>
               </View>
               {isSelected && <Ionicons name="checkmark-circle" size={20} color={theme.primary} />}

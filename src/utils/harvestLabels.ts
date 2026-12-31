@@ -11,23 +11,7 @@ import { firstCoconutHarvestDueKey } from '@/utils/coconutCare';
 import { farmDateKey, formatFarmDueDate } from '@/utils/farmDate';
 import { firstHarvestKey, getHarvestWindow, harvestSpansOf } from '@/utils/harvestWindow';
 import { firstLeafCutKey } from '@/utils/leafHarvest';
-
-const MONTHS = [
-  'January',
-  'February',
-  'March',
-  'April',
-  'May',
-  'June',
-  'July',
-  'August',
-  'September',
-  'October',
-  'November',
-  'December',
-] as const;
-
-const monthName = (month: number): string => MONTHS[month - 1] ?? '';
+import { monthName } from '@/utils/monthNames';
 
 /** The month of a farm date, e.g. "June". */
 export const monthOfDateKey = (key: string): string => monthName(Number(key.slice(5, 7)));

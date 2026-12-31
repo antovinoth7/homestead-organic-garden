@@ -10,7 +10,7 @@ import { getEffectiveGrowthStage, getValidStagesForPlant } from '../../utils/pla
 import type { StageResolvable } from '../../utils/plantHelpers';
 import { getPlantCareProfile } from '../../utils/plantCareDefaults';
 import {
-  GROWTH_STAGE_DESCRIPTIONS,
+  growthStageDescription,
   GROWTH_STAGE_LABELS,
   GROWTH_STAGE_SOURCE_HINTS,
   GROWTH_STAGE_SOURCE_LABELS,
@@ -112,13 +112,14 @@ export function EditPlantHealthSection({ formState }: Props): React.JSX.Element 
   const stageInput: StageResolvable = useMemo(
     () => ({
       plant_type: plantType,
+      plant_variety: plantVariety || null,
       variety: variety || null,
       planting_date: plantingDate || null,
       ratoon_started_on: ratoonStartedOn,
       growth_stage: growthStage,
       growth_stage_pinned: pinnedStage,
     }),
-    [plantType, variety, plantingDate, ratoonStartedOn, growthStage, pinnedStage]
+    [plantType, plantVariety, variety, plantingDate, ratoonStartedOn, growthStage, pinnedStage]
   );
 
   const effectiveStage = useMemo(
@@ -191,7 +192,7 @@ export function EditPlantHealthSection({ formState }: Props): React.JSX.Element 
         value={GROWTH_STAGE_LABELS[effectiveStage.stage]}
         fallbackIcon={GROWTH_STAGE_ICON_KEYS[effectiveStage.stage]}
         badge={GROWTH_STAGE_SOURCE_LABELS[effectiveStage.source]}
-        subtitle={GROWTH_STAGE_DESCRIPTIONS[effectiveStage.stage]}
+        subtitle={growthStageDescription(effectiveStage.stage, careProfile)}
         placeholder="Choose a stage"
         disabled={!canOverride}
         onPress={() => setStageSheetVisible(true)}
@@ -204,6 +205,7 @@ export function EditPlantHealthSection({ formState }: Props): React.JSX.Element 
         effectiveStage={effectiveStage.stage}
         pinnedStage={pinnedStage}
         automaticHint={sourceHint}
+        careProfile={careProfile}
         onSelectStage={handleOverride}
         onSelectAutomatic={handleUseAutomatic}
       />

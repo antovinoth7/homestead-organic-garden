@@ -5,6 +5,7 @@ import {
   FinishReason,
   GrowthStage,
   HealthStatus,
+  PlantCareProfile,
   PlantHabit,
   PlantLifecycle,
   PlantTag,
@@ -227,6 +228,19 @@ export const GROWTH_STAGE_DESCRIPTIONS: Record<GrowthStage, string> = {
   mature:
     'Fully grown and cropping steadily. Keep up routine care and harvest regularly to keep the yield coming.',
 };
+
+/**
+ * The care text for a stage. A tree on a yearly cycle rests between crops but
+ * keeps its leaves, so unlike a dying-back rhizome it is watered as usual.
+ */
+export function growthStageDescription(
+  stage: GrowthStage,
+  careProfile: Pick<PlantCareProfile, 'annualCycleDurations'> | null | undefined
+): string {
+  return stage === 'dormant' && careProfile?.annualCycleDurations
+    ? 'Resting between crops. Keep to its normal watering.'
+    : GROWTH_STAGE_DESCRIPTIONS[stage];
+}
 
 export const HEALTH_STATUS_DESCRIPTIONS: Record<HealthStatus, string> = {
   healthy: 'Plant looks good — no visible stress, pests, or disease. Growing normally.',

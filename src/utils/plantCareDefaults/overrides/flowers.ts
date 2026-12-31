@@ -54,7 +54,7 @@ export const FLOWER_OVERRIDES: Record<string, PlantCareProfile> = {
     heightCm: { min: 100, max: 300 },
     spacingCm: 125,
     plantingDepthCm: 5,
-    growingSeason: 'Year Round',
+    growingSeason: 'June–November',
     germinationDays: { min: 14, max: 28 },
     germinationTempC: { min: 25, max: 30 },
     soilPhRange: { min: 6.0, max: 8.0 },

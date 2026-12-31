@@ -19,8 +19,8 @@
 
 import {
   PICKING_INTERVALS,
-  byVariety,
   getLongCropRule,
+  sourcedHarvestSpans,
   type LongCropRule,
   type MonthSpan,
 } from '@/config/longCropCalendar';
@@ -106,7 +106,7 @@ export function latestDateKey(a: string | null, b: string | null): string | null
 export function harvestSpansOf(plant: Plant): readonly MonthSpan[] | null {
   const rule = getLongCropRule(plant);
   if (!rule || rule.cropMonths) return null;
-  return byVariety(rule.harvestSpansByVariety, plant.variety) ?? rule.harvestSpans ?? null;
+  return sourcedHarvestSpans(rule, plant.variety);
 }
 
 /** Days until a crop already picked is ready again, or null when it is picked once. */

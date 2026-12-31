@@ -1445,8 +1445,9 @@ export const calculateTaskPriority = (
     return 'high';
   }
 
-  // Low priority for dormant plants
-  if (effectiveStage === 'dormant') {
+  // Low priority for a plant that has died back. A tree resting between crops
+  // keeps its normal care, and is often manured in those months.
+  if (effectiveStage === 'dormant' && !profile?.annualCycleDurations) {
     return 'low';
   }
 

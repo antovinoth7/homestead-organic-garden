@@ -52,7 +52,7 @@ export const HERB_SPICE_OVERRIDES: Record<string, PlantCareProfile> = {
     // Horticulture guide: 2 m is the Malabar type; Vazhukka takes 2.4 m, Mysore 3 m.
     spacingCm: 200,
     plantingDepthCm: 5,
-    growingSeason: 'SW Monsoon (Jun–Sep)',
+    growingSeason: 'June–December',
     germinationDays: { min: 30, max: 60 },
     germinationTempC: { min: 22, max: 28 },
     soilPhRange: { min: 5.0, max: 6.5 },
@@ -85,7 +85,7 @@ export const HERB_SPICE_OVERRIDES: Record<string, PlantCareProfile> = {
     heightCm: { min: 200, max: 1000 },
     spacingCm: 270,
     plantingDepthCm: 15,
-    growingSeason: 'SW Monsoon (Jun–Sep)',
+    growingSeason: 'June–December',
     germinationDays: { min: 30, max: 45 },
     germinationTempC: { min: 24, max: 32 },
     soilPhRange: { min: 5.5, max: 6.5 },
