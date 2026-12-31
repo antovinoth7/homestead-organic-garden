@@ -363,7 +363,7 @@ export const VEGETABLE_OVERRIDES_2: Record<string, PlantCareProfile> = {
     scientificName: 'Amorphophallus paeoniifolius',
     taxonomicFamily: 'Araceae',
     lifecycle: 'perennial',
-    tamilName: 'கருணைக்கிழங்கு',
+    tamilName: 'சேனைக்கிழங்கு',
     description:
       "Large tropical tuber crop valued in South Indian cuisine. Requires minimal maintenance once established, thriving in Kanyakumari's monsoon season with rich organic soil.",
     daysToHarvest: { min: 240, max: 270 },

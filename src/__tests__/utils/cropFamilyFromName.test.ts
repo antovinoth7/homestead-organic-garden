@@ -41,13 +41,17 @@ describe('cropFamilyFromName', () => {
     expect(cropFamilyFromName('Cucumber')).toBe('cucurbit');
   });
 
-  // The old scan compared raw names, so the parenthetical template rows never
-  // matched the catalog's plain ones and two headline legumes had no family.
-  it('resolves the legumes the parenthetical template rows hid', () => {
+  // Beds planned before the template rows took catalog names still hold these.
+  it('resolves the legumes under their old template names', () => {
     expect(cropFamilyFromName('Black Gram')).toBe('legume');
     expect(cropFamilyFromName('Pigeon Pea')).toBe('legume');
     expect(cropFamilyFromName('Black Gram (Urad)')).toBe('legume');
     expect(cropFamilyFromName('Pigeon Pea (Arhar)')).toBe('legume');
+  });
+
+  it('gives beds planned with the old leafy template the right family', () => {
+    expect(cropFamilyFromName('Spinach')).toBe('amaranthaceae');
+    expect(cropFamilyFromName('Amaranth')).toBe('amaranthaceae');
   });
 
   it('resolves a row through an alternative spelling', () => {

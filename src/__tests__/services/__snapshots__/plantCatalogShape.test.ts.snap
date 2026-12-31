@@ -539,7 +539,7 @@ exports[`the bundled plant catalog is unchanged 1`] = `
         "Madras Pea Pumpkin": "Rough-leaved trailing vine of Tamil hedgerows, cooked as keerai for coughs and colds",
         "Manathakkali Keerai": "Traditional short-lived Tamil green; cook leaves and use correctly identified planting material",
         "Mustard Greens": "Peppery cool-season leaves best grown during the mild, less humid months",
-        "Palak": "True spinach grown as a short cool-season leafy crop during Kanyakumari’s mildest months",
+        "Palak": "Leafy beet grown for its tender leaves during Kanyakumari’s mildest months",
         "Pasalai Keerai": "Malabar spinach — vigorous climbing leafy green thriving in Tamil Nadu heat",
         "Ponnanganni Keerai": "Low-growing traditional Tamil leafy vegetable suited to moist soil and repeated harvest",
         "Purslane": "Succulent edible weed rich in omega-3 fatty acids; drought-tolerant ground cover",
@@ -779,7 +779,7 @@ exports[`the bundled plant catalog is unchanged 1`] = `
         "Cowpea": "காராமணி",
         "Cucumber": "வெள்ளரிக்காய்",
         "Drumstick": "முருங்கை",
-        "Elephant Yam": "கருணைக்கிழங்கு",
+        "Elephant Yam": "சேனைக்கிழங்கு",
         "Garlic": "பூண்டு",
         "Green Peas": "பச்சைப் பட்டாணி",
         "Groundnut": "வேர்க்கடலை",
@@ -889,8 +889,8 @@ exports[`the bundled plant catalog is unchanged 1`] = `
           "Local",
         ],
         "Elephant Yam": [
-          "Karunai Kizhangu",
-          "White Yam",
+          "Gajendra",
+          "Sree Padma",
           "Local",
         ],
         "Green Peas": [

@@ -11,7 +11,7 @@ export const SPINACH_ENTRIES: PlantCatalogEntry[] = [
     cropFamily: 'amaranthaceae',
     tamilName: 'பாலக் கீரை',
     shortDescription:
-      'True spinach grown as a short cool-season leafy crop during Kanyakumari’s mildest months',
+      'Leafy beet grown for its tender leaves during Kanyakumari’s mildest months',
     varieties: ['All Green', 'Pusa Palak', 'Jobner Green', 'Local'],
   },
   {

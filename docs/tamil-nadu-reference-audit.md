@@ -1474,3 +1474,29 @@ Radish 10 x 15; Potato 20 x 45; Sweet Potato 20 x 60; Onion and Shallot 10 x 45 
   app 80–100). The guide gives them beside yields, not as harvest days.
 - **Bed templates** keep their own closer spacing.
 - **Gaps:** no sowing month in the guide for Ash Gourd or Knol Khol, and no chapter for Broccoli.
+
+### Names and bed templates
+
+- **Elephant Yam** is சேனைக்கிழங்கு (the guide's crop name list: "Shenaikizhangu"). The app had
+  கருணைக்கிழங்கு, which is a different tuber, both as the Tamil name and as a variety. Its varieties are
+  now the two the guide lists, Gajendra and Sree Padma. "White Yam" went too: the guide files it under
+  *Dioscorea*, not here. Gajendra comes from Andhra Pradesh and
+  Sree Padma from CTCRI in Kerala (general knowledge, not the guide); the guide lists no TNAU release.
+- **Palak** is *Beta vulgaris* var. *bengalensis* (guide, ICAR), a leafy beet and not true spinach. This
+  corrects the 6 September note above, which called it *Spinacia oleracea*.
+- **Bed templates** used four names with no catalog row, so plants added from them got no care data:
+  Amaranth → Amaranthus, Spinach → Palak, Black Gram (Urad) → Black Gram, Pigeon Pea (Arhar) → Pigeon
+  Pea. Plants already saved under an old name keep it; the harvest timeline and crop rotation look them
+  up under the new one.
+- **Template harvest days** now fall in the catalog's range. They were off for Drumstick (90, now 150),
+  Tomato (75, now 65), Brinjal (65, now 60), Chilli (70, now 60), Ginger (180, now 240), Turmeric (210, now
+  270), Curry Leaf (180, now 365), Cowpea (55 and 60, now 45 and 50), Radish (30, now 45) and Fenugreek (30,
+  now 25).
+
+### Left out of this pass
+
+- **Companion plant lists**: no source found to check them against.
+- **Soil pH**: small differences from the guide were left.
+- **Variety names** the guide does not list were left, apart from Elephant Yam.
+- **Vegetable feeding intervals**: the guide's doses are for fertiliser by crop stage and do not turn
+  into a home-garden interval.

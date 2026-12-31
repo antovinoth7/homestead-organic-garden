@@ -20,6 +20,15 @@ describe('BedSuccessionTimeline — harvest data resolution', () => {
     expect(range.max).toBe(65);
   });
 
+  it.each([
+    ['Amaranth', 'spinach', 25, 30],
+    ['Spinach', 'spinach', 30, 30],
+    ['Black Gram (Urad)', 'vegetable', 60, 75],
+  ] as const)('keeps real harvest days for %s, saved from an old bed template', (name, type, min, max) => {
+    const range = getDaysToHarvestRange(makePlant({ name, plant_type: type }));
+    expect(range).toEqual({ min, max, source: 'profile', known: true });
+  });
+
   it('falls back to the generic 55–75 window for genuinely unknown annuals', () => {
     const range = getDaysToHarvestRange(
       makePlant({ name: 'Totally Unknown Crop', plant_type: 'vegetable' }),

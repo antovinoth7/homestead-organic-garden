@@ -312,9 +312,9 @@ export const VEGETABLE_ENTRIES: PlantCatalogEntry[] = [
     tags: ['tuber'],
     plantType: 'vegetable',
     cropFamily: 'araceae',
-    tamilName: 'கருணைக்கிழங்கு',
+    tamilName: 'சேனைக்கிழங்கு',
     shortDescription: 'Large tropical tuber crop valued in South Indian cuisine',
-    varieties: ['Karunai Kizhangu', 'White Yam', 'Local'],
+    varieties: ['Gajendra', 'Sree Padma', 'Local'],
   },
   {
     name: 'Sweet Potato',

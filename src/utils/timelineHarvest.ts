@@ -1,5 +1,5 @@
 import type { Plant, PlantType } from '@/types/database.types';
-import { getGuildTemplate } from '@/config/beds';
+import { RENAMED_TEMPLATE_ROWS } from '@/config/beds/guildTemplates';
 import { getPlantCareProfile } from '@/utils/plantCareDefaults';
 
 // Pure days-to-harvest / lifecycle resolution for the Season Timeline. Kept out
@@ -15,34 +15,15 @@ export interface HarvestRange {
   min: number;
   max: number;
   /** Where the numbers came from. */
-  source: 'profile' | 'guild' | 'fallback';
-  /** True when min/max come from real catalog/guild data; false = generic fallback. */
+  source: 'profile' | 'fallback';
+  /** True when min/max come from real catalog data; false = generic fallback. */
   known: boolean;
-}
-
-// Build a guild-template harvest-days index keyed by plant name.
-const GUILD_HARVEST_DAYS_CACHE = new Map<string, number>();
-let guildCacheBuilt = false;
-
-function buildGuildCacheIfNeeded(): void {
-  if (guildCacheBuilt) return;
-  guildCacheBuilt = true;
-  const BED_TYPES = [
-    'leafy', 'fruiting', 'spice', 'root_legume',
-    'climber_trellis', 'three_sisters', 'medicinal_guild',
-  ] as const;
-  for (const t of BED_TYPES) {
-    for (const row of getGuildTemplate(t).plant_rows) {
-      if (row.days_to_harvest !== undefined && !GUILD_HARVEST_DAYS_CACHE.has(row.name)) {
-        GUILD_HARVEST_DAYS_CACHE.set(row.name, row.days_to_harvest);
-      }
-    }
-  }
 }
 
 // Resolve days-to-harvest using the catalog variety first, then the display
 // name. Plants saved with a custom name (≠ catalog variety) still recover their
-// real maturity via `plant_variety`. Only genuinely unknown crops hit the
+// real maturity via `plant_variety`, and plants saved from an old bed-template
+// row recover it via the row's catalog name. Only genuinely unknown crops hit the
 // generic 55–75 day fallback (flagged `known: false`).
 export function getDaysToHarvestRange(plant: Plant): HarvestRange {
   const variety = plant.plant_variety ?? plant.name;
@@ -52,15 +33,12 @@ export function getDaysToHarvestRange(plant: Plant): HarvestRange {
   if (!profile?.daysToHarvest && plant.plant_variety && plant.plant_variety !== plant.name) {
     profile = getPlantCareProfile(plant.name, type) ?? profile;
   }
+  if (!profile?.daysToHarvest) {
+    const renamed = RENAMED_TEMPLATE_ROWS[variety] ?? RENAMED_TEMPLATE_ROWS[plant.name];
+    if (renamed) profile = getPlantCareProfile(renamed, type) ?? profile;
+  }
   const range = profile?.daysToHarvest;
   if (range) return { min: range.min, max: range.max, source: 'profile', known: true };
-
-  buildGuildCacheIfNeeded();
-  const fromGuild =
-    GUILD_HARVEST_DAYS_CACHE.get(plant.name) ?? GUILD_HARVEST_DAYS_CACHE.get(variety);
-  if (fromGuild !== undefined) {
-    return { min: fromGuild, max: fromGuild, source: 'guild', known: true };
-  }
 
   return { min: 55, max: 75, source: 'fallback', known: false };
 }

@@ -27,7 +27,7 @@ const BED_TYPE_OPTIONS: {
 }[] = [
   {
     type: 'leafy',
-    desc: 'Amaranth, spinach, fenugreek',
+    desc: 'Amaranthus, palak, fenugreek',
     info: 'Full sun · 25–35 days',
     seasonFit: { summer: 'avoid', sw_monsoon: 'ok', ne_monsoon: 'ideal', cool_dry: 'ideal' },
   },

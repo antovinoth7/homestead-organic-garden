@@ -51,10 +51,10 @@ export const CATALOG_GROUP_ORDER: readonly CatalogGroup[] = [
  *   beside them. Tagged `fruit` so a fruit filter still finds them.
  * - `pulses_oilseeds_cereals` is the crops harvested DRY, unlike the fresh pods
  *   in `beans_pods`.
- * - `spinach` means the spinach-type greens as a cook uses the word. Only Palak
- *   is true spinach (Spinacia oleracea); Water Spinach is Ipomoea aquatica and
- *   Pasalai Keerai is Basella alba, i.e. Malabar spinach. Both carry "spinach"
- *   in their common name and cook the same way. A usage grouping, not a
+ * - `spinach` means the spinach-type greens as a cook uses the word. None is
+ *   true spinach (Spinacia oleracea): Palak is Beta vulgaris var. bengalensis,
+ *   Water Spinach is Ipomoea aquatica and Pasalai Keerai is Basella alba, i.e.
+ *   Malabar spinach. They cook the same way. A usage grouping, not a
  *   botanical claim — rotation reads `cropFamily`, which keeps them apart.
  * - `quick_fruits` crop in 1-2 years and are replanted or ratooned; none of the
  *   five is a tree. That distinction is what a farmer plans around.
