@@ -1384,3 +1384,33 @@ ginger and turmeric, which do die back, keep it.
 **Harvest season.** The add-plant form filled a plant's harvest season from its planting season. It
 now uses the sourced harvest months, or planting months plus crop length, and stays empty for a tree
 no source dates.
+
+### Tree feeding
+
+The app fed fruit trees every 30–90 days. The guide manures them once or twice a year. The amount is
+farmyard manure a year for a grown tree; where there are two rounds, half goes on each time.
+
+| Tree | Was | Now | Amount | Guide PDF page |
+|---|---|---|---|---|
+| Mango | 60 days | September–October | 50 kg | 19 |
+| Chikoo | 60 | September–October | 50 kg | 45 |
+| Orange, Sweet Lime | 60, 45 | October | 30 kg | 31 |
+| Arecanut | 60 | January–February | 10–15 kg | 238 |
+| Indian Jujube | 90 | February–March, after pruning | 50 kg | 53 |
+| Amla | 60 | March–April, after pruning | 10 kg | 55 |
+| Guava | 45 | March and October | 50 kg | 43 |
+| Jackfruit | 60 | May–June and September–October | 50 kg | 53 |
+| Cashew | 90 | June–July and October–November | 50 kg | 217 |
+| Cocoa | 45 | April–May and August–September | not given | 221 |
+| Nutmeg, Clove | 60 | June–July and September–October | 50 kg | 193, 191 |
+| Tamarind | 90 | twice a year: with the monsoon, then at flowering | 25 kg, and 2 kg neem cake | 197 |
+
+- The guide's sweet orange chapter also gives nitrogen in March. That round is fertiliser only, so it
+  is not a manure reminder.
+- Cashew has one round (October–November) in the guide's east coast areas, "wherever possible" two.
+- **Not changed:** the coconut tree, which has its own manure calendar.
+- **Gaps:** Pomegranate (30 kg, no months given), Lemon, Papaya, Custard Apple, Jamun, Wood Apple,
+  Passion Fruit, Star Fruit, Fig, Avocado, Mangosteen, Breadfruit, Rambutan, Water Apple, Soursop,
+  Lychee, Citron, Batoko Plum and Palm Tree. They keep the app's own interval. Black Pepper (10 kg
+  before the south-west monsoon), Jasmine (10 kg in November and June–July) and Cinnamon (20 kg, no
+  months) are not on this schedule either.

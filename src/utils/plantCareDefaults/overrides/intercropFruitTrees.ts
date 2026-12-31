@@ -6,7 +6,7 @@ export const INTERCROP_FRUIT_TREE_OVERRIDES: Record<string, PlantCareProfile> = 
   [buildProfileKey('fruit_tree', 'Cocoa')]: {
     waterRequirement: 'high',
     wateringFrequencyDays: 3,
-    fertilisingFrequencyDays: 45,
+    fertilisingFrequencyDays: 180,
     pruningFrequencyDays: 90,
     sunlight: 'partial_sun',
     soilType: 'potting_mix',
@@ -38,7 +38,7 @@ export const INTERCROP_FRUIT_TREE_OVERRIDES: Record<string, PlantCareProfile> = 
   [buildProfileKey('fruit_tree', 'Nutmeg')]: {
     waterRequirement: 'medium',
     wateringFrequencyDays: 5,
-    fertilisingFrequencyDays: 60,
+    fertilisingFrequencyDays: 180,
     pruningFrequencyDays: 365,
     sunlight: 'partial_sun',
     soilType: 'potting_mix',

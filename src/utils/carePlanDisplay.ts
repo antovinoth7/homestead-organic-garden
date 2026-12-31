@@ -67,6 +67,8 @@ export interface CarePlanInput {
   wateringFrequency: string;
   fertilisingEnabled: boolean;
   fertilisingFrequency: string;
+  /** The months a source manures this tree in (`manuringNote`). */
+  manuringNote?: string;
   pruningEnabled?: boolean;
   pruningFrequency?: string;
   /** A young tree's schedule (`establishmentWateringFrequencyDays` / `establishmentYears`). */
@@ -151,7 +153,9 @@ export function buildCarePlanRows(input: CarePlanInput): CarePlanRow[] {
         input.fertilisingFrequency,
         'No task · manual feeding only'
       ),
-      detail: scheduleDetail(input.fertilisingEnabled, input.fertilisingFrequency),
+      detail:
+        (input.fertilisingEnabled ? input.manuringNote : undefined) ??
+        scheduleDetail(input.fertilisingEnabled, input.fertilisingFrequency),
     },
     {
       key: 'soil',

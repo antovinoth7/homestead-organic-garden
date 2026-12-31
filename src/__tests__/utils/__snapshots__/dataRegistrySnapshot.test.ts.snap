@@ -739,7 +739,7 @@ exports[`data registry snapshots care profiles and pruning defaults for every va
       "description": "Hardy deciduous tree producing tart, vitamin-C-rich berries revered in Ayurveda. Thrives in poor soils with minimal care; excellent for Kanyakumari's red laterite patches.",
       "droughtTolerance": "high",
       "feedingIntensity": "light",
-      "fertilisingFrequencyDays": 60,
+      "fertilisingFrequencyDays": 365,
       "floweringStartMonth": 3,
       "germinationDays": {
         "max": 0,
@@ -804,7 +804,7 @@ exports[`data registry snapshots care profiles and pruning defaults for every va
       "description": "Tall, slender tropical palm cultivated for its betel nut. Widely grown in Kanyakumari's homestead gardens; needs consistent moisture and humidity. Starts bearing in 6–7 years.",
       "droughtTolerance": "low",
       "feedingIntensity": "heavy",
-      "fertilisingFrequencyDays": 60,
+      "fertilisingFrequencyDays": 365,
       "floweringStartMonth": 11,
       "germinationDays": {
         "max": 60,
@@ -1109,7 +1109,7 @@ exports[`data registry snapshots care profiles and pruning defaults for every va
       "description": "Salt- and drought-tolerant coastal tree yielding cashew nut and cashew apple; a major Kanyakumari crop on poor sandy ground. The shell liquid between the nut shells is caustic — roast in the open air and never handle raw shells bare-handed.",
       "droughtTolerance": "high",
       "feedingIntensity": "light",
-      "fertilisingFrequencyDays": 90,
+      "fertilisingFrequencyDays": 180,
       "floweringStartMonth": 11,
       "germinationDays": {
         "max": 25,
@@ -1180,7 +1180,7 @@ exports[`data registry snapshots care profiles and pruning defaults for every va
       "description": "Evergreen tropical tree producing sweet, malty-flavoured fruits. Extremely wind-resistant; ideal for Kanyakumari's coastal conditions. Grafted plants fruit in 4–5 years.",
       "droughtTolerance": "medium",
       "feedingIntensity": "medium",
-      "fertilisingFrequencyDays": 60,
+      "fertilisingFrequencyDays": 365,
       "floweringStartMonth": 2,
       "germinationDays": {
         "max": 0,
@@ -1299,7 +1299,7 @@ exports[`data registry snapshots care profiles and pruning defaults for every va
       "description": "Shade-tolerant understorey tree producing pods of prized chocolate beans; intercropped with banana and coconut",
       "droughtTolerance": "low",
       "feedingIntensity": "medium",
-      "fertilisingFrequencyDays": 45,
+      "fertilisingFrequencyDays": 180,
       "floweringStartMonth": 4,
       "germinationDays": {
         "max": 21,
@@ -1483,7 +1483,7 @@ exports[`data registry snapshots care profiles and pruning defaults for every va
       "description": "Hardy tropical tree producing vitamin-C-rich fruits year-round. Adapts to most soils; tip-prune regularly to encourage continuous fruiting in Kanyakumari's warm climate.",
       "droughtTolerance": "medium",
       "feedingIntensity": "medium",
-      "fertilisingFrequencyDays": 45,
+      "fertilisingFrequencyDays": 180,
       "floweringStartMonth": 2,
       "germinationDays": {
         "max": 0,
@@ -1552,7 +1552,7 @@ exports[`data registry snapshots care profiles and pruning defaults for every va
       "description": "Thorny drought-hardy tree fruiting through the cool season; eaten fresh, dried, or salted. Unusual among fruit trees in wanting a hard annual cutback — it fruits on the current season’s growth.",
       "droughtTolerance": "high",
       "feedingIntensity": "light",
-      "fertilisingFrequencyDays": 90,
+      "fertilisingFrequencyDays": 365,
       "floweringStartMonth": 8,
       "germinationDays": {
         "max": 28,
@@ -1619,7 +1619,7 @@ exports[`data registry snapshots care profiles and pruning defaults for every va
       "description": "Massive tropical tree producing the world's largest tree-borne fruit. Low-maintenance once established; fruits directly on trunk and branches in Kanyakumari's humid climate.",
       "droughtTolerance": "medium",
       "feedingIntensity": "heavy",
-      "fertilisingFrequencyDays": 60,
+      "fertilisingFrequencyDays": 180,
       "floweringStartMonth": 12,
       "germinationDays": {
         "max": 0,
@@ -1885,7 +1885,7 @@ exports[`data registry snapshots care profiles and pruning defaults for every va
       "establishmentWateringFrequencyDays": 1,
       "establishmentYears": 2,
       "feedingIntensity": "heavy",
-      "fertilisingFrequencyDays": 60,
+      "fertilisingFrequencyDays": 365,
       "floweringStartMonth": 12,
       "germinationDays": {
         "max": 0,
@@ -2013,7 +2013,7 @@ exports[`data registry snapshots care profiles and pruning defaults for every va
       "description": "Aromatic tropical tree yielding two spices — nutmeg seed and mace aril; 7–8 years to first harvest",
       "droughtTolerance": "medium",
       "feedingIntensity": "light",
-      "fertilisingFrequencyDays": 60,
+      "fertilisingFrequencyDays": 180,
       "floweringStartMonth": 3,
       "germinationDays": {
         "max": 60,
@@ -2074,7 +2074,7 @@ exports[`data registry snapshots care profiles and pruning defaults for every va
       "description": "Evergreen citrus tree producing sweet, juicy fruits. Grafted on rough lemon rootstock for Kanyakumari's conditions; benefits from zinc and micronutrient sprays.",
       "droughtTolerance": "low",
       "feedingIntensity": "medium",
-      "fertilisingFrequencyDays": 60,
+      "fertilisingFrequencyDays": 365,
       "floweringStartMonth": 2,
       "germinationDays": {
         "max": 0,
@@ -2641,7 +2641,7 @@ exports[`data registry snapshots care profiles and pruning defaults for every va
       "description": "Mild low-acid citrus grown for juice. Needs free-draining soil and steady, even watering — irregular watering splits the fruit, and water standing at the collar brings on foot rot.",
       "droughtTolerance": "low",
       "feedingIntensity": "heavy",
-      "fertilisingFrequencyDays": 45,
+      "fertilisingFrequencyDays": 365,
       "floweringStartMonth": 2,
       "germinationDays": {
         "max": 0,
@@ -2708,7 +2708,7 @@ exports[`data registry snapshots care profiles and pruning defaults for every va
       "description": "Long-lived shade tree of every Tamil village; pods give the souring pulp for sambar and rasam. Grafted PKM 1 bears from about year four, a seedling tree not before eight — plant it where a very large canopy is welcome.",
       "droughtTolerance": "high",
       "feedingIntensity": "light",
-      "fertilisingFrequencyDays": 90,
+      "fertilisingFrequencyDays": 180,
       "floweringStartMonth": 5,
       "germinationDays": {
         "max": 21,
@@ -3599,7 +3599,7 @@ exports[`data registry snapshots care profiles and pruning defaults for every va
       "description": "Evergreen hill spice tree harvested for its unopened flower buds. Wants shade, shelter from wind, and high humidity — a Kanyakumari hill-slope crop rather than a plains one; yields build from about year six.",
       "droughtTolerance": "low",
       "feedingIntensity": "medium",
-      "fertilisingFrequencyDays": 60,
+      "fertilisingFrequencyDays": 180,
       "floweringStartMonth": 12,
       "germinationDays": {
         "max": 0,

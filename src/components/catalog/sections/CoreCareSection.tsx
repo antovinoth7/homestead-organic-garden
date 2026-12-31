@@ -27,9 +27,11 @@ import type {
 
 interface Props {
   editor: CatalogEditor;
+  /** When a source manures this tree, shown in place of the suggested interval. */
+  manuringNote?: string;
 }
 
-export function CoreCareSection({ editor }: Readonly<Props>): React.JSX.Element {
+export function CoreCareSection({ editor, manuringNote }: Readonly<Props>): React.JSX.Element {
   const { careForm, setForm, errors, showErrors, openText, openPicker } = editor;
 
   const waterOptions = useMemo(() => optionsFromLabels(WATER_REQUIREMENT_LABELS), []);
@@ -158,7 +160,7 @@ export function CoreCareSection({ editor }: Readonly<Props>): React.JSX.Element 
     [openPicker, fertiliserOptions, careForm.preferredFertiliser, setForm]
   );
 
-  const feedingHint = careForm.feedingIntensity
+  const suggestedDaysHint = careForm.feedingIntensity
     ? `Suggested: ${FEEDING_INTENSITY_SUGGESTED_DAYS[careForm.feedingIntensity]} days for ${FEEDING_INTENSITY_LABELS[careForm.feedingIntensity].toLowerCase()} feeders`
     : undefined;
 
@@ -193,7 +195,7 @@ export function CoreCareSection({ editor }: Readonly<Props>): React.JSX.Element 
         helpText={CATALOG_FIELD_HELP.fertilisingFrequencyDays}
         onPress={onFertilisingFrequency}
         errorText={showErrors ? errors.fertilisingFrequencyDays : undefined}
-        hint={feedingHint}
+        hint={manuringNote ?? suggestedDaysHint}
       />
       <CatalogDetailRow
         kind="picker"

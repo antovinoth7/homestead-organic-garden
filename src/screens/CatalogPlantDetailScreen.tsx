@@ -65,6 +65,7 @@ import {
   toleranceSummary,
   varietiesSummary,
 } from '@/utils/catalogSummaries';
+import { manuringNote } from '@/utils/manuring';
 import { getPlantCareProfile } from '@/utils/plantCareDefaults';
 import { getCommonDiseases, getCommonPests } from '@/utils/plantHelpers';
 import {
@@ -327,6 +328,11 @@ export default function CatalogPlantDetailScreen(): React.JSX.Element {
   const baseProfile = useMemo(
     () => getPlantCareProfile(lookupName, plantType),
     [lookupName, plantType]
+  );
+
+  const feedingNote = manuringNote(
+    { plant_type: plantType, plant_variety: lookupName },
+    Number.parseInt(careForm?.fertilisingFrequencyDays ?? '', 10)
   );
 
   const pestChips = useMemo<CatalogChip[]>(
@@ -748,7 +754,7 @@ export default function CatalogPlantDetailScreen(): React.JSX.Element {
             onExpandedChange={setExpanded('coreCare')}
             hasError={showErrors && sectionHasError(errors, 'coreCare')}
           >
-            <CoreCareSection editor={editor} />
+            <CoreCareSection editor={editor} manuringNote={feedingNote} />
           </CollapsibleSection>
 
           <CollapsibleSection

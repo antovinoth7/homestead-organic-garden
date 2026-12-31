@@ -47,6 +47,18 @@ export interface RatoonRule {
   advice: string;
 }
 
+/** When a source manures a tree. It comes round yearly, whatever the tree's age. */
+export interface ManuringRule {
+  /** Rounds in a year. */
+  rounds: 1 | 2;
+  /** The months of each round. Left out when the source names a stage instead. */
+  spans?: readonly MonthSpan[];
+  /** What the rounds go by where the source gives no months. */
+  stages?: string;
+  /** Manure a year for a grown tree. Left out when the source gives none. */
+  amount?: string;
+}
+
 export interface LongCropRule {
   /** Spelled as in the plant catalog. */
   plantName: string;
@@ -72,6 +84,7 @@ export interface LongCropRule {
   /** Months after which the crop is usually replaced. */
   lifeMonths?: NumericRange;
   ratoon?: RatoonRule;
+  manuring?: ManuringRule;
   evidenceIds: readonly string[];
 }
 
@@ -88,6 +101,7 @@ export const LONG_CROP_RULES: readonly LongCropRule[] = [
     spacing: '7–10 m apart',
     plantingSpans: [[7, 12]],
     harvestSpans: [[3, 6]],
+    manuring: { rounds: 1, spans: [[9, 10]], amount: '50 kg of farmyard manure' },
     evidenceIds: GUIDE,
   },
   {
@@ -122,6 +136,7 @@ export const LONG_CROP_RULES: readonly LongCropRule[] = [
       [9, 1],
     ],
     firstHarvestMonths: years(2, 3),
+    manuring: { rounds: 2, spans: [[3, 3], [10, 10]], amount: '50 kg of farmyard manure' },
     evidenceIds: GUIDE,
   },
   {
@@ -153,6 +168,7 @@ export const LONG_CROP_RULES: readonly LongCropRule[] = [
       [2, 6],
       [9, 10],
     ],
+    manuring: { rounds: 1, spans: [[9, 10]], amount: '50 kg of farmyard manure' },
     evidenceIds: GUIDE,
   },
   {
@@ -182,6 +198,7 @@ export const LONG_CROP_RULES: readonly LongCropRule[] = [
     harvestSpans: [[3, 7]],
     // Grafts from the fifth year, seedlings from the eighth.
     firstHarvestMonths: years(5, 8),
+    manuring: { rounds: 2, spans: [[5, 6], [9, 10]], amount: '50 kg of farmyard manure' },
     evidenceIds: GUIDE,
   },
   {
@@ -191,6 +208,8 @@ export const LONG_CROP_RULES: readonly LongCropRule[] = [
     spacing: '7 m apart',
     plantingSpans: [[7, 8]],
     harvestSpans: [[10, 11]],
+    // Straight after pruning, which the guide does in February and March.
+    manuring: { rounds: 1, spans: [[2, 3]], amount: '50 kg of farmyard manure' },
     evidenceIds: GUIDE,
   },
   {
@@ -203,6 +222,8 @@ export const LONG_CROP_RULES: readonly LongCropRule[] = [
       [1, 2],
       [8, 9],
     ],
+    // Straight after pruning, which the guide does in March and April.
+    manuring: { rounds: 1, spans: [[3, 4]], amount: '10 kg of farmyard manure' },
     evidenceIds: GUIDE,
   },
   {
@@ -213,6 +234,7 @@ export const LONG_CROP_RULES: readonly LongCropRule[] = [
     plantingSpans: [[7, 9]],
     climate: 'dry',
     firstHarvestMonths: years(5),
+    manuring: { rounds: 1, spans: [[10, 10]], amount: '30 kg of farmyard manure' },
     evidenceIds: GUIDE,
   },
   {
@@ -224,6 +246,7 @@ export const LONG_CROP_RULES: readonly LongCropRule[] = [
     plantingSpans: [[7, 9]],
     climate: 'dry',
     firstHarvestMonths: years(5),
+    manuring: { rounds: 1, spans: [[10, 10]], amount: '30 kg of farmyard manure' },
     evidenceIds: GUIDE,
   },
   {
@@ -313,6 +336,11 @@ export const LONG_CROP_RULES: readonly LongCropRule[] = [
     plantingSpans: [[6, 11]],
     harvestSpans: [[3, 4]],
     firstHarvestMonths: years(4, 6),
+    manuring: {
+      rounds: 2,
+      stages: 'first with the monsoon, then at flowering',
+      amount: '25 kg of farmyard manure and 2 kg of neem cake',
+    },
     evidenceIds: GUIDE,
   },
   // ─── Plantation crops ─────────────────────────────────────────────────────
@@ -324,6 +352,7 @@ export const LONG_CROP_RULES: readonly LongCropRule[] = [
     plantingSpans: [[6, 12]],
     harvestSpans: [[3, 5]],
     firstHarvestMonths: years(3),
+    manuring: { rounds: 2, spans: [[6, 7], [10, 11]], amount: '50 kg of farmyard manure' },
     evidenceIds: GUIDE,
   },
   {
@@ -342,6 +371,8 @@ export const LONG_CROP_RULES: readonly LongCropRule[] = [
     ],
     firstHarvestMonths: years(3),
     pickingIntervalDays: 15,
+    // The guide gives fertiliser only, no weight of manure.
+    manuring: { rounds: 2, spans: [[4, 5], [8, 9]] },
     evidenceIds: [...GUIDE, 'tnau_cocoa'],
   },
   {
@@ -351,6 +382,7 @@ export const LONG_CROP_RULES: readonly LongCropRule[] = [
     spacing: '2.75 m apart',
     plantingSpans: [[6, 12]],
     firstHarvestMonths: years(5),
+    manuring: { rounds: 1, spans: [[1, 2]], amount: '10–15 kg of farmyard manure' },
     evidenceIds: GUIDE,
   },
   {
@@ -391,6 +423,7 @@ export const LONG_CROP_RULES: readonly LongCropRule[] = [
     plantingSpans: [[6, 12]],
     climate: 'humid',
     firstHarvestMonths: years(6),
+    manuring: { rounds: 2, spans: [[6, 7], [9, 10]], amount: '50 kg of farmyard manure' },
     evidenceIds: GUIDE,
   },
   {
@@ -402,6 +435,7 @@ export const LONG_CROP_RULES: readonly LongCropRule[] = [
     climate: 'humid',
     // Grafts at four to five years, seedlings at seven to eight.
     firstHarvestMonths: years(4, 8),
+    manuring: { rounds: 2, spans: [[6, 7], [9, 10]], amount: '50 kg of farmyard manure' },
     evidenceIds: GUIDE,
   },
   {

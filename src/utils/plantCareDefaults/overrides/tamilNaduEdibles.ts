@@ -239,7 +239,7 @@ export const TAMIL_NADU_EDIBLE_SPICE_OVERRIDES: Record<string, PlantCareProfile>
   [buildProfileKey('herb', 'Clove')]: {
     waterRequirement: 'medium',
     wateringFrequencyDays: 3,
-    fertilisingFrequencyDays: 60,
+    fertilisingFrequencyDays: 180,
     pruningFrequencyDays: 365,
     sunlight: 'partial_sun',
     soilType: 'red_laterite',
@@ -336,7 +336,7 @@ export const TAMIL_NADU_EDIBLE_FRUIT_TREE_OVERRIDES: Record<string, PlantCarePro
   [buildProfileKey('fruit_tree', 'Tamarind')]: {
     waterRequirement: 'low',
     wateringFrequencyDays: 10,
-    fertilisingFrequencyDays: 90,
+    fertilisingFrequencyDays: 180,
     pruningFrequencyDays: 365,
     sunlight: 'full_sun',
     soilType: 'red_loam',
@@ -402,7 +402,7 @@ export const TAMIL_NADU_EDIBLE_FRUIT_TREE_OVERRIDES: Record<string, PlantCarePro
   [buildProfileKey('fruit_tree', 'Cashew')]: {
     waterRequirement: 'low',
     wateringFrequencyDays: 10,
-    fertilisingFrequencyDays: 90,
+    fertilisingFrequencyDays: 180,
     pruningFrequencyDays: 365,
     sunlight: 'full_sun',
     soilType: 'coastal_sandy',
@@ -468,7 +468,7 @@ export const TAMIL_NADU_EDIBLE_FRUIT_TREE_OVERRIDES: Record<string, PlantCarePro
   [buildProfileKey('fruit_tree', 'Indian Jujube')]: {
     waterRequirement: 'low',
     wateringFrequencyDays: 10,
-    fertilisingFrequencyDays: 90,
+    fertilisingFrequencyDays: 365,
     pruningFrequencyDays: 180,
     sunlight: 'full_sun',
     soilType: 'red_loam',
@@ -534,7 +534,7 @@ export const TAMIL_NADU_EDIBLE_FRUIT_TREE_OVERRIDES: Record<string, PlantCarePro
   [buildProfileKey('fruit_tree', 'Sweet Lime')]: {
     waterRequirement: 'medium',
     wateringFrequencyDays: 4,
-    fertilisingFrequencyDays: 45,
+    fertilisingFrequencyDays: 365,
     // TNAU Organic POP (citrus): "a yearly pruning is essential to maintain light and air penetration".
     pruningFrequencyDays: 365,
     sunlight: 'full_sun',

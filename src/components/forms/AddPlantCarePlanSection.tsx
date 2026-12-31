@@ -9,7 +9,9 @@ import {
   establishmentSchedule,
   scheduledPruningDays,
 } from '@/utils/carePlanDisplay';
+import { manuringNote } from '@/utils/manuring';
 import { getPlantCareProfile } from '@/utils/plantCareDefaults';
+import { YEARLY_FREQUENCY_LABELS } from '@/utils/plantFormConstants';
 import { CATEGORY_FULL_LABELS } from '@/utils/plantLabels';
 
 interface Props {
@@ -17,6 +19,10 @@ interface Props {
   expanded: boolean;
   onToggle: () => void;
 }
+
+/** "every 5d", or "once a year" for an interval that long. */
+const cadence = (days: string | number): string =>
+  YEARLY_FREQUENCY_LABELS[Number(days)]?.toLowerCase() ?? `every ${days}d`;
 
 /** Auto-seeded care plan, shown as a collapsible card on the single add screen. */
 export function AddPlantCarePlanSection({
@@ -56,12 +62,17 @@ export function AddPlantCarePlanSection({
     plantType
   );
 
+  const feedingNote = manuringNote(
+    { plant_type: plantType, plant_variety: plantVariety },
+    Number.parseInt(fertilisingFrequency, 10)
+  );
+
   const collapsedSummary = useMemo(() => {
     const parts: string[] = [];
-    if (wateringEnabled && wateringFrequency) parts.push(`Water every ${wateringFrequency}d`);
+    if (wateringEnabled && wateringFrequency) parts.push(`Water ${cadence(wateringFrequency)}`);
     if (fertilisingEnabled && fertilisingFrequency)
-      parts.push(`Feed every ${fertilisingFrequency}d`);
-    if (pruningDays !== null) parts.push(`Prune every ${pruningDays}d`);
+      parts.push(`Feed ${cadence(fertilisingFrequency)}`);
+    if (pruningDays !== null) parts.push(`Prune ${cadence(pruningDays)}`);
     return parts.length > 0 ? parts.join(' · ') : 'Care tasks will be set up automatically';
   }, [wateringEnabled, wateringFrequency, fertilisingEnabled, fertilisingFrequency, pruningDays]);
 
@@ -76,6 +87,7 @@ export function AddPlantCarePlanSection({
         wateringFrequency,
         fertilisingEnabled,
         fertilisingFrequency,
+        manuringNote: feedingNote,
         pruningEnabled,
         pruningFrequency: pruningDays === null ? '' : String(pruningDays),
         establishment: establishmentSchedule(profile),
@@ -91,6 +103,7 @@ export function AddPlantCarePlanSection({
       wateringFrequency,
       fertilisingEnabled,
       fertilisingFrequency,
+      feedingNote,
       pruningEnabled,
       pruningDays,
       growthStage,

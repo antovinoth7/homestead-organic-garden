@@ -14,6 +14,7 @@ import { FormSectionCard } from './FormSectionCard';
 import ThemedDropdown from '../ThemedDropdown';
 import { CarePlanSummary } from './CarePlanSummary';
 import { buildCarePlanRows, scheduledPruningDays } from '@/utils/carePlanDisplay';
+import { manuringNote } from '@/utils/manuring';
 import type { PlantType } from '@/types/database.types';
 import { farmDateKey } from '@/utils/farmDate';
 
@@ -115,6 +116,11 @@ export function EditCareScheduleSection({ formState }: Props): React.JSX.Element
   useEffect(() => {
     if (hasCareErrors) setAdjustExpanded(true);
   }, [hasCareErrors]);
+
+  const feedingNote = manuringNote(
+    { plant_type: plantType, plant_variety: plantVariety },
+    Number.parseInt(fertilisingFrequency, 10)
+  );
 
   const infoRows = useMemo(
     () =>
@@ -378,7 +384,7 @@ export function EditCareScheduleSection({ formState }: Props): React.JSX.Element
                   </View>
                   {fertilisingFrequency ? (
                     <Text style={[styles.stepperHint, { color: theme.accent }]}>
-                      {getFrequencyLabel(fertilisingFrequency)}
+                      {feedingNote ?? getFrequencyLabel(fertilisingFrequency)}
                     </Text>
                   ) : null}
                 </>

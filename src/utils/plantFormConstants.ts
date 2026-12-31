@@ -20,6 +20,12 @@ export type FormSectionKey =
   | 'notesHistory'
   | 'pestDisease';
 
+/** Intervals a grower thinks of by the year rather than in days. */
+export const YEARLY_FREQUENCY_LABELS: Readonly<Record<number, string>> = {
+  365: 'Once a year',
+  180: 'Twice a year',
+};
+
 export const getFrequencyLabel = (days: string): string => {
   const n = parseInt(days, 10);
   if (isNaN(n) || n < 1) return '';
@@ -27,7 +33,7 @@ export const getFrequencyLabel = (days: string): string => {
   if (n === 7) return 'Weekly';
   if (n === 14) return 'Fortnightly';
   if (n === 30) return 'Monthly';
-  return `Every ${n} days`;
+  return YEARLY_FREQUENCY_LABELS[n] ?? `Every ${n} days`;
 };
 
 export const adjustFrequency = (

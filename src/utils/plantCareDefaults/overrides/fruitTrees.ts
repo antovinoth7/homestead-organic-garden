@@ -44,7 +44,7 @@ export const FRUIT_TREE_OVERRIDES: Record<string, PlantCareProfile> = {
     // figure given.
     establishmentWateringFrequencyDays: 1,
     establishmentYears: 2,
-    fertilisingFrequencyDays: 60,
+    fertilisingFrequencyDays: 365,
     pruningFrequencyDays: 365,
     sunlight: 'full_sun',
     soilType: 'garden_soil',
@@ -76,7 +76,7 @@ export const FRUIT_TREE_OVERRIDES: Record<string, PlantCareProfile> = {
   [buildProfileKey('fruit_tree', 'Guava')]: {
     waterRequirement: 'medium',
     wateringFrequencyDays: 5,
-    fertilisingFrequencyDays: 45,
+    fertilisingFrequencyDays: 180,
     pruningFrequencyDays: 180,
     sunlight: 'full_sun',
     soilType: 'garden_soil',
@@ -206,7 +206,7 @@ export const FRUIT_TREE_OVERRIDES: Record<string, PlantCareProfile> = {
   [buildProfileKey('fruit_tree', 'Jackfruit')]: {
     waterRequirement: 'medium',
     wateringFrequencyDays: 7,
-    fertilisingFrequencyDays: 60,
+    fertilisingFrequencyDays: 180,
     pruningFrequencyDays: 365,
     sunlight: 'full_sun',
     soilType: 'garden_soil',
@@ -238,7 +238,7 @@ export const FRUIT_TREE_OVERRIDES: Record<string, PlantCareProfile> = {
   [buildProfileKey('fruit_tree', 'Chikoo')]: {
     waterRequirement: 'medium',
     wateringFrequencyDays: 7,
-    fertilisingFrequencyDays: 60,
+    fertilisingFrequencyDays: 365,
     pruningFrequencyDays: 365,
     sunlight: 'full_sun',
     soilType: 'garden_soil',
@@ -334,7 +334,7 @@ export const FRUIT_TREE_OVERRIDES: Record<string, PlantCareProfile> = {
   [buildProfileKey('fruit_tree', 'Amla')]: {
     waterRequirement: 'low',
     wateringFrequencyDays: 7,
-    fertilisingFrequencyDays: 60,
+    fertilisingFrequencyDays: 365,
     pruningFrequencyDays: 365,
     sunlight: 'full_sun',
     soilType: 'garden_soil',
@@ -366,7 +366,7 @@ export const FRUIT_TREE_OVERRIDES: Record<string, PlantCareProfile> = {
   [buildProfileKey('fruit_tree', 'Orange')]: {
     waterRequirement: 'medium',
     wateringFrequencyDays: 5,
-    fertilisingFrequencyDays: 60,
+    fertilisingFrequencyDays: 365,
     pruningFrequencyDays: 365,
     sunlight: 'full_sun',
     soilType: 'garden_soil',
@@ -688,7 +688,7 @@ export const FRUIT_TREE_OVERRIDES: Record<string, PlantCareProfile> = {
   [buildProfileKey('fruit_tree', 'Arecanut')]: {
     waterRequirement: 'high',
     wateringFrequencyDays: 3,
-    fertilisingFrequencyDays: 60,
+    fertilisingFrequencyDays: 365,
     pruningFrequencyDays: 365,
     sunlight: 'full_sun',
     soilType: 'red_laterite',

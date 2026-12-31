@@ -6,6 +6,7 @@ import type { Plant, TaskTemplate } from '@/types/database.types';
 import type { createStyles } from '@/styles/plantDetailStyles';
 import { formatTimestampDisplay } from '@/utils/dateHelpers';
 import { isRecurringTaskActive, recurringTaskFrequencyLabel } from '@/utils/recurringTaskStatus';
+import { manuringNote } from '@/utils/manuring';
 import { PlantInfoRow } from '@/components/PlantInfoRow';
 import { DetailCard } from '@/components/plantDetail/DetailCard';
 
@@ -25,6 +26,8 @@ interface Props {
 export function CareScheduleSection({ styles, theme, plant, tasks }: Props): React.JSX.Element {
   const hasLastCare =
     plant.last_watered_date || plant.last_fertilised_date || plant.last_pruned_date;
+  const feedingTask = tasks.find((task) => task.task_type === 'fertilise' && task.enabled);
+  const manuring = manuringNote(plant, feedingTask?.frequency_days);
 
   return (
     <DetailCard title="Care & Schedule" icon="calendar-outline">
@@ -67,6 +70,14 @@ export function CareScheduleSection({ styles, theme, plant, tasks }: Props): Rea
           text={`Fertiliser: ${plant.preferred_fertiliser
             .replace(/_/g, ' ')
             .replace(/\b\w/g, (l) => l.toUpperCase())}`}
+        />
+      )}
+      {manuring && (
+        <PlantInfoRow
+          styles={styles}
+          icon="nutrition"
+          iconColor={theme.accent}
+          text={manuring}
         />
       )}
       {plant.mulching_used && (

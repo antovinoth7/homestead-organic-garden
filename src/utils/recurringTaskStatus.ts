@@ -1,5 +1,6 @@
 import type { Plant, TaskTemplate, TaskType } from '../types/database.types';
 import { calendarDaysBetweenKeys, farmDateKey, formatFarmDate } from '@/utils/farmDate';
+import { YEARLY_FREQUENCY_LABELS } from '@/utils/plantFormConstants';
 
 /**
  * Maps a recurring task type to the plant-document toggle that is the source of
@@ -31,7 +32,8 @@ export function isRecurringTaskActive(task: TaskTemplate, plant: Plant): boolean
  * created long before the palm bears.
  */
 export function recurringTaskFrequencyLabel(task: TaskTemplate, now: Date = new Date()): string {
-  const every = `Every ${task.frequency_days} days`;
+  const every =
+    YEARLY_FREQUENCY_LABELS[task.frequency_days] ?? `Every ${task.frequency_days} days`;
   if (task.task_type !== 'harvest') return every;
   const todayKey = farmDateKey(now);
   const dueKey = farmDateKey(task.next_due_at);

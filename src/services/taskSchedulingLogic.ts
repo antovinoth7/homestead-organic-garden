@@ -20,6 +20,7 @@ import {
   firstLeafCutKey,
   leafHarvestInterval,
 } from '@/utils/leafHarvest';
+import { manuringFor, nextManuringKey } from '@/utils/manuring';
 import { isPlantArchived } from '@/utils/plantHelpers';
 import { getEffectiveWateringIntervalDays, wateringBaseForAge } from '@/utils/plantWatering';
 
@@ -129,6 +130,22 @@ export const resolveCareInterval = (plant: Plant, field: CareIntervalField): num
 };
 
 /**
+ * The due day of a tree fed in the guide's months, or null for every other task:
+ * another care type, a crop with no sourced months, or an interval of the
+ * farmer's own.
+ */
+const manuringDueKey = (
+  plant: Plant,
+  taskType: TaskType,
+  frequency: number,
+  lastFedKey: string,
+  todayKey: string
+): string | null => {
+  const rule = taskType === 'fertilise' ? manuringFor(plant, frequency) : null;
+  return rule && nextManuringKey(rule, lastFedKey, todayKey);
+};
+
+/**
  * `dueHour` is the farm wall-clock hour the due date is stamped at. Pass
  * `dueHourForTemplate` when re-dating an existing template so the farmer's
  * `preferred_time` survives; the default is for a template being created.
@@ -153,13 +170,15 @@ export const computeNextDueAt = (
     parseDateValue(plant.created_at) ||
     now;
 
-  const baseKey = farmDateKey(base) ?? farmDateKey(now);
-  const nextKey = baseKey ? addDaysToDateKey(baseKey, frequency) : null;
+  const todayKey = farmDateKey(now);
+  const baseKey = farmDateKey(base) ?? todayKey;
+  const manuringKey =
+    baseKey && todayKey ? manuringDueKey(plant, taskType, frequency, baseKey, todayKey) : null;
+  const nextKey = manuringKey ?? (baseKey ? addDaysToDateKey(baseKey, frequency) : null);
   const nextDueAt = nextKey ? farmDateTimeFromKey(nextKey, dueHour) : null;
 
   // Cap at today so a plant already past its cycle shows "due today" instead
   // of overdue by the plant's whole age.
-  const todayKey = farmDateKey(now);
   const todayDue = todayKey ? farmDateTimeFromKey(todayKey, dueHour) : null;
   if (!nextDueAt || !todayDue) return now.toISOString();
   if (nextDueAt < todayDue) return todayDue.toISOString();
@@ -203,6 +222,9 @@ export interface CompletionSchedule {
  * date. The UI presents rain/wind context and lets the farmer reschedule after
  * checking the local soil and crop.
  *
+ * A tree fed in the guide's months goes to its next months instead, unless the
+ * farmer made the task: a task of their own keeps its own interval.
+ *
  * `plant` is the template's plant, or null for a bed-level or general task.
  * Watering is seasonally adjusted either way — a bed waters on the same cadence
  * as the plants in it, and gating the multiplier on `plant_id` (as this did
@@ -210,7 +232,10 @@ export interface CompletionSchedule {
  * all year.
  */
 export const computeScheduleAfterCompletion = (
-  template: Pick<TaskTemplate, 'task_type' | 'frequency_days' | 'preferred_time' | 'bed_id'>,
+  template: Pick<
+    TaskTemplate,
+    'task_type' | 'frequency_days' | 'preferred_time' | 'bed_id' | 'source'
+  >,
   plant: Plant | null,
   doneAt: Date = new Date()
 ): CompletionSchedule => {
@@ -233,6 +258,13 @@ export const computeScheduleAfterCompletion = (
   }
 
   const doneKey = farmDateKey(doneAt);
+  const manuringKey =
+    plant && doneKey && isSyncOwnedTemplate(template)
+      ? manuringDueKey(plant, template.task_type, frequencyDays, doneKey, doneKey)
+      : null;
+  if (doneKey && manuringKey) {
+    effectiveDays = calendarDaysBetweenKeys(doneKey, manuringKey) ?? frequencyDays;
+  }
   const nextKey = doneKey ? addDaysToDateKey(doneKey, effectiveDays) : null;
   const nextDueAt = nextKey ? farmDateTimeFromKey(nextKey, dueHourForTemplate(template)) : null;
 
