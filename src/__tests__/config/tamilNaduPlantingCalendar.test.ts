@@ -134,6 +134,34 @@ describe('Tamil Nadu Today planting rules', () => {
       expect(profile?.daysToHarvest).toEqual(rule.maturityDays);
     }
   });
+
+  // Today's tile and the catalog page it opens have to give the same distances.
+  it.each(TAMIL_NADU_PLANTING_RULES.map((rule) => [rule.id, rule] as const))(
+    '%s has the same spacing on its catalog page',
+    (_id, rule) => {
+      const match = /^(?:([\d.]+)–)?([\d.]+) (c?m) apart(?: in rows ([\d.]+) (c?m) apart)?/.exec(
+        rule.spacingLabel ?? ''
+      );
+      const cm = (value: string | undefined, unit: string | undefined): number | undefined =>
+        value ? Number(value) * (unit === 'm' ? 100 : 1) : undefined;
+      const profile = getPlantCareProfile(rule.plantName, rule.plantType);
+      expect(profile?.spacingCm).toBe(cm(match?.[2], match?.[3]));
+      expect(profile?.rowSpacingCm).toBe(cm(match?.[4], match?.[5]));
+    }
+  );
+
+  // A crop shown as "Vegetative" on the day it is ready to pick reads as a mistake.
+  it.each(TAMIL_NADU_PLANTING_RULES.map((rule) => [rule.id, rule] as const))(
+    '%s reaches its harvest stage by its harvest days',
+    (_id, rule) => {
+      const profile = getPlantCareProfile(rule.plantName, rule.plantType);
+      const stages = Object.values(profile?.growthStageDurations ?? {});
+      const total = stages.reduce((sum, days) => sum + (days ?? 0), 0);
+      const harvestStageStart = total - (stages[stages.length - 1] ?? 0);
+      expect(harvestStageStart).toBeLessThanOrEqual(rule.maturityDays.max);
+      expect(total).toBeGreaterThanOrEqual(rule.maturityDays.max);
+    }
+  );
 });
 
 // Kanyakumari is the high-rainfall zone, so these pin the windows the Today

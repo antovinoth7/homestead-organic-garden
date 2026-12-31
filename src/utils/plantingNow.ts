@@ -74,7 +74,8 @@ function seasonIdsFromMonths(t: string): Set<KKSeasonId> {
 export function mapSeasonTextToIds(text: string): Set<KKSeasonId> {
   const t = text.toLowerCase();
   const ids = new Set<KKSeasonId>();
-  if (!t.trim()) return ids;
+  // Months for a hill crop are no guide to sowing in the Kanyakumari plains.
+  if (!t.trim() || t.startsWith('hills only')) return ids;
 
   // "Year-round in a managed home garden" too — the hyphen used to defeat this.
   if (/year[\s-]*round/.test(t) || t.includes('all season') || t.includes('perennial')) {

@@ -59,6 +59,10 @@ describe('mapSeasonTextToIds', () => {
     expect(mapSeasonTextToIds('Year-round in a managed home garden').size).toBe(4);
   });
 
+  it('gives a hill crop no season in the plains', () => {
+    expect(mapSeasonTextToIds('Hills only: March–April and October–November').size).toBe(0);
+  });
+
   it('returns empty for unknown/blank text', () => {
     expect(mapSeasonTextToIds('').size).toBe(0);
     expect(mapSeasonTextToIds('whenever').size).toBe(0);

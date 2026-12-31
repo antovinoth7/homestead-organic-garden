@@ -1414,3 +1414,63 @@ farmyard manure a year for a grown tree; where there are two rounds, half goes o
   Lychee, Citron, Batoko Plum and Palm Tree. They keep the app's own interval. Black Pepper (10 kg
   before the south-west monsoon), Jasmine (10 kg in November and June–July) and Cinnamon (20 kg, no
   months) are not on this schedule either.
+
+### Vegetables: sowing months, spacing and first harvest
+
+Source: the Crop Production Guide 2020, vegetable and spice chapters. Where TNAU's home-garden page and
+the guide's crop chapter disagree, the chapter wins. The Today calendar keeps the home-garden page's
+sowing months; its days and distances now match the catalog page, and tests hold them together.
+
+**First harvest**
+
+| Crop | Was | Now | Source |
+|---|---|---|---|
+| Ladies Finger | 30–35 days | 45–60 | National Horticulture Board, okra (okr003.pdf); the guide gives no first-harvest day |
+| Cluster Beans | 30–35 | 45–100 | Guide: early varieties from 45 days, late ones from 100 |
+| Cowpea | 60–65 | 40–50 | Guide: tender pods |
+| Fenugreek | 45–50 | 20–25 | Guide: greens |
+| Palak | 50–55 | 30 | Guide: first leaves one month after sowing, crop lasts 3 months |
+| Radish | 25–30 | 45–60 | Guide: whole crop in 45–60 days |
+| Shallot | 80–100 | 70–90 | Guide |
+| Yam | 180–240 | 270–300 | Guide: greater yam, 9–10 months |
+
+Growth stages for these crops, and for Beetroot and Garlic, now run as far as the harvest days. The
+length of each stage is the app's own estimate; only the total is tied to a source.
+
+**Sowing months (plains)**
+
+| Crop | Was | Now |
+|---|---|---|
+| Cabbage | Winter (Jan–Feb) | August–November |
+| Cauliflower | Winter (Jan–Feb) | September–February |
+| Carrot | Winter (Jan–Feb) | August |
+| Beans | Year Round | October–November |
+| Capsicum | Year Round | September–February |
+| Coriander | Year Round | June–July and October–November |
+| Pumpkin | SW Monsoon | June–July and December–January |
+| Snake, Ridge and Bottle Gourd | SW Monsoon | July and January |
+| Watermelon | January–March | November–December |
+| Muskmelon | January–March | November–February |
+| Shallot | Winter (Jan–Feb) | April–May and October–November |
+| Green Peas | Oct–Feb | February–March and October–November |
+| Lablab Bean (pandal) | SW Monsoon | July–August; bush types all year |
+| Sweet Potato | SW Monsoon | June–July and September |
+| Yam | SW Monsoon | March–June |
+| Fennel | Oct–Feb | October–November |
+| Potato | Winter (Jan–Feb) | October–November; mainly a hill crop |
+| Garlic | Winter (Jan–Feb) | Hills only (1,200–2,600 m), so it is never shown as in season for the plains |
+
+**Spacing**, plant distance x row distance in cm: Snake, Ridge and Bottle Gourd 200 x 250; Bitter and Ash
+Gourd 150 x 200; Pumpkin 200 x 200; Cucumber 60 x 150; Watermelon 90 x 250; Muskmelon 60 x 250; Lablab on a
+pandal 200 x 300; Ladies Finger 30 x 45; Tomato and Chilli 45 x 60; Cluster Beans and Cowpea 15 x 45; Beans
+and Cabbage 30 x 45; Cauliflower 45 x 60; Knol Khol 25 x 30; Green Peas 10 x 45; Carrot 5 x 30; Beetroot 10 x 30;
+Radish 10 x 15; Potato 20 x 45; Sweet Potato 20 x 60; Onion and Shallot 10 x 45 (both sides of each ridge); Garlic
+8 x 15 (guide 7.5); Fennel 30 x 60; Coriander and Fenugreek 15 x 20; Palak 10 x 20.
+
+- **Closer spacing the guide allows:** Tomato PKM 1, Paiyur 1 and COTH 2 at 45 x 30; bush Lablab at 30 x 60;
+  CO 1 Dolichos at 100 x 100.
+- **Not changed:** the guide's whole-crop lengths are longer than the app's harvest days for Carrot
+  (100–120, app 70–90), Potato (120, app 80–100), Beetroot (120, app 90–100) and Cabbage (120 in the plains,
+  app 80–100). The guide gives them beside yields, not as harvest days.
+- **Bed templates** keep their own closer spacing.
+- **Gaps:** no sowing month in the guide for Ash Gourd or Knol Khol, and no chapter for Broccoli.

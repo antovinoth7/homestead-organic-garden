@@ -87,6 +87,18 @@ export const TODAY_AGRONOMY_EVIDENCE: Record<string, AgronomyEvidence> = {
     scope: 'Tamil Nadu brinjal crops',
     reviewStatus: 'source_reviewed',
   },
+  nhb_okra: {
+    id: 'nhb_okra',
+    publisher: 'National Horticulture Board',
+    title: 'Okra: package of practices',
+    url: 'https://www.nhb.gov.in/pdf/vegetable/okra/okr003.pdf',
+    publishedOn: null,
+    accessedOn: '2026-12-31',
+    reviewedOn: '2026-12-31',
+    validUntil: '2027-12-31',
+    scope: 'Okra across India; gives no separate figure for Tamil Nadu',
+    reviewStatus: 'source_reviewed',
+  },
   tnau_cocoa: {
     id: 'tnau_cocoa',
     publisher: 'Tamil Nadu Agricultural University',
@@ -145,7 +157,9 @@ const direct = (
   months: number[],
   windowLabel: string,
   maturityDays: NumericRange,
-  options: Partial<Pick<TamilNaduPlantingRule, 'plantType' | 'spacingLabel' | 'conditions'>> = {}
+  options: Partial<
+    Pick<TamilNaduPlantingRule, 'plantType' | 'spacingLabel' | 'conditions' | 'evidenceIds'>
+  > = {}
 ): TamilNaduPlantingRule => ({
   id: `home_garden_${plantName.toLowerCase().replace(/\s+/g, '_')}_${months.join('_')}`,
   plantType: options.plantType ?? 'vegetable',
@@ -157,8 +171,8 @@ const direct = (
   maturityDays,
   spacingLabel: options.spacingLabel,
   conditions: options.conditions ?? ['Use a well-drained home-garden bed.'],
-  evidenceIds: ['tnau_home_garden', 'tnau_horticulture_guide'],
-  reviewedOn: '2026-08-16',
+  evidenceIds: options.evidenceIds ?? ['tnau_home_garden', 'tnau_horticulture_guide'],
+  reviewedOn: '2026-12-31',
   reviewStatus: 'source_reviewed',
 });
 
@@ -178,43 +192,58 @@ const transplant = (
  * Conservative home-garden windows stated explicitly by TNAU. Crop-pattern
  * rows that merely describe an occupied season are not converted into a new
  * sowing month; that was the source of the former over-broad August list.
+ *
+ * The sowing months come from the home-garden page. Days to harvest and spacing
+ * follow the horticulture guide's crop chapter wherever the two disagree, and
+ * must match the crop's catalog page.
  */
 export const TAMIL_NADU_PLANTING_RULES: TamilNaduPlantingRule[] = [
   direct('Amaranthus', [2, 3], 'February–March window', { min: 25, max: 30 }, {
     plantType: 'spinach',
+    spacingLabel: '12–15 cm apart',
   }),
   direct('Amaranthus', [7, 8], 'July–August window', { min: 25, max: 30 }, {
     plantType: 'spinach',
+    spacingLabel: '12–15 cm apart',
   }),
-  direct('Beetroot', [10, 11, 12], 'October–December window', { min: 90, max: 100 }),
+  direct('Beetroot', [10, 11, 12], 'October–December window', { min: 90, max: 100 }, {
+    spacingLabel: '10 cm apart in rows 30 cm apart',
+  }),
   direct('Bitter Gourd', [2, 3], 'February–March window', { min: 55, max: 60 }, {
-    spacingLabel: '1.5–2 m apart with a trellis',
+    spacingLabel: '1.5 m apart in rows 2 m apart, with a trellis',
   }),
   transplant('Brinjal', [1, 2], 'Thai pattam · January–February', { min: 45, max: 60 }, '60 cm apart'),
   transplant('Brinjal', [7, 8], 'July–August window', { min: 45, max: 60 }, '60 cm apart'),
-  transplant('Chilli', [1, 2], 'Thai pattam · January–February', { min: 50, max: 60 }, '60 cm apart'),
-  transplant('Chilli', [7, 8], 'July–August window', { min: 50, max: 60 }, '60 cm apart'),
-  direct('Cluster Beans', [7, 8], 'July–August window', { min: 30, max: 35 }, {
+  transplant('Chilli', [1, 2], 'Thai pattam · January–February', { min: 50, max: 60 }, '45 cm apart in rows 60 cm apart'),
+  transplant('Chilli', [7, 8], 'July–August window', { min: 50, max: 60 }, '45 cm apart in rows 60 cm apart'),
+  direct('Cluster Beans', [7, 8], 'July–August window', { min: 45, max: 100 }, {
     spacingLabel: '15 cm apart in rows 45 cm apart',
   }),
-  direct('Cowpea', [1, 2], 'Thai pattam · January–February', { min: 60, max: 65 }, {
-    spacingLabel: '45 cm apart',
+  direct('Cowpea', [1, 2], 'Thai pattam · January–February', { min: 40, max: 50 }, {
+    spacingLabel: '15 cm apart in rows 45 cm apart',
   }),
-  direct('Cucumber', [2, 3], 'February–March window', { min: 45, max: 50 }),
-  direct('Fenugreek', [9, 10, 11, 12], 'September–December window', { min: 45, max: 50 }, {
+  direct('Cucumber', [2, 3], 'February–March window', { min: 45, max: 50 }, {
+    spacingLabel: '60 cm apart in rows 1.5 m apart',
+  }),
+  direct('Fenugreek', [9, 10, 11, 12], 'September–December window', { min: 20, max: 25 }, {
     plantType: 'spinach',
+    spacingLabel: '15 cm apart in rows 20 cm apart',
   }),
-  direct('Ladies Finger', [6, 7], 'Aadi pattam · June–July', { min: 30, max: 35 }),
-  transplant('Onion', [6, 7], 'Aadi pattam · June–July', { min: 75, max: 80 }, '10 cm apart in rows 15 cm apart'),
-  transplant('Onion', [10, 11], 'October–November window', { min: 75, max: 80 }, '10 cm apart in rows 15 cm apart'),
-  direct('Radish', [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], 'Year-round home-garden window', { min: 25, max: 30 }, {
+  direct('Ladies Finger', [6, 7], 'Aadi pattam · June–July', { min: 45, max: 60 }, {
+    spacingLabel: '30 cm apart in rows 45 cm apart',
+    evidenceIds: ['tnau_home_garden', 'tnau_horticulture_guide', 'nhb_okra'],
+  }),
+  transplant('Onion', [6, 7], 'Aadi pattam · June–July', { min: 75, max: 80 }, '10 cm apart in rows 45 cm apart'),
+  transplant('Onion', [10, 11], 'October–November window', { min: 75, max: 80 }, '10 cm apart in rows 45 cm apart'),
+  direct('Radish', [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], 'Year-round home-garden window', { min: 45, max: 60 }, {
     spacingLabel: '10 cm apart in rows 15 cm apart',
   }),
-  direct('Palak', [9, 10], 'Purattasi pattam · September–October', { min: 50, max: 55 }, {
+  direct('Palak', [9, 10], 'Purattasi pattam · September–October', { min: 30, max: 30 }, {
     plantType: 'spinach',
+    spacingLabel: '10 cm apart in rows 20 cm apart',
   }),
-  transplant('Tomato', [12, 1], 'December–January window', { min: 60, max: 65 }, '60 cm apart'),
-  transplant('Tomato', [6, 7], 'Aadi pattam · June–July', { min: 60, max: 65 }, '60 cm apart'),
+  transplant('Tomato', [12, 1], 'December–January window', { min: 60, max: 65 }, '45 cm apart in rows 60 cm apart'),
+  transplant('Tomato', [6, 7], 'Aadi pattam · June–July', { min: 60, max: 65 }, '45 cm apart in rows 60 cm apart'),
 ];
 
 export interface TamilNaduPlantingWindows {
