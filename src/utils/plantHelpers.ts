@@ -38,6 +38,7 @@ import {
 import { monthSpansText } from '@/utils/monthNames';
 import { addMonthsToDateKey } from './farmDate';
 import { logger } from './logger';
+import { GROWING_SEASON_OPTIONS, normalizeSeasonValue } from './plantLabels';
 
 // Companion planting data
 const COMPANION_PLANTS: Record<string, string[]> = {
@@ -736,7 +737,11 @@ export function getDefaultHarvestSeason(
   if (plantVariety) {
     const profile = getPlantCareProfile(plantVariety, plantType);
     if (profile?.growingSeason) {
-      return profile.growingSeason;
+      const season = normalizeSeasonValue(profile.growingSeason);
+      // Months written out are when to sow. The harvest is counted from the
+      // planting date, so a carrot sown in August is not "harvested in August".
+      const isSeasonName = GROWING_SEASON_OPTIONS.some((option) => option.value === season);
+      return isSeasonName || plantType === 'fruit_tree' ? profile.growingSeason : null;
     }
   }
 

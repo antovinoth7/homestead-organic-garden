@@ -40,6 +40,11 @@ export const STALE_TAMIL_NAMES_V17: typeof STALE_TAMIL_NAMES = {
   Ashwagandha: { type: 'herb', stale: 'அஷ்வகந்தா', corrected: 'அமுக்கரா' },
 };
 
+/** Migration 021's correction: the old name is another tuber (karunai kizhangu). */
+export const STALE_TAMIL_NAMES_V21: typeof STALE_TAMIL_NAMES = {
+  'Elephant Yam': { type: 'vegetable', stale: 'கருணைக்கிழங்கு', corrected: 'சேனைக்கிழங்கு' },
+};
+
 /**
  * Repairs stored Tamil names that still hold the stale bundled string.
  *

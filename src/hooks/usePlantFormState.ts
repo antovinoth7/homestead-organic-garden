@@ -702,8 +702,7 @@ export function usePlantFormState(): PlantFormStateReturn {
         setPreferredFertiliser(profile.preferredFertiliser);
         // A dated palm already has its stage from its age.
         if (!coconutAgeInfo) setGrowthStage(profile.initialGrowthStage);
-        const defaultHarvestSeason = getDefaultHarvestSeason(plantVariety, plantType);
-        if (defaultHarvestSeason) setHarvestSeason(defaultHarvestSeason);
+        setHarvestSeason(getDefaultHarvestSeason(plantVariety, plantType) ?? '');
         shouldCaptureSnapshot.current = true;
       }
     }

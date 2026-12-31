@@ -25,10 +25,11 @@ import { mergeDuplicateRows } from './017_merge_duplicate_rows';
 import { adoptNewCatalogRows } from './018_adopt_new_catalog_rows';
 import { correctCoconutCare } from './019_correct_coconut_care';
 import { correctLeafHarvestTasks } from './020_correct_leaf_harvest_tasks';
+import { correctReferenceData } from './021_correct_reference_data';
 
 const SETTINGS_COLLECTION = 'user_settings';
 
-export const LATEST_SCHEMA_VERSION = 20;
+export const LATEST_SCHEMA_VERSION = 21;
 
 const migrations: Migration[] = [
   { version: 1, name: 'backfill_district', run: backfillDistrict },
@@ -57,6 +58,7 @@ const migrations: Migration[] = [
   { version: 18, name: 'adopt_new_catalog_rows', run: adoptNewCatalogRows },
   { version: 19, name: 'correct_coconut_care', run: correctCoconutCare },
   { version: 20, name: 'correct_leaf_harvest_tasks', run: correctLeafHarvestTasks },
+  { version: 21, name: 'correct_reference_data', run: correctReferenceData },
 ];
 
 export async function getSchemaVersion(userId: string): Promise<number> {

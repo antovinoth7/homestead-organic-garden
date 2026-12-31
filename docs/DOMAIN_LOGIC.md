@@ -34,7 +34,7 @@ Every Tamil Nadu zone uses the IMD meteorological boundaries: Winter (`cool_dry`
 
 ### Today planting and advisory model
 
-- `tamilNaduPlantingCalendar.ts` is the source-reviewed rule registry. Rules carry zone scope, establishment action, window, conditions, maturity measured from that action, evidence IDs, and review date.
+- `tamilNaduPlantingCalendar.ts` is the source-reviewed rule registry. Rules carry zone scope, establishment action, window, conditions, maturity measured from that action, evidence IDs, and review date. Days and spacing must match the crop's catalog page (tested); where TNAU's home-garden page and the guide's crop chapter disagree, the chapter wins.
 - Evidence expires closed: Today hides recommendations when the review date has lapsed.
 - Citations live in `TODAY_AGRONOMY_EVIDENCE` and are mirrored in `docs/tamil-nadu-reference-audit.md`. In the app they surface on the catalog plant detail screen, which every Today crop tile opens; the Today card itself prints no source line.
 - Trees and slow crops come from `longCropCalendar.ts` instead, through `getLongCropTiles` (`src/utils/longCropTiles.ts`), and get their own row, **Plant for years ahead**. It lists every crop whose planting months include this one in the farm's zone, soonest to close first, with the guide's spacing and the wait to the first harvest where a source states it. A planting note (banana, tapioca, taro) is printed under the row. The row stays in a month with no one-season crop, and is held back until the district is set.
@@ -312,7 +312,9 @@ of **G5**.
 
 What *is* regionally grounded: coconut stages and bearing ages
 (`coconutCare.ts`, from CPCRI and TNAU figures), and
-`getDefaultHarvestSeason`, which returns Tamil Nadu season strings.
+`getDefaultHarvestSeason`, which returns a long crop's harvest months or a named
+Tamil Nadu season. A crop whose page gives sowing months gets none: those months
+are not its harvest, which is counted from the planting date.
 
 **A palm's harvests run on its task, never on `expected_harvest_date`.** The
 task exists from the day the palm is saved, dated to its first ripe nuts, then

@@ -716,6 +716,13 @@ this document.
 | `tnau_cocoa` | Plantation crops: cocoa | <https://agritech.tnau.ac.in/horticulture/horti_plantation%20crops_cocoa.html> | undated | Tamil Nadu cocoa crops |
 | `tnau_turmeric` | Spice crops: turmeric | <https://agritech.tnau.ac.in/horticulture/horti_spice%20crops_turmeric.html> | undated | Tamil Nadu turmeric crops |
 
+One more is published by the National Horticulture Board, accessed and reviewed on 2026-12-31, and valid
+until 2027-12-31. It supports the days to first okra harvest.
+
+| `id` | Title | URL | Published | Scope |
+| --- | --- | --- | --- | --- |
+| `nhb_okra` | Okra: package of practices | <https://www.nhb.gov.in/pdf/vegetable/okra/okr003.pdf> | undated | Okra across India; gives no separate figure for Tamil Nadu |
+
 The code records this as `source_reviewed`, not as an agronomist's approval. A Tamil Nadu
 agronomist or TNAU/KVK-equivalent reviewer must still sign off before the content is represented
 as expert-approved or guaranteed for production use.
@@ -1492,6 +1499,15 @@ Radish 10 x 15; Potato 20 x 45; Sweet Potato 20 x 60; Onion and Shallot 10 x 45 
   Tomato (75, now 65), Brinjal (65, now 60), Chilli (70, now 60), Ginger (180, now 240), Turmeric (210, now
   270), Curry Leaf (180, now 365), Cowpea (55 and 60, now 45 and 50), Radish (30, now 45) and Fenugreek (30,
   now 25).
+
+### What is already saved
+
+Migration 021 carries these corrections to saved catalog entries, trees and feeding tasks, and a
+restored backup gets them too. Only a figure still equal to the app's old one changes; the old figures
+are listed in `src/migrations/oldReferenceFiguresV21.ts`.
+
+The add-plant form also stored a crop's planting season as its harvest season. A crop with sowing months
+now stores none, because its harvest is counted from the planting date.
 
 ### Left out of this pass
 

@@ -59,10 +59,13 @@ describe('plantHelpers A2 enrichment', () => {
   });
 
   describe('getDefaultHarvestSeason', () => {
-    it('returns growingSeason from care profile for known plant', () => {
-      const season = getDefaultHarvestSeason('Tomato', 'vegetable');
-      expect(season).toBeTruthy();
-      expect(typeof season).toBe('string');
+    it('returns a named growing season from the care profile', () => {
+      expect(getDefaultHarvestSeason('Ash Gourd', 'vegetable')).toBe('SW Monsoon (Jun–Sep)');
+    });
+
+    it('does not give sowing months as the harvest season', () => {
+      expect(getDefaultHarvestSeason('Tomato', 'vegetable')).toBeNull();
+      expect(getDefaultHarvestSeason('Carrot', 'vegetable')).toBeNull();
     });
 
     it('gives a long crop its harvest months, not its planting months', () => {

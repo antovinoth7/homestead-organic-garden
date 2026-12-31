@@ -26,6 +26,11 @@ import { QueryDocumentSnapshot, writeBatch, doc, collection } from 'firebase/fir
 import { db, auth, refreshAuthToken } from '../lib/firebase';
 import { LATEST_SCHEMA_VERSION } from '../migrations';
 import { withLeafTasksCorrected } from '../migrations/leafHarvestTaskLogic';
+import {
+  planReferenceEntryFixes,
+  withFeedingTasksCorrected,
+  withReferencePlantsCorrected,
+} from '../migrations/correctedReferenceDataLogic';
 import { invalidateAll } from '../lib/dataCache';
 import { withTimeoutAndRetry, FIRESTORE_WRITE_TIMEOUT_MS } from '../utils/firestoreTimeout';
 import {
@@ -541,10 +546,10 @@ export const importFullBackup = async (
     const uid = auth.currentUser?.uid;
     if (uid) await refreshAuthToken();
 
-    const plants = asArray<Plant>(manifest.data.plants);
+    const plants = withReferencePlantsCorrected(asArray<Plant>(manifest.data.plants));
     const beds = asArray<Bed>(manifest.data.beds);
-    const taskTemplates = withLeafTasksCorrected(
-      asArray<TaskTemplate>(manifest.data.taskTemplates),
+    const taskTemplates = withFeedingTasksCorrected(
+      withLeafTasksCorrected(asArray<TaskTemplate>(manifest.data.taskTemplates), plants),
       plants
     );
     const taskLogs = asArray<TaskLog>(manifest.data.taskLogs);
@@ -566,7 +571,8 @@ export const importFullBackup = async (
     if (manifest.data.locations) await saveLocationConfig(manifest.data.locations);
     if (manifest.data.plantProfiles) {
       try {
-        await savePlantProfiles(manifest.data.plantProfiles);
+        const { plantProfiles } = manifest.data;
+        await savePlantProfiles(planReferenceEntryFixes(plantProfiles) ?? plantProfiles);
       } catch (error) {
         // The profiles are already on the device; a remote write failure must
         // not abort a restore whose other data has landed.

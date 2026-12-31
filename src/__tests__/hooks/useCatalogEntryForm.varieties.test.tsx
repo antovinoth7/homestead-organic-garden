@@ -132,7 +132,7 @@ describe('useCatalogEntryForm — bundled varieties and the care model', () => {
 
     // An edit that has nothing to do with varieties is what used to erase them.
     await TestRenderer.act(async () => {
-      latest.setForm({ spacingCm: '45' });
+      latest.setForm({ spacingCm: '50' });
     });
     await TestRenderer.act(async () => {
       latest.attemptSave();
