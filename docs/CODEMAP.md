@@ -1,7 +1,7 @@
 # Codemap
 
 > **Generated file — do not edit.** Regenerate with `npm run codemap`.
-> Snapshot: 2026-12-31 — src/: 858 files, 155,732 lines.
+> Snapshot: 2026-12-31 — src/: 858 files, 155,740 lines.
 >
 > Files marked ⚠️ exceed 800 lines: search inside them (Grep) instead of reading them whole.
 
@@ -755,12 +755,12 @@
 - BedConfirmStep.tsx (226)
 - BedTypeStep.tsx (154)
 
-### src/services/ — 18 files, 7,917 lines
+### src/services/ — 18 files, 7,925 lines
 
 - tasks.ts (1520) ⚠️ large — Grep/search inside, do not read whole
 - plants.ts (1311) ⚠️ large — Grep/search inside, do not read whole
 - plantProfiles.ts (663)
-- taskSchedulingLogic.ts (654)
+- taskSchedulingLogic.ts (662)
 - backup.ts (630)
 - journal.ts (614)
 - weather.ts (502)
@@ -1043,7 +1043,7 @@
 - BED_MANAGEMENT_TAMIL_NADU_AUDIT.md (532)
 - BED_TAB_ROADMAP_ALIGNMENT.md (76)
 - BEST_PRACTICES.md (74)
-- CODEMAP.md (1051)
+- CODEMAP.md (1059)
 - COMPONENTS.md (120)
 - CONVENTIONS.md (302)
 - DOMAIN_LOGIC.md (504)
@@ -1053,6 +1053,6 @@
 - REFERENCE_IMAGES.md (83)
 - SCHEMA_MIGRATIONS.md (66)
 - SERVICES.md (270)
-- tamil-nadu-reference-audit.md (1513)
+- tamil-nadu-reference-audit.md (1519)
 - TESTING.md (83)
 - TODAY_SCREEN_RECOMMENDATION.md (629)

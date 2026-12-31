@@ -145,6 +145,17 @@ const manuringDueKey = (
   return rule && nextManuringKey(rule, lastFedKey, todayKey);
 };
 
+/** Days from a feeding done on `doneKey` to the tree's next one, or null as above. */
+const daysToNextManuring = (
+  plant: Plant,
+  taskType: TaskType,
+  frequency: number,
+  doneKey: string
+): number | null => {
+  const dueKey = manuringDueKey(plant, taskType, frequency, doneKey, doneKey);
+  return dueKey ? calendarDaysBetweenKeys(doneKey, dueKey) : null;
+};
+
 /**
  * `dueHour` is the farm wall-clock hour the due date is stamped at. Pass
  * `dueHourForTemplate` when re-dating an existing template so the farmer's
@@ -258,12 +269,9 @@ export const computeScheduleAfterCompletion = (
   }
 
   const doneKey = farmDateKey(doneAt);
-  const manuringKey =
-    plant && doneKey && isSyncOwnedTemplate(template)
-      ? manuringDueKey(plant, template.task_type, frequencyDays, doneKey, doneKey)
-      : null;
-  if (doneKey && manuringKey) {
-    effectiveDays = calendarDaysBetweenKeys(doneKey, manuringKey) ?? frequencyDays;
+  if (plant && doneKey && isSyncOwnedTemplate(template)) {
+    effectiveDays =
+      daysToNextManuring(plant, template.task_type, frequencyDays, doneKey) ?? effectiveDays;
   }
   const nextKey = doneKey ? addDaysToDateKey(doneKey, effectiveDays) : null;
   const nextDueAt = nextKey ? farmDateTimeFromKey(nextKey, dueHourForTemplate(template)) : null;
